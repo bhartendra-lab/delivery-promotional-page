@@ -12,8 +12,12 @@ import { useUpgradeModal } from "@/components/billing/UpgradeModalProvider";
 import { WelcomeDialog } from "@/components/onboarding/WelcomeDialog";
 import { FirstPurchaseNotice } from "@/components/billing/FirstPurchaseNotice";
 import { ClaimFreeEventCard } from "@/components/billing/ClaimFreeEventCard";
-import { useAwaitingFirstPayment } from "@/components/billing/useFirstPurchase";
+import { useAwaitingFirstPayment, useShowcasedEventCoupon } from "@/components/billing/useFirstPurchase";
+import { isFreeFirstEventOffer } from "@/lib/checkout-summary";
 import { IconPlus, IconX, IconWarningCircle, IconGlobe } from "@/components/ui/icons";
+
+/** Session flag: the free first event sheet already opened by itself this visit. */
+const FREE_EVENT_AUTO_OPENED_KEY = "vyv.freeEventAutoOpened";
 
 /**
  * Dashboard: what needs me today, and how is my studio doing. Three blocks (This
@@ -34,6 +38,28 @@ export default function DashboardHomePage() {
   const [modalOpen, setModalOpen] = useState(false);
   // Opened from "Claim my free event": Add event as the celebration sheet.
   const [celebrate, setCelebrate] = useState(false);
+
+  // While the first event is free (the exclusive 100% offer, FIRSTONUS, live
+  // and not expired: the public list only returns live coupons), the sheet
+  // opens by itself when the Studio lands here, so the free event is one step
+  // away instead of behind the card's button. Once per browser session: a
+  // Studio that closes it is not shown it again on every visit, and the card
+  // stays on the page to reopen it.
+  const { coupon: showcased } = useShowcasedEventCoupon(awaitingFirstPayment);
+  const freeEventOffer = awaitingFirstPayment && isFreeFirstEventOffer(showcased);
+  useEffect(() => {
+    if (!freeEventOffer) return;
+    if (new URLSearchParams(window.location.search).has("buy")) return;
+    try {
+      if (window.sessionStorage.getItem(FREE_EVENT_AUTO_OPENED_KEY)) return;
+      window.sessionStorage.setItem(FREE_EVENT_AUTO_OPENED_KEY, "1");
+    } catch {
+      /* Storage blocked: open it anyway, this visit only. */
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-shot open, gated by the session flag, not a render loop
+    setCelebrate(true);
+    setModalOpen(true);
+  }, [freeEventOffer]);
 
   // `?buy=events` (or `?buy=storage`): opened from a link that means "buy now",
   // e.g. an old /checkout?onboarding=1 link. Opens the purchase modal once and

@@ -528,7 +528,7 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
     <Modal
       open
       onClose={busy ? () => {} : billingStage ? () => { resetFlow(); setStage("form"); } : onClose}
-      title={billingStage ? "Billing details" : celebrate ? "Your first event is on us 🎉" : "Add new event"}
+      title={billingStage ? "Billing details" : celebrate ? "Create your first free event 🎉" : "Add new event"}
       subtitle={
         celebrate && !billingStage
           ? "Pick the event type, add the couple's or client's name, and create it. That's all."
