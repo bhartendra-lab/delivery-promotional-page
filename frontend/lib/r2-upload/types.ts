@@ -110,6 +110,9 @@ export type UploadRecord = {
    *  cancelled), so the choice goes with them. Absent on records written before
    *  this existed, which every reader treats as "no choice recorded". */
   watermark?: boolean;
+  /** The watermark preset the run chose (null/absent = the studio's default
+   *  at the time). Persisted for the same reason as `watermark`. */
+  watermarkPresetId?: string | null;
   /** SES-01: the upload session this photo's create-media row carries (one
    *  session per run on the web). Stamped when the photo is compressed, or at
    *  the latest just before its first create-media attempt, and PERSISTED so

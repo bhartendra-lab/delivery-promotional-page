@@ -1,5 +1,6 @@
 "use client";
 
+import { eventNamePlaceholderFor } from "@/lib/event-type-copy";
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createBooking, ApiError } from "@/lib/api";
@@ -19,6 +20,8 @@ import {
   isCoupleEventType,
   validateEventDraft,
   type PersonDraft,
+  eventDateBounds,
+  eventDateError,
 } from "@/lib/event-clients";
 import {
   PAID_CREATE_RETRY_MS,
@@ -57,6 +60,7 @@ type Props = {
 };
 
 const FORM_ID = "add-event-form";
+const EVENT_DATE_FIELD = "add-event-date";
 const TYPE_OPTIONS = EVENT_TYPES.map((type) => ({ value: type, label: type }));
 
 /** Text inputs here share the +91 control's height and surface, so a name and
@@ -135,6 +139,7 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
   const [clients, setClients] = useState<PersonDraft[]>(() => [newPerson("client")]);
   // Event date and expiry survive any switch of type.
   const [eventDate, setEventDate] = useState("");
+  const [dateBounds] = useState(() => eventDateBounds());
   const [expiryChoice, setExpiryChoice] = useState<EventExpiryChoice | null>(null);
   const [expiryDate, setExpiryDate] = useState("");
   // Checked by default on every open. Kept while the checkbox is hidden, so
@@ -285,9 +290,14 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
       people,
       expiry: { required: showExpiry, choice: expiryChoice, date: expiryDate },
     });
-    setErrors(draft.errors);
+    const dateError = eventDateError(eventDate);
+    setErrors(dateError ? { ...draft.errors, [EVENT_DATE_FIELD]: dateError } : draft.errors);
     if (draft.firstInvalid) {
       focusField(draft.firstInvalid);
+      return;
+    }
+    if (dateError) {
+      document.getElementById(EVENT_DATE_FIELD)?.focus();
       return;
     }
 
@@ -613,8 +623,8 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
             {couple ? (
               /* 2 · A couple type: the Bride and the Groom name the event. */
               <div className="flex flex-col gap-3.5">
-                {personRow(bride, { label: "Bride", required: true, what: "Bride" })}
-                {personRow(groom, { label: "Groom", required: true, what: "Groom" })}
+                {personRow(bride, { label: "Partner 1", required: true, what: "Partner 1" })}
+                {personRow(groom, { label: "Partner 2", required: true, what: "Partner 2" })}
                 <div>
                   <label htmlFor={eventField.eventName} className={LABEL_CLASS}>
                     Event name <span className="font-normal normal-case tracking-normal">(optional)</span>
@@ -627,7 +637,7 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
                       setCoupleEventNameText(e.target.value);
                       setCoupleEventNameEdited(true);
                     }}
-                    placeholder="Bride & Groom"
+                    placeholder="Partner 1 & Partner 2"
                     disabled={busy}
                     autoComplete="off"
                     aria-describedby={`${eventField.eventName}-hint`}
@@ -667,7 +677,7 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
                       setEventName(e.target.value);
                       clearError(eventField.eventName);
                     }}
-                    placeholder="e.g. Meera's 30th Birthday"
+                    placeholder={eventNamePlaceholderFor(eventType)}
                     disabled={busy}
                     autoComplete="off"
                     aria-invalid={errors[eventField.eventName] ? true : undefined}
@@ -709,13 +719,25 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
                 Event date <span className="font-medium text-[var(--color-brand-muted)]">(optional)</span>
               </label>
               <input
-                id="add-event-date"
+                id={EVENT_DATE_FIELD}
                 type="date"
                 value={eventDate}
-                onChange={(e) => setEventDate(e.target.value)}
+                min={dateBounds.min}
+                max={dateBounds.max}
+                onChange={(e) => {
+                  setEventDate(e.target.value);
+                  clearError(EVENT_DATE_FIELD);
+                }}
                 disabled={busy}
-                className={`${INPUT_CLASS} ${borderFor(false)} sm:max-w-[220px]`}
+                aria-invalid={errors[EVENT_DATE_FIELD] ? true : undefined}
+                aria-describedby={errors[EVENT_DATE_FIELD] ? `${EVENT_DATE_FIELD}-error` : undefined}
+                className={`${INPUT_CLASS} ${borderFor(!!errors[EVENT_DATE_FIELD])} sm:max-w-[220px]`}
               />
+              {errors[EVENT_DATE_FIELD] && (
+                <p id={`${EVENT_DATE_FIELD}-error`} className={ERROR_CLASS}>
+                  {errors[EVENT_DATE_FIELD]}
+                </p>
+              )}
             </div>
 
             {/* 6 · Event expiry, on storage plans only. While the plan is still

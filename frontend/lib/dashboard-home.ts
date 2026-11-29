@@ -65,7 +65,7 @@ export function attentionRowOf(item: ServerAttentionItem): AttentionRow {
     case "deactivated":
       return { ...base, text: "Switched off. Guests cannot open it", action: { label: "Reactivate", reactivate: true } };
     case "missing_number": {
-      const who = item.roles.length === 2 ? "the Bride and the Groom" : item.roles[0] === "bride" ? "the Bride" : "the Groom";
+      const who = item.roles.length === 2 ? "either partner" : item.roles[0] === "bride" ? "Partner 1" : "Partner 2";
       return { ...base, text: `No WhatsApp number for ${who}`, action: { label: "Add number", href: eventHref(item.booking_id, "?tab=access") } };
     }
     case "no_photos":

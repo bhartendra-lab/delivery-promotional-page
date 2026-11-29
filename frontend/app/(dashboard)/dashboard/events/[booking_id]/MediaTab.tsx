@@ -1,5 +1,6 @@
 "use client";
 
+import { exampleFoldersFor } from "@/lib/event-type-copy";
 import { DesktopUploadHint } from "@/components/dashboard/DesktopUploadHint";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, createCustomFolder, deleteCustomFolder, reorderCustomFolders, updateCustomFolder } from "@/lib/api";
@@ -17,6 +18,8 @@ import {
   expiryOutcomeLine,
   istDateInputOf,
   resolveEventExpiry,
+  eventDateBounds,
+  eventDateError,
 } from "@/lib/event-clients";
 import { EventExpiryField } from "@/components/dashboard/EventExpiryField";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -560,7 +563,7 @@ export function MediaTab({ loading }: { loading: boolean }) {
         )}
 
         {state === "loading" && <LoadingBody />}
-        {state === "empty" && <EmptyUploadCTA onUpload={handleBulkUpload} dirSupported={dirSupported} />}
+        {state === "empty" && <EmptyUploadCTA onUpload={handleBulkUpload} dirSupported={dirSupported} eventType={meta.type} />}
         {state === "uploading" && (
           <UploadProgress
             progress={engine.progress}
@@ -654,6 +657,7 @@ export function MediaTab({ loading }: { loading: boolean }) {
         refreshPhotoCap={refreshPhotoCap}
         startsValidity={validityPending}
         sessionWatermark={engine.sessionWatermark}
+        eventType={meta.type}
         onStart={(plan) => {
           if (plan.mode === "single") {
             void engine.startUpload({
@@ -662,12 +666,14 @@ export function MediaTab({ loading }: { loading: boolean }) {
               targetFolderName: plan.targetFolderName,
               variant: plan.variant,
               watermark: plan.watermark,
+              watermarkPresetId: plan.watermarkPresetId,
             });
           } else {
             void engine.startUpload({
               groups: plan.groups,
               variant: plan.variant,
               watermark: plan.watermark,
+              watermarkPresetId: plan.watermarkPresetId,
               existingFolders: folders.map((f) => ({ name: f.name, id: f._id })),
               onFoldersEnsured: (ensured) => {
                 setFolders((prev) => {
@@ -913,7 +919,16 @@ export function EventHeader({
   );
 }
 
-function EmptyUploadCTA({ onUpload, dirSupported }: { onUpload: () => void; dirSupported: boolean }) {
+function EmptyUploadCTA({
+  onUpload,
+  dirSupported,
+  eventType,
+}: {
+  onUpload: () => void;
+  dirSupported: boolean;
+  eventType: string;
+}) {
+  const [first, second, third] = exampleFoldersFor(eventType);
   return (
     <div className="mx-6 my-8 flex flex-col items-center gap-3.5 rounded-xl border-2 border-dashed border-[var(--color-brand-outline)] bg-white px-8 py-12 text-center sm:mx-10">
       <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
@@ -923,8 +938,8 @@ function EmptyUploadCTA({ onUpload, dirSupported }: { onUpload: () => void; dirS
       <p className="max-w-[480px] text-[14px] leading-relaxed text-[var(--color-brand-muted)]">
         {dirSupported ? (
           <>
-            Drop in a folder of photos. We&apos;ll preserve any subfolders so your gallery stays organised by Ceremony,
-            Reception, Portraits and so on.
+            Drop in a folder of photos. We&apos;ll preserve any subfolders so your gallery stays organised by {first},
+            {second}, {third} and so on.
           </>
         ) : (
           <>
@@ -1227,6 +1242,7 @@ function EditMetaSheet({
   const [name, setName] = useState(initialName);
   const [type, setType] = useState(initialType);
   const [date, setDate] = useState(initialDate != null ? toDateInput(initialDate) : "");
+  const [dateBounds] = useState(() => eventDateBounds());
   // The expiry starts on what is stored (absent reads as Never) and is sent
   // ONLY if the Studio touches it. That matters for the presets: "3 months"
   // sent again would quietly restart its count from today. While untouched,
@@ -1299,6 +1315,11 @@ function EditMetaSheet({
     setSaving(true);
     setError(null);
     try {
+      // Only a CHANGED date is checked, so an event saved before the range
+      // existed can still be renamed without first fixing its date.
+      const initialDateInput = initialDate != null ? toDateInput(initialDate) : "";
+      const dateError = date !== initialDateInput ? eventDateError(date) : null;
+      if (dateError) throw new Error(dateError);
       const epoch = date ? new Date(`${date}T00:00:00`).getTime() : NaN;
       await onSave({
         name: name.trim(),
@@ -1421,6 +1442,8 @@ function EditMetaSheet({
           id="edit-event-date"
           type="date"
           value={date}
+          min={dateBounds.min}
+          max={dateBounds.max}
           onChange={(e) => setDate(e.target.value)}
           disabled={saving}
           className="brand-focus block w-full rounded-lg border border-[var(--color-brand-border)] bg-white px-3.5 py-2.5 text-[14px] text-[var(--color-brand-ink)] outline-none"

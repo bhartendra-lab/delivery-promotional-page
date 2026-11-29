@@ -38,6 +38,8 @@ export type UploadEngineHook = {
     variant?: UploadVariant;
     /** Stamp the studio's default watermark on this run's photos. On unless false. Fixed for the run. */
     watermark?: boolean;
+    /** The watermark preset to stamp; null = the default. Fixed for the run. */
+    watermarkPresetId?: string | null;
     /**
      * Fired synchronously once folder ids are resolved (created or reused),
      * before the (potentially long) upload run itself. Lets the caller merge
@@ -253,6 +255,7 @@ export function useUploadEngine(bookingId: string): UploadEngineHook {
       targetFolderName,
       variant = "2560",
       watermark = true,
+      watermarkPresetId = null,
       onFoldersEnsured,
     }: {
       files?: File[];
@@ -262,6 +265,7 @@ export function useUploadEngine(bookingId: string): UploadEngineHook {
       targetFolderName?: string;
       variant?: UploadVariant;
       watermark?: boolean;
+      watermarkPresetId?: string | null;
       onFoldersEnsured?: (folders: Array<{ id: string; name: string }>) => void;
     }) => {
       console.log("[upload:start] plan", {
@@ -285,7 +289,7 @@ export function useUploadEngine(bookingId: string): UploadEngineHook {
           customFolderId: targetFolderId,
           folderName: targetFolderName ?? "Folder",
         }));
-        await engine.run(inputs, variant, watermark);
+        await engine.run(inputs, variant, watermark, watermarkPresetId);
         return;
       }
 
@@ -326,7 +330,7 @@ export function useUploadEngine(bookingId: string): UploadEngineHook {
           inputs.push({ file, customFolderId: cfId, folderName: g.name });
         }
       }
-      await engine.run(inputs, variant, watermark);
+      await engine.run(inputs, variant, watermark, watermarkPresetId);
     },
     [engine, bookingId],
   );

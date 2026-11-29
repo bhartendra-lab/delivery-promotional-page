@@ -39,6 +39,16 @@ export const EVENT_STATUS_LABEL: Record<EventDisplayStatus, string> = {
   draft: "Draft",
 };
 
+/** The pill's hover text. "Live" is about the GALLERY being open to Guests,
+ *  never about the event's own date (a future event's gallery can be live). */
+export const EVENT_STATUS_HINT: Record<EventDisplayStatus, string> = {
+  live: "Gallery is live: Guests with the link can open it",
+  deactivated: "Gallery is switched off: Guests cannot open it",
+  archived: "Gallery is archived",
+  expired: "Gallery has expired",
+  draft: "Gallery is not published yet",
+};
+
 /** The pill's dot colour (a brand token). Deactivated is neutral grey: switched off, not a warning. */
 export const EVENT_STATUS_DOT: Record<EventDisplayStatus, string> = {
   live: "var(--color-brand-success)",

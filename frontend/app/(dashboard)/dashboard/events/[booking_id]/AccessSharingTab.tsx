@@ -38,7 +38,7 @@ import {
   normalizeDeliveryPreferences,
 } from "@/lib/delivery-preferences";
 import { SOCIAL_PLATFORM_BY_KEY, isSocialPlatformKey } from "@/lib/social-platforms";
-import { coupleSlotsMissingNumber, type CoupleSlot } from "@/lib/event-clients";
+import { COUPLE_ROLE_LABEL, coupleSlotsMissingNumber, type CoupleSlot } from "@/lib/event-clients";
 import { Tip } from "@/components/ui/Tip";
 import { IconCaretDown } from "@/components/ui/icons";
 import { BrandingReminderDialog } from "./BrandingReminderDialog";
@@ -549,7 +549,7 @@ function GuestsPanel({
  */
 function CoupleReminder({ slots, onAdded }: { slots: CoupleSlot[]; onAdded: () => void }) {
   const [open, setOpen] = useState(false);
-  const who = slots.length === 2 ? "The bride's and groom's WhatsApp numbers are" : `The ${slots[0].role}'s WhatsApp number is`;
+  const who = slots.length === 2 ? "Both partners' WhatsApp numbers are" : `${COUPLE_ROLE_LABEL[slots[0].role]}'s WhatsApp number is`;
   if (open) {
     return (
       <div className="flex flex-col gap-2">

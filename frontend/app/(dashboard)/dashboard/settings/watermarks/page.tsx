@@ -10,8 +10,8 @@ import {
 import type { WatermarkPreset } from "@/lib/types";
 import { useReminders } from "@/components/dashboard/RemindersProvider";
 import { SectionHeading, SectionSkeleton, FetchError, Spinner, Card } from "../SettingsUI";
-import { SampleToneSwitcher, WatermarkEditorModal, WatermarkSamplePair } from "./WatermarkEditorModal";
-import type { SampleTone } from "./sample-photos";
+import { SampleToneSwitcher, WatermarkEditorModal, WatermarkSamplePair, useOwnPreviewPhoto } from "./WatermarkEditorModal";
+import type { PreviewChoice } from "./sample-photos";
 import { IconPlus } from "@/components/ui/icons";
 
 const MAX_PRESETS = 20;
@@ -40,7 +40,8 @@ function WatermarkPresetsPageInner() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   // Light or dark stock photos (a landscape and a portrait) to judge the marks on.
-  const [tone, setTone] = useState<SampleTone>("light");
+  const [tone, setTone] = useState<PreviewChoice>("light");
+  const { ownPhoto, pick: pickOwnPhoto } = useOwnPreviewPhoto();
 
   async function refresh() {
     const res = await getWatermarkPresets();
@@ -110,7 +111,7 @@ function WatermarkPresetsPageInner() {
     <div className="space-y-6">
       <SectionHeading
         title="Watermark Presets"
-        description="Upload watermarks to overlay on your delivered photos. Set the position, size and opacity. Up to 20 presets."
+        description="Upload watermarks to overlay on your delivered photos. Set the position, size and opacity. Up to 20 presets. Your default is used for uploads unless you pick another preset in the upload dialog. A watermark is stamped as photos upload, so changes here apply to future uploads only, not to photos already in your galleries."
       />
 
       <div className="flex items-center justify-between">
@@ -131,7 +132,14 @@ function WatermarkPresetsPageInner() {
 
       {error && <FetchError message={error} />}
 
-      {presets && presets.length > 0 && <SampleToneSwitcher tone={tone} onChange={setTone} />}
+      {presets && presets.length > 0 && (
+        <SampleToneSwitcher
+          tone={tone}
+          onChange={setTone}
+          ownPhoto={ownPhoto}
+          onPickOwn={(file) => pickOwnPhoto(file, () => setTone("own"))}
+        />
+      )}
 
       {presets === null && !error ? (
         <SectionSkeleton />
@@ -141,7 +149,7 @@ function WatermarkPresetsPageInner() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {presets?.map((p) => (
             <Card key={p._id} padded={false}>
-              <WatermarkSamplePair src={p.image_url ?? null} position={p.position} size={p.size} opacity={p.opacity} tone={tone} className="p-2" />
+              <WatermarkSamplePair src={p.image_url ?? null} position={p.position} size={p.size} opacity={p.opacity} tone={tone} ownPhoto={ownPhoto} className="p-2" />
               <div className="space-y-2 p-4">
                 <div className="flex items-center justify-between gap-2">
                   <span className="truncate text-sm font-semibold text-[var(--color-brand-ink)]">

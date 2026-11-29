@@ -91,8 +91,8 @@ test("validateEventDraft: a couple event needs the Bride's and the Groom's names
     expiry: noExpiry,
   });
   assert.deepEqual(result.errors, {
-    [eventField.personName("b")]: "Enter the bride's name",
-    [eventField.personName("g")]: "Enter the groom's name",
+    [eventField.personName("b")]: "Enter Partner 1's name",
+    [eventField.personName("g")]: "Enter Partner 2's name",
   });
   assert.equal(result.firstInvalid, eventField.personName("b"));
 });
@@ -376,7 +376,7 @@ test("validateCoupleContacts: nothing typed, a short number, a shared number, a 
     bride: { name: "", phone: "9876543210" },
     groom: { name: "Rohan", phone: "9876543210" },
   });
-  assert.equal(shared.errors[coupleField.phone("groom")], "The bride and the groom need different numbers");
+  assert.equal(shared.errors[coupleField.phone("groom")], "The two partners need different numbers");
   const noName = validateCoupleContacts(slots, { groom: { name: "  ", phone: "9876543210" } });
   assert.equal(noName.firstInvalid, coupleField.name("groom"));
 });

@@ -24,7 +24,7 @@ export function addressOf(name: string): { label: string; possessive: string; is
 /** "this Guest is now a Client" opens a toast, so it takes a capital. */
 export const sentenceStart = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-export const CLIENT_ROLE_LABEL: Record<string, string> = { bride: "Bride", groom: "Groom" };
+export const CLIENT_ROLE_LABEL: Record<string, string> = { bride: "Partner 1", groom: "Partner 2" };
 
 /**
  * The confirm shown under a row for the change that was picked from its menu:

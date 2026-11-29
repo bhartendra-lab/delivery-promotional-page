@@ -31,9 +31,9 @@ test("each kind has one clear action, and a change request is status only", () =
 });
 
 test("the missing number row names who", () => {
-  assert.match(attentionRowOf(item({ kind: "missing_number", roles: ["bride", "groom"] })).text, /Bride and the Groom/);
-  assert.match(attentionRowOf(item({ kind: "missing_number", roles: ["groom"] })).text, /the Groom$/);
-  assert.match(attentionRowOf(item({ kind: "missing_number", roles: ["bride"] })).text, /the Bride$/);
+  assert.match(attentionRowOf(item({ kind: "missing_number", roles: ["bride", "groom"] })).text, /either partner/);
+  assert.match(attentionRowOf(item({ kind: "missing_number", roles: ["groom"] })).text, /Partner 2$/);
+  assert.match(attentionRowOf(item({ kind: "missing_number", roles: ["bride"] })).text, /Partner 1$/);
 });
 
 test("uploads come first, then the server's rows, and the list is cut at 6 with the rest counted", () => {

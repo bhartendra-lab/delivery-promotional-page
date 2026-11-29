@@ -259,6 +259,8 @@ export class UploadEngineCore {
    * gallery never ends up half marked. On unless the studio turned it off.
    */
   private watermarkEnabled = true;
+  /** The preset this run stamps; null = whichever preset is default. Fixed for the run. */
+  private watermarkPresetId: string | null = null;
   /**
    * recordId → the source File, held ONLY for an "original" run, where the
    * archive object IS the source bytes and the uploader needs the handle long
@@ -374,7 +376,12 @@ export class UploadEngineCore {
    * `watermark` is fixed for the run too. False skips the studio's watermark
    * for every photo in it (see `prepareWatermark`).
    */
-  async run(inputs: UploadInput[], variant: UploadVariant = "2560", watermark = true): Promise<void> {
+  async run(
+    inputs: UploadInput[],
+    variant: UploadVariant = "2560",
+    watermark = true,
+    watermarkPresetId: string | null = null,
+  ): Promise<void> {
     if (this.state.isUploading || this.cancelling) return;
     // Arm the completion barrier before any `await` so a concurrent `cancel()`
     // waits for this run's `finally` rather than racing it.
@@ -386,6 +393,7 @@ export class UploadEngineCore {
     this.stopping = false;
     this.variant = variant;
     this.watermarkEnabled = watermark;
+    this.watermarkPresetId = watermarkPresetId;
     this.inputs = inputs;
     this.inputCursor = 0;
     this.startedAt = Date.now();
@@ -673,6 +681,7 @@ export class UploadEngineCore {
     // reload this engine has no run and `watermarkEnabled` is back at its
     // default, so the record is the only place that choice still lives.
     if (typeof rec.watermark === "boolean") this.watermarkEnabled = rec.watermark;
+    if (rec.watermarkPresetId !== undefined) this.watermarkPresetId = rec.watermarkPresetId;
     this.queueIdbUpdate(recordId, {
       status: "pending",
       attempts: 0,
@@ -806,10 +815,15 @@ export class UploadEngineCore {
     let preset: (WatermarkPreset & { image_url: string }) | null = null;
     try {
       const { presets } = await getWatermarkPresets();
+      const usable = (p: WatermarkPreset): p is WatermarkPreset & { image_url: string } => !!p.image_url;
+      // The preset picked for this run, else the default. A picked preset that
+      // was deleted since falls back to the default rather than to nothing.
       preset =
-        presets.find(
-          (p): p is WatermarkPreset & { image_url: string } => !!p.is_default && !!p.image_url,
-        ) ?? null;
+        (this.watermarkPresetId
+          ? presets.filter(usable).find((p) => p._id === this.watermarkPresetId)
+          : undefined) ??
+        presets.filter(usable).find((p) => !!p.is_default) ??
+        null;
       if (!preset) {
         this.disposeWatermark();
         // No presets at all is the expected state for a studio that hasn't set
@@ -2454,6 +2468,7 @@ export class UploadEngineCore {
         // survives a reload (see UploadRecord#watermark). Written on every
         // record this run owns, so a re-queued one follows THIS run's choice.
         watermark: this.watermarkEnabled,
+        watermarkPresetId: this.watermarkPresetId,
         attempts: 0,
         lastError: undefined,
         updatedAt: Date.now(),

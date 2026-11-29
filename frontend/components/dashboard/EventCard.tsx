@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Booking, EventType, ServiceType } from "@/lib/types";
-import { eventDisplayStatus, EVENT_STATUS_DOT, EVENT_STATUS_LABEL, type EventDisplayStatus } from "@/lib/event-status";
+import { eventDisplayStatus, EVENT_STATUS_DOT, EVENT_STATUS_HINT, EVENT_STATUS_LABEL, type EventDisplayStatus } from "@/lib/event-status";
 import { isStorageBasedPlan } from "@/lib/types";
 import { formatEventDate, getExpiryWarning } from "./shared";
 import { galleryUrlFor } from "@/lib/gallery-url";
@@ -310,7 +310,10 @@ export function EventCard({ row, onOpen, locked = false, onArchive, onRestore, o
 /** The event's state as a small pill on the cover (Live, Deactivated, Archived, Expired, Draft). */
 function StatusPill({ status }: { status: EventDisplayStatus }) {
   return (
-    <span className="absolute left-3 top-2.5 inline-flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-sm">
+    <span
+      title={EVENT_STATUS_HINT[status]}
+      className="absolute left-3 top-2.5 inline-flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-sm"
+    >
       <span className="h-1.5 w-1.5 rounded-full" style={{ background: EVENT_STATUS_DOT[status] }} aria-hidden />
       {EVENT_STATUS_LABEL[status]}
     </span>

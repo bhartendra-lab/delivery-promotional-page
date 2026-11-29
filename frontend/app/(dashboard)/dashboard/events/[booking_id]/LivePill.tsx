@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ServiceType } from "@/lib/types";
 import { isStorageBasedPlan } from "@/lib/types";
-import { EVENT_STATUS_DOT, EVENT_STATUS_LABEL } from "@/lib/event-status";
+import { EVENT_STATUS_DOT, EVENT_STATUS_HINT, EVENT_STATUS_LABEL } from "@/lib/event-status";
 import { TypeConfirmModal, type ConfirmAction } from "./TypeConfirmModal";
 import { IconArchive, IconCaretDown, IconClock, IconLock } from "./icons";
 import {
@@ -180,6 +180,7 @@ export function LivePill({
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
+          title={EVENT_STATUS_HINT[isDeactivated ? "deactivated" : "live"]}
           className="brand-focus inline-flex items-center gap-2 rounded-full border py-1.5 pl-3 pr-2.5"
           style={{ background: meta.tint, borderColor: meta.border }}
         >

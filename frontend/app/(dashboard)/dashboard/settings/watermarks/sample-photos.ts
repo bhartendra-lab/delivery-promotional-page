@@ -25,3 +25,9 @@ export const SAMPLE_TONES: ReadonlyArray<{ tone: SampleTone; label: string; land
 export function samplePairOf(tone: SampleTone) {
   return SAMPLE_TONES.find((t) => t.tone === tone) ?? SAMPLE_TONES[0];
 }
+
+/** One of the Studio's own photos, read in the browser and never uploaded. */
+export type OwnPhoto = { url: string; orientation: "landscape" | "portrait" };
+
+/** What the preview is shown on: a sample tone, or the Studio's own photo. */
+export type PreviewChoice = SampleTone | "own";

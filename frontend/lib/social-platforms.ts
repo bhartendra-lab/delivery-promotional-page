@@ -299,25 +299,83 @@ function platformForHost(host: string): SocialPlatformSpec | null {
 }
 
 /**
+ * Every domain a platform's own links may live on (subdomains match). Mirrors
+ * OWN_HOSTS in the backend's social.utils.js; a NEW or CHANGED value must be
+ * on one of these.
+ */
+const OWN_HOSTS: Record<SocialPlatformKey, readonly string[]> = {
+  instagram: ["instagram.com", "instagr.am"],
+  facebook: ["facebook.com", "fb.com", "fb.me"],
+  youtube: ["youtube.com", "youtu.be"],
+  vimeo: ["vimeo.com"],
+  pinterest: [
+    "pinterest.com", "pin.it", "pinterest.co.in", "pinterest.co.uk", "pinterest.ca",
+    "pinterest.com.au", "pinterest.de", "pinterest.fr",
+  ],
+  x: ["x.com", "twitter.com"],
+  wedmegood: ["wedmegood.com"],
+  weddingbazaar: ["weddingbazaar.com"],
+  justdial: ["justdial.com", "jsdl.in"],
+};
+
+/** A bare username: letters, digits, dot, underscore, hyphen (after any @). */
+const HANDLE_RE = /^[A-Za-z0-9._-]{1,100}$/;
+
+const hostMatches = (host: string, domains: readonly string[]) =>
+  domains.some((domain) => host === domain || host.endsWith(`.${domain}`));
+
+function ownerOfHost(host: string): SocialPlatformKey | null {
+  for (const [key, domains] of Object.entries(OWN_HOSTS)) {
+    if (hostMatches(host, domains)) return key as SocialPlatformKey;
+  }
+  return null;
+}
+
+/**
  * Why this value cannot be saved in this platform's field, or null when it can.
  *
  * The client mirror of the backend's normalizeSocialLink, so the Studio sees
- * the problem on the row instead of as a failed save. Two rules only:
+ * the problem on the row instead of as a failed save:
  *   - a handle for a platform that cannot expand one is not a link;
- *   - a link on ANOTHER registry platform's domain is in the wrong field.
- * An unrecognised host is always accepted.
+ *   - a link on ANOTHER registry platform's domain is in the wrong field;
+ *   - a NEW or CHANGED value must be a valid username, or a link on this
+ *     platform's own domain. `saved` is the value already stored: left as it
+ *     is, it is never re-checked, so older links keep saving.
+ * A dotted value with no scheme, path or www. ("radiant.studio") is a username
+ * on a platform that takes one, exactly as the backend reads it.
  */
-export function validateSocialLinkInput(platform: SocialPlatformKey, raw: string): string | null {
+export function validateSocialLinkInput(platform: SocialPlatformKey, raw: string, saved = ""): string | null {
   const value = raw.trim();
   if (!value) return null;
   const spec = SOCIAL_PLATFORM_BY_KEY[platform];
-  const looksLikeUrl = /^https?:\/\//i.test(value) || value.includes("/") || /\.[a-z]{2,}/i.test(value);
-  if (!looksLikeUrl) {
-    return spec.acceptsHandle ? null : `Paste the full link to your ${spec.label} page.`;
-  }
-  const owner = platformForHost(hostOf(withScheme(value)));
+  const bare = value.replace(/^@+/, "");
+  const handleShaped =
+    spec.acceptsHandle &&
+    !/^https?:\/\//i.test(value) &&
+    !value.includes("/") &&
+    !/^www\./i.test(value) &&
+    HANDLE_RE.test(bare) &&
+    !ownerOfHost(bare.toLowerCase());
+  const looksLikeUrl =
+    !handleShaped && (/^https?:\/\//i.test(value) || value.includes("/") || /\.[a-z]{2,}/i.test(value));
+  if (!looksLikeUrl && !spec.acceptsHandle) return `Paste the full link to your ${spec.label} page.`;
+
+  const host = looksLikeUrl ? hostOf(withScheme(value)) : "";
+  const owner = platformForHost(host);
   if (owner && owner.key !== platform) {
     return `That looks like a ${owner.label} link. Paste it in the ${owner.label} field instead.`;
+  }
+
+  if (saved.trim() && value === saved.trim()) return null;
+
+  if (!looksLikeUrl) {
+    return HANDLE_RE.test(bare)
+      ? null
+      : `That isn't a valid ${spec.label} username. Use letters, numbers, dots, underscores or hyphens, or paste the full link.`;
+  }
+  if (!host || !host.includes(".")) return `Enter a valid link to your ${spec.label} page.`;
+  if (!hostMatches(host, OWN_HOSTS[platform])) {
+    return `That doesn't look like your ${spec.label} link. It should be on ${OWN_HOSTS[platform][0]}.`;
   }
   return null;
 }

@@ -65,6 +65,19 @@ export default function SocialLinksPage() {
   const [touched, setTouched] = useState<Set<SocialPlatformKey>>(new Set());
   const [pending, setPending] = useState<PendingConfirm | null>(null);
 
+  // After a save the server returns the links canonicalised ("sup" becomes
+  // "https://instagram.com/sup"). Reload the form from that saved copy, so the
+  // page shows what Guests will actually be sent AND is no longer "dirty":
+  // comparing the typed text with the canonical form kept the unsaved-changes
+  // prompt up after every successful save.
+  const [syncedCompany, setSyncedCompany] = useState(company);
+  if (syncedCompany !== company) {
+    setSyncedCompany(company);
+    setValues(initialValues(company));
+    setRequired(initialRequired(company));
+    setTouched(new Set());
+  }
+
   const dirty =
     SOCIAL_PLATFORMS.some((p) => values[p.key].trim() !== initial[p.key].trim()) || required !== savedRequired;
   useReportDirty(dirty);
@@ -72,11 +85,11 @@ export default function SocialLinksPage() {
   const errors = useMemo(() => {
     const out: Partial<Record<SocialPlatformKey, string>> = {};
     for (const { key } of SOCIAL_PLATFORMS) {
-      const error = validateSocialLinkInput(key, values[key]);
+      const error = validateSocialLinkInput(key, values[key], initial[key]);
       if (error) out[key] = error;
     }
     return out;
-  }, [values]);
+  }, [values, initial]);
   // Shown once the Studio has left the field, so a link being typed doesn't
   // flash "paste the full link" for its first few keystrokes. Save is blocked
   // either way, and leaving the field (including to click Save) reveals why.
@@ -152,6 +165,10 @@ export default function SocialLinksPage() {
         title="Social Links"
         description="Connect your public profiles and listings. They show on your delivery pages and galleries. Enter a username or a full URL for a social profile — we'll tidy it up. Listing portals need the full link."
       />
+      <p className="-mt-3 text-xs leading-relaxed text-[var(--color-brand-muted)]">
+        We check that each link is on the right site, but we can&apos;t tell whether the page exists. Open your links
+        once after saving to make sure Guests land on the right page.
+      </p>
 
       {/* The current state at a glance, without scanning nine rows. */}
       <div className="rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] px-4 py-3.5 sm:px-5">
@@ -177,7 +194,8 @@ export default function SocialLinksPage() {
           </>
         ) : (
           <p className="text-[13px] text-[var(--color-brand-muted)]">
-            No required visit. Guests enter your galleries straight away.
+            No required visit. Guests download straight away. Optionally pick ONE link below, from either section, that
+            Guests must open once before their first download.
           </p>
         )}
       </div>

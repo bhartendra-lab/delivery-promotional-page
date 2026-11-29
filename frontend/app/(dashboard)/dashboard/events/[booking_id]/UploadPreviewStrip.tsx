@@ -24,11 +24,14 @@ export function UploadPreviewStrip({
   files,
   variant,
   watermark,
+  watermarkPresetId = null,
 }: {
   files: File[];
   variant: UploadVariant;
   /** The "Allow watermark" switch of this run. */
   watermark: boolean;
+  /** The preset this run stamps; null = the default. */
+  watermarkPresetId?: string | null;
 }) {
   const first = useMemo(() => firstPreviewFiles(files), [files]);
   const filesKey = useMemo(() => first.map(previewKeyOf).join("|"), [first]);
@@ -47,7 +50,9 @@ export function UploadPreviewStrip({
     getWatermarkPresets()
       .then(({ presets }) => {
         if (cancelled) return;
-        const def = presets.find((p) => p.is_default);
+        const def =
+          (watermarkPresetId ? presets.find((p) => p._id === watermarkPresetId && p.image_url) : undefined) ??
+          presets.find((p) => p.is_default);
         setPreset(
           def?.image_url
             ? { state: "ready", position: def.position, opacity: def.opacity, size: def.size, imageUrl: def.image_url }
@@ -60,7 +65,7 @@ export function UploadPreviewStrip({
     return () => {
       cancelled = true;
     };
-  }, [watermark]);
+  }, [watermark, watermarkPresetId]);
 
   const [previews, setPreviews] = useState<Preview[]>([]);
   const [busy, setBusy] = useState(false);

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback } from "react";
 import { getAllBookings } from "@/lib/api";
-import { eventDisplayStatus, EVENT_STATUS_DOT, EVENT_STATUS_LABEL } from "@/lib/event-status";
+import { eventDisplayStatus, EVENT_STATUS_DOT, EVENT_STATUS_HINT, EVENT_STATUS_LABEL } from "@/lib/event-status";
 import type { Booking } from "@/lib/types";
 import { formatEventDate } from "../shared";
 import { BlockError, BlockShell } from "./BlockShell";
@@ -73,7 +73,7 @@ function RecentRow({ row }: { row: Booking }) {
         <span className="type-meta block truncate">
           {date} · {photos.toLocaleString()} {photos === 1 ? "photo" : "photos"}
         </span>
-        <span className="type-meta mt-0.5 inline-flex items-center gap-1.5">
+        <span className="type-meta mt-0.5 inline-flex items-center gap-1.5" title={EVENT_STATUS_HINT[status]}>
           <span className="h-1.5 w-1.5 rounded-full" style={{ background: EVENT_STATUS_DOT[status] }} aria-hidden />
           {EVENT_STATUS_LABEL[status]}
         </span>

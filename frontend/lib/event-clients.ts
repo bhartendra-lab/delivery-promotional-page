@@ -163,7 +163,7 @@ export function validateEventDraft(draft: EventDraft): EventDraftResult {
 
     const name = collapseWhitespace(person.name).slice(0, EVENT_CLIENT_NAME_MAX).trim();
     if (isCouple && !name) {
-      flag(eventField.personName(person.id), role === "bride" ? "Enter the bride's name" : "Enter the groom's name");
+      flag(eventField.personName(person.id), `Enter ${COUPLE_ROLE_LABEL[role]}'s name`);
     }
 
     if (person.phone) {
@@ -295,6 +295,29 @@ export function istDateInputOf(ms: number): string {
   return `${year}-${pad2(month + 1)}-${pad2(day)}`;
 }
 
+/** How far back and ahead an Event date may be set. Back-dated events and
+ *  advance bookings are both normal; a date decades away is a typo. */
+export const EVENT_DATE_YEARS_BACK = 5;
+export const EVENT_DATE_YEARS_AHEAD = 2;
+
+/** The Event date input's `min` and `max` (YYYY-MM-DD, IST), around today. */
+export function eventDateBounds(nowMs: number = Date.now()): { min: string; max: string } {
+  const { year, month, day } = istDayOf(nowMs);
+  const at = (y: number) => `${y}-${pad2(month + 1)}-${pad2(Math.min(day, month === 1 ? 28 : day))}`;
+  return { min: at(year - EVENT_DATE_YEARS_BACK), max: at(year + EVENT_DATE_YEARS_AHEAD) };
+}
+
+/** Why this Event date (a date input's value) cannot be saved, or null. A typed
+ *  date can step past the picker's min/max, so this is checked on submit too. */
+export function eventDateError(value: string, nowMs: number = Date.now()): string | null {
+  if (!value) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return "Enter a valid date";
+  const { min, max } = eventDateBounds(nowMs);
+  if (value < min) return `Pick a date within the last ${EVENT_DATE_YEARS_BACK} years`;
+  if (value > max) return `Pick a date within the next ${EVENT_DATE_YEARS_AHEAD} years`;
+  return null;
+}
+
 /** The earliest custom expiry date: tomorrow in IST. A date input's `min`. */
 export function tomorrowIstDateInput(nowMs: number = Date.now()): string {
   return istDateInputOf(nowMs + DAY_MS);
@@ -375,6 +398,13 @@ export const RESTORED_WITH_EXPIRY_RESET =
 
 export type CoupleRole = "bride" | "groom";
 
+/**
+ * What the Studio sees for each half of a couple. The stored roles stay
+ * "bride" / "groom" (the backend's values), but the dashboard never assumes a
+ * bride and a groom: every couple is shown as Partner 1 and Partner 2.
+ */
+export const COUPLE_ROLE_LABEL: Record<CoupleRole, string> = { bride: "Partner 1", groom: "Partner 2" };
+
 /** One half of the couple that still has no number on record. `name` is the
  *  recorded name, or null on an event made before names were recorded (the
  *  Studio is then asked for one). */
@@ -442,12 +472,12 @@ export function validateCoupleContacts(
     if (!draft.phone) continue;
     const typedName = collapseWhitespace(draft.name).slice(0, EVENT_CLIENT_NAME_MAX).trim();
     if (!slot.name && !typedName) {
-      flag(coupleField.name(slot.role), slot.role === "bride" ? "Enter the bride's name" : "Enter the groom's name");
+      flag(coupleField.name(slot.role), `Enter ${COUPLE_ROLE_LABEL[slot.role]}'s name`);
     }
     if (draft.phone.length !== PHONE_DIGITS) {
       flag(coupleField.phone(slot.role), "Enter a 10 digit WhatsApp number");
     } else if (seen.has(draft.phone)) {
-      flag(coupleField.phone(slot.role), "The bride and the groom need different numbers");
+      flag(coupleField.phone(slot.role), "The two partners need different numbers");
     } else {
       seen.add(draft.phone);
     }

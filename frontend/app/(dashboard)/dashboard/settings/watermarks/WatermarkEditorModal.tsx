@@ -10,7 +10,7 @@ import {
 import type { WatermarkPosition, WatermarkPreset } from "@/lib/types";
 import { EDGE_MARGIN_RATIO } from "@/lib/r2-upload/watermark";
 import { watermarkPixelBox } from "@/lib/watermark-samples";
-import { SAMPLE_TONES, samplePairOf, type SampleTone } from "./sample-photos";
+import { SAMPLE_TONES, samplePairOf, type OwnPhoto, type PreviewChoice } from "./sample-photos";
 import { trimmedPreviewUrl } from "@/lib/watermark-trim";
 import { Spinner } from "../SettingsUI";
 import { IconX } from "@/components/ui/icons";
@@ -196,16 +196,34 @@ export function WatermarkSamplePair({
   size,
   opacity,
   tone,
+  ownPhoto = null,
   className = "",
 }: {
   src: string | null;
   position: WatermarkPosition;
   size: number;
   opacity: number;
-  tone: SampleTone;
+  tone: PreviewChoice;
+  /** The Studio's own photo, shown alone when `tone` is "own". */
+  ownPhoto?: OwnPhoto | null;
   className?: string;
 }) {
-  const pair = samplePairOf(tone);
+  if (tone === "own" && ownPhoto) {
+    return (
+      <div className={`flex justify-center ${className}`}>
+        <WatermarkPreview
+          src={src}
+          position={position}
+          size={size}
+          opacity={opacity}
+          photo={ownPhoto.url}
+          orientation={ownPhoto.orientation}
+          className={ownPhoto.orientation === "landscape" ? "w-full" : "w-[44%]"}
+        />
+      </div>
+    );
+  }
+  const pair = samplePairOf(tone === "own" ? "light" : tone);
   return (
     <div className={`grid grid-cols-[9fr_4fr] items-start gap-2 ${className}`}>
       <WatermarkPreview src={src} position={position} size={size} opacity={opacity} photo={pair.landscape} orientation="landscape" />
@@ -214,8 +232,49 @@ export function WatermarkSamplePair({
   );
 }
 
-/** Light or Dark sample photos, for judging a pale mark and a dark mark. */
-export function SampleToneSwitcher({ tone, onChange }: { tone: SampleTone; onChange: (t: SampleTone) => void }) {
+/**
+ * Read a photo the Studio picks into an object URL, for previewing a watermark
+ * on their own work. Nothing is uploaded. The previous URL is revoked.
+ */
+export function useOwnPreviewPhoto() {
+  const [ownPhoto, setOwnPhoto] = useState<OwnPhoto | null>(null);
+  useEffect(() => () => {
+    if (ownPhoto) URL.revokeObjectURL(ownPhoto.url);
+  }, [ownPhoto]);
+  function pick(file: File, onReady?: () => void) {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      setOwnPhoto({ url, orientation: img.naturalWidth >= img.naturalHeight ? "landscape" : "portrait" });
+      onReady?.();
+    };
+    img.onerror = () => URL.revokeObjectURL(url);
+    img.src = url;
+  }
+  return { ownPhoto, pick };
+}
+
+const CHOICE_CLASS = (active: boolean) =>
+  `brand-focus rounded-full border px-3 py-1 text-[12px] font-semibold transition-colors ${
+    active
+      ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy-deep)]"
+      : "border-[var(--color-brand-border)] bg-white text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
+  }`;
+
+/** Light or Dark sample photos, for judging a pale mark and a dark mark, or
+ *  (when `onPickOwn` is given) one of the Studio's own photos. */
+export function SampleToneSwitcher({
+  tone,
+  onChange,
+  ownPhoto = null,
+  onPickOwn,
+}: {
+  tone: PreviewChoice;
+  onChange: (t: PreviewChoice) => void;
+  ownPhoto?: OwnPhoto | null;
+  onPickOwn?: (file: File) => void;
+}) {
+  const fileInput = useRef<HTMLInputElement>(null);
   return (
     <div role="group" aria-label="Preview on" className="flex flex-wrap items-center gap-1.5">
       <span className="type-label mr-1">Preview on</span>
@@ -225,15 +284,44 @@ export function SampleToneSwitcher({ tone, onChange }: { tone: SampleTone; onCha
           type="button"
           aria-pressed={t.tone === tone}
           onClick={() => onChange(t.tone)}
-          className={`brand-focus rounded-full border px-3 py-1 text-[12px] font-semibold transition-colors ${
-            t.tone === tone
-              ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy-deep)]"
-              : "border-[var(--color-brand-border)] bg-white text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
-          }`}
+          className={CHOICE_CLASS(t.tone === tone)}
         >
           {t.label}
         </button>
       ))}
+      {onPickOwn && (
+        <>
+          <button
+            type="button"
+            aria-pressed={tone === "own"}
+            title="Preview on one of your own photos. It stays on this device and is not uploaded."
+            onClick={() => (ownPhoto && tone !== "own" ? onChange("own") : fileInput.current?.click())}
+            className={CHOICE_CLASS(tone === "own")}
+          >
+            {ownPhoto ? "My photo" : "Use my photo"}
+          </button>
+          {ownPhoto && tone === "own" && (
+            <button
+              type="button"
+              onClick={() => fileInput.current?.click()}
+              className="brand-focus rounded text-[12px] font-semibold text-[var(--color-brand-navy)] hover:underline"
+            >
+              Change
+            </button>
+          )}
+          <input
+            ref={fileInput}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file) onPickOwn(file);
+            }}
+          />
+        </>
+      )}
     </div>
   );
 }
@@ -354,7 +442,8 @@ export function WatermarkEditorModal({
       ? trimmed.url
       : null
     : (initial?.image_url ?? null);
-  const [tone, setTone] = useState<SampleTone>("light");
+  const [tone, setTone] = useState<PreviewChoice>("light");
+  const { ownPhoto, pick: pickOwnPhoto } = useOwnPreviewPhoto();
 
   const canSave = useMemo(
     () => (mode === "create" ? !!imageFile : true),
@@ -435,8 +524,13 @@ export function WatermarkEditorModal({
             <span className="block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-brand-muted)]">
               Preview
             </span>
-            <WatermarkSamplePair src={previewSrc} position={position} size={size} opacity={opacity} tone={tone} />
-            <SampleToneSwitcher tone={tone} onChange={setTone} />
+            <WatermarkSamplePair src={previewSrc} position={position} size={size} opacity={opacity} tone={tone} ownPhoto={ownPhoto} />
+            <SampleToneSwitcher
+              tone={tone}
+              onChange={setTone}
+              ownPhoto={ownPhoto}
+              onPickOwn={(file) => pickOwnPhoto(file, () => setTone("own"))}
+            />
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2">

@@ -18,7 +18,8 @@ import {
 import { DeliveryPreferencesPanel, ToggleRow } from "./DeliveryPreferencesPanel";
 import { useCompany } from "@/lib/useCompany";
 import { MOBILE_UPLOAD_ENABLED } from "@/lib/upload-flags";
-import { getUploadedAndDeletedMediaIds, getUploadedMediaIds } from "@/lib/api";
+import { getUploadedAndDeletedMediaIds, getUploadedMediaIds, getWatermarkPresets } from "@/lib/api";
+import type { WatermarkPreset } from "@/lib/types";
 import type { PhotoCap } from "@/lib/billing-types";
 import { photoCapOverBy, photoCapWeight4k, uploadUnitsForSelection } from "@/lib/photo-cap";
 import { resolveDedup } from "@/lib/r2-upload/dedup";
@@ -31,6 +32,7 @@ import {
 } from "@/lib/r2-upload/selection";
 import { PhotoCapPanel } from "@/components/billing/PhotoCapPanel";
 import { FIRST_UPLOAD_VALIDITY } from "@/lib/event-validity";
+import { exampleFoldersFor } from "@/lib/event-type-copy";
 import {
   IconUpload,
   IconFolder,
@@ -50,6 +52,8 @@ export type UploadPlan = (
   variant: UploadVariant;
   /** Stamp the studio's default watermark on this run's photos. Fixed for the whole run once it starts. */
   watermark: boolean;
+  /** The preset to stamp; null = the studio's default preset. */
+  watermarkPresetId: string | null;
 };
 
 /** The three quality tiers, in the order they're offered.
@@ -73,10 +77,10 @@ const QUALITY_TIERS: Array<{
  *  is marked along with the photos guests see; an original is the studio's file
  *  byte for byte, so it never is, whatever the switch says. */
 const WATERMARK_HINT: Record<UploadVariant, string> = {
-  "2560": "Adds your default watermark to the photos guests see.",
-  "4096": "Adds your default watermark to the photos guests see, and to the 4K copy.",
+  "2560": "Adds your watermark to the photos guests see.",
+  "4096": "Adds your watermark to the photos guests see, and to the 4K copy.",
   original:
-    "Adds your default watermark to the photos guests see. The original file is never watermarked.",
+    "Adds your watermark to the photos guests see. The original file is never watermarked.",
 };
 
 /** A destination folder the picker can send photos to. */
@@ -157,6 +161,8 @@ type Props = {
    * toggle so continuing an interrupted upload does not start from "on" again.
    */
   sessionWatermark?: boolean | null;
+  /** The event's type, so the example subfolder names read like this kind of event. */
+  eventType?: string | null;
 };
 
 type Analysis = {
@@ -189,6 +195,7 @@ export function UploadModal({
   refreshPhotoCap,
   startsValidity = false,
   sessionWatermark = null,
+  eventType = null,
 }: Props) {
   // One dialog, several views. The destination picker used to be a separate
   // modal that unmounted to make way for this one — that double backdrop
@@ -241,6 +248,23 @@ export function UploadModal({
    */
   const [watermarkOverride, setWatermarkOverride] = useState<boolean | null>(null);
   const allowWatermark = watermarkOverride ?? true;
+  // Which preset this run stamps. Every preset with an image is offered; null
+  // means the default one. Fetched when the dialog opens, so a preset added or
+  // made default a moment ago in Settings shows up.
+  const [watermarkPresets, setWatermarkPresets] = useState<WatermarkPreset[]>([]);
+  const [presetChoice, setPresetChoice] = useState<string | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    getWatermarkPresets()
+      .then(({ presets }) => {
+        if (!cancelled) setWatermarkPresets(presets.filter((p) => !!p.image_url));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
   const folderInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   // <input webkitdirectory> (the one-shot folder flow) isn't supported on mobile
@@ -803,14 +827,14 @@ export function UploadModal({
         targetFolderId: target.id,
         targetFolderName: target.name,
         variant,
-        watermark: allowWatermark,
+        watermark: allowWatermark, watermarkPresetId: presetChoice,
       });
       onClose();
       return;
     }
     if (resolvedGroups) {
       // The `mixed` case, already answered on step 1.
-      onStart({ mode: "grouped", groups: keepGroups(resolvedGroups), variant, watermark: allowWatermark });
+      onStart({ mode: "grouped", groups: keepGroups(resolvedGroups), variant, watermark: allowWatermark, watermarkPresetId: presetChoice });
       onClose();
       return;
     }
@@ -819,13 +843,13 @@ export function UploadModal({
         mode: "grouped",
         groups: keepGroups([{ name: directName ?? defaultFolderName(), files: analysis.looseFiles }]),
         variant,
-        watermark: allowWatermark,
+        watermark: allowWatermark, watermarkPresetId: presetChoice,
       });
       onClose();
       return;
     }
     // grouped → every photo already belongs to a named folder.
-    onStart({ mode: "grouped", groups: keepGroups(analysis.subGroups), variant, watermark: allowWatermark });
+    onStart({ mode: "grouped", groups: keepGroups(analysis.subGroups), variant, watermark: allowWatermark, watermarkPresetId: presetChoice });
     onClose();
   }
 
@@ -928,6 +952,7 @@ export function UploadModal({
             onCreateFolder={onCreateFolder}
             onImportWithSubfolders={pickImportWithSubfolders}
             dirSupported={dirSupported}
+            eventType={eventType}
           />
         ) : !dirSupported && !MOBILE_UPLOAD_ENABLED ? (
           <DesktopOnlyNotice onClose={onClose} />
@@ -994,6 +1019,26 @@ export function UploadModal({
                     onChange={setWatermarkOverride}
                     disabled={savingPrefs}
                   />
+                  {allowWatermark && watermarkPresets.length > 1 && (
+                    <label className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-brand-border)] px-4 py-3">
+                      <span className="text-[13px] font-semibold text-[var(--color-brand-ink)]">Watermark to use</span>
+                      <select
+                        value={presetChoice ?? ""}
+                        onChange={(e) => setPresetChoice(e.target.value || null)}
+                        disabled={savingPrefs}
+                        className="brand-focus h-9 min-w-[200px] rounded-lg border border-[var(--color-brand-border)] bg-white px-2.5 text-[13px] text-[var(--color-brand-ink)]"
+                      >
+                        <option value="">
+                          {`Default (${watermarkPresets.find((p) => p.is_default)?.name || "none set"})`}
+                        </option>
+                        {watermarkPresets.map((p) => (
+                          <option key={p._id} value={p._id}>
+                            {p.name || "Untitled"}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
                 </div>
               </StepSection>
 
@@ -1002,6 +1047,7 @@ export function UploadModal({
                   files={files.filter((file) => !skippedFiles.includes(file))}
                   variant={variant}
                   watermark={allowWatermark}
+                  watermarkPresetId={presetChoice}
                 />
               </StepSection>
 
@@ -1061,7 +1107,7 @@ export function UploadModal({
                   <div className="mb-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-brand-muted)]">
                     How it works
                   </div>
-                  <UploadIllustration />
+                  <UploadIllustration eventType={eventType} />
                   <p className="mt-4 text-[12.5px] leading-relaxed text-[var(--color-brand-ink)]">
                     <strong>Your folders, exactly as you filed them.</strong> Drop a folder with
                     subfolders inside and each one arrives here as its own folder.
@@ -1527,12 +1573,14 @@ function DestinationPicker({
   onCreateFolder,
   onImportWithSubfolders,
   dirSupported,
+  eventType,
 }: {
   folders: UploadFolderOption[];
   onPick: (folder: UploadFolderOption) => void;
   onCreateFolder: (name: string) => Promise<UploadFolderOption | null>;
   onImportWithSubfolders: () => void;
   dirSupported: boolean;
+  eventType: string | null;
 }) {
   const [creating, setCreating] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -1623,7 +1671,7 @@ function DestinationPicker({
           </span>
           <span className="mt-0.5 block text-[12px] leading-relaxed text-[var(--color-brand-muted)]">
             {dirSupported
-              ? "Drop one folder — each subfolder inside it (Ceremony, Reception, Portraits…) becomes its own folder here."
+              ? `Drop one folder — each subfolder inside it (${exampleFoldersFor(eventType).join(", ")}…) becomes its own folder here.`
               : "Available on desktop."}
           </span>
         </span>
@@ -2272,7 +2320,7 @@ async function walkEntry(entry: FsEntry, out: File[], prefix: string): Promise<v
  * tokens as the rest of the modal (it used to be a hand-drawn SVG in a
  * terracotta palette that appears nowhere else in this dialog).
  */
-function UploadIllustration() {
+function UploadIllustration({ eventType }: { eventType: string | null }) {
   return (
     <div className="rounded-lg border border-[var(--color-brand-border)] bg-white px-3 py-4">
       <div className="flex flex-col items-center">
@@ -2283,7 +2331,7 @@ function UploadIllustration() {
         <span className="h-3 w-px bg-[var(--color-brand-border)]" aria-hidden />
       </div>
       <div className="flex items-start justify-center">
-        {["Ceremony", "Reception", "Portraits"].map((label, i) => (
+        {exampleFoldersFor(eventType).map((label, i) => (
           <div key={label} className="flex min-w-0 flex-1 flex-col items-center">
             {/* Connector: a horizontal rail across the three children, with the
                 outer halves trimmed so it reads as a bracket, not a full line. */}

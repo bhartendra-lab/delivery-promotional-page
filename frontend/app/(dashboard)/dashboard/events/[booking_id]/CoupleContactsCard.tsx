@@ -10,13 +10,14 @@ import {
   coupleField,
   validateCoupleContacts,
   type CoupleContactDraft,
+  COUPLE_ROLE_LABEL,
   type CoupleRole,
   type CoupleSlot,
 } from "@/lib/event-clients";
 import { useEvent } from "./EventContext";
 import { IconHeart } from "./icons";
 
-const ROLE_LABEL: Record<CoupleRole, string> = { bride: "Bride", groom: "Groom" };
+const ROLE_LABEL: Record<CoupleRole, string> = COUPLE_ROLE_LABEL;
 const EMPTY: CoupleContactDraft = { name: "", phone: "" };
 
 /**
@@ -98,8 +99,8 @@ export function CoupleContactsCard({ slots, onAdded }: { slots: CoupleSlot[]; on
         </span>
         <div className="min-w-0 flex-1">
           <h3 className="flex items-center gap-1.5 text-[15.5px] font-bold tracking-tight text-[var(--color-brand-ink)]">
-            {both ? "Add the couple's WhatsApp" : `Add the ${slots[0].role}'s WhatsApp`}
-            <Tip text="A number added here makes that person a Client: they sign in with it and see the full gallery. If they already signed in with this number, their existing Guest entry becomes the Bride or Groom." />
+            {both ? "Add the couple's WhatsApp" : `Add ${ROLE_LABEL[slots[0].role]}'s WhatsApp`}
+            <Tip text="A number added here makes that person a Client: they sign in with it and see the full gallery. If they already signed in with this number, their existing Guest entry becomes that partner." />
           </h3>
           <p className="mt-0.5 text-[13px] text-[var(--color-brand-body)]">
             {both ? "Not added at setup. They become Clients with full access." : "Not added at setup. They become a Client with full access."}

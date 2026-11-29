@@ -430,7 +430,7 @@ export function RequiredVisitMarker({
         role="radio"
         aria-checked={checked}
         aria-disabled={disabled || undefined}
-        aria-describedby={disabled ? hintId : undefined}
+        aria-describedby={hintId}
         onClick={() => {
           if (!disabled) onToggle();
         }}
@@ -450,15 +450,17 @@ export function RequiredVisitMarker({
         </span>
         Required visit
       </button>
-      {disabled && (
-        <span
-          id={hintId}
-          role="tooltip"
-          className="pointer-events-none absolute bottom-[calc(100%+6px)] left-0 z-20 hidden whitespace-nowrap rounded-lg bg-[var(--color-brand-ink)] px-2.5 py-1.5 text-[11.5px] font-medium text-white shadow-[0_6px_20px_rgba(42,34,24,0.22)] group-focus-within:block group-hover:block"
-        >
-          Add the link first.
-        </span>
-      )}
+      <span
+        id={hintId}
+        role="tooltip"
+        className="pointer-events-none absolute bottom-[calc(100%+6px)] right-0 z-20 hidden w-max max-w-[240px] rounded-lg bg-[var(--color-brand-ink)] px-2.5 py-1.5 text-[11.5px] font-medium leading-snug text-white shadow-[0_6px_20px_rgba(42,34,24,0.22)] group-focus-within:block group-hover:block"
+      >
+        {disabled
+          ? "Add the link first."
+          : checked
+            ? "Guests open this link once before their first download. Click again to turn it off."
+            : "Make this the one link Guests must open before their first download. Only one link, across both sections."}
+      </span>
     </span>
   );
 }
