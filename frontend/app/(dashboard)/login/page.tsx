@@ -498,6 +498,7 @@ function LoginForm() {
   const keepPhone = useRef(phone !== "");
   const phoneInput = useRef<HTMLInputElement>(null);
   const campaignPhone = useCampaignPhone(phoneInput, keepPhone, setPhone);
+  useReportLoginView();
   const [email, setEmail] = useState("");
   // A failed Google round trip comes back here: its way in stays open.
   const [emailOpen, setEmailOpen] = useState(oauthFailed);
@@ -746,6 +747,21 @@ function LoginForm() {
       </div>
     </section>
   );
+}
+
+/**
+ * For a visitor who came by a WhatsApp campaign link: tells our own CRM that
+ * the login page opened, whichever button led here. Separate from filling in
+ * the number, which is skipped when one is already there. The CRM keeps the
+ * first visit only, so a reload changes nothing. Nothing waits for it.
+ */
+function useReportLoginView() {
+  useEffect(() => {
+    // Signed in: not a visit to login. If that session has expired, the form mounts again without it.
+    if (isAuthenticated() || !document.cookie.includes(`${ACQ_COOKIE}=`)) return;
+    // keepalive: still sent if the Studio leaves straight away, e.g. for Google.
+    fetch("/api/campaign-login-view", { method: "POST", keepalive: true }).catch(() => { });
+  }, []);
 }
 
 /**
