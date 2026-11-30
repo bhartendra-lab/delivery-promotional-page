@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState, useSyncExternalStore } from "react";
+import { Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   requestStudioOtp,
@@ -42,6 +42,7 @@ import {
 import { OtpCodeStep } from "@/app/(dashboard)/dashboard/settings/OtpCodeStep";
 import { SpaceBackdrop } from "./SpaceBackdrop";
 import { markSignup, sendPendingSignup } from "@/lib/signup-attribution";
+import { ACQ_COOKIE } from "@/lib/campaign-link";
 
 export default function LoginPage() {
   return (
@@ -493,6 +494,10 @@ function LoginForm() {
   const [step, setStep] = useState<Step>("phone");
   // ?phone= from onboarding's "Sign in with this WhatsApp number instead".
   const [phone, setPhone] = useState(() => tenDigits(search.get("phone") ?? ""));
+  // Once the Studio types, or when ?phone= names a number, the campaign's number never replaces it.
+  const keepPhone = useRef(phone !== "");
+  const phoneInput = useRef<HTMLInputElement>(null);
+  const campaignPhone = useCampaignPhone(phoneInput, keepPhone, setPhone);
   const [email, setEmail] = useState("");
   // A failed Google round trip comes back here: its way in stays open.
   const [emailOpen, setEmailOpen] = useState(oauthFailed);
@@ -608,6 +613,7 @@ function LoginForm() {
                     +91
                   </span>
                   <input
+                    ref={phoneInput}
                     type="tel"
                     inputMode="numeric"
                     autoComplete="tel-national"
@@ -615,10 +621,18 @@ function LoginForm() {
                     placeholder="98765 43210"
                     aria-label="WhatsApp number"
                     value={phone}
-                    onChange={(e) => setPhone(tenDigits(e.target.value))}
+                    onChange={(e) => {
+                      keepPhone.current = true;
+                      setPhone(tenDigits(e.target.value));
+                    }}
                     className="h-full min-w-0 flex-1 bg-transparent px-3 text-base tracking-wide text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/60"
                   />
                 </div>
+                {campaignPhone !== null && phone === campaignPhone && (
+                  <span className="mt-1.5 block text-xs text-[var(--color-brand-muted)]">
+                    This is the number we messaged on WhatsApp. You can change it.
+                  </span>
+                )}
               </label>
 
               {phoneError && <ErrorBanner message={phoneError} />}
@@ -732,6 +746,47 @@ function LoginForm() {
       </div>
     </section>
   );
+}
+
+/**
+ * For a visitor who came by a WhatsApp campaign link: fills in the number that
+ * message was sent to, and returns it once filled (null until then, or never).
+ * Nobody else makes the request. Any failure leaves the field as it is, and
+ * nothing is sent until the Studio presses the button.
+ *
+ * `keep` is set once the number in the field must stay; it is read when the
+ * answer arrives, so typing during the wait always wins. On a slow phone the
+ * Studio can type before React is running: no change event reaches us then, so
+ * the field itself is read first, and what is in it is kept.
+ */
+function useCampaignPhone(
+  input: React.RefObject<HTMLInputElement | null>,
+  keep: React.RefObject<boolean>,
+  fill: (phone: string) => void,
+): string | null {
+  const [filled, setFilled] = useState<string | null>(null);
+  useEffect(() => {
+    // Signed in: LoginShell is checking that session, and mounts this form again if it has expired.
+    if (keep.current || isAuthenticated() || !document.cookie.includes(`${ACQ_COOKIE}=`)) return;
+    const typed = tenDigits(input.current?.value ?? "");
+    if (typed) {
+      fill(typed);
+      return;
+    }
+    let cancelled = false;
+    fetch("/api/campaign-phone", { method: "POST" })
+      .then(async (res) => (res.ok ? ((await res.json()) as { phone?: string | null }).phone : null))
+      .then((phone) => {
+        if (cancelled || !phone || keep.current) return;
+        fill(phone);
+        setFilled(phone);
+      })
+      .catch(() => { });
+    return () => {
+      cancelled = true;
+    };
+  }, [input, keep, fill]);
+  return filled;
 }
 
 /**

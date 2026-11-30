@@ -65,3 +65,5 @@ The "Powered by Vyavasth" link at the foot of the gallery opens `https://vyavast
 ## Campaign sign ups (our CRM, not Google)
 
 A tap on `vyavasth.in/w/<id>` (landing repo) records the tap, sets the `vy_acq` cookie on `vyavasth.in` for 30 days and shows the home page with utm tags. If that browser then signs up, `POST /api/signup-attribution` (our server) confirms which studio is signed in and tells the CRM (`/webhooks/signup`). Settings: `CRM_CLICK_URL` and `CRM_CLICK_SECRET`. Nothing about it is stored in the product backend.
+
+The same cookie fills in the WhatsApp number on the login page: `POST /api/campaign-phone` (our server, same settings) asks the CRM (`/webhooks/login-phone`) which number the message went to. The CRM answers only for a message sent in the last 30 days to a studio it does not know to have signed up. Otherwise the field stays empty. The number is never in a URL and is not added to any analytics event.
