@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   autoCouponFor,
   continueToPayLabel,
+  freeEventWorth,
   appliedCouponLine,
   shouldRetryPaidCreate,
   PAID_CREATE_MAX_ATTEMPTS,
@@ -103,4 +104,12 @@ test("referralInviteCopy: figures from the offer, no dashes", () => {
   for (const copy of [one, week]) {
     for (const text of Object.values(copy)) assert.doesNotMatch(text, /[–—]/);
   }
+});
+
+test("freeEventWorth: the list price, only on the offer's sheet and only once the event is priced at 0", () => {
+  assert.equal(freeEventWorth({ celebrate: true, total: 0, listPrice: 399 }), "₹399");
+  assert.equal(freeEventWorth({ celebrate: false, total: 0, listPrice: 399 }), null);
+  assert.equal(freeEventWorth({ celebrate: true, total: null, listPrice: 399 }), null);
+  assert.equal(freeEventWorth({ celebrate: true, total: 399, listPrice: 399 }), null);
+  assert.equal(freeEventWorth({ celebrate: true, total: 0, listPrice: null }), null);
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { REGENERATE_PASSCODE_CONFIRM, type GuestAccessDescription } from "@/lib/guest-access-copy";
 import { galleryInviteMessage, passcodeShareMessage, SHARE_LANGUAGES, type ShareLang } from "@/lib/share-message";
 import { readShareLang, saveShareLang } from "@/lib/share-lang-store";
@@ -9,7 +9,7 @@ import { Tip } from "@/components/ui/Tip";
 import { useEvent } from "./EventContext";
 import { QrRow } from "./QrRow";
 import { GuestTeamsEditor } from "./GuestTeamsCard";
-import { IconCaretDown } from "@/components/ui/icons";
+import { IconCaretDown, IconOpen } from "@/components/ui/icons";
 import {
   IconCheck,
   IconCopy,
@@ -37,8 +37,9 @@ function guestLine(access: GuestAccessDescription, hasPublicPhotos: boolean): st
 }
 
 /**
- * Share — the first view of Access & Sharing. Organised by WHO the studio is
- * sending to: guests get the link, family get the link and the passcode.
+ * Share — the first view of Access & Sharing. The QR first, then WHO the
+ * studio is sending to (guests get the link, family get the link and the
+ * passcode), then the message each of them gets, and the sign-up question.
  */
 export function ShareTab({
   eventName,
@@ -87,36 +88,29 @@ export function ShareTab({
 
   return (
     <div className="mx-auto flex max-w-[880px] flex-col gap-4">
+      <QrRow {...qr} eventName={eventName} />
       {shareUrl ? (
-        // Keyed so an edited message is dropped when the link or language changes.
-        <Audiences
-          key={`${shareUrl}|${lang}`}
-          eventName={eventName}
-          shareUrl={shareUrl}
-          defaultMessage={message}
-          lang={lang}
-          onLangChange={setLang}
-          guestLine={guestLine(access, hasPublicPhotos)}
-          afterCards={<SignupQuestionRow />}
-          guestTip={access.tooltip}
-          family={
-            <FamilyCard
-              passcode={passcode}
-              onRegenerate={onRegenerate}
-              line={familyLine}
-              eventName={eventName}
-              shareUrl={shareUrl}
-              lang={lang}
-            />
-          }
-        />
+        <>
+          <Audiences
+            eventName={eventName}
+            shareUrl={shareUrl}
+            defaultMessage={message}
+            lang={lang}
+            onLangChange={setLang}
+            guestLine={guestLine(access, hasPublicPhotos)}
+            guestTip={access.tooltip}
+            passcode={passcode}
+            onRegenerate={onRegenerate}
+            familyLine={familyLine}
+          />
+          <SignupQuestionRow />
+        </>
       ) : (
         <div className="flex items-start gap-2.5 rounded-lg border border-[var(--color-brand-border)] bg-white px-3.5 py-3 text-[13px] text-[var(--color-brand-muted)]">
           <IconInfo size={15} className="mt-px shrink-0" />
           <span>The gallery link appears here once the event is set up. Try reopening this event.</span>
         </div>
       )}
-      <QrRow {...qr} eventName={eventName} />
     </div>
   );
 }
@@ -185,8 +179,32 @@ function CardHeading({ icon, title, tip, line }: { icon: React.ReactNode; title:
   );
 }
 
-/** The two audience cards, then the guest message they can edit. One component
- *  because the guest card sends the edited message. */
+type Audience = "guests" | "family";
+
+/** The line each card carries to its message: what language it goes in, and a way to read it. */
+function MessageLine({ lang, onPreview, audience }: { lang: ShareLang; onPreview: () => void; audience: Audience }) {
+  return (
+    <p className="text-[12.5px] text-[var(--color-brand-muted)]">
+      Message in {SHARE_LANGUAGES.find((l) => l.code === lang)?.label ?? lang}
+      {" · "}
+      <button
+        type="button"
+        onClick={onPreview}
+        aria-label={`Preview the message to ${audience}`}
+        className="brand-focus rounded font-semibold text-[var(--color-brand-navy)] hover:underline"
+      >
+        Preview
+      </button>
+    </p>
+  );
+}
+
+/**
+ * The two audience cards, and directly under them the message each one sends,
+ * always on screen, with its language. The language is for both messages, so
+ * the panel belongs to both cards and neither has to hold it: each card only
+ * has a line that names the language and shows its own message here.
+ */
 function Audiences({
   eventName,
   shareUrl,
@@ -195,8 +213,9 @@ function Audiences({
   onLangChange,
   guestLine,
   guestTip,
-  family,
-  afterCards,
+  passcode,
+  onRegenerate,
+  familyLine,
 }: {
   eventName: string;
   shareUrl: string;
@@ -205,16 +224,29 @@ function Audiences({
   onLangChange: (lang: ShareLang) => void;
   guestLine: string;
   guestTip: string;
-  family: React.ReactNode;
-  /** Between the two cards and the message row: the sign-up question. */
-  afterCards?: React.ReactNode;
+  passcode: string;
+  onRegenerate: () => Promise<string>;
+  familyLine: string;
 }) {
-  const [text, setText] = useState(defaultMessage);
+  // The studio's own wording, for the message it was written over only: with
+  // another link or language (so another default), the new default shows.
+  const [draft, setDraft] = useState<{ base: string; text: string } | null>(null);
+  const edited = draft?.base === defaultMessage && draft.text !== defaultMessage;
+  const text = draft?.base === defaultMessage ? draft.text : defaultMessage;
+  const familyText = passcode ? passcodeShareMessage({ passcode, eventName, url: shareUrl, lang }) : "";
+
   const [copied, setCopied] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [audience, setAudience] = useState<Audience>("guests");
+  const panelRef = useRef<HTMLElement>(null);
   const langId = useId();
-  const messageId = useId();
 
+  const preview = (next: Audience) => {
+    setAudience(next);
+    setEditing(false);
+    panelRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    panelRef.current?.focus({ preventScroll: true });
+  };
   const openWhatsApp = () => {
     trackEvent("invite_shared", { channel: "whatsapp", language: lang });
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
@@ -238,6 +270,7 @@ function Audiences({
           <CardHeading icon={<IconUsers size={17} />} title="For guests" tip={guestTip} line={guestLine} />
           <UrlField url={shareUrl} />
           <div className="mt-auto flex flex-col gap-2">
+            <MessageLine lang={lang} audience="guests" onPreview={() => preview("guests")} />
             <button type="button" onClick={openWhatsApp} className={BTN_WHATSAPP}>
               <IconWhatsApp size={16} />
               Send to guests
@@ -254,58 +287,104 @@ function Audiences({
             </div>
           </div>
         </section>
-        {family}
+        <FamilyCard
+          passcode={passcode}
+          onRegenerate={onRegenerate}
+          line={familyLine}
+          message={familyText}
+          lang={lang}
+          onPreview={() => preview("family")}
+        />
       </div>
 
-      {afterCards}
-
-      <section className={CARD}>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-          <label htmlFor={langId} className="text-[13px] font-semibold text-[var(--color-brand-ink)]">
-            Message language
-          </label>
-          <span className="relative">
-            <select
-              id={langId}
-              value={lang}
-              onChange={(e) => onLangChange(e.target.value as ShareLang)}
-              className="brand-focus h-9 cursor-pointer appearance-none rounded-lg border border-[var(--color-brand-border)] bg-white pl-2.5 pr-8 text-[12.5px] text-[var(--color-brand-ink)]"
-            >
-              {SHARE_LANGUAGES.map((l) => (
-                <option key={l.code} value={l.code}>
-                  {l.label}
-                </option>
-              ))}
-            </select>
-            <span className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-[var(--color-brand-muted)]">
-              <IconCaretDown size={12} />
+      <section ref={panelRef} tabIndex={-1} aria-label="Message preview" className={`${CARD} scroll-my-4 outline-none`}>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[#ECE5D8] px-4 py-3">
+          <h3 className="text-[13px] font-semibold text-[var(--color-brand-ink)]">Message preview</h3>
+          <div role="group" aria-label="Whose message to show" className="inline-flex rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] p-0.5">
+            {(["guests", "family"] as const).map((key) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={audience === key}
+                onClick={() => {
+                  setAudience(key);
+                  setEditing(false);
+                }}
+                className={`brand-focus h-8 rounded-md px-3 text-[12.5px] font-semibold ${
+                  audience === key
+                    ? "bg-white text-[var(--color-brand-ink)] shadow-[0_1px_2px_rgba(42,34,24,0.12)]"
+                    : "text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)]"
+                }`}
+              >
+                {key === "guests" ? "Guests" : "Family"}
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center gap-2 sm:ml-auto">
+            <label htmlFor={langId} className="text-[12.5px] text-[var(--color-brand-muted)]">
+              Language
+            </label>
+            <span className="relative">
+              <select
+                id={langId}
+                value={lang}
+                onChange={(e) => onLangChange(e.target.value as ShareLang)}
+                className="brand-focus h-9 cursor-pointer appearance-none rounded-lg border border-[var(--color-brand-border)] bg-white pl-2.5 pr-8 text-[12.5px] text-[var(--color-brand-ink)]"
+              >
+                {SHARE_LANGUAGES.map((l) => (
+                  <option key={l.code} value={l.code}>
+                    {l.label}
+                  </option>
+                ))}
+              </select>
+              <span className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-[var(--color-brand-muted)]">
+                <IconCaretDown size={12} />
+              </span>
             </span>
-          </span>
-          <button
-            type="button"
-            aria-expanded={editing}
-            aria-controls={messageId}
-            onClick={() => setEditing((v) => !v)}
-            className="brand-focus ml-auto h-9 rounded text-[12.5px] font-semibold text-[var(--color-brand-navy)] hover:underline"
-          >
-            {editing ? "Done" : "Edit guest message"}
-          </button>
+          </div>
         </div>
-        <div id={messageId} hidden={!editing} className="border-t border-[#ECE5D8] px-4 py-3">
-          <textarea
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            rows={5}
-            aria-label="Message to guests"
-            className="brand-focus block w-full resize-none rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 py-2.5 font-[inherit] text-[13px] leading-relaxed text-[var(--color-brand-ink)] outline-none"
-          />
-          <button
-            type="button"
-            onClick={() => setText(defaultMessage)}
-            className="brand-focus mt-2 rounded text-[12px] font-semibold text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)]"
-          >
-            Reset to default
-          </button>
+
+        <div className="px-4 py-3.5">
+          {audience === "guests" && editing ? (
+            <textarea
+              value={text}
+              onChange={(e) => setDraft({ base: defaultMessage, text: e.target.value })}
+              rows={6}
+              autoFocus
+              aria-label="Message to guests"
+              className="brand-focus block w-full resize-none rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 py-2.5 font-[inherit] text-[13px] leading-relaxed text-[var(--color-brand-ink)] outline-none"
+            />
+          ) : (
+            /* Exactly what is sent, in a WhatsApp bubble. */
+            <div className="rounded-lg bg-[#EFE7DD] p-3 sm:p-4">
+              <p
+                lang={lang}
+                className="w-fit max-w-full whitespace-pre-wrap rounded-lg rounded-tl-none bg-white px-3 py-2 text-[13px] leading-relaxed text-[var(--color-brand-ink)] shadow-[0_1px_1px_rgba(42,34,24,0.12)] [overflow-wrap:anywhere] sm:max-w-[520px]"
+              >
+                {audience === "guests" ? text : familyText || "This event has no passcode yet."}
+              </p>
+            </div>
+          )}
+          {audience === "guests" && (
+            <div className="mt-2 flex items-center gap-4">
+              <button
+                type="button"
+                onClick={() => setEditing((v) => !v)}
+                className="brand-focus h-8 rounded text-[12.5px] font-semibold text-[var(--color-brand-navy)] hover:underline"
+              >
+                {editing ? "Done" : "Edit guest message"}
+              </button>
+              {edited && (
+                <button
+                  type="button"
+                  onClick={() => setDraft(null)}
+                  className="brand-focus h-8 rounded text-[12px] font-semibold text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)]"
+                >
+                  Reset to default
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </section>
     </>
@@ -316,17 +395,17 @@ function FamilyCard({
   passcode,
   onRegenerate,
   line,
-  eventName,
-  shareUrl,
+  message,
   lang,
+  onPreview,
 }: {
   passcode: string;
   onRegenerate: () => Promise<string>;
   line: string;
-  eventName: string;
-  /** The gallery link, put after the passcode in the WhatsApp message. */
-  shareUrl: string;
+  /** What "Send to family" sends: the passcode and the gallery link. */
+  message: string;
   lang: ShareLang;
+  onPreview: () => void;
 }) {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -377,16 +456,13 @@ function FamilyCard({
       </div>
 
       <div className="mt-auto flex flex-col gap-2">
+        <MessageLine lang={lang} audience="family" onPreview={onPreview} />
         <button
           type="button"
           disabled={!passcode}
           onClick={() => {
             trackEvent("passcode_shared", { channel: "whatsapp", language: lang });
-            window.open(
-              `https://wa.me/?text=${encodeURIComponent(passcodeShareMessage({ passcode, eventName, url: shareUrl, lang }))}`,
-              "_blank",
-              "noopener",
-            );
+            window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, "_blank", "noopener");
           }}
           className={BTN_WHATSAPP}
         >
@@ -455,6 +531,17 @@ function UrlField({ url }: { url: string }) {
         {copied ? <IconCheck size={15} /> : <IconCopy size={14} />}
         {copied ? "Copied" : "Copy"}
       </button>
+      {/* To check the gallery (name, cover, photos) before sending the link. */}
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Open the gallery in a new tab"
+        className="brand-focus inline-flex shrink-0 items-center gap-1.5 border-l border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3.5 text-[12.5px] font-semibold text-[var(--color-brand-ink)] no-underline hover:bg-[var(--color-brand-hover)]"
+      >
+        <IconOpen size={14} />
+        Open
+      </a>
     </div>
   );
 }

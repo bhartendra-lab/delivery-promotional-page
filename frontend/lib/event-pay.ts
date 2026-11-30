@@ -43,6 +43,25 @@ export function isFreeEvent(total: number | null | undefined): boolean {
   return total === 0;
 }
 
+/**
+ * The struck-through price on "Create my free event", or null. Only on the
+ * exclusive offer's sheet (`celebrate`: a new studio's first event), and only
+ * once the checkout has priced the event at 0, so it always says what the
+ * offer is really worth.
+ */
+export function freeEventWorth({
+  celebrate,
+  total,
+  listPrice,
+}: {
+  celebrate: boolean;
+  total: number | null | undefined;
+  listPrice: number | null | undefined;
+}): string | null {
+  if (!celebrate || !isFreeEvent(total)) return null;
+  return typeof listPrice === "number" && Number.isFinite(listPrice) && listPrice > 0 ? formatInr(listPrice) : null;
+}
+
 /** The pay button: the amount once the preview has priced it, or the free wording at ₹0. */
 export function continueToPayLabel(total: number | null | undefined): string {
   if (isFreeEvent(total)) return "Create event for free";

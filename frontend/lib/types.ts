@@ -355,7 +355,7 @@ export type LoginResponse = {
 
 /**
  * The individual account holder's own details — distinct from the
- * studio-level `Company`. Powers "Your Account" → Personal Information and
+ * studio-level `Company`. Powers the owner's name on Studio Identity and
  * the "same as login email" business email shortcut on Studio Identity.
  * Backed by `GET/PUT /onboarding/get-user-details` and `/update-user-details`.
  */

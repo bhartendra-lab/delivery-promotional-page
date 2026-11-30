@@ -157,8 +157,7 @@ export function Card({
   children,
 }: {
   /** Every settings card carries a title + icon for a consistent header
-   *  across sections — including a page with only one card (see Personal
-   *  Information's "Your details"). Omit only for a genuinely headerless
+   *  across sections — including a page with only one card. Omit only for a genuinely headerless
    *  card, e.g. a per-item tile in a grid (watermark presets), where a
    *  repeated heading on every tile would be noise rather than wayfinding. */
   title?: string;
@@ -469,10 +468,7 @@ export function RequiredVisitMarker({
  * India-only (+91) phone number input. Strips non-digits and caps at 10 as
  * the user types; the +91 prefix is a fixed, non-editable chip rather than
  * part of the value, so `onChange` always receives bare digits (0-10 long).
- * Shared by the WhatsApp number change flow (OTP-gated) and Personal
- * Information's own-record contact field (no verification) — the INPUT
- * contract is identical between them; only the surrounding verification UI
- * differs, and stays owned by each call site.
+ * Used by the WhatsApp number change flow, which owns the verification around it.
  */
 export function PhoneField({
   label,

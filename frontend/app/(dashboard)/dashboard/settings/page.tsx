@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { CompanyUpdateInput } from "@/lib/api";
+import type { CompanyUpdateInput, UserProfileUpdateInput } from "@/lib/api";
 import type { Company } from "@/lib/types";
+import { ownerNameOf } from "@/lib/owner-name";
+import { useSubscription } from "@/components/billing/SubscriptionProvider";
 import { ImageUpload } from "@/components/ui/ImageUpload";
 import { useSettings, useSectionSave, useReportDirty } from "./SettingsContext";
 import { useReminders } from "@/components/dashboard/RemindersProvider";
@@ -17,8 +19,11 @@ import {
   SaveBar,
   BuildingIcon,
   ImageIcon,
+  UserIcon,
   changed,
 } from "./SettingsUI";
+
+const NAME_MAX_LENGTH = 120;
 
 // Permissive "looks like a URL" check: scheme, then something, a dot, then
 // something more — not a full RFC validator, just enough to catch garbage
@@ -28,11 +33,12 @@ const WEBSITE_RE = /^https?:\/\/[^\s]+\.[^\s]+$/i;
 /**
  * Studio Identity — the logo first (it is on every delivery page and is what
  * studios notice), then the business details, most of which sign-up already
- * filled in. Google reviews has its own section now (settings/google).
- * One shared save bar for the whole page.
+ * filled in, then the owner's name. Google reviews has its own section now
+ * (settings/google). One shared save bar for the whole page.
  */
 export default function StudioIdentityPage() {
-  const { company, userProfile, setCompanyState } = useSettings();
+  const { company, userProfile, profileLoad, setCompanyState } = useSettings();
+  const { loading: accessLoading, hasBillingAccess } = useSubscription();
   const { saveState, errorMsg, submit } = useSectionSave();
   const { refresh: refreshReminders } = useReminders();
 
@@ -41,6 +47,19 @@ export default function StudioIdentityPage() {
 
   const loginEmail = userProfile?.email?.trim() ?? "";
 
+  // The profile loads on its own, after this page may already be on screen, so
+  // a name is held only once it is edited (null: show the saved one).
+  const savedName = ownerNameOf(userProfile);
+  const [firstEdit, setFirstEdit] = useState<string | null>(null);
+  const [lastEdit, setLastEdit] = useState<string | null>(null);
+  const firstName = firstEdit ?? savedName.first;
+  const lastName = lastEdit ?? savedName.last;
+  const firstChanged = changed(firstName, savedName.first);
+  const lastChanged = changed(lastName, savedName.last);
+  const ownerReady = profileLoad.status === "ready";
+  // The profile is the signed-in person's. A team member who is not the admin
+  // or billing contact edits their own name here, so it is not called the owner's.
+  const ownName = !accessLoading && !hasBillingAccess;
 
   const [darkFile, setDarkFile] = useState<File | null>(null);
   const [lightFile, setLightFile] = useState<File | null>(null);
@@ -87,6 +106,8 @@ export default function StudioIdentityPage() {
   const dirty =
     changed(name, company.name) ||
     changed(website, company.website) ||
+    firstChanged ||
+    lastChanged ||
     !!darkFile ||
     !!lightFile;
   useReportDirty(dirty);
@@ -98,8 +119,11 @@ export default function StudioIdentityPage() {
   const nameError = name.length > 0 && !name.trim() ? "Studio name can't be blank." : null;
   const trimmedWebsite = website.trim();
   const websiteError = trimmedWebsite && !WEBSITE_RE.test(trimmedWebsite) ? "Enter a valid website address." : null;
-  const canSave = !!name.trim() && !websiteError && dirty;
-  const blockedReason = nameError ?? websiteError ?? null;
+  // The backend requires a first name, so it can be changed but not cleared.
+  const firstNameError =
+    (firstChanged || lastChanged) && !firstName.trim() ? "First name can't be blank." : null;
+  const canSave = !!name.trim() && !websiteError && !firstNameError && dirty;
+  const blockedReason = nameError ?? websiteError ?? firstNameError ?? null;
 
   // Auto-prefixes a bare domain ("royalorchidbanquet.com") with https:// on
   // blur rather than relying on native `type="url"` validation — that
@@ -116,14 +140,23 @@ export default function StudioIdentityPage() {
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!name.trim() || websiteError) return;
+    if (!name.trim() || websiteError || firstNameError) return;
     const payload: CompanyUpdateInput = {};
     if (changed(name, company.name)) payload.name = name.trim();
     if (changed(website, company.website)) payload.website = trimmedWebsite;
     if (darkFile) payload.logo = darkFile;
     if (lightFile) payload.logo_light = lightFile;
-    const ok = await submit(payload);
+    const profile: UserProfileUpdateInput = {};
+    if (firstChanged || lastChanged) {
+      // Both together: while the sign-up placeholder is saved, changing only
+      // one of them would leave half of it behind.
+      profile.first_name = firstName.trim();
+      profile.last_name = lastName.trim();
+    }
+    const ok = await submit(payload, profile);
     if (ok) {
+      setFirstEdit(null);
+      setLastEdit(null);
       setDarkFile(null);
       setLightFile(null);
     }
@@ -132,6 +165,8 @@ export default function StudioIdentityPage() {
   function handleDiscard() {
     setName(company.name ?? "");
     setWebsite(company.website ?? "");
+    setFirstEdit(null);
+    setLastEdit(null);
     setDarkFile(null);
     setLightFile(null);
   }
@@ -221,6 +256,38 @@ export default function StudioIdentityPage() {
         />
       </Card>
 
+      <Card
+        title={ownName ? "Your name" : "Owner name"}
+        icon={<UserIcon />}
+        description="Only for your account. Clients and guests don't see it."
+      >
+        <div className="space-y-5">
+          <Field
+            label="First name"
+            value={firstName}
+            onChange={setFirstEdit}
+            readOnly={!ownerReady}
+            placeholder={ownerReady ? "e.g. Anjali" : ""}
+            maxLength={NAME_MAX_LENGTH}
+            error={firstNameError ?? undefined}
+            layout="row"
+          />
+          <Field
+            label="Last name"
+            value={lastName}
+            onChange={setLastEdit}
+            readOnly={!ownerReady}
+            placeholder={ownerReady ? "e.g. Rao" : ""}
+            maxLength={NAME_MAX_LENGTH}
+            layout="row"
+          />
+        </div>
+        {profileLoad.status === "error" && (
+          <p role="alert" className="mt-3 text-xs text-[var(--color-brand-danger)]">
+            We couldn&apos;t load the name. Reload the page to edit it.
+          </p>
+        )}
+      </Card>
 
       <SaveBar
         saveState={saveState}

@@ -5,6 +5,7 @@ import { ApiError, getApiErrorCode } from "@/lib/api";
 import { getAvailableCoupons, getBillingPlans, previewCheckout } from "@/lib/billing";
 import { eventPlanOf } from "@/lib/plans";
 import { autoCouponFor } from "@/lib/event-pay";
+import { summaryRowsOf } from "@/lib/checkout-summary";
 
 export type OneEventPurchase = {
   /** False while the plan, coupon and price are still being worked out. */
@@ -15,6 +16,8 @@ export type OneEventPurchase = {
   couponCode: string | null;
   /** What the studio pays, GST included, once priced. */
   total: number | null;
+  /** The event's price before any coupon, as the pricing page lists it, once priced. */
+  listPrice: number | null;
   /** Free events the coupon adds. */
   bonusEvents: number;
   /** The studio has never saved billing details (needed on the GST invoice). */
@@ -41,6 +44,7 @@ export function useOneEventPurchase(enabled: boolean, refereeCoupon: string | nu
   const [serviceId, setServiceId] = useState<string | null>(null);
   const [couponCode, setCouponCode] = useState<string | null>(null);
   const [total, setTotal] = useState<number | null>(null);
+  const [listPrice, setListPrice] = useState<number | null>(null);
   const [bonusEvents, setBonusEvents] = useState(0);
   const [needsBilling, setNeedsBilling] = useState(false);
   const [blockedReason, setBlockedReason] = useState<string | null>(null);
@@ -58,6 +62,7 @@ export function useOneEventPurchase(enabled: boolean, refereeCoupon: string | nu
         if (cancelled) return;
         if ("total" in preview) {
           setTotal(preview.total);
+          setListPrice(summaryRowsOf(preview).lineAmount);
           setBonusEvents(preview.bonus_events ?? 0);
           setCouponCode(preview.coupon?.code ?? null);
         }
@@ -119,6 +124,7 @@ export function useOneEventPurchase(enabled: boolean, refereeCoupon: string | nu
     setCouponCode(null);
     setBonusEvents(0);
     setTotal(null);
+    setListPrice(null);
   }, []);
 
   const markBillingSaved = useCallback(() => {
@@ -126,5 +132,5 @@ export function useOneEventPurchase(enabled: boolean, refereeCoupon: string | nu
     setRound((n) => n + 1);
   }, []);
 
-  return { settled, serviceId, couponCode, total, bonusEvents, needsBilling, blockedReason, dropCoupon, markBillingSaved };
+  return { settled, serviceId, couponCode, total, listPrice, bonusEvents, needsBilling, blockedReason, dropCoupon, markBillingSaved };
 }

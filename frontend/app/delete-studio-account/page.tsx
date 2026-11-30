@@ -3,7 +3,7 @@ import { DeleteStudioAccountForm } from "./DeleteStudioAccountForm";
 /**
  * deliver.vyavasth.in/delete-studio-account — delete a Vyavasth studio account
  * from the web (Google Play requires a page that works without the app; the
- * app's Studio tab and the dashboard's Personal Information stay the primary
+ * app's Studio tab and the dashboard's Plan & Billing stay the primary
  * paths). Not on studio custom domains: lib/host-gate.ts serves them the guest
  * surface only, so this 404s there.
  */

@@ -27,6 +27,7 @@ import {
   PAID_CREATE_RETRY_MS,
   appliedCouponLine,
   continueToPayLabel,
+  freeEventWorth,
   isFreeEvent,
   shouldRetryPaidCreate,
 } from "@/lib/event-pay";
@@ -473,6 +474,7 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
     </label>
   ) : null;
 
+  const worth = freeEventWorth({ celebrate: payMode && celebrate, total: purchase.total, listPrice: purchase.listPrice });
   const actionLabel = paying ? (
     <>
       <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-white/60 border-t-white" />
@@ -484,8 +486,18 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
       Creating…
     </>
   ) : payMode && celebrate && (purchase.total == null || isFreeEvent(purchase.total)) ? (
-    // The free event sheet never says "pay" while the price is still being worked out.
-    "Create my free event"
+    // The free event sheet never says "pay" while the price is still being
+    // worked out. Once it is, the price the offer covers is struck through:
+    // these Studios never see a pricing page, and it is what the next event costs.
+    <>
+      Create my free event
+      {worth && (
+        <s className="font-medium text-white/75">
+          <span className="sr-only">Usual price </span>
+          {worth}
+        </s>
+      )}
+    </>
   ) : payMode ? (
     continueToPayLabel(purchase.total)
   ) : (
@@ -499,7 +511,8 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
         type="button"
         onClick={onClose}
         disabled={busy}
-        className="brand-focus inline-flex h-11 flex-1 items-center justify-center rounded-lg border sm:h-10 sm:flex-none border-[var(--color-brand-border)] bg-white px-4 text-[13.5px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:opacity-50"
+        // With a price on the main button, Cancel takes only its own width, so that label stays on one line.
+        className={`brand-focus inline-flex h-11 ${worth ? "flex-none" : "flex-1"} items-center justify-center rounded-lg border sm:h-10 sm:flex-none border-[var(--color-brand-border)] bg-white px-4 text-[13.5px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:opacity-50`}
       >
         Cancel
       </button>

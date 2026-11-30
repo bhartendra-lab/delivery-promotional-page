@@ -18,6 +18,7 @@ import { autoRenews, canTurnOnAutoRenew } from "@/lib/subscription-status";
 import { isStorageSnapshot } from "@/lib/billing-types";
 import { referralBonusDaysLine } from "@/lib/referral";
 import { BillingDetailsCard } from "./BillingDetailsCard";
+import { DeleteAccountSection } from "./DeleteAccountSection";
 
 const formatDate = (ms: number) =>
   new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(new Date(ms));
@@ -52,8 +53,9 @@ export default function BillingSettingsPage() {
           description="Manage your subscription, usage, and invoices."
         />
         <p className="text-sm text-[var(--color-brand-muted)]">
-          Only your studio&apos;s admin or billing contact can view this page.
+          Only your studio&apos;s admin or billing contact can see the plan and invoices.
         </p>
+        <DeleteAccountSection hasBillingAccess={false} />
       </div>
     );
   }
@@ -201,6 +203,8 @@ export default function BillingSettingsPage() {
       <Card title="Invoices" icon={<IconReceipt size={15} />}>
         {invoicesError ? <FetchError message={invoicesError} /> : <InvoiceList invoices={invoices} loading={invoicesLoading} />}
       </Card>
+
+      <DeleteAccountSection hasBillingAccess />
 
       {cancelConfirmOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--color-brand-ink)]/30 p-4">

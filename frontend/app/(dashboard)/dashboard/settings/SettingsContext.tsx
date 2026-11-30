@@ -21,14 +21,10 @@ import type { SaveState } from "./SettingsUI";
  * which reuses the partial-diff update endpoint and keeps the cached company
  * (used by the Topbar/Sidebar) in sync.
  *
- * The personal profile is fetched alongside it. Studio Identity's "same as
- * login email" checkbox treats a slow/failed profile fetch as non-blocking —
- * it only powers one optional shortcut — so it reads `userProfile` directly
- * and tolerates null. The Personal Information page edits the profile itself,
- * so it must never render (or seed its form) against a null/stale profile;
- * it gates on `profileLoad` instead of `userProfile` being non-null, so a
- * slow fetch shows a skeleton and a failed one shows an error rather than
- * silently mounting with blank fields.
+ * The signed-in person's profile is fetched alongside it, for the owner name
+ * on Studio Identity. A slow or failed profile fetch never blocks that page:
+ * the name fields are locked until `profileLoad` is ready, so a blank can
+ * never be saved over a name that had not loaded.
  */
 type ProfileLoadState =
   | { status: "loading" }
@@ -186,9 +182,8 @@ export function useReportDirty(dirty: boolean) {
 }
 
 /**
- * Shared saving/saved/error state machine behind both `useSectionSave` and
- * `useProfileSectionSave` — handles the transient "saved" confirmation and
- * clears its timer on unmount.
+ * The saving/saved/error state machine behind `useSectionSave`: handles the
+ * transient "saved" confirmation and clears its timer on unmount.
  */
 function useSaveState() {
   const [saveState, setSaveState] = useState<SaveState>("idle");
@@ -216,22 +211,29 @@ function useSaveState() {
  * Social Links, Studio Logo). Each section only has to build its diff
  * payload; this handles the no-op short-circuit and the saving/saved/error
  * transitions.
+ *
+ * `profile` is the owner's name, which Studio Identity saves with the same
+ * button. It is saved first: if the company save then fails, the name is no
+ * longer a change and only the company part is sent again.
  */
 export function useSectionSave() {
-  const { save } = useSettings();
+  const { save, saveProfile } = useSettings();
   const { saveState, setSaveState, errorMsg, setErrorMsg, flashSaved } = useSaveState();
   const { refresh: refreshReminders } = useReminders();
 
   /** Returns true when the save succeeded (or was a no-op), false on error. */
-  async function submit(payload: CompanyUpdateInput): Promise<boolean> {
-    if (Object.keys(payload).length === 0) {
+  async function submit(payload: CompanyUpdateInput, profile: UserProfileUpdateInput = {}): Promise<boolean> {
+    const hasCompany = Object.keys(payload).length > 0;
+    const hasProfile = Object.keys(profile).length > 0;
+    if (!hasCompany && !hasProfile) {
       flashSaved();
       return true;
     }
     setSaveState("saving");
     setErrorMsg(null);
     try {
-      await save(payload);
+      if (hasProfile) await saveProfile(profile);
+      if (hasCompany) await save(payload);
       flashSaved();
       // Studio Identity (logo, Google Business) and Social Links both save
       // through here, and both can resolve a branding-readiness checkpoint —
@@ -239,32 +241,6 @@ export function useSectionSave() {
       // of the stale snapshot RemindersProvider fetched once at dashboard
       // mount. Best-effort; never blocks the save's own success state.
       void refreshReminders();
-      return true;
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Failed to save");
-      setSaveState("error");
-      return false;
-    }
-  }
-
-  return { saveState, errorMsg, submit };
-}
-
-/** Same as `useSectionSave`, for the profile-backed Personal Information page. */
-export function useProfileSectionSave() {
-  const { saveProfile } = useSettings();
-  const { saveState, setSaveState, errorMsg, setErrorMsg, flashSaved } = useSaveState();
-
-  async function submit(payload: UserProfileUpdateInput): Promise<boolean> {
-    if (Object.keys(payload).length === 0) {
-      flashSaved();
-      return true;
-    }
-    setSaveState("saving");
-    setErrorMsg(null);
-    try {
-      await saveProfile(payload);
-      flashSaved();
       return true;
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Failed to save");

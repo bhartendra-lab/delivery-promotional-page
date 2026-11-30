@@ -1,5 +1,6 @@
 "use client";
 
+import { GTM_ID, OPEN_CONSENT_EVENT } from "@/lib/analytics";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -8,7 +9,6 @@ import {
   IconBuilding,
   IconShareNetwork,
   IconImages,
-  IconUser,
   IconCreditCard,
   IconCaretDown,
   IconGlobe,
@@ -53,7 +53,9 @@ export type SettingsGroup = {
  * Section map for the Settings area. Studio Identity merges what used to be
  * three separate routes (Studio Identity, Online Presence, Studio Logo) into
  * one tab, since they're all facets of the same "how the studio shows up"
- * concern. Your Account holds the two studio-owner-level sections.
+ * concern. Your Account holds the plan and the referral program.
+ * The owner's name is on Studio Identity, and deleting the account is at the
+ * bottom of Plan & Billing.
  *
  * Custom Domain sits in Brand & Delivery with the rest of "how the studio shows
  * up", and is the one entry that isn't unconditional — see `settingsGroupsFor`.
@@ -73,7 +75,6 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
   {
     heading: "Your Account",
     items: [
-      { label: "Personal Information", href: "/dashboard/settings/personal", Icon: IconUser },
       { label: "Plan & Billing", href: "/dashboard/settings/billing", Icon: IconCreditCard },
       { label: "Refer a Studio", href: "/dashboard/settings/referrals", Icon: IconGift },
     ],
@@ -158,6 +159,27 @@ function useSettingsNavGuard() {
   return { pathname, handleNavClick, groups, done };
 }
 
+/**
+ * Reopens the cookie notice, so a Studio can change its choice at any time.
+ * Quiet text under the sections, since it is not a setting of the studio.
+ * Nothing when analytics is not set up: there is no notice to open then.
+ */
+function CookieSettingsLink({ className = "", onOpen }: { className?: string; onOpen?: () => void }) {
+  if (!GTM_ID) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        onOpen?.();
+        window.dispatchEvent(new Event(OPEN_CONSENT_EVENT));
+      }}
+      className={`brand-focus rounded text-xs text-[var(--color-brand-muted)] underline-offset-2 hover:text-[var(--color-brand-ink)] hover:underline ${className}`}
+    >
+      Cookie settings
+    </button>
+  );
+}
+
 export function SettingsNav() {
   const { pathname, handleNavClick, groups, done } = useSettingsNavGuard();
 
@@ -195,6 +217,7 @@ export function SettingsNav() {
           </ul>
         </div>
       ))}
+      <CookieSettingsLink className="mx-3" />
     </nav>
   );
 }
@@ -302,6 +325,7 @@ export function SettingsMobileNav() {
               </ul>
             </div>
           ))}
+          <CookieSettingsLink className="mx-2.5 my-2" onOpen={() => setOpen(false)} />
         </nav>
       )}
     </div>

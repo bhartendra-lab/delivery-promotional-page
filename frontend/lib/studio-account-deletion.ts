@@ -1,6 +1,6 @@
 /**
  * Studio account deletion (BE-02): the words every surface shows — the public
- * page (app/delete-studio-account), the dashboard's Personal Information and
+ * page (app/delete-studio-account), the dashboard's Plan & Billing and
  * the Vyavasth Studio app (synced through core:sync). Pure: no React, no API.
  *
  * Who deletes what is the server's rule (an admin deletes the whole studio,

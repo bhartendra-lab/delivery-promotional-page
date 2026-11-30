@@ -15,16 +15,23 @@ import {
   STUDIO_DELETION_TITLE,
   type StudioDeletionScope,
 } from "@/lib/studio-account-deletion";
-import { AlertIcon, Card } from "../SettingsUI";
+import { useSettings } from "../SettingsContext";
 
 /**
- * Personal Information → Delete account (BE-02). The same code flow as the
+ * The bottom of Plan & Billing → Delete account (BE-02). Deliberately quiet
+ * (no card, a text button) and it says it is not how to stop a plan, so it is
+ * never mistaken for one of the billing actions above it. Shown to team
+ * members who cannot see billing too: it is the only place in the dashboard
+ * where they can delete their own account.
+ *
+ * The same code flow as the
  * app and the public page: "Send code" (the answer says the scope: the whole
  * studio for an admin, only this account otherwise, and the modal then says
  * exactly what goes), the code, the confirm, then the accepted state and a
  * sign out. Copy from lib/studio-account-deletion.ts.
  */
-export function DeleteAccountCard({ email }: { email: string }) {
+export function DeleteAccountSection({ hasBillingAccess }: { hasBillingAccess: boolean }) {
+  const { userProfile, profileLoad } = useSettings();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [scope, setScope] = useState<StudioDeletionScope | null>(null);
@@ -70,6 +77,9 @@ export function DeleteAccountCard({ email }: { email: string }) {
     }
   }
 
+  // The server's rule: the email when there is one, else the WhatsApp number.
+  const email = userProfile?.email?.trim() ?? "";
+  const sentTo = email || (profileLoad.status === "ready" ? "your WhatsApp number" : "your email or WhatsApp number");
   const doneCopy = done ? deletionDoneMessage(done.scope, done.purge_at) : null;
   const copy = scope ? STUDIO_DELETION_COPY[scope] : null;
   const danger =
@@ -78,15 +88,23 @@ export function DeleteAccountCard({ email }: { email: string }) {
     "brand-focus inline-flex h-10 items-center justify-center rounded-lg border border-[var(--color-brand-border)] bg-white px-4 text-[13.5px] font-medium text-[var(--color-brand-ink)] disabled:opacity-50";
 
   return (
-    <Card title="Delete account" icon={<AlertIcon />}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="min-w-[220px] flex-1 text-[13px] leading-relaxed text-[var(--color-brand-muted)]">
-          An admin deletes the whole studio; anyone else deletes only their own account. A code is sent to your login email first.
-        </p>
-        <button type="button" className={danger} onClick={() => setOpen(true)}>
-          Delete account
-        </button>
-      </div>
+    <section aria-labelledby="delete-account-heading" className="border-t border-[var(--color-brand-border)] px-1 pb-2 pt-5">
+      <h2 id="delete-account-heading" className="text-[13px] font-semibold text-[var(--color-brand-body)]">
+        Delete account
+      </h2>
+      <p className="mt-1 max-w-[600px] text-xs leading-relaxed text-[var(--color-brand-muted)]">
+        {hasBillingAccess &&
+          "This is separate from your plan: you don't need it to change your plan or stop it renewing. "}
+        If you&apos;re the studio&apos;s admin, it removes the whole studio, with every event and photo. Anyone else removes
+        only their own account. We send a code to confirm first.
+      </p>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="brand-focus mt-2 rounded text-xs font-medium text-[var(--color-brand-muted)] underline underline-offset-2 hover:text-[var(--color-brand-danger)]"
+      >
+        Delete account…
+      </button>
 
       <Modal
         open={open}
@@ -127,7 +145,7 @@ export function DeleteAccountCard({ email }: { email: string }) {
         ) : (
           <div className="space-y-4 text-[13.5px] leading-relaxed text-[var(--color-brand-muted)]">
             {!scope ? (
-              <p>We will email a 6-digit code to {email || "your login email"}. Admins delete the whole studio; anyone else deletes only their own account.</p>
+              <p>We will send a 6-digit code to {sentTo}. Admins delete the whole studio; anyone else deletes only their own account.</p>
             ) : (
               <>
                 <p className="font-semibold text-[var(--color-brand-ink)]">{STUDIO_DELETION_SCOPE_LINE[scope]}</p>
@@ -140,7 +158,7 @@ export function DeleteAccountCard({ email }: { email: string }) {
                 <p>
                   <b className="text-[var(--color-brand-ink)]">{STUDIO_DELETION_HEADINGS.howLong}</b> {copy!.howLong}
                 </p>
-                <p>{STUDIO_DELETION_CODE_SENT(email || "your login email")}</p>
+                <p>{STUDIO_DELETION_CODE_SENT(sentTo)}</p>
                 <input
                   value={code}
                   onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
@@ -159,6 +177,6 @@ export function DeleteAccountCard({ email }: { email: string }) {
           </div>
         )}
       </Modal>
-    </Card>
+    </section>
   );
 }
