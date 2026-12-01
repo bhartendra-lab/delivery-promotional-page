@@ -1,6 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DirectoryRefusedError, runDirectoryDownload, runZipDownload, type FsDirHandle } from "./engines.ts";
+import {
+  DirectoryRefusedError,
+  runDirectoryDownload,
+  runNativeDownloads,
+  runZipDownload,
+  type FsDirHandle,
+} from "./engines.ts";
 import type { PlanItem } from "./plan.ts";
 
 const refusal = () =>
@@ -160,4 +166,115 @@ test("cancelling an in-memory ZIP is a cancel, not a failure", async () => {
   } finally {
     globalThis.fetch = real;
   }
+});
+
+test("a photo that runs out of attempts mid-run is saved by the end-of-run sweep", async () => {
+  const real = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = (async () => {
+    calls += 1;
+    // Fails all four attempts of the main pass, then recovers.
+    if (calls <= 4) throw new TypeError("Failed to fetch");
+    return new Response(new Uint8Array([1, 2, 3]));
+  }) as typeof fetch;
+  try {
+    const { dir, written } = fakeDir();
+    const result = await runDirectoryDownload({
+      dir,
+      items: [item("a", "DSC_1.jpg")],
+      signal: new AbortController().signal,
+      sweepPauseMs: 0,
+    });
+    assert.equal(result.saved, 1);
+    assert.equal(result.failed, 0);
+    assert.deepEqual(result.failedIds, []);
+    assert.deepEqual(written, ["DSC_1.jpg"]);
+  } finally {
+    globalThis.fetch = real;
+  }
+});
+
+test("photos that still fail after the sweep are counted once and named in failedIds", async () => {
+  const real = globalThis.fetch;
+  globalThis.fetch = (async (input: RequestInfo | URL) => {
+    if (String(input).includes("/b.jpg")) throw new TypeError("Failed to fetch");
+    return new Response(new Uint8Array([1, 2, 3]));
+  }) as typeof fetch;
+  try {
+    const { dir } = fakeDir();
+    const result = await runDirectoryDownload({
+      dir,
+      items: [item("a", "1.jpg"), item("b", "2.jpg"), item("c", "3.jpg")],
+      signal: new AbortController().signal,
+      sweepPauseMs: 0,
+    });
+    assert.equal(result.saved, 2);
+    assert.equal(result.failed, 1);
+    assert.deepEqual(result.failedIds, ["b"]);
+  } finally {
+    globalThis.fetch = real;
+  }
+});
+
+test("an in-memory ZIP names the photos it could not fetch", async () => {
+  const real = globalThis.fetch;
+  globalThis.fetch = (async (input: RequestInfo | URL) =>
+    String(input).includes("/b.jpg")
+      ? new Response("", { status: 403 })
+      : new Response(new Uint8Array([1, 2, 3]))) as typeof fetch;
+  const realCreate = URL.createObjectURL;
+  URL.createObjectURL = () => "blob:test";
+  const realDocument = (globalThis as { document?: unknown }).document;
+  (globalThis as { document?: unknown }).document = {
+    createElement: () => ({ click() {}, remove() {} }),
+    body: { appendChild() {} },
+  };
+  try {
+    const result = await runZipDownload({
+      target: null,
+      zipName: "x.zip",
+      items: [item("a", "1.jpg"), item("b", "2.jpg")],
+      concurrency: 2,
+      signal: new AbortController().signal,
+    });
+    assert.equal(result.saved, 1);
+    assert.deepEqual(result.failedIds, ["b"]);
+  } finally {
+    globalThis.fetch = real;
+    URL.createObjectURL = realCreate;
+    (globalThis as { document?: unknown }).document = realDocument;
+  }
+});
+
+test("the native rescue hands every photo to the browser, in order", async () => {
+  const handed: string[] = [];
+  const result = await runNativeDownloads({
+    items: [item("a", "1.jpg"), item("b", "2.jpg"), item("c", "3.jpg")],
+    signal: new AbortController().signal,
+    trigger: (url) => handed.push(url),
+    gapMs: 0,
+  });
+  assert.deepEqual(handed, [
+    "https://media.example/a.jpg",
+    "https://media.example/b.jpg",
+    "https://media.example/c.jpg",
+  ]);
+  assert.equal(result.handedOff, 3);
+  assert.equal(result.saved, 0); // the page cannot see a native download finish
+});
+
+test("the native rescue stops when cancelled", async () => {
+  const ctrl = new AbortController();
+  const handed: string[] = [];
+  const result = await runNativeDownloads({
+    items: [item("a", "1.jpg"), item("b", "2.jpg"), item("c", "3.jpg")],
+    signal: ctrl.signal,
+    trigger: (url) => {
+      handed.push(url);
+      ctrl.abort();
+    },
+    gapMs: 0,
+  });
+  assert.equal(handed.length, 1);
+  assert.equal(result.aborted, true);
 });

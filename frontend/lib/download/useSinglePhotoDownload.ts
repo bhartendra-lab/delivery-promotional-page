@@ -20,13 +20,12 @@ import { useCallback, useRef, useState } from "react";
 import { singleSaveMode, type SingleSaveMode } from "./capability.ts";
 import { fetchImageFile, canShareThese, shareFiles, type ShareOutcome } from "./share.ts";
 import {
-  NATIVE_PHOTO_DOWNLOAD,
   PhotoHttpError,
+  canDownloadNatively,
   downloadImage,
   triggerBlobDownload,
   triggerNativeDownload,
 } from "../media-actions.ts";
-import { detectInAppBrowser } from "../in-app-browser.ts";
 import {
   downloadSinglePhoto,
   offeredTierForPhoto,
@@ -48,17 +47,38 @@ const DISMISSED = new DOMException("Save dismissed", "AbortError");
  * the team a mail about something already known.
  */
 const REFUSALS_BEFORE_GIVING_UP = 2;
-let refusedInARow = 0;
+
+/**
+ * Remembered across visits, for a while. The count used to live only in this
+ * module, so it reset on every page load: one HeyTap Guest returning to the
+ * gallery over a day paid two doomed downloads per visit and sent eight
+ * "needed a fallback" mails. A week covers a Guest's return visits and is
+ * short enough that a browser update gets another chance.
+ */
+const REFUSED_KEY = "vy-dl-single-refused-at";
+const REFUSED_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+function rememberedRefusal(): boolean {
+  try {
+    const at = Number(window.localStorage.getItem(REFUSED_KEY));
+    return Number.isFinite(at) && at > 0 && Date.now() - at < REFUSED_TTL_MS;
+  } catch {
+    return false;
+  }
+}
+
+function rememberRefusal(): void {
+  try {
+    window.localStorage.setItem(REFUSED_KEY, String(Date.now()));
+  } catch {
+    /* storage blocked — this visit still skips ahead */
+  }
+}
+
+let refusedInARow = typeof window !== "undefined" && rememberedRefusal() ? REFUSALS_BEFORE_GIVING_UP : 0;
 
 /** How a refused download was rescued. */
 export type RecoveredVia = "native" | "hold";
-
-/** Whether the browser's own download manager can take this photo. An
- *  in-app web view hands downloads to its host app, which may drop them. */
-function canDownloadNatively(): boolean {
-  if (!NATIVE_PHOTO_DOWNLOAD || typeof navigator === "undefined") return false;
-  return detectInAppBrowser(navigator.userAgent ?? "") === null;
-}
 
 export type SinglePhotoDownload = {
   /** Save this photo, asking for a quality first when there is a choice. */
@@ -146,19 +166,33 @@ export function useSinglePhotoDownload({
       }
 
       const viaShare: SinglePhotoSaver = async (url, filename) => {
-        const file = await fetchImageFile(url, filename);
+        let file: File;
+        try {
+          file = await fetchImageFile(url, filename);
+        } catch (err) {
+          // Storage said the photo isn't there: nothing else can help.
+          if (err instanceof PhotoHttpError) throw err;
+          // The page could not read the photo ("Load failed") — on iPhones the
+          // reports show this with the photo already on screen, the request
+          // from the page never getting through. The gallery's own <img> did,
+          // so show it for the system's press-and-hold "Save to Photos" rather
+          // than end on "Download failed" with nothing saved.
+          setHoldUrl(url);
+          outcome = { kind: "recovered", via: "hold", err };
+          return;
+        }
         // A file this sheet won't take (an unusual original) still has to end
         // up somewhere: fall back to the browser's own download.
         if (!canShareThese([file])) {
           triggerBlobDownload(file, file.name);
           return;
         }
-        let outcome = await shareFiles([file]);
-        if (outcome === "blocked") {
-          outcome = await new Promise<ShareOutcome>((settle) => setReady({ files: [file], settle }));
+        let shared = await shareFiles([file]);
+        if (shared === "blocked") {
+          shared = await new Promise<ShareOutcome>((settle) => setReady({ files: [file], settle }));
         }
-        if (outcome === "dismissed") throw DISMISSED;
-        if (outcome === "blocked") throw new Error("Share sheet refused the tap");
+        if (shared === "dismissed") throw DISMISSED;
+        if (shared === "blocked") throw new Error("Share sheet refused the tap");
       };
       // Nothing to fetch: the browser loads the image itself, and the viewer
       // saves it with the system's own press-and-hold menu.
@@ -197,6 +231,7 @@ export function useSinglePhotoDownload({
           // download manager or a long-press could get round.
           if (err instanceof PhotoHttpError) throw err;
           refusedInARow += 1;
+          if (refusedInARow >= REFUSALS_BEFORE_GIVING_UP) rememberRefusal();
           outcome = { kind: "recovered", via: rescue(url), err };
         }
       };
