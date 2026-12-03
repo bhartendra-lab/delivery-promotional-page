@@ -23,7 +23,7 @@ test("a tap is told to the CRM, remembered for the whole domain, and lands on si
   }) as unknown as typeof fetch;
   const res = await answerCampaignTap(RID, "deliver.vyavasth.in", env, crm);
   assert.equal(calls[0].url, env.clickUrl);
-  assert.deepEqual(JSON.parse(String(calls[0].init.body)), { token: RID });
+  assert.deepEqual(JSON.parse(String(calls[0].init.body)), { token: RID, via: "login" });
   assert.equal((calls[0].init.headers as Record<string, string>).authorization, `Bearer ${env.secret}`);
   assert.equal(res.status, 302);
   assert.equal(res.headers.get("location"), "/login?utm_source=whatsapp&utm_medium=campaign&utm_campaign=free-event-login");

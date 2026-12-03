@@ -1,4 +1,5 @@
 import type { Company } from "./types";
+import { hasSignedInFlag, signedInFlagCookie } from "./signed-in-flag";
 
 /** Shared with app/api/session/route.ts, which re-issues the same cookie. */
 export const TOKEN_KEY = "dlp_token";
@@ -38,6 +39,7 @@ export async function setToken(token: string): Promise<void> {
   if (typeof document === "undefined") return;
   const secure = window.location.protocol === "https:" ? "; Secure" : "";
   document.cookie = `${TOKEN_KEY}=${encodeURIComponent(token)}; Path=/; Max-Age=${SESSION_MAX_AGE_SECONDS}; SameSite=Lax${secure}`;
+  writeSignedInFlag(SESSION_MAX_AGE_SECONDS);
   try {
     await fetch("/api/session", {
       method: "POST",
@@ -54,6 +56,17 @@ export function clearToken() {
   // Also removes the /api/session copy: same name, host and path, and it is
   // deliberately not HttpOnly (every API call reads it for the Bearer header).
   document.cookie = `${TOKEN_KEY}=; Path=/; Max-Age=0; SameSite=Lax`;
+  writeSignedInFlag(0);
+}
+
+function writeSignedInFlag(maxAge: number) {
+  document.cookie = signedInFlagCookie(window.location.hostname, maxAge, window.location.protocol === "https:");
+}
+
+/** True when the website has not been told about this session yet (one that began before the flag existed). */
+export function isSignedInFlagMissing(): boolean {
+  if (typeof document === "undefined") return false;
+  return !hasSignedInFlag(document.cookie, window.location.hostname);
 }
 
 /** When the token was minted (ms), from its `iat` claim — null if unreadable. No signature check: scheduling only. */
