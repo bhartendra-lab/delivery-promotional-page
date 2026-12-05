@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { getDeliveryLandingPageByUniqueIdentifier } from "@/lib/api";
+import { getDeliveryLandingPageByUniqueIdentifier, getLinkPreview, type LinkPreview } from "@/lib/api";
 import { normalizeDeliveryPreferences } from "@/lib/delivery-preferences";
 import { EventExperience } from "./EventExperience";
 
@@ -49,40 +49,61 @@ const LINK_PREVIEW_DESCRIPTION_NO_FACE_SEARCH =
   "Sign in to see the photos from this event.";
 
 /**
+ * The preview endpoint, tried twice, then the full landing page. A preview
+ * built from a failed fetch has no picture, and WhatsApp remembers it.
+ */
+async function fetchPreview(uniqueIdentifier: string): Promise<LinkPreview> {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      return (await getLinkPreview(uniqueIdentifier)).preview;
+    } catch {
+      /* try again, then fall back */
+    }
+  }
+  const { deliveryLandingPage: event } = await getDeliveryLandingPageByUniqueIdentifier(uniqueIdentifier);
+  const branded = event.include_company_branding === true;
+  const url = event.background_image || (branded ? event.company_logo : undefined);
+  return {
+    event_name: event.event_name ?? "",
+    studio_name: branded ? (event.company_name ?? "") : "",
+    // The registry module is plain TypeScript with no client-only imports, so
+    // normalising here on the server is safe, and necessary: the endpoint
+    // projects `delivery_preferences` raw.
+    face_search_enabled: normalizeDeliveryPreferences(event.delivery_preferences).face_search_enabled,
+    image: url ? { url } : null,
+  };
+}
+
+/**
  * Server-rendered link-preview metadata for shared gallery URLs.
  *
  * Non-JS crawlers (WhatsApp, iMessage, Slack, etc.) read these tags from the
- * initial HTML, so the event is fetched here via the public endpoint. Studio
- * branding fields only surface when the studio enabled `include_company_branding`.
+ * initial HTML. Studio branding only surfaces when the studio enabled
+ * `include_company_branding`.
  */
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ unique_identifier: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<Metadata> {
   let { unique_identifier } = await params;
   unique_identifier = decodeURIComponent(unique_identifier);
 
   const siteUrl = await requestOrigin();
+  const { v } = await searchParams;
+  const version = typeof v === "string" ? `?v=${encodeURIComponent(v)}` : "";
 
   try {
-    const { deliveryLandingPage: event } = await getDeliveryLandingPageByUniqueIdentifier(unique_identifier);
+    const preview = await fetchPreview(unique_identifier);
 
-    const branded = event.include_company_branding === true;
-    const studio = branded ? event.company_name?.trim() || "" : "";
-    const eventName = event.event_name?.trim() || "Your Gallery";
+    const studio = preview.studio_name.trim();
+    const eventName = preview.event_name.trim() || "Your Gallery";
 
     const title = studio ? `${eventName} · ${studio}` : eventName;
-    // The registry module is plain TypeScript with no client-only imports, so
-    // normalising here on the server is safe — and necessary, since the
-    // endpoint projects `delivery_preferences` raw and an event created before
-    // this preference has no value for it.
-    const description = normalizeDeliveryPreferences(event.delivery_preferences).face_search_enabled
-      ? LINK_PREVIEW_DESCRIPTION
-      : LINK_PREVIEW_DESCRIPTION_NO_FACE_SEARCH;
-
-    const imageUrl = event.background_image || (branded ? event.company_logo : undefined) || undefined;
-    const ogImages = imageUrl ? [{ url: imageUrl, alt: title }] : undefined;
+    const description = preview.face_search_enabled ? LINK_PREVIEW_DESCRIPTION : LINK_PREVIEW_DESCRIPTION_NO_FACE_SEARCH;
+    const image = preview.image;
 
     return {
       title,
@@ -97,14 +118,14 @@ export async function generateMetadata({
         title,
         description,
         siteName: studio || "Vyavasth",
-        url: `/event/${encodeURIComponent(unique_identifier)}`,
-        images: ogImages,
+        url: `/event/${encodeURIComponent(unique_identifier)}${version}`,
+        images: image ? [{ ...image, alt: title }] : undefined,
       },
       twitter: {
-        card: imageUrl ? "summary_large_image" : "summary",
+        card: image ? "summary_large_image" : "summary",
         title,
         description,
-        images: imageUrl ? [imageUrl] : undefined,
+        images: image ? [image.url] : undefined,
       },
     };
   } catch {

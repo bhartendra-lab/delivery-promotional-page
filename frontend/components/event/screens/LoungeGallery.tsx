@@ -2762,6 +2762,9 @@ export function LoungeGallery({
           bookingId={bookingId}
           eventName={event.event_name ?? ""}
           faceSearchOn={faceSearchOn}
+          messageTemplates={event.company_guest_message_templates}
+          coverUrl={event.background_image}
+          coverPosition={event.background_position}
           notify={notify}
           onClose={() => setGuestControlOpen(false)}
           onReauth={reauth}

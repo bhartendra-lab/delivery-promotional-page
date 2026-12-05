@@ -174,6 +174,7 @@ export function AccessSharingTab({
             hasPublicPhotos={hasPublicPhotos}
             fullAccessRedundant={fullAccessRedundant}
             qr={{ qrUniqueId, qrImageUrl, eventDate: meta.eventDate, coverUrl: meta.backgroundImage }}
+            coverPosition={meta.backgroundPosition}
           />
         </div>
 

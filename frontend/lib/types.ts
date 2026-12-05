@@ -1,3 +1,4 @@
+import type { GuestMessageTemplates } from "./guest-invite.ts";
 import type { DeliveryPreferences } from "./delivery-preferences";
 import type { SocialPlatformKey } from "./social-platforms";
 import type { ValidityExtensionRecord, ValidityOption } from "./event-validity";
@@ -179,6 +180,8 @@ export type WatermarkPreset = {
 export type Company = {
   _id: string;
   name: string;
+  /** The Studio's own gallery invite per message language (lib/guest-invite.ts). */
+  guest_message_templates?: GuestMessageTemplates;
   address?: string;
   business_email?: string;
   /** True only for a business_email that passed OTP verification. */
@@ -891,6 +894,7 @@ export type DeliveryLandingPageData = {
   /** Company-wide review switch. Absent on a company that predates it, and
    *  absent must read as ON — compare `!== false`. */
   company_google_review_enabled?: boolean;
+  company_guest_message_templates?: GuestMessageTemplates;
   company_watermark_url?: string;
   /** Activation toggle from the booking — false = studio has temporarily paused the gallery. */
   is_active?: boolean;
