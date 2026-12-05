@@ -1270,6 +1270,8 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
           eventName={meta?.name || "your event"}
           uniqueIdentifier={meta?.uniqueIdentifier}
           faceSearchOn={faceSearchEnabled}
+          coverUrl={meta?.backgroundImage}
+          coverPosition={meta?.backgroundPosition}
         />
       )}
 

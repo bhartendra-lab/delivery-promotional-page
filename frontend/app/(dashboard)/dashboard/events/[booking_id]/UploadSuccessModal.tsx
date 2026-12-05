@@ -6,7 +6,8 @@ import { getAllGuests } from "@/lib/api";
 import type { Guest } from "@/lib/types";
 import { galleryUrlFor } from "@/lib/gallery-url";
 import { VYAVASTH_BASE_URL } from "@/lib/site-url";
-import { galleryInviteMessage } from "@/lib/share-message";
+import { guestInvite } from "@/lib/guest-invite";
+import { withPreviewVersion } from "@/lib/preview-version";
 import { readShareLang } from "@/lib/share-lang-store";
 import { useCompany } from "@/lib/useCompany";
 import { trackEvent } from "@/lib/analytics";
@@ -34,6 +35,8 @@ export function UploadSuccessModal({
   eventName,
   uniqueIdentifier,
   faceSearchOn,
+  coverUrl,
+  coverPosition,
 }: {
   open: boolean;
   onClose: () => void;
@@ -42,9 +45,11 @@ export function UploadSuccessModal({
   eventName: string;
   uniqueIdentifier?: string;
   faceSearchOn: boolean;
+  coverUrl?: string;
+  coverPosition?: string;
 }) {
   const company = useCompany();
-  const shareUrl = galleryUrlFor(company, uniqueIdentifier, VYAVASTH_BASE_URL) ?? "";
+  const shareUrl = withPreviewVersion(galleryUrlFor(company, uniqueIdentifier, VYAVASTH_BASE_URL) ?? "", coverUrl, coverPosition);
   const [guests, setGuests] = useState<Guest[] | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -75,7 +80,7 @@ export function UploadSuccessModal({
   const shareWhatsApp = () => {
     if (!shareUrl) return;
     const lang = readShareLang();
-    const message = galleryInviteMessage({ eventName, url: shareUrl, faceSearchOn, lang });
+    const message = guestInvite({ templates: company?.guest_message_templates, eventName, url: shareUrl, faceSearchOn, lang });
     trackEvent("invite_shared", { channel: "whatsapp", language: lang });
     window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, "_blank", "noopener");
   };

@@ -9,7 +9,9 @@ import { capFirst, editorCounter, editorSwitchState, levelBadge, matchesPeopleQu
 import type { GuestControl, GuestControlRow } from "@/lib/collections/types";
 import { galleryUrlForDomain } from "@/lib/gallery-url";
 import { VYAVASTH_BASE_URL } from "@/lib/site-url";
-import { galleryInviteMessage, passcodeShareMessage, SHARE_LANGUAGES, type ShareLang } from "@/lib/share-message";
+import { guestInvite, type GuestMessageTemplates } from "@/lib/guest-invite";
+import { withPreviewVersion } from "@/lib/preview-version";
+import { passcodeShareMessage, SHARE_LANGUAGES, type ShareLang } from "@/lib/share-message";
 import { GUEST_SHARE_LANG_KEY, readShareLang, saveShareLang } from "@/lib/share-lang-store";
 import { copyText, shareTextOrCopy } from "@/lib/share-text";
 import { IconCopy, IconRestore, IconSearch, IconShare } from "@/components/ui/icons";
@@ -37,6 +39,9 @@ export function GuestControlSheet({
   bookingId,
   eventName,
   faceSearchOn,
+  messageTemplates,
+  coverUrl,
+  coverPosition,
   notify,
   onClose,
   onReauth,
@@ -48,6 +53,9 @@ export function GuestControlSheet({
   bookingId: string;
   eventName: string;
   faceSearchOn: boolean;
+  messageTemplates?: GuestMessageTemplates;
+  coverUrl?: string;
+  coverPosition?: string;
   notify: Notify;
   onClose: () => void;
   onReauth: () => void;
@@ -87,11 +95,12 @@ export function GuestControlSheet({
     };
   }, [uid, bookingId, onReauth, tick]);
 
-  const url = data ? galleryUrlForDomain(data.custom_domain, data.unique_identifier, VYAVASTH_BASE_URL) : null;
+  const galleryUrl = data ? galleryUrlForDomain(data.custom_domain, data.unique_identifier, VYAVASTH_BASE_URL) : null;
+  const url = galleryUrl && withPreviewVersion(galleryUrl, coverUrl, coverPosition);
 
   const shareLink = async () => {
     if (!url) return;
-    const r = await shareTextOrCopy(galleryInviteMessage({ eventName, url, faceSearchOn, lang }), eventName);
+    const r = await shareTextOrCopy(guestInvite({ templates: messageTemplates, eventName, url, faceSearchOn, lang }), eventName);
     if (r === "copied") notify("Link copied");
     else if (r === "failed") notify("Couldn’t share");
   };

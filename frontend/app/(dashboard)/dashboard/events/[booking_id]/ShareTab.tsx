@@ -1,9 +1,15 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { REGENERATE_PASSCODE_CONFIRM, type GuestAccessDescription } from "@/lib/guest-access-copy";
-import { galleryInviteMessage, passcodeShareMessage, SHARE_LANGUAGES, type ShareLang } from "@/lib/share-message";
+import { passcodeShareMessage, SHARE_LANGUAGES, type ShareLang } from "@/lib/share-message";
 import { readShareLang, saveShareLang } from "@/lib/share-lang-store";
+import { guestInvite } from "@/lib/guest-invite";
+import { withPreviewVersion } from "@/lib/preview-version";
+import { getCompanyDetails } from "@/lib/api";
+import { setCompany } from "@/lib/auth";
+import { useCompany } from "@/lib/useCompany";
+import { GuestMessageEditor, readDraft } from "./GuestMessageEditor";
 import { trackEvent } from "@/lib/analytics";
 import { Tip } from "@/components/ui/Tip";
 import { useEvent } from "./EventContext";
@@ -51,6 +57,7 @@ export function ShareTab({
   hasPublicPhotos,
   fullAccessRedundant,
   qr,
+  coverPosition,
 }: {
   eventName: string;
   shareUrl: string;
@@ -66,6 +73,7 @@ export function ShareTab({
     eventDate?: number | null;
     coverUrl?: string;
   };
+  coverPosition?: string;
 }) {
   // The language the share messages are written in, remembered per browser.
   // Read once on mount: this tab only mounts after the event has loaded in the
@@ -76,8 +84,19 @@ export function ShareTab({
     saveShareLang(next);
   };
 
+  // Refetched here: a teammate may have changed the Studio's message since
+  // this browser cached the company.
+  const company = useCompany();
+  useEffect(() => {
+    getCompanyDetails()
+      .then((res) => setCompany(res.company))
+      .catch(() => {});
+  }, []);
+
+  const linkToSend = withPreviewVersion(shareUrl, qr.coverUrl, coverPosition);
+  const templates = company?.guest_message_templates;
   // Shared with the Client's Guest Control, so both send the same words.
-  const message = galleryInviteMessage({ eventName, url: shareUrl, faceSearchOn, lang });
+  const message = guestInvite({ templates, eventName, url: linkToSend, faceSearchOn, lang });
 
   const familyLine =
     access.case !== "all_public"
@@ -91,10 +110,19 @@ export function ShareTab({
       <QrRow {...qr} eventName={eventName} />
       {shareUrl ? (
         <>
+          {!qr.coverUrl && (
+            <div role="status" className="flex items-start gap-2.5 rounded-lg border border-[#F0D9B5] bg-[var(--color-brand-warning-soft)] px-3.5 py-3 text-[13px] text-[var(--color-brand-warning)]">
+              <IconInfo size={15} className="mt-px shrink-0" />
+              <span>No cover photo yet, so the link preview won&rsquo;t show a photo from this event. Add a cover before you send the link.</span>
+            </div>
+          )}
           <Audiences
             eventName={eventName}
-            shareUrl={shareUrl}
-            defaultMessage={message}
+            shareUrl={linkToSend}
+            message={message}
+            savedTemplate={templates?.[lang]}
+            faceSearchOn={faceSearchOn}
+            hasCover={Boolean(qr.coverUrl)}
             lang={lang}
             onLangChange={setLang}
             guestLine={guestLine(access, hasPublicPhotos)}
@@ -208,7 +236,10 @@ function MessageLine({ lang, onPreview, audience }: { lang: ShareLang; onPreview
 function Audiences({
   eventName,
   shareUrl,
-  defaultMessage,
+  message: text,
+  savedTemplate,
+  faceSearchOn,
+  hasCover,
   lang,
   onLangChange,
   guestLine,
@@ -219,7 +250,10 @@ function Audiences({
 }: {
   eventName: string;
   shareUrl: string;
-  defaultMessage: string;
+  message: string;
+  savedTemplate?: string;
+  faceSearchOn: boolean;
+  hasCover: boolean;
   lang: ShareLang;
   onLangChange: (lang: ShareLang) => void;
   guestLine: string;
@@ -228,15 +262,11 @@ function Audiences({
   onRegenerate: () => Promise<string>;
   familyLine: string;
 }) {
-  // The studio's own wording, for the message it was written over only: with
-  // another link or language (so another default), the new default shows.
-  const [draft, setDraft] = useState<{ base: string; text: string } | null>(null);
-  const edited = draft?.base === defaultMessage && draft.text !== defaultMessage;
-  const text = draft?.base === defaultMessage ? draft.text : defaultMessage;
   const familyText = passcode ? passcodeShareMessage({ passcode, eventName, url: shareUrl, lang }) : "";
 
   const [copied, setCopied] = useState(false);
-  const [editing, setEditing] = useState(false);
+  // An unsaved draft reopens the editor, so switching tabs loses nothing.
+  const [editing, setEditing] = useState(() => readDraft(lang) !== null);
   const [audience, setAudience] = useState<Audience>("guests");
   const panelRef = useRef<HTMLElement>(null);
   const langId = useId();
@@ -346,44 +376,46 @@ function Audiences({
 
         <div className="px-4 py-3.5">
           {audience === "guests" && editing ? (
-            <textarea
-              value={text}
-              onChange={(e) => setDraft({ base: defaultMessage, text: e.target.value })}
-              rows={6}
-              autoFocus
-              aria-label="Message to guests"
-              className="brand-focus block w-full resize-none rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 py-2.5 font-[inherit] text-[13px] leading-relaxed text-[var(--color-brand-ink)] outline-none"
+            <GuestMessageEditor
+              key={lang}
+              lang={lang}
+              savedTemplate={savedTemplate}
+              faceSearchOn={faceSearchOn}
+              eventName={eventName}
+              shareUrl={shareUrl}
+              onClose={() => setEditing(false)}
             />
           ) : (
-            /* Exactly what is sent, in a WhatsApp bubble. */
-            <div className="rounded-lg bg-[#EFE7DD] p-3 sm:p-4">
-              <p
-                lang={lang}
-                className="w-fit max-w-full whitespace-pre-wrap rounded-lg rounded-tl-none bg-white px-3 py-2 text-[13px] leading-relaxed text-[var(--color-brand-ink)] shadow-[0_1px_1px_rgba(42,34,24,0.12)] [overflow-wrap:anywhere] sm:max-w-[520px]"
-              >
-                {audience === "guests" ? text : familyText || "This event has no passcode yet."}
-              </p>
-            </div>
-          )}
-          {audience === "guests" && (
-            <div className="mt-2 flex items-center gap-4">
-              <button
-                type="button"
-                onClick={() => setEditing((v) => !v)}
-                className="brand-focus h-8 rounded text-[12.5px] font-semibold text-[var(--color-brand-navy)] hover:underline"
-              >
-                {editing ? "Done" : "Edit guest message"}
-              </button>
-              {edited && (
-                <button
-                  type="button"
-                  onClick={() => setDraft(null)}
-                  className="brand-focus h-8 rounded text-[12px] font-semibold text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)]"
+            <>
+              {/* Exactly what is sent, in a WhatsApp bubble. */}
+              <div className="rounded-lg bg-[#EFE7DD] p-3 sm:p-4">
+                <p
+                  lang={lang}
+                  className="w-fit max-w-full whitespace-pre-wrap rounded-lg rounded-tl-none bg-white px-3 py-2 text-[13px] leading-relaxed text-[var(--color-brand-ink)] shadow-[0_1px_1px_rgba(42,34,24,0.12)] [overflow-wrap:anywhere] sm:max-w-[520px]"
                 >
-                  Reset to default
-                </button>
+                  {audience === "guests" ? text : familyText || "This event has no passcode yet."}
+                </p>
+              </div>
+              {hasCover && (
+                <p className="mt-2 text-[12.5px] text-[var(--color-brand-muted)]">
+                  In WhatsApp, wait for the photo to appear above the message before you press send.
+                </p>
               )}
-            </div>
+              {audience === "guests" && (
+                <div className="mt-2 flex flex-wrap items-center gap-x-4">
+                  <button
+                    type="button"
+                    onClick={() => setEditing(true)}
+                    className="brand-focus h-8 rounded text-[12.5px] font-semibold text-[var(--color-brand-navy)] hover:underline"
+                  >
+                    Edit guest message
+                  </button>
+                  <span className="text-[12px] text-[var(--color-brand-muted)]">
+                    {savedTemplate ? "Your studio’s message, used on every event." : "Default message."}
+                  </span>
+                </div>
+              )}
+            </>
           )}
         </div>
       </section>

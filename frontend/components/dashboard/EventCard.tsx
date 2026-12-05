@@ -8,6 +8,9 @@ import { formatEventDate, getExpiryWarning } from "./shared";
 import { galleryUrlFor } from "@/lib/gallery-url";
 import { VYAVASTH_BASE_URL } from "@/lib/site-url";
 import { useCompany } from "@/lib/useCompany";
+import { guestInvite } from "@/lib/guest-invite";
+import { readShareLang } from "@/lib/share-lang-store";
+import { withPreviewVersion } from "@/lib/preview-version";
 import { EventBadge } from "./EventBadge";
 import { TypeConfirmModal } from "@/app/(dashboard)/dashboard/events/[booking_id]/TypeConfirmModal";
 import {
@@ -69,7 +72,8 @@ export function EventCard({ row, onOpen, locked = false, onArchive, onRestore, o
   // Built from the COMPANY, not from NEXT_PUBLIC_BASE_URL: a studio with a live
   // custom domain must copy their own domain here, the same URL their guests
   // receive by email. See lib/gallery-url.
-  const shareUrl = galleryUrlFor(company, row.unique_identifier, VYAVASTH_BASE_URL);
+  const galleryUrl = galleryUrlFor(company, row.unique_identifier, VYAVASTH_BASE_URL);
+  const shareUrl = galleryUrl && withPreviewVersion(galleryUrl, row.background_image);
 
   async function copy() {
     if (!shareUrl) return;
@@ -84,7 +88,15 @@ export function EventCard({ row, onOpen, locked = false, onArchive, onRestore, o
 
   function send() {
     if (!shareUrl) return;
-    const text = `Your photos are ready: ${shareUrl}`;
+    // The card does not know whether face search is on, so the default is the
+    // sign-in wording, which is true of every gallery.
+    const text = guestInvite({
+      templates: company?.guest_message_templates,
+      eventName: row.name,
+      url: shareUrl,
+      faceSearchOn: false,
+      lang: readShareLang(),
+    });
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
   }
 

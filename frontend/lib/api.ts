@@ -17,6 +17,7 @@ import type {
   ReviewCollection,
   WriteResult,
 } from "./collections/types";
+import type { ShareLang } from "./share-message-i18n";
 import type { NotificationList } from "./notifications";
 import type { ReferralResolution, MyReferrals, AttachReferralResult } from "./referral";
 import type { UploadVariant } from "./r2-upload/compressor";
@@ -192,6 +193,30 @@ function isPhotoCap(value: unknown): value is PhotoCap {
 
 export function getCompanyDetails() {
   return request<{ company: Company }>("/onboarding/get-company-details");
+}
+
+/** PUT /onboarding/guest-message: the Studio's own invite for one language; "" goes back to the default. */
+export function updateGuestMessage(lang: ShareLang, template: string) {
+  return request<{ company: Company }>("/onboarding/guest-message", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ lang, template }),
+  });
+}
+
+export type LinkPreview = {
+  event_name: string;
+  studio_name: string;
+  face_search_enabled: boolean;
+  image: { url: string; width?: number; height?: number; type?: string } | null;
+};
+
+/** GET /deliverables/link-preview/:unique_identifier: what a shared link shows. */
+export function getLinkPreview(uniqueIdentifier: string) {
+  return request<{ preview: LinkPreview }>(`/deliverables/link-preview/${encodeURIComponent(uniqueIdentifier)}`, {
+    auth: false,
+    signal: AbortSignal.timeout(8000),
+  });
 }
 
 /* ── Studio sign-in: emailed code (or Google) ──────────────────── */
