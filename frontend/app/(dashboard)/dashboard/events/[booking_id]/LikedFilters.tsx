@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getAllGuests } from "@/lib/api";
 import type { Guest } from "@/lib/types";
 import { hasActiveLikedFilters, resetLikedScope, type LikedFilters as LikedFiltersState } from "./EventContext";
-import { IconCaretDown, IconCheck, IconHeart, IconSearch, IconUsers } from "./icons";
+import { IconCaretDown, IconCheck, IconDownload, IconHeart, IconSearch, IconUsers } from "./icons";
 import { SortDropdown, type SortOption } from "./SortDropdown";
 
 const SORT_OPTIONS: SortOption<LikedFiltersState["sort"]>[] = [
@@ -234,7 +234,7 @@ function QuickPill({
 
 /* ── dropdown shell (Guests) ────────────────────────────────────── */
 
-function FilterDropdown({
+export function FilterDropdown({
   label,
   icon,
   count,
@@ -349,21 +349,24 @@ function CheckRow({
 
 /* ── guest picker (search + list) ───────────────────────────────── */
 
-function GuestPicker({
+export function GuestPicker({
   guests,
   loading,
   error,
   selected,
   onToggle,
   onRetry,
+  metric = "likes",
 }: {
-  /** Pre-scoped to guests with at least one like (see `likingGuests`). */
+  /** Pre-scoped to guests with at least one like (or download, see `metric`). */
   guests: Guest[];
   loading: boolean;
   error: string | null;
   selected: string[];
   onToggle: (id: string) => void;
   onRetry: () => void;
+  /** Which count each row carries: likes (Liked feed) or downloads (Downloaded feed). */
+  metric?: "likes" | "downloads";
 }) {
   const [q, setQ] = useState("");
   const filtered = useMemo(() => {
@@ -383,7 +386,7 @@ function GuestPicker({
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search guests who liked…"
+          placeholder={metric === "downloads" ? "Search guests who downloaded…" : "Search guests who liked…"}
           className="min-w-0 flex-1 bg-transparent py-1 text-[13px] text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]"
         />
       </div>
@@ -409,7 +412,11 @@ function GuestPicker({
         )}
         {!loading && !error && filtered.length === 0 && (
           <div className="px-3 py-6 text-center text-[12.5px] text-[var(--color-brand-muted)]">
-            {guests.length === 0 ? "No one has liked a photo yet." : "No matching guests."}
+            {guests.length === 0
+              ? metric === "downloads"
+                ? "No one has downloaded a photo yet."
+                : "No one has liked a photo yet."
+              : "No matching guests."}
           </div>
         )}
         {!loading &&
@@ -421,7 +428,14 @@ function GuestPicker({
               checked={selected.includes(g._id)}
               onToggle={() => onToggle(g._id)}
               sub={
-                (g.likes_count ?? 0) > 0 ? (
+                metric === "downloads" ? (
+                  (g.downloads_count ?? 0) > 0 ? (
+                    <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[var(--color-brand-muted)]">
+                      <IconDownload size={11} className="text-[var(--color-brand-navy)]" />
+                      {g.downloads_count}
+                    </span>
+                  ) : null
+                ) : (g.likes_count ?? 0) > 0 ? (
                   <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[var(--color-brand-muted)]">
                     <IconHeart size={11} filled className="text-[var(--color-brand-navy)]" />
                     {g.likes_count}

@@ -520,6 +520,8 @@ export type Guest = {
    *  from a gallery photo, or null until one is found. See lib/profile-face.ts. */
   profile_face_url?: string | null;
   likes_count?: number;
+  /** Different photos this guest has downloaded (Smart Selects "All downloaded"). */
+  downloads_count?: number;
   /** ISO timestamp. Orders the Client block (bride, groom, then by this). */
   createdAt?: string;
   /**
@@ -827,6 +829,8 @@ export type GetMediaResponse = {
   folderCounts?: Record<string, number>;
   /** Count of media with at least one like. Drives the Smart Selects header. */
   likedCount?: number;
+  /** Count of media any guest has downloaded. Drives "All downloaded" in Smart Selects. */
+  downloadedCount?: number;
   /** Always true for the dashboard (the studio owns its own media); present so
    *  the same download pre-flight code reads one field in both hosts. */
   archive_access?: boolean;

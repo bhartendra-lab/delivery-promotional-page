@@ -12,7 +12,7 @@ import { resolveWelcomeBand } from "@/lib/welcome-band";
 import { resolveSocialVisitGate, type SocialPlatformKey } from "@/lib/social-platforms";
 import { resolveGoogleReviewUrl } from "@/lib/google-review";
 import { SIGNAL } from "@/lib/client-theme";
-import { catchGuestBehavior, GuestAuthError, getArchiveDownloadUrls, getGuestMedia, getGuestSession, likePhoto, recordSocialVisit, saveIntake, searchSelfie, unlikePhoto } from "@/lib/guest-api";
+import { type DownloadSessionOutcome, type DownloadSessionType, catchGuestBehavior, GuestAuthError, getArchiveDownloadUrls, getGuestMedia, getGuestSession, likePhoto, finishDownloadSession, recordDownloadSession, recordSocialVisit, saveIntake, searchSelfie, unlikePhoto } from "@/lib/guest-api";
 import { getCachedMediaIds, setCachedMediaIds } from "@/lib/guest-auth";
 import { guestPhotoUrl, PROFILE_FACE_RECHECK_MS, profileFaceServed } from "@/lib/profile-face";
 import { failedPhotoUrl, nameFromUrl, shareImage } from "@/lib/media-actions";
@@ -20,6 +20,7 @@ import { poweredByUrl } from "@/lib/powered-by";
 import { useDownloadFlow } from "@/lib/download/useDownloadFlow";
 import { useSinglePhotoDownload } from "@/lib/download/useSinglePhotoDownload";
 import { describeError, type DownloadFailure } from "@/lib/download/failure";
+import { bulkOutcome } from "@/lib/download/session-outcome";
 import { reportDownloadFailure } from "@/lib/download/report-failure";
 import { QualityChoiceSheet } from "@/components/event/download/QualityChoiceSheet";
 import { SavePhotoSheet } from "@/components/event/download/SavePhotoSheet";
@@ -1453,6 +1454,49 @@ export function LoungeGallery({
   // fires off its outcome rather than off a resolved promise — and only when
   // photos actually landed, so a cancelled or wholly-failed run doesn't ask the
   // guest for a review.
+  // Smart Selects "All downloaded": record which photos this guest downloads
+  // and how each download ended. Fire-and-forget, so a failure here never
+  // touches the download itself.
+  //
+  // A bulk run is recorded as "started" when the guest confirms it (the plan's
+  // items are exactly what it downloads), and finished once, when the flow
+  // reaches "finished". The type comes from the entry point (`startDownload`).
+  const bulkTypeRef = useRef<DownloadSessionType>("multi_select");
+  const bulkSession = useRef<{ plan: unknown; id: Promise<string | null>; finished: boolean } | null>(null);
+  const flowState = downloadFlow.state;
+  const runningPlan = flowState.phase === "running" ? flowState.plan : null;
+  useEffect(() => {
+    if (!runningPlan || bulkSession.current?.plan === runningPlan) return;
+    const ids = runningPlan.items.map((item) => item.mediaId).filter(Boolean);
+    if (ids.length === 0) return;
+    const type = ids.length === 1 && bulkTypeRef.current !== "download_all" ? "single" : bulkTypeRef.current;
+    bulkSession.current = {
+      plan: runningPlan,
+      finished: false,
+      id: recordDownloadSession(uniqueIdentifier, bookingId, type, ids)
+        .then((r) => r.session_id ?? null)
+        .catch(() => null),
+    };
+  }, [runningPlan, uniqueIdentifier, bookingId]);
+  useEffect(() => {
+    const session = bulkSession.current;
+    if (flowState.phase !== "finished" || !session || session.finished || session.plan !== flowState.plan) return;
+    session.finished = true;
+    const outcome = bulkOutcome(flowState.result, flowState.error);
+    void session.id.then((id) => {
+      if (id) finishDownloadSession(uniqueIdentifier, bookingId, id, outcome).catch(() => {});
+    });
+  }, [flowState.phase, flowState.plan, flowState.result, flowState.error, uniqueIdentifier, bookingId]);
+
+  // The photo a single save is for, recorded (already finished) once that save
+  // succeeds or fails. Closing the save sheet without saving records nothing.
+  const pendingSingleId = useRef<string | undefined>(undefined);
+  const recordSingle = (outcome: DownloadSessionOutcome) => {
+    const id = pendingSingleId.current;
+    pendingSingleId.current = undefined;
+    if (id) recordDownloadSession(uniqueIdentifier, bookingId, "single", [id], outcome).catch(() => {});
+  };
+
   const downloadSaved = downloadFlow.state.result?.saved ?? 0;
   const downloadFinished = downloadFlow.state.phase === "finished";
   useEffect(() => {
@@ -1480,8 +1524,13 @@ export function LoungeGallery({
   /** Open the download pre-flight. Every bulk download in this gallery goes
    *  through here; the modal owns the plan, the tier, progress and cancelling. */
   const startDownload = useCallback(
-    (baseName: string, resolveSources: (signal: AbortSignal) => Promise<PlanSource[]>) => {
+    (
+      baseName: string,
+      resolveSources: (signal: AbortSignal) => Promise<PlanSource[]>,
+      sessionType: DownloadSessionType = "multi_select",
+    ) => {
       if (zipping) return;
+      bulkTypeRef.current = sessionType;
       setToast(null);
       // Close the photo viewer first. The pre-flight is a full-attention
       // surface that stays up for the whole run, so leaving a viewer mounted
@@ -1516,6 +1565,7 @@ export function LoungeGallery({
     onStart: (mode) =>
       setToast(mode === "download" ? "Downloading 1 photo…" : mode === "share" ? "Getting your photo ready…" : null),
     onDone: (mode) => {
+      recordSingle({ status: "success" });
       // The press-and-hold view is still open and says what to do next.
       setToast(mode === "download" ? "Download started" : mode === "share" ? "Photo saved" : null);
       if (mode !== "hold") triggerNudge("download");
@@ -1523,6 +1573,7 @@ export function LoungeGallery({
     // The photo saved, just not at the tier they picked. Said out loud rather
     // than left to look like a successful full-size download.
     onFellBack: (mode) => {
+      recordSingle({ status: "success" });
       setToast(
         mode === "hold"
           ? "Full-size copy unavailable — showing the web version"
@@ -1536,6 +1587,7 @@ export function LoungeGallery({
     // download manager or onto the screen for a long-press save. The guest is
     // told where to look; the team still hears about it.
     onRecovered: (err, _mode, via) => {
+      recordSingle({ status: "success" });
       setToast(via === "native" ? "Downloading with your browser — check your notifications" : null);
       if (via === "native") triggerNudge("download");
       reportFailure({
@@ -1548,6 +1600,7 @@ export function LoungeGallery({
       });
     },
     onError: (err, mode) => {
+      recordSingle({ status: "failed", failureReason: describeError(err) || "Download failed" });
       setToast("Download failed — please try again");
       reportFailure({
         kind: "single",
@@ -1561,6 +1614,7 @@ export function LoungeGallery({
 
   const downloadOne = useCallback(
     (item: GuestMediaItem) => {
+      pendingSingleId.current = item.media_id;
       singleDownload.request({
         mediaId: item.media_id,
         url: item.url,
@@ -1760,7 +1814,7 @@ export function LoungeGallery({
     // same planner every other view uses. `allIds` is the feed in order, so
     // the ZIP holds exactly the photos the tab is showing and nothing else.
     const groupIds = feedView ? activeFeedRef.current?.allIds : undefined;
-    startDownload(nameForScope(totalForView), (signal) => fetchPlanSources(scope, signal, groupIds));
+    startDownload(nameForScope(totalForView), (signal) => fetchPlanSources(scope, signal, groupIds), "download_all");
     // `feedView` replaces `effTab` here: it is what decides whether a feed's
     // id list is passed, and `currentScope`/`nameForScope` already carry the
     // tab itself.

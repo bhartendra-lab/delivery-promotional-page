@@ -1468,6 +1468,10 @@ export type MediaViewOptions = {
   likedGuestSubTypes?: string[];
   /** Restrict likes to these specific guest ids. */
   likedGuestIds?: string[];
+  /** Smart Selects "All downloaded" — only photos guests downloaded. */
+  onlyDownloaded?: boolean;
+  /** With onlyDownloaded: only the photos EVERY one of these guests downloaded. */
+  downloadedGuestIds?: string[];
   /** SES-01: only the photos of one upload session (exclusive with uploadDeviceId). */
   uploadSessionId?: string;
   /** SES-01: only the photos one camera took. */
@@ -1484,6 +1488,9 @@ function mediaViewParams(opts?: MediaViewOptions): URLSearchParams {
     params.set("liked_guest_sub_types", opts.likedGuestSubTypes.join(","));
   if (opts?.likedGuestIds?.length)
     params.set("liked_guest_ids", opts.likedGuestIds.join(","));
+  if (opts?.onlyDownloaded) params.set("only_downloaded", "true");
+  if (opts?.onlyDownloaded && opts.downloadedGuestIds?.length)
+    params.set("downloaded_guest_ids", opts.downloadedGuestIds.join(","));
   if (opts?.uploadSessionId) params.set("upload_session_id", opts.uploadSessionId);
   else if (opts?.uploadDeviceId) params.set("upload_device_id", opts.uploadDeviceId);
   return params;
@@ -1572,9 +1579,11 @@ export function getArchiveDownloadUrls(bookingId: string, mediaIds: string[]) {
  * their like count. Powers the "Liked Media" per-guest filter (dashboard only)
  * and the Access & Sharing guest list.
  */
-export function getAllGuests(bookingId: string, opts?: { guestType?: GuestAccessLevel }) {
+export function getAllGuests(bookingId: string, opts?: { guestType?: GuestAccessLevel; withDownloads?: boolean }) {
   const params = new URLSearchParams();
   if (opts?.guestType) params.set("guest_type", opts.guestType);
+  // Adds each guest's `downloads_count` (Smart Selects "All downloaded").
+  if (opts?.withDownloads) params.set("with_downloads", "true");
   const qs = params.toString();
   return request<GetAllGuestsResponse>(
     `/deliverables/get-all-guests/${encodeURIComponent(bookingId)}${qs ? `?${qs}` : ""}`,

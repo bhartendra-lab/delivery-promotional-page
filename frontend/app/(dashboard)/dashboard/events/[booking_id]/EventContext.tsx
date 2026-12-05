@@ -14,6 +14,12 @@ export const ALL_MEDIA_ID = "__all__";
 /** Synthetic folder id for the "Liked Media" view (server-side only_liked). */
 export const LIKED_MEDIA_ID = "__liked__";
 
+/** Synthetic folder id for Smart Selects' "All downloaded" view (server-side only_downloaded). */
+export const DOWNLOADED_MEDIA_ID = "__downloaded__";
+
+/** Which feed the Smart Selects grid shows: guests' likes, or guests' downloads. */
+export type SmartFeed = "liked" | "downloaded";
+
 /**
  * Filters for the "Liked Media" folder — narrows to photos liked by a matching
  * audience. All constraints AND-combine (a like counts only if its guest matches
@@ -135,6 +141,14 @@ export type EventContextValue = {
   likedFilters: LikedFilters;
   /** Update the Smart Selects filters (re-fetches the liked view when it's active). */
   setLikedFilters: React.Dispatch<React.SetStateAction<LikedFilters>>;
+  /** The Smart Selects feed in the grid ("All liked" or "All downloaded"). */
+  smartFeed: SmartFeed;
+  setSmartFeed: React.Dispatch<React.SetStateAction<SmartFeed>>;
+  /** "All downloaded" narrowed to these guests: the photos EVERY one of them downloaded. */
+  downloadedGuestIds: string[];
+  setDownloadedGuestIds: React.Dispatch<React.SetStateAction<string[]>>;
+  /** Photos in the booking any guest has downloaded. */
+  downloadedCount: number;
   /** Total media in the booking (drives the header + All Media count). */
   totalCount: number;
   /** Total media in the active view (drives the folder's photo count + hasMore). */

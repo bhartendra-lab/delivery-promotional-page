@@ -46,6 +46,8 @@ import {
   EventProvider,
   ALL_MEDIA_ID,
   LIKED_MEDIA_ID,
+  DOWNLOADED_MEDIA_ID,
+  type SmartFeed,
   EMPTY_LIKED_FILTERS,
   type EventMeta,
   type LikedFilters,
@@ -107,6 +109,10 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
     fetchedPhotoCapRef.current = fetchedPhotoCap;
   });
   const [likedFilters, setLikedFilters] = useState<LikedFilters>(EMPTY_LIKED_FILTERS);
+  // Smart Selects: the liked feed or the downloaded feed, and who downloaded.
+  const [smartFeed, setSmartFeed] = useState<SmartFeed>("liked");
+  const [downloadedGuestIds, setDownloadedGuestIds] = useState<string[]>([]);
+  const [downloadedCount, setDownloadedCount] = useState(0);
   const [totalCount, setTotalCount] = useState(0); // all media in the booking
   const [totalForView, setTotalForView] = useState(0); // media in the active view
   const [activeFolderId, setActiveFolderId] = useState<string>(ALL_MEDIA_ID);
@@ -181,7 +187,8 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
   // The view the media grid is loading. The Smart Selects tab shows the liked
   // feed; every other tab shows the Media tab's active folder. This decouples the
   // liked view from the Media sidebar (it's now its own top-level section).
-  const viewId = activeTab === "smart" ? LIKED_MEDIA_ID : activeFolderId;
+  const viewId =
+    activeTab === "smart" ? (smartFeed === "downloaded" ? DOWNLOADED_MEDIA_ID : LIKED_MEDIA_ID) : activeFolderId;
 
   // Refs so async handlers/effects read the latest values without re-binding.
   const metaRef = useRef<EventMeta | null>(meta);
@@ -193,6 +200,7 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
   const totalForViewRef = useRef(totalForView);
   const totalCountRef = useRef(totalCount);
   const likedFiltersRef = useRef(likedFilters);
+  const downloadedGuestIdsRef = useRef(downloadedGuestIds);
   const mediaSortRef = useRef(mediaSort);
   const originFilterRef = useRef(originFilter);
   const loadingMoreRef = useRef(false);
@@ -208,6 +216,7 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
     originFilterRef.current = originFilter;
     totalCountRef.current = totalCount;
     likedFiltersRef.current = likedFilters;
+    downloadedGuestIdsRef.current = downloadedGuestIds;
   });
 
   const toast = useCallback(
@@ -245,6 +254,9 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
   // latest selection). Shared by the paged read and "Select all" so the two
   // can't disagree about what the view contains.
   const viewOptions = useCallback((folderId: string): MediaViewOptions => {
+    if (folderId === DOWNLOADED_MEDIA_ID) {
+      return { onlyDownloaded: true, downloadedGuestIds: downloadedGuestIdsRef.current };
+    }
     if (folderId === LIKED_MEDIA_ID) {
       const f = likedFiltersRef.current;
       return {
@@ -296,6 +308,7 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
         if (res.customFolders) setFolders(res.customFolders);
         if (res.folderCounts) setFolderCounts(res.folderCounts);
         if (typeof res.likedCount === "number") setLikedCount(res.likedCount);
+        if (typeof res.downloadedCount === "number") setDownloadedCount(res.downloadedCount);
         if (typeof res.totalCount === "number") {
           setTotalCount(res.totalCount);
           totalCountRef.current = res.totalCount;
@@ -419,6 +432,11 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
   useEffect(() => {
     if (viewIdRef.current === LIKED_MEDIA_ID) void loadView(LIKED_MEDIA_ID);
   }, [likedFilters, loadView]);
+
+  // Same for "All downloaded" when its guest selection changes.
+  useEffect(() => {
+    if (viewIdRef.current === DOWNLOADED_MEDIA_ID) void loadView(DOWNLOADED_MEDIA_ID);
+  }, [downloadedGuestIds, loadView]);
 
   // Authoritative booking refresh: drives meta + publish/activation state.
   // Returns the fresh publish snapshot so callers can read it without waiting
@@ -1091,6 +1109,11 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
       refreshPhotoCap: refreshArchiveTiers,
       likedFilters,
       setLikedFilters,
+      smartFeed,
+      setSmartFeed,
+      downloadedGuestIds,
+      setDownloadedGuestIds,
+      downloadedCount,
       totalCount,
       totalForView,
       hasMore,
@@ -1118,7 +1141,7 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
       setLinkedQr,
       toast,
     }),
-    [bookingId, meta, media, folders, reload, activeFolderId, setActiveFolder, mediaSort, originFilter, uploadOrigins, renameCamera, folderCounts, likedCount, archiveTiers, uploadQualityTier, photoCap, refreshArchiveTiers, likedFilters, setLikedFilters, totalCount, totalForView, hasMore, loadingMore, loadMore, engine, activeLocked, pauseUpload, pub.hasBeenPublished, pub.serviceType, pendingValidity, saveMeta, saveDeliveryPreferences, saveGuestTypes, doRegeneratePasscode, doAddCoupleContacts, setCoverFromUrl, setCoverFromFile, setCoverPosition, coverBusy, deleteMediaIds, selectAllIds, changeRequests, setLinkedQr, toast],
+    [bookingId, meta, media, folders, reload, activeFolderId, setActiveFolder, mediaSort, originFilter, uploadOrigins, renameCamera, folderCounts, likedCount, archiveTiers, uploadQualityTier, photoCap, refreshArchiveTiers, likedFilters, setLikedFilters, smartFeed, downloadedGuestIds, downloadedCount, totalCount, totalForView, hasMore, loadingMore, loadMore, engine, activeLocked, pauseUpload, pub.hasBeenPublished, pub.serviceType, pendingValidity, saveMeta, saveDeliveryPreferences, saveGuestTypes, doRegeneratePasscode, doAddCoupleContacts, setCoverFromUrl, setCoverFromFile, setCoverPosition, coverBusy, deleteMediaIds, selectAllIds, changeRequests, setLinkedQr, toast],
   );
 
   const eventDateLabel = meta?.eventDate != null ? formatDate(meta.eventDate) : null;

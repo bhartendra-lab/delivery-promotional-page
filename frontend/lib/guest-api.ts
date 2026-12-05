@@ -7,6 +7,7 @@
  * again (the flow falls back to Google login).
  */
 
+import type { DownloadSessionOutcome } from "./download/session-outcome";
 import { ApiError, type PresignRequest, type PresignedUpload } from "./api";
 import { ensureGuestToken, refreshGuest } from "./guest-auth";
 import type { ArchiveDownloadUrl, GuestMediaResponse, GuestSession } from "./types";
@@ -271,6 +272,49 @@ export function getArchiveDownloadUrls(uid: string, bookingId: string, mediaIds:
       body: JSON.stringify({ media_ids: mediaIds }),
     },
   ).then((res) => res.media ?? []);
+}
+
+export type DownloadSessionType = "single" | "multi_select" | "download_all";
+export type { DownloadSessionOutcome };
+
+const outcomeBody = (o: DownloadSessionOutcome | { status: "started" }) =>
+  o.status === "failed"
+    ? { status: o.status, failure_reason: o.failureReason, ...(o.failedMediaIds?.length ? { failed_media_ids: o.failedMediaIds } : {}) }
+    : { status: o.status };
+
+/**
+ * Records a download this guest started (one `download-sessions` document on
+ * the server): "single" for one photo, "multi_select" for a selection,
+ * "download_all" for the whole view. A bulk download is sent as "started" and
+ * finished with `finishDownloadSession`; a single photo is sent finished.
+ * `mediaIds` are Media `media_id` fingerprints. Fire-and-forget at every call
+ * site: a failure here must never get in the way of the download itself.
+ */
+export function recordDownloadSession(
+  uid: string,
+  bookingId: string,
+  sessionType: DownloadSessionType,
+  mediaIds: string[],
+  outcome: DownloadSessionOutcome | { status: "started" } = { status: "started" },
+) {
+  return guestFetch<{ session_id: string }>(uid, `/deliverables/download-sessions/${encodeURIComponent(bookingId)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ session_type: sessionType, media_ids: mediaIds, source: "web", ...outcomeBody(outcome) }),
+  });
+}
+
+/** The started download ended (success, or failed with a reason). */
+export function finishDownloadSession(uid: string, bookingId: string, sessionId: string, outcome: DownloadSessionOutcome) {
+  return guestFetch<{ message: string }>(
+    uid,
+    `/deliverables/download-sessions/${encodeURIComponent(bookingId)}/${encodeURIComponent(sessionId)}`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(outcomeBody(outcome)),
+    },
+  );
 }
 
 /** Like / unlike a photo. `mediaId` is the Media `media_id` field, sent in the

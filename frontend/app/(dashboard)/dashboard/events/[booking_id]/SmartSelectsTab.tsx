@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useCompany } from "@/lib/useCompany";
 import { studioLabel } from "@/lib/collections/logic";
 import { MediaGrid } from "./MediaGrid";
 import { LikedFilters } from "./LikedFilters";
+import { DownloadedFilters } from "./DownloadedFilters";
 import { LocateOriginals } from "./LocateOriginals";
 import { useEvent, hasActiveLikedFilters, resetLikedScope } from "./EventContext";
-import { IconHeart, IconPlus, IconTarget } from "./icons";
+import { IconDownload, IconHeart, IconPlus, IconTarget } from "./icons";
 import { CollectionsPills, CollectionsRail, type SmartView } from "./CollectionsRail";
 import { CollectionView } from "./CollectionView";
 import { NameDialog, StudioCollectionSheet } from "./CollectionDialogs";
@@ -19,9 +20,11 @@ import { useStudioCollections } from "./useStudioCollections";
  * liked and downloads. The header stacks a title bar and the filter bar; the
  * Liked count rides as a badge on the filter bar rather than a stat strip.
  *
- * With collections switched on (the server's COLLECTIONS_ENABLED), the tab
- * gains a left rail on a laptop and a pill row on a phone: All liked, the
- * Client's collections and New collection. A collection opens its own view,
+ * A left rail on a laptop (a pill row on a phone) switches between All liked
+ * and All downloaded: the photos guests downloaded in the gallery, narrowed
+ * by a guest dropdown (several guests = the photos all of them downloaded).
+ * With collections switched on (the server's COLLECTIONS_ENABLED), the rail
+ * also lists the Client's collections and New collection. A collection opens its own view,
  * and Locate Originals copies the collections' originals out of the studio's
  * drive. With the switch off the tab is the liked feed and its filters only:
  * Locate Originals works from collections, so it is not offered.
@@ -42,6 +45,11 @@ export function SmartSelectsTab({
     likedCount,
     likedFilters,
     setLikedFilters,
+    smartFeed,
+    setSmartFeed,
+    downloadedGuestIds,
+    setDownloadedGuestIds,
+    downloadedCount,
     selectAllIds,
     totalForView,
     hasMore,
@@ -56,7 +64,14 @@ export function SmartSelectsTab({
   const [locateOpen, setLocateOpen] = useState(false);
   const studio = useStudioCollections(bookingId);
   const collectionsOn = studio.status === "on";
-  const [view, setView] = useState<SmartView>({ kind: "liked" });
+  // Coming back to the tab reopens the feed the studio left on.
+  const [view, setView] = useState<SmartView>(() => (smartFeed === "downloaded" ? { kind: "downloaded" } : { kind: "liked" }));
+  // The grid's feed follows the view: All downloaded loads downloads, every
+  // other view (All liked, a collection) keeps the liked feed behind it.
+  const feedForView = view.kind === "downloaded" ? "downloaded" : "liked";
+  useEffect(() => {
+    setSmartFeed(feedForView);
+  }, [feedForView, setSmartFeed]);
   const [adding, setAdding] = useState<{ ids: string[]; done: () => void } | null>(null);
   const [naming, setNaming] = useState(false);
 
@@ -100,11 +115,17 @@ export function SmartSelectsTab({
   const railProps = {
     view,
     likedCount,
+    downloadedCount,
+    collectionsOn,
     collections: studio.collections,
     canCreate: studio.collections.length < studio.maxCollections,
     onAllLiked: () => {
       setView({ kind: "liked" });
       setLikedFilters(resetLikedScope);
+    },
+    onAllDownloaded: () => {
+      setView({ kind: "downloaded" });
+      setDownloadedGuestIds([]);
     },
     onCollection: (id: string) => setView({ kind: "collection", id }),
     onNew: () => setNaming(true),
@@ -122,6 +143,72 @@ export function SmartSelectsTab({
         </button>
       )
     : undefined;
+
+  const downloadedFiltered = downloadedGuestIds.length > 0;
+  const noDownloadsAtAll = !loading && downloadedCount === 0 && media.length === 0 && !downloadedFiltered;
+  const downloadedEmpty: React.ReactNode = !downloadedFiltered ? (
+    "No downloaded photos yet."
+  ) : (
+    <div className="flex flex-col items-center gap-2">
+      <p>
+        {downloadedGuestIds.length > 1
+          ? "These guests have not downloaded any of the same photos."
+          : "This guest has not downloaded any photos that are still in the gallery."}
+      </p>
+      <button
+        type="button"
+        onClick={() => setDownloadedGuestIds([])}
+        className="brand-focus text-[12.5px] font-semibold text-[var(--color-brand-navy)] hover:underline"
+      >
+        Show every downloaded photo
+      </button>
+    </div>
+  );
+
+  const downloadedBody =
+    loading && media.length === 0 ? (
+      <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-12 sm:px-10">
+        <div className="mt-6">
+          <SkeletonGrid />
+        </div>
+      </div>
+    ) : noDownloadsAtAll ? (
+      <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-12 sm:px-10">
+        <NoDownloadsState />
+      </div>
+    ) : (
+      <>
+        <div className="shrink-0 px-6 sm:px-10">
+          <DownloadedFilters
+            bookingId={bookingId}
+            guestIds={downloadedGuestIds}
+            onChange={setDownloadedGuestIds}
+            downloadedCount={downloadedCount}
+          />
+          {downloadedFiltered && (
+            <p className="-mt-2 mb-3 text-[12px] text-[var(--color-brand-muted)]">
+              {totalForView.toLocaleString("en-IN")} shown
+            </p>
+          )}
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-12 sm:px-10">
+          <MediaGrid
+            items={media}
+            allowDelete={false}
+            onSelectAll={selectAllIds}
+            totalForView={totalForView}
+            viewKey={`downloaded:${downloadedGuestIds.join(",")}`}
+            hasMore={hasMore}
+            loadingMore={loadingMore}
+            onLoadMore={loadMore}
+            emptyMessage={downloadedEmpty}
+            archiveName={`${meta.name || "Gallery"} - Downloaded by guests`}
+            notify={toast}
+            selectionActions={addAction}
+          />
+        </div>
+      </>
+    );
 
   const likedBody =
     loading && media.length === 0 ? (
@@ -176,11 +263,9 @@ export function SmartSelectsTab({
 
   return (
     <section className="flex h-full min-w-0 flex-1 overflow-hidden">
-      {collectionsOn && (
-        <div className="hidden lg:flex">
-          <CollectionsRail {...railProps} />
-        </div>
-      )}
+      <div className="hidden lg:flex">
+        <CollectionsRail {...railProps} />
+      </div>
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         {/* 1 — Title bar, locked. */}
         <div className="flex shrink-0 flex-col items-start justify-between gap-3 px-6 pt-6 sm:flex-row sm:items-center sm:px-10">
@@ -193,7 +278,7 @@ export function SmartSelectsTab({
               there is no manual sorting.{" "}
               {collectionsOn
                 ? "Add the best to a collection, open the ones the Client chose, and use Locate Originals when you're ready to edit."
-                : "Filter by who liked them and download what you need."}
+                : "Filter by who liked or downloaded them and download what you need."}
             </p>
           </div>
           {/* Locate Originals walks your whole photo drive and copies files out.
@@ -220,11 +305,9 @@ export function SmartSelectsTab({
           )}
         </div>
 
-        {collectionsOn && (
-          <div className="shrink-0 px-6 pt-4 sm:px-10 lg:hidden">
-            <CollectionsPills {...railProps} />
-          </div>
-        )}
+        <div className="shrink-0 px-6 pt-4 sm:px-10 lg:hidden">
+          <CollectionsPills {...railProps} />
+        </div>
 
         {/* Locate Originals modal (mounts only while open — everything about a
             run lives inside it; nothing is persisted once it closes). */}
@@ -251,6 +334,8 @@ export function SmartSelectsTab({
               onDeleted={() => setView({ kind: "liked" })}
             />
           </div>
+        ) : view.kind === "downloaded" ? (
+          downloadedBody
         ) : (
           likedBody
         )}
@@ -306,6 +391,21 @@ function EmptyState() {
       <p className="text-[14px] leading-relaxed text-[var(--color-brand-muted)]">
         When guests like photos in your live gallery, their favourites gather here, ready for you and
         the Client to choose from.
+      </p>
+    </div>
+  );
+}
+
+function NoDownloadsState() {
+  return (
+    <div className="mx-auto my-8 flex max-w-[480px] flex-col items-center gap-3.5 rounded-xl border-2 border-dashed border-[var(--color-brand-outline)] bg-white px-8 py-12 text-center">
+      <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
+        <IconDownload size={30} />
+      </div>
+      <h3 className="text-[19px] font-bold tracking-tight text-[var(--color-brand-ink)]">No downloads yet</h3>
+      <p className="text-[14px] leading-relaxed text-[var(--color-brand-muted)]">
+        When guests download photos from your gallery, they appear here. Pick guests to see what each
+        one saved, or the photos several of them all downloaded.
       </p>
     </div>
   );
