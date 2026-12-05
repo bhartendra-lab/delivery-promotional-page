@@ -1,7 +1,7 @@
 import type { EventsFilter } from "./event-status.ts";
 import type { ChangeRequest, ChangeRequestType } from "./change-request.ts";
 import type { AttentionResponse, MonthStatsResponse } from "./dashboard-home.ts";
-import { getToken, setToken, clearToken, getCompany, tokenIssuedAt, SESSION_REFRESH_AFTER_MS } from "./auth";
+import { getToken, setToken, clearToken, getCompany, tokenIssuedAt, isSignedInFlagMissing, SESSION_REFRESH_AFTER_MS } from "./auth";
 import type { DeliveryPreferences } from "./delivery-preferences";
 import type { ValidityCheckoutResponse, ValidityConfirmResponse, ValidityLinkView } from "./event-validity";
 import type { GuestAccessLevel } from "./guest-access";
@@ -304,7 +304,11 @@ export async function refreshSessionIfStale(): Promise<void> {
   const token = getToken();
   if (!token) return;
   const issuedAt = tokenIssuedAt(token);
-  if (issuedAt !== null && Date.now() - issuedAt < SESSION_REFRESH_AFTER_MS) return;
+  if (issuedAt !== null && Date.now() - issuedAt < SESSION_REFRESH_AFTER_MS) {
+    // Re-storing the same token also writes the website's signed-in flag.
+    if (isSignedInFlagMissing()) await setToken(token);
+    return;
+  }
   try {
     const res = await request<{ token: string }>("/auth/studio/refresh", { method: "POST" });
     await setToken(res.token);

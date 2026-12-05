@@ -58,7 +58,8 @@ export async function answerCampaignTap(
       const res = await fetcher(env.clickUrl, {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${env.secret}` },
-        body: JSON.stringify({ token }),
+        // "login": this is the sign-in button's link, so the CRM can tell it from the website's
+        body: JSON.stringify({ token, via: "login" }),
         signal: AbortSignal.timeout(CRM_TIMEOUT_MS),
       });
       if (res.ok) campaign = ((await res.json()) as { campaign?: string | null }).campaign ?? null;

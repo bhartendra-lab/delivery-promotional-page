@@ -95,8 +95,9 @@ export function DownloadPlanModal({
   shareUrl?: string;
   onSelectFewer?: () => void;
 }) {
-  const { state, close, confirm, cancel, setTier, downloadPart, forgetRememberedFolder } = flow;
-  const { open, phase, plan, env, alerts, progress, partStates, result, rememberedFolder } =
+  const { state, close, confirm, cancel, setTier, downloadPart, forgetRememberedFolder, saveOneByOne } =
+    flow;
+  const { open, phase, plan, env, alerts, progress, partStates, result, rememberedFolder, rescue } =
     state;
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
@@ -290,6 +291,7 @@ export function DownloadPlanModal({
                   {state.error}
                 </p>
               )}
+              {rescue && <RescueOffer count={rescue.count} onSave={saveOneByOne} theme={t} />}
             </div>
           )}
 
@@ -342,11 +344,20 @@ export function DownloadPlanModal({
 
           {phase === "finished" && result && (
             <div className="flex flex-col gap-2 text-[13px] font-semibold" style={{ color: t.muted }}>
-              <span style={{ color: t.text }}>
-                Saved {result.saved.toLocaleString("en-IN")} photo
-                {result.saved === 1 ? "" : "s"}
-                {result.folderName ? ` to “${result.folderName}”` : ""}.
-              </span>
+              {(result.saved > 0 || !result.handedOff) && (
+                <span style={{ color: t.text }}>
+                  Saved {result.saved.toLocaleString("en-IN")} photo
+                  {result.saved === 1 ? "" : "s"}
+                  {result.folderName ? ` to “${result.folderName}”` : ""}.
+                </span>
+              )}
+              {(result.handedOff ?? 0) > 0 && (
+                <span style={{ color: t.text }}>
+                  Sent {result.handedOff!.toLocaleString("en-IN")} photo
+                  {result.handedOff === 1 ? "" : "s"} to your browser&apos;s downloads. Check your
+                  notifications or Downloads folder.
+                </span>
+              )}
               {result.skipped > 0 && (
                 <span>
                   {result.skipped.toLocaleString("en-IN")} were already there and were skipped.
@@ -358,6 +369,12 @@ export function DownloadPlanModal({
                 </span>
               )}
               {result.aborted && <span>You stopped this download.</span>}
+              {state.error && (
+                <span className="font-bold" style={{ color: t.error }}>
+                  {state.error}
+                </span>
+              )}
+              {rescue && <RescueOffer count={rescue.count} onSave={saveOneByOne} theme={t} />}
             </div>
           )}
         </div>
@@ -647,6 +664,39 @@ function PartList({
         );
       })}
     </ul>
+  );
+}
+
+/**
+ * The way out when the page could not save photos itself: hand them to the
+ * browser's own download manager instead. Shown only where the flow says the
+ * browser has one worth trusting (`state.rescue`).
+ */
+function RescueOffer({
+  count,
+  onSave,
+  theme: t,
+}: {
+  count: number;
+  onSave: () => Promise<void>;
+  theme: DownloadModalTheme;
+}) {
+  const photos = count === 1 ? "this photo" : `these ${count.toLocaleString("en-IN")} photos`;
+  return (
+    <div className="flex flex-col gap-2 rounded-xl px-3 py-3" style={{ background: t.sunken }}>
+      <span className="text-[12.5px] font-semibold leading-relaxed" style={{ color: t.muted }}>
+        Your browser can still save {photos} for you, one at a time. If it asks to download
+        several files, tap Allow.
+      </span>
+      <button
+        type="button"
+        onClick={() => void onSave()}
+        className="cursor-pointer rounded-full py-2.5 text-[13px] font-extrabold"
+        style={{ background: t.brand, color: t.onBrand }}
+      >
+        Save {count === 1 ? "it" : `${count.toLocaleString("en-IN")} photos`} with your browser
+      </button>
+    </div>
   );
 }
 

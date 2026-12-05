@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { imageTypeFor, toShareFile } from "./share.ts";
-import { resolveSaveCapability } from "./capability.ts";
+import { refusesPickersFrom, resolveSaveCapability } from "./capability.ts";
 
 test("a photo is shared under an image type even when storage says otherwise", () => {
   // iOS only offers "Save Image" for something it recognises as an image.
@@ -55,4 +55,24 @@ test("a missing photo is told apart from a refused one", async () => {
   assert.equal(err.status, 404);
   assert.equal(err.message, "Download failed: 404");
   assert.ok(err instanceof Error);
+});
+
+test("Samsung Internet is known to refuse its own folder picker; Chrome is not", () => {
+  assert.equal(
+    refusesPickersFrom(
+      "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/31.0 Chrome/148.0.0.0 Mobile Safari/537.36",
+    ),
+    true,
+  );
+  assert.equal(
+    refusesPickersFrom(
+      "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+    ),
+    false,
+  );
+  // A browser known to refuse is planned as a ZIP, never as a folder.
+  assert.equal(
+    resolveSaveCapability({ showDirectoryPicker: () => {} }, { ios: false, sharesFiles: false, pickersRefused: true }),
+    "memoryZip",
+  );
 });

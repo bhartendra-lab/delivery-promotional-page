@@ -12,6 +12,8 @@
  *   memoryZip   — one ZIP built in RAM
  *   batchedZip  — memoryZip, once per part, each part user-initiated
  *   share       — fetch one set of photos as files for the native share sheet
+ *   native      — hand each photo to the browser's download manager (the
+ *                 rescue when the page cannot read photos at all)
  */
 
 import {
@@ -100,6 +102,12 @@ export type EngineResult = {
   failureReasons?: string[];
   /** One photo that failed, so a report can probe why. */
   failedUrl?: string;
+  /** Media ids of every photo that was NOT saved — what a "save the rest
+   *  another way" offer works from. */
+  failedIds?: string[];
+  /** Photos handed to the browser's own download manager (native engine
+   *  only). The page cannot see whether each one finished. */
+  handedOff?: number;
 };
 
 /**
@@ -237,6 +245,9 @@ const isRefusedByBrowser = (err: unknown): boolean =>
 export async function openDirectoryTarget(): Promise<{
   dir: FsDirHandle | null;
   cancelled?: boolean;
+  /** Why the picker could not be used, when it threw. Reported: a browser that
+   *  has the picker and still lands on a ZIP is otherwise invisible. */
+  error?: unknown;
 }> {
   const picker = (window as unknown as { showDirectoryPicker?: DirectoryPicker })
     .showDirectoryPicker;
@@ -249,7 +260,7 @@ export async function openDirectoryTarget(): Promise<{
     }
     // SecurityError / NotAllowedError / anything else: not a dead end.
     console.warn("[download] directory picker unavailable", err);
-    return { dir: null };
+    return { dir: null, error: err };
   }
 }
 
@@ -330,6 +341,10 @@ function isAlreadySaved(item: PlanItem, existing: Map<string, number>): boolean 
 
 const DIRECTORY_CONCURRENCY = 4;
 
+/** Pause before the end-of-run sweep, and its attempts per photo. */
+const SWEEP_PAUSE_MS = 3000;
+const SWEEP_ATTEMPTS = 2;
+
 /** Attempts per photo before it is counted as failed (matches the ZIP path). */
 const DIRECTORY_ATTEMPTS = 4;
 
@@ -364,11 +379,14 @@ export async function runDirectoryDownload({
   onProgress,
   signal,
   existing,
+  sweepPauseMs = SWEEP_PAUSE_MS,
 }: Omit<RunOptions, "concurrency"> & {
   dir: FsDirHandle;
   concurrency?: number;
   /** From `scanExisting`, so the skip decision matches what the modal promised. */
   existing?: Map<string, number>;
+  /** Pause before the end-of-run sweep. Overridden only by tests. */
+  sweepPauseMs?: number;
 }): Promise<EngineResult> {
   const resolved = await withResolvedUrls(items, signal, resolveArchiveUrls);
   if (signal.aborted) return { saved: 0, skipped: 0, failed: 0, aborted: true };
@@ -416,14 +434,26 @@ export async function runDirectoryDownload({
   let skipped = 0;
   let failed = 0;
   const failureReasons: string[] = [];
+  const failedIds: string[] = [];
   let failedUrl: string | undefined;
+  // Photos that ran out of attempts in the main pass. They get one more go at
+  // the end, alone and after a pause — see the sweep below.
+  const retryLater: { item: PlanItem; err: unknown }[] = [];
+  const isCancel = (err: unknown) =>
+    signal.aborted || (err instanceof DOMException && err.name === "AbortError");
 
-  async function writeOne(item: PlanItem): Promise<void> {
+  /** Save one photo. True when it was written; false when it failed (counted
+   *  as failed only on the final pass). Throws on a cancel or a refusal. */
+  async function writeOne(
+    item: PlanItem,
+    attempts = DIRECTORY_ATTEMPTS,
+    isFinalPass = false,
+  ): Promise<boolean> {
     if (signal.aborted) throw ABORTED;
     if (isAlreadySaved(item, known)) {
       skipped += 1;
       progress.advance(item.bytes, false);
-      return;
+      return true;
     }
     const sub = await targetDir(item.folderName);
     const into = sub ?? dir;
@@ -456,8 +486,6 @@ export async function runDirectoryDownload({
       }
     };
 
-    const isCancel = (err: unknown) =>
-      signal.aborted || (err instanceof DOMException && err.name === "AbortError");
     try {
       // The ZIP path has always given each photo several attempts with a
       // backoff; this one used to give it two, back to back, so on a long run a
@@ -468,9 +496,9 @@ export async function runDirectoryDownload({
       const alternate = keyedForThisPage(item.url);
       let firstError: unknown;
       let wrote = false;
-      for (let attempt = 0; attempt < DIRECTORY_ATTEMPTS && !wrote; attempt++) {
+      for (let attempt = 0; attempt < attempts && !wrote; attempt++) {
         try {
-          await writeFrom(attempt === 0 ? item.url : alternate);
+          await writeFrom(attempt === 0 && attempts === DIRECTORY_ATTEMPTS ? item.url : alternate);
           wrote = true;
         } catch (err) {
           // A browser refusal is not a network problem: another try can't help.
@@ -478,7 +506,7 @@ export async function runDirectoryDownload({
           firstError ??= err; // the first error is the one worth reporting
           // A genuine 4xx (missing/forbidden) won't improve on retry.
           if (isClientError(err)) break;
-          if (attempt < DIRECTORY_ATTEMPTS - 1) {
+          if (attempt < attempts - 1) {
             await delay(500 * 2 ** attempt);
             if (signal.aborted) throw ABORTED;
             await whenVisible();
@@ -488,6 +516,7 @@ export async function runDirectoryDownload({
       if (!wrote) throw firstError;
       saved += 1;
       progress.advance(item.bytes);
+      return true;
     } catch (err) {
       if (isCancel(err)) throw ABORTED;
       // Every remaining photo would be refused the same way: stop here and let
@@ -497,10 +526,18 @@ export async function runDirectoryDownload({
         refused = true;
         throw new DirectoryRefusedError(err);
       }
-      failed += 1;
-      failedUrl ??= item.url;
-      noteFailureReason(failureReasons, describeError(err));
-      progress.advance(0, false);
+      // A missing or forbidden photo (4xx) will not improve by the end of the
+      // run either: count it now rather than make the sweep ask again.
+      if (isFinalPass || isClientError(err)) {
+        failed += 1;
+        failedIds.push(item.mediaId);
+        failedUrl ??= item.url;
+        noteFailureReason(failureReasons, describeError(err));
+        progress.advance(0, false);
+      } else {
+        retryLater.push({ item, err });
+      }
+      return false;
     }
   }
 
@@ -518,14 +555,32 @@ export async function runDirectoryDownload({
     await Promise.all(
       Array.from({ length: Math.min(concurrency, resolved.length) }, () => worker()),
     );
+    // The sweep. A photo that failed four times inside a busy pool usually
+    // failed for a reason that has passed by the end of the run — a hidden tab
+    // whose requests Chrome paused, a phone that dropped to 3G for a minute, a
+    // Windows file briefly locked by a virus scan or OneDrive ("InvalidStateError
+    // … state had changed since it was read from disk"). The reports show runs
+    // of 600–2,000 photos losing 1–4 this way. One more go each, one at a time,
+    // once the tab is visible again and the network has had a few seconds.
+    if (retryLater.length > 0) {
+      await whenVisible();
+      await delay(sweepPauseMs);
+      for (const { item } of retryLater) {
+        if (signal.aborted) throw ABORTED;
+        await writeOne(item, SWEEP_ATTEMPTS, true);
+      }
+    }
   } catch (err) {
     if (err === ABORTED || (err instanceof DOMException && err.name === "AbortError")) {
-      return { saved, skipped, failed, aborted: true, folderName: dir.name, failureReasons, failedUrl };
+      return {
+        saved, skipped, failed, aborted: true, folderName: dir.name, failureReasons, failedUrl, failedIds,
+      };
     }
     throw err;
   }
-  return { saved, skipped, failed, folderName: dir.name, failureReasons, failedUrl };
+  return { saved, skipped, failed, folderName: dir.name, failureReasons, failedUrl, failedIds };
 }
+
 
 /* ── 2. streamZip / memoryZip ────────────────────────────────────────────── */
 
@@ -604,17 +659,19 @@ export async function runZipDownload({
   let saved = 0;
   let failed = 0;
   const failureReasons: string[] = [];
+  const failedIds: string[] = [];
   let failedUrl: string | undefined;
   async function* members(): AsyncGenerator<{ name: string; input: Uint8Array }> {
     // Sliding window of in-flight downloads — each resolves to a fully-buffered
     // Blob (or null), so what `client-zip` is handed is always complete.
-    const pending: { name: string; bytes: number; blob: Promise<Blob | null> }[] = [];
+    const pending: { name: string; mediaId: string; bytes: number; blob: Promise<Blob | null> }[] = [];
     let next = 0;
     const fill = () => {
       while (pending.length < concurrency && next < resolved.length) {
         const item = resolved[next];
         pending.push({
           name: paths[next],
+          mediaId: item.mediaId,
           bytes: item.bytes,
           blob: fetchImageBlob(item.url, signal, (reason) => {
             failedUrl ??= item.url;
@@ -653,6 +710,7 @@ export async function runZipDownload({
         yield { name: entry.name, input: bytes };
       } else {
         failed += 1;
+        failedIds.push(entry.mediaId);
       }
     }
   }
@@ -668,7 +726,7 @@ export async function runZipDownload({
   } catch (err) {
     if (target) await target.abort(err).catch(() => {});
     if (signal.aborted || err === ABORTED || (err instanceof DOMException && err.name === "AbortError")) {
-      return { saved, skipped: 0, failed, aborted: true, failureReasons, failedUrl };
+      return { saved, skipped: 0, failed, aborted: true, failureReasons, failedUrl, failedIds };
     }
     // Say where it broke: the ZIP stream's own errors are otherwise
     // indistinguishable from a fetch error in the failure report.
@@ -677,7 +735,7 @@ export async function runZipDownload({
     }
     throw err;
   }
-  return { saved, skipped: 0, failed, failureReasons, failedUrl };
+  return { saved, skipped: 0, failed, failureReasons, failedUrl, failedIds };
 }
 
 /* ── 3. batchedZip ───────────────────────────────────────────────────────── */
@@ -727,6 +785,7 @@ export async function fetchShareSet({
   const names = resolved.map((item) => dedupeName(taken, item.name));
   const failureReasons: string[] = [];
   const slots: (File | null)[] = resolved.map(() => null);
+  const failedIds: string[] = [];
   let failed = 0;
   let failedUrl: string | undefined;
 
@@ -742,7 +801,10 @@ export async function fetchShareSet({
       if (signal.aborted) return;
       progress.advance(blob?.size ?? 0);
       if (blob) slots[index] = toShareFile(blob, names[index]);
-      else failed += 1;
+      else {
+        failed += 1;
+        failedIds.push(resolved[index].mediaId);
+      }
     }
   };
   await Promise.all(Array.from({ length: Math.min(concurrency, resolved.length) }, () => worker()));
@@ -752,10 +814,62 @@ export async function fetchShareSet({
   if (signal.aborted) {
     return { saved: 0, skipped: 0, failed, aborted: true, failureReasons, files: [] };
   }
-  return { saved: files.length, skipped: 0, failed, failureReasons, failedUrl, files };
+  return { saved: files.length, skipped: 0, failed, failureReasons, failedUrl, failedIds, files };
 }
 
-/* ── 5. Shared: wake lock ────────────────────────────────────────────────── */
+/* ── 5. native — the browser's own download manager ──────────────────────── */
+
+/** Gap between hand-offs. Browsers collapse or block a burst of downloads;
+ *  spaced out, Chrome asks once ("download multiple files?") and then lets
+ *  them through. */
+export const NATIVE_GAP_MS = 700;
+
+/**
+ * Hand each photo to the browser's own download manager, one after another.
+ * No `fetch`, no CORS, nothing read into the page.
+ *
+ * This is the rescue for a browser that cannot build a ZIP or write a folder
+ * because it will not let the page READ a photo at all — OPPO's HeyTap and
+ * older Opera refuse every photo that way, and a ZIP needs every byte in the
+ * page. The download manager fetches the photo itself, survives a weak network
+ * and puts the file where the phone keeps downloads. The page cannot see
+ * whether each one finished, so the result counts photos handed off, never
+ * photos saved.
+ *
+ * `trigger` is injected so this runs under `node --test` without a DOM; the
+ * caller passes `triggerNativeDownload`. Must be started from a tap: the first
+ * hand-off rides it, and the browser's multiple-downloads prompt covers the rest.
+ */
+export async function runNativeDownloads({
+  items,
+  resolveArchiveUrls,
+  onProgress,
+  signal,
+  trigger,
+  gapMs = NATIVE_GAP_MS,
+}: Omit<RunOptions, "concurrency"> & {
+  trigger: (url: string) => void;
+  gapMs?: number;
+}): Promise<EngineResult> {
+  const resolved = await withResolvedUrls(items, signal, resolveArchiveUrls);
+  const progress = progressTracker(resolved, onProgress);
+  let handedOff = 0;
+  for (let i = 0; i < resolved.length; i++) {
+    if (signal.aborted) return { saved: 0, skipped: 0, failed: 0, handedOff, aborted: true };
+    if (i > 0) {
+      await delay(gapMs);
+      // A download started from a hidden tab is the one browsers drop.
+      await whenVisible();
+      if (signal.aborted) return { saved: 0, skipped: 0, failed: 0, handedOff, aborted: true };
+    }
+    trigger(resolved[i].url);
+    handedOff += 1;
+    progress.advance(resolved[i].bytes);
+  }
+  return { saved: 0, skipped: 0, failed: 0, handedOff };
+}
+
+/* ── 6. Shared: wake lock ────────────────────────────────────────────────── */
 
 type WakeLockSentinel = { released: boolean; release(): Promise<void> };
 

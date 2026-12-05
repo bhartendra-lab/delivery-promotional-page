@@ -10,11 +10,13 @@
  * Getting that backwards is how this feature rots. A user-agent string cannot
  * tell you that Chrome on iPhone is WebKit with no File System Access, and it
  * cannot tell you that Chrome on Android gained it in v132. So `saveCapability`
- * never reads the user agent, and the two functions that do are marked, are the
- * ONLY two `navigator.userAgent` reads in the whole feature, and feed nothing
- * but copy selection and a memory constant.
+ * never reads the user agent to decide what a browser CAN do; the reads that
+ * exist are marked, feed copy selection and a memory constant, and — the one
+ * exception below — name a browser whose pickers are known to refuse.
  *
- * ONE EXCEPTION, deliberate and contained to `resolveSaveCapability`: the
+ * TWO EXCEPTIONS, deliberate and contained. Samsung Internet's pickers are
+ * known to refuse every write (see `refusesPickersFrom`). And, in
+ * `resolveSaveCapability`: the
  * `"share"` capability is only chosen on iOS. The share sheet exists on Android
  * and desktop too, where an ordinary download already works and the sheet would
  * be a worse save. What makes it the right save on iOS is not something a
@@ -88,11 +90,29 @@ export function resolveSaveCapability(
 const PICKERS_REFUSED_KEY = "vy-dl-pickers-refused";
 
 function pickersRefused(): boolean {
+  if (typeof navigator !== "undefined" && refusesPickersFrom(navigator.userAgent ?? "")) return true;
   try {
     return window.localStorage.getItem(PICKERS_REFUSED_KEY) === "1";
   } catch {
     return false;
   }
+}
+
+/**
+ * Pure. Browsers KNOWN to offer the folder picker and then refuse every write
+ * into it — the second, and last, contained user-agent exception.
+ *
+ * `rememberPickersRefused` already stops a browser asking twice, but only after
+ * it has walked each new Guest through a picker that cannot work: choose a
+ * folder, grant access, be told it failed, tap Download again. Every Samsung
+ * Internet 29–31 folder download in the reports since October was refused this
+ * way (`NotAllowedError` on `getFileHandle`/`getDirectoryHandle`) and none ever
+ * succeeded, so for Samsung Internet the answer is known before the click.
+ * Remove this when a Samsung Internet release is seen writing into a picked
+ * folder.
+ */
+export function refusesPickersFrom(ua: string): boolean {
+  return /SamsungBrowser\//i.test(ua);
 }
 
 /** Record that this browser's pickers refuse to write, and re-probe. */

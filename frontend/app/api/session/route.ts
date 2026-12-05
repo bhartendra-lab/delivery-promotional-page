@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { TOKEN_KEY, SESSION_MAX_AGE_SECONDS } from "@/lib/auth";
+import { signedInFlagDomain, signedInFlagName } from "@/lib/signed-in-flag";
 
 /**
  * POST /api/session — re-issues the studio's session cookie from our own
@@ -40,6 +41,16 @@ export async function POST(request: NextRequest) {
   const response = new NextResponse(null, { status: 204 });
   response.cookies.set(TOKEN_KEY, token, {
     path: "/",
+    maxAge: SESSION_MAX_AGE_SECONDS,
+    sameSite: "lax",
+    secure: request.nextUrl.protocol === "https:",
+    httpOnly: false,
+  });
+  // The website's signed-in flag, re-issued here for the same Safari reason.
+  const host = (request.headers.get("host") ?? request.nextUrl.hostname).split(":")[0].toLowerCase();
+  response.cookies.set(signedInFlagName(host), "1", {
+    path: "/",
+    domain: signedInFlagDomain(host),
     maxAge: SESSION_MAX_AGE_SECONDS,
     sameSite: "lax",
     secure: request.nextUrl.protocol === "https:",

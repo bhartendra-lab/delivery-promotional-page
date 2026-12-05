@@ -12,6 +12,7 @@
 
 import { gridSrcChain as sharedGridSrcChain } from "./media-src.ts";
 import { describeError } from "./download/failure.ts";
+import { detectInAppBrowser } from "./in-app-browser.ts";
 
 export function nameFromUrl(url: string): string {
   try {
@@ -219,6 +220,16 @@ export function degradeGridSrc(
 export const NATIVE_PHOTO_DOWNLOAD = process.env.NEXT_PUBLIC_NATIVE_PHOTO_DOWNLOAD === "1";
 
 /**
+ * Whether photos can be handed to the browser's own download manager here. An
+ * in-app web view (WhatsApp, Instagram…) passes downloads to its host app,
+ * which may silently drop them, so it never qualifies.
+ */
+export function canDownloadNatively(): boolean {
+  if (!NATIVE_PHOTO_DOWNLOAD || typeof navigator === "undefined") return false;
+  return detectInAppBrowser(navigator.userAgent ?? "") === null;
+}
+
+/**
  * Pure. The photo's URL asking storage to send it as a download. A URL that
  * already has a query is returned unchanged, as in `cacheKeyed`.
  */
@@ -226,6 +237,12 @@ export function nativeDownloadUrl(url: string): string {
   try {
     const parsed = new URL(url);
     if (parsed.search) return url;
+    // Archive objects are stored with their own `Content-Disposition:
+    // attachment; filename="…"`. The edge rule for `?dl=1` ADDS a second, bare
+    // one rather than replacing it (seen on cold-media), and Chrome refuses a
+    // response whose Content-Disposition headers disagree — the download fails
+    // outright. The stored header already makes it a download, so leave it be.
+    if (parsed.pathname.includes("/event-media-archive/")) return url;
     parsed.searchParams.set("dl", "1");
     return parsed.toString();
   } catch {
