@@ -97,7 +97,7 @@ export function UploadSuccessModal({
           <button
             type="button"
             onClick={onClose}
-            className="brand-focus inline-flex h-10 items-center rounded-lg bg-[var(--color-brand-navy)] px-5 text-[13.5px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+            className="brand-focus inline-flex h-10 items-center rounded-field bg-[var(--color-brand-navy)] px-5 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
           >
             Done
           </button>
@@ -112,7 +112,7 @@ export function UploadSuccessModal({
             <button
               type="button"
               onClick={copyLink}
-              className="brand-focus inline-flex h-10 items-center gap-1.5 rounded-lg border border-[var(--color-brand-border)] bg-white px-3.5 text-[12.5px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
+              className="brand-focus inline-flex h-10 items-center gap-1.5 rounded-field border border-[var(--color-brand-border)] bg-white px-3.5 text-[14px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
             >
               {copied ? <IconCheck size={15} className="text-[var(--color-brand-success)]" /> : <IconCopy size={15} />}
               {copied ? "Copied" : "Copy link"}
@@ -120,8 +120,8 @@ export function UploadSuccessModal({
             <button
               type="button"
               onClick={shareWhatsApp}
-              className="brand-focus inline-flex h-10 items-center gap-1.5 rounded-lg px-3.5 text-[12.5px] font-semibold text-white"
-              style={{ background: "#1FA855" }}
+              className="brand-focus inline-flex h-10 items-center gap-1.5 rounded-field px-3.5 text-[12.5px] font-semibold text-white"
+              style={{ background: "var(--color-whatsapp)" }}
             >
               <IconWhatsApp size={16} />
               WhatsApp
@@ -129,7 +129,7 @@ export function UploadSuccessModal({
           </div>
         )}
 
-        <div className="rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-4 py-3.5">
+        <div className="rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-4 py-3.5">
           <p className="type-label mb-2">What your guests are told</p>
           <ul className="flex flex-col gap-1.5">
             <li className="type-body">{NOTIFY_FIRST_LINE}</li>

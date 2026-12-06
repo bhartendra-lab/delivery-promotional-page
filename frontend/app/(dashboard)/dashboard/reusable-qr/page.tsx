@@ -117,7 +117,7 @@ export default function ReusableQrPage() {
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
       <section className="dash-rise flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--color-brand-muted)]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
             Reusable QR · One sticker, any event
           </p>
           <h1 className="mt-1.5 text-3xl font-bold leading-tight text-[var(--color-brand-ink)]">
@@ -131,7 +131,7 @@ export default function ReusableQrPage() {
         <button
           type="button"
           onClick={() => setGenerateOpen(true)}
-          className="brand-focus inline-flex h-10 shrink-0 items-center gap-2 rounded-lg bg-[var(--color-brand-navy)] px-4 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+          className="brand-focus inline-flex h-10 shrink-0 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
         >
           <IconPlus />
           Generate new QR
@@ -150,7 +150,7 @@ export default function ReusableQrPage() {
       {error && (
         <div
           role="alert"
-          className="flex items-start justify-between gap-3 rounded-lg border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-4 py-3 text-sm text-[var(--color-brand-danger)]"
+          className="flex items-start justify-between gap-3 rounded-field border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-4 py-3 text-sm text-[var(--color-brand-danger)]"
         >
           <span>{error}</span>
           <button
@@ -203,7 +203,7 @@ export default function ReusableQrPage() {
       {toast && (
         <div className="pointer-events-none fixed inset-x-0 top-6 z-[230] flex justify-center px-4">
           <div
-            className={`toast-rise pointer-events-auto inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-[13px] font-semibold text-white shadow-[0_8px_24px_rgba(42,34,24,0.18)] ${
+            className={`toast-rise pointer-events-auto inline-flex items-center gap-2 rounded-field px-4 py-2.5 text-[13px] font-semibold text-white shadow-float ${
               toast.type === "error" ? "bg-[var(--color-brand-danger)]" : "bg-[var(--color-brand-success)]"
             }`}
           >
@@ -217,8 +217,8 @@ export default function ReusableQrPage() {
 
 function EmptyState({ onGenerate }: { onGenerate: () => void }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-4 rounded-xl border border-dashed border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-6 py-12 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[var(--color-brand-bg)] text-[var(--color-brand-muted)]">
+    <div className="flex flex-col items-center justify-center gap-4 rounded-card border border-dashed border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-6 py-12 text-center">
+      <div className="flex h-14 w-14 items-center justify-center rounded-field bg-[var(--color-brand-bg)] text-[var(--color-brand-muted)]">
         <IconQrCode size={28} />
       </div>
       <div className="space-y-1">
@@ -231,7 +231,7 @@ function EmptyState({ onGenerate }: { onGenerate: () => void }) {
       <button
         type="button"
         onClick={onGenerate}
-        className="brand-focus inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--color-brand-navy)] px-5 text-sm font-semibold text-white hover:bg-[var(--color-brand-navy-deep)]"
+        className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-5 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)]"
       >
         <IconPlus />
         Generate new QR

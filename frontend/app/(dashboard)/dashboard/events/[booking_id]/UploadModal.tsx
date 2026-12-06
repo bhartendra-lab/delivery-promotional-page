@@ -892,7 +892,7 @@ export function UploadModal({
         className="drawer-fade absolute inset-0 bg-[var(--color-brand-ink)]/40 backdrop-blur-[1px]"
       />
       <div
-        className={`dash-rise relative flex max-h-full w-full flex-col overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-white shadow-[0_12px_40px_rgba(42,34,24,0.12)] ${
+        className={`dash-rise relative flex max-h-full w-full flex-col overflow-hidden rounded-card border border-[var(--color-brand-border)] bg-white shadow-menu ${
           step === "picker"
             ? "max-w-[480px]"
             : step === "preferences"
@@ -977,7 +977,7 @@ export function UploadModal({
               {startsValidity && (
                 <p
                   role="note"
-                  className="rounded-lg border border-[var(--color-brand-warning)]/30 bg-[var(--color-brand-warning-soft)] px-3.5 py-2.5 text-[12.5px] leading-relaxed text-[var(--color-brand-ink)]"
+                  className="rounded-field border border-[var(--color-brand-warning)]/30 bg-[var(--color-brand-warning-soft)] px-3.5 py-2.5 text-[12.5px] leading-relaxed text-[var(--color-brand-ink)]"
                 >
                   <span className="font-semibold">{FIRST_UPLOAD_VALIDITY.uploadLead}</span> {FIRST_UPLOAD_VALIDITY.uploadBody}
                 </p>
@@ -1007,7 +1007,7 @@ export function UploadModal({
                 title="Watermark"
                 description="Stamp your logo on the photos your guests see."
               >
-                <div className="overflow-hidden rounded-lg border border-[var(--color-brand-border)] bg-white">
+                <div className="overflow-hidden rounded-field border border-[var(--color-brand-border)] bg-white">
                   <ToggleRow
                     label="Allow watermark"
                     hint={`${WATERMARK_HINT[variant]} It is applied as the photos upload and cannot be added to them afterwards.${
@@ -1026,7 +1026,7 @@ export function UploadModal({
                         value={presetChoice ?? ""}
                         onChange={(e) => setPresetChoice(e.target.value || null)}
                         disabled={savingPrefs}
-                        className="brand-focus h-9 min-w-[200px] rounded-lg border border-[var(--color-brand-border)] bg-white px-2.5 text-[13px] text-[var(--color-brand-ink)]"
+                        className="brand-focus h-9 min-w-[200px] rounded-field border border-[var(--color-brand-border)] bg-white px-2.5 text-[13px] text-[var(--color-brand-ink)]"
                       >
                         <option value="">
                           {`Default (${watermarkPresets.find((p) => p.is_default)?.name || "none set"})`}
@@ -1083,14 +1083,14 @@ export function UploadModal({
             <div className="hidden flex-col overflow-y-auto border-r border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-6 py-6 md:flex">
               {single ? (
                 <>
-                  <div className="mb-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-brand-muted)]">
+                  <div className="mb-3 text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
                     Uploading to
                   </div>
-                  <div className="flex items-start gap-2.5 rounded-lg border border-[var(--color-brand-border)] bg-white px-3 py-3">
-                    <span className="mt-px inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
+                  <div className="flex items-start gap-2.5 rounded-field border border-[var(--color-brand-border)] bg-white px-3 py-3">
+                    <span className="mt-px inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-field bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
                       <IconFolder size={16} />
                     </span>
-                    <span className="min-w-0 break-words text-[13.5px] font-semibold leading-snug text-[var(--color-brand-ink)]">
+                    <span className="min-w-0 break-words text-[14px] font-semibold leading-snug text-[var(--color-brand-ink)]">
                       {target?.name ?? "Folder"}
                     </span>
                   </div>
@@ -1098,13 +1098,13 @@ export function UploadModal({
                     <strong>Straight in, no sorting.</strong> Every photo you pick lands in this folder,
                     exactly as it is.
                   </p>
-                  <div className="mt-2.5 rounded-md bg-[var(--color-brand-navy-soft)] px-3 py-2.5 text-[11.5px] leading-relaxed text-[var(--color-brand-navy-deep)]">
+                  <div className="mt-2.5 rounded-md bg-[var(--color-brand-navy-soft)] px-3 py-2.5 text-[12px] leading-relaxed text-[var(--color-brand-navy-deep)]">
                     Wrong folder? Change the destination from the bottom-left.
                   </div>
                 </>
               ) : (
                 <>
-                  <div className="mb-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-brand-muted)]">
+                  <div className="mb-3 text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
                     How it works
                   </div>
                   <UploadIllustration eventType={eventType} />
@@ -1112,7 +1112,7 @@ export function UploadModal({
                     <strong>Your folders, exactly as you filed them.</strong> Drop a folder with
                     subfolders inside and each one arrives here as its own folder.
                   </p>
-                  <div className="mt-2.5 rounded-md bg-[var(--color-brand-navy-soft)] px-3 py-2.5 text-[11.5px] leading-relaxed text-[var(--color-brand-navy-deep)]">
+                  <div className="mt-2.5 rounded-md bg-[var(--color-brand-navy-soft)] px-3 py-2.5 text-[12px] leading-relaxed text-[var(--color-brand-navy-deep)]">
                     Names aren&apos;t final — rename any folder later from the sidebar.
                   </div>
                 </>
@@ -1302,7 +1302,7 @@ export function UploadModal({
                 type="button"
                 onClick={() => setStep("select")}
                 disabled={savingPrefs}
-                className="brand-focus mr-auto inline-flex h-10 items-center gap-1.5 rounded-lg px-2 text-[13.5px] font-medium text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)] disabled:cursor-not-allowed disabled:opacity-50"
+                className="brand-focus mr-auto inline-flex h-10 items-center gap-1.5 rounded-field px-2 text-[14px] font-medium text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <IconChevronLeft size={15} />
                 Back
@@ -1314,7 +1314,7 @@ export function UploadModal({
               <button
                 type="button"
                 onClick={goToPicker}
-                className="brand-focus mr-auto inline-flex h-10 items-center gap-1.5 rounded-lg px-2 text-[13.5px] font-medium text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)]"
+                className="brand-focus mr-auto inline-flex h-10 items-center gap-1.5 rounded-field px-2 text-[14px] font-medium text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)]"
               >
                 <IconChevronLeft size={15} />
                 Change<span className="hidden sm:inline"> destination</span>
@@ -1324,7 +1324,7 @@ export function UploadModal({
               type="button"
               onClick={onClose}
               disabled={savingPrefs}
-              className="brand-focus inline-flex h-10 items-center rounded-lg border border-[var(--color-brand-border)] bg-white px-4 text-[13.5px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:cursor-not-allowed disabled:opacity-50"
+              className="brand-focus inline-flex h-10 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               Cancel
             </button>
@@ -1333,7 +1333,7 @@ export function UploadModal({
                 type="button"
                 disabled={uploadCount <= 0 || overStorage || estimatePending || capPending || savingPrefs}
                 onClick={() => void startUpload()}
-                className="brand-focus inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--color-brand-navy)] px-4 text-[13.5px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
+                className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {savingPrefs
                   ? "Saving preferences…"
@@ -1348,7 +1348,7 @@ export function UploadModal({
                    see goNext. */
                 disabled={files.length === 0}
                 onClick={goNext}
-                className="brand-focus inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--color-brand-navy)] px-4 text-[13.5px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
+                className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Next
               </button>
@@ -1399,7 +1399,7 @@ export function UploadModal({
 function StepIndicator({ current }: { current: 1 | 2 }) {
   const label = current === 1 ? "Select Media" : "Preferences";
   return (
-    <div className="mb-1.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-brand-muted)]">
+    <div className="mb-1.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
       <span className="flex items-center gap-1" aria-hidden>
         {[1, 2].map((n) => (
           <span
@@ -1471,13 +1471,13 @@ function DropZone({
           setDragOver(false);
         }}
         onDrop={onDrop}
-        className={`flex min-h-[220px] flex-1 flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-6 py-9 transition-colors ${
+        className={`flex min-h-[220px] flex-1 flex-col items-center justify-center gap-3 rounded-card border-2 border-dashed px-6 py-9 transition-colors ${
           dragOver
             ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)]"
             : "border-[var(--color-brand-outline)] bg-white"
         }`}
       >
-        <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
+        <div className="inline-flex h-14 w-14 items-center justify-center rounded-card bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
           <IconUpload size={26} />
         </div>
         <div className="text-center text-[15px] font-semibold text-[var(--color-brand-ink)]">
@@ -1491,7 +1491,7 @@ function DropZone({
             <button
               type="button"
               onClick={onBrowseFolder}
-              className="brand-focus inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--color-brand-navy)] px-5 text-[13.5px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)]"
+              className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-5 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)]"
             >
               Browse folders
             </button>
@@ -1500,7 +1500,7 @@ function DropZone({
             <button
               type="button"
               onClick={onBrowseFiles}
-              className={`brand-focus inline-flex h-10 items-center gap-2 rounded-lg px-5 text-[13.5px] font-semibold ${
+              className={`brand-focus inline-flex h-10 items-center gap-2 rounded-field px-5 text-[14px] font-semibold ${
                 fileButtonPrimary
                   ? "bg-[var(--color-brand-navy)] text-white hover:bg-[var(--color-brand-navy-deep)]"
                   : "border border-[var(--color-brand-border)] bg-white text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
@@ -1535,7 +1535,7 @@ function DropZone({
 function DesktopOnlyNotice({ onClose }: { onClose: () => void }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-3 px-7 py-12 text-center">
-      <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
+      <div className="inline-flex h-14 w-14 items-center justify-center rounded-card bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
         <IconMonitor size={26} />
       </div>
       <h3 className="text-[16px] font-bold tracking-tight text-[var(--color-brand-ink)]">
@@ -1549,7 +1549,7 @@ function DesktopOnlyNotice({ onClose }: { onClose: () => void }) {
       <button
         type="button"
         onClick={onClose}
-        className="brand-focus mt-2 inline-flex h-10 items-center rounded-lg border border-[var(--color-brand-border)] bg-white px-4 text-[13.5px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
+        className="brand-focus mt-2 inline-flex h-10 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
       >
         Got it
       </button>
@@ -1603,7 +1603,7 @@ function DestinationPicker({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-6 py-5">
-      <div className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-brand-muted)]">
+      <div className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
         Upload to an existing folder
       </div>
 
@@ -1650,7 +1650,7 @@ function DestinationPicker({
 
       <div className="my-5 flex items-center gap-3">
         <span className="h-px flex-1 bg-[var(--color-brand-border)]" />
-        <span className="text-[11.5px] font-semibold uppercase tracking-[0.12em] text-[var(--color-brand-muted)]">
+        <span className="text-[12px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
           Or
         </span>
         <span className="h-px flex-1 bg-[var(--color-brand-border)]" />
@@ -1660,13 +1660,13 @@ function DestinationPicker({
         type="button"
         disabled={busy || !dirSupported}
         onClick={onImportWithSubfolders}
-        className="brand-focus flex w-full items-start gap-3 rounded-lg border border-[var(--color-brand-border)] bg-white p-3.5 text-left hover:border-[var(--color-brand-navy)] hover:bg-[var(--color-brand-navy-soft)] disabled:cursor-not-allowed disabled:opacity-60"
+        className="brand-focus flex w-full items-start gap-3 rounded-field border border-[var(--color-brand-border)] bg-white p-3.5 text-left hover:border-[var(--color-brand-navy)] hover:bg-[var(--color-brand-navy-soft)] disabled:cursor-not-allowed disabled:opacity-60"
       >
-        <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
+        <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-field bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
           <IconFolderTree size={17} />
         </span>
         <span className="min-w-0">
-          <span className="block text-[13.5px] font-semibold text-[var(--color-brand-ink)]">
+          <span className="block text-[14px] font-semibold text-[var(--color-brand-ink)]">
             Import a folder with subfolders
           </span>
           <span className="mt-0.5 block text-[12px] leading-relaxed text-[var(--color-brand-muted)]">
@@ -1697,20 +1697,20 @@ function ContentPanel({
   onAddMore: () => void;
 }) {
   return (
-    <div className="relative flex min-h-[220px] flex-1 flex-col rounded-xl border border-[var(--color-brand-border)] bg-white p-5">
+    <div className="relative flex min-h-[220px] flex-1 flex-col rounded-card border border-[var(--color-brand-border)] bg-white p-5">
       {/* Add-another-folder button, top-right of the panel */}
       <button
         type="button"
         onClick={onAddMore}
         title="Add more photos"
         aria-label="Add more photos"
-        className="brand-focus absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--color-brand-border)] bg-white text-[var(--color-brand-navy)] hover:border-[var(--color-brand-outline)]"
+        className="brand-focus absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-field border border-[var(--color-brand-border)] bg-white text-[var(--color-brand-navy)] hover:border-[var(--color-brand-outline)]"
       >
         <IconUpload size={16} />
       </button>
 
       <div className="pr-12">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
+        <div className="flex h-11 w-11 items-center justify-center rounded-field bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
           <IconFolder size={20} />
         </div>
         <h3 className="mt-3 truncate text-[16px] font-bold tracking-tight text-[var(--color-brand-ink)]">
@@ -1722,7 +1722,7 @@ function ContentPanel({
         </p>
         {skipped > 0 && (
           <p
-            className="mt-1.5 inline-flex items-center gap-1.5 rounded-md bg-[var(--color-brand-bg)] px-2 py-1 text-[11.5px] leading-relaxed text-[var(--color-brand-muted)]"
+            className="mt-1.5 inline-flex items-center gap-1.5 rounded-md bg-[var(--color-brand-bg)] px-2 py-1 text-[12px] leading-relaxed text-[var(--color-brand-muted)]"
             title="RAW camera files and macOS sidecar/system files can't be displayed in a gallery."
           >
             <IconWarningCircle size={13} className="shrink-0" />
@@ -1732,7 +1732,7 @@ function ContentPanel({
         )}
       </div>
 
-      <div className="mt-4 min-h-0 flex-1 overflow-y-auto rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)]">
+      <div className="mt-4 min-h-0 flex-1 overflow-y-auto rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)]">
         <ul className="divide-y divide-[var(--color-brand-border)]">
           {groups.map((g, i) => (
             <li key={`${g.name}-${i}`} className="flex items-center justify-between gap-3 px-3.5 py-2.5">
@@ -1747,7 +1747,7 @@ function ContentPanel({
                   </span>
                 )}
               </div>
-              <span className="shrink-0 text-[11.5px] tabular-nums text-[var(--color-brand-muted)]">
+              <span className="shrink-0 text-[12px] tabular-nums text-[var(--color-brand-muted)]">
                 {g.files.length.toLocaleString("en-IN")}
               </span>
             </li>
@@ -1842,7 +1842,7 @@ function StepSection({
 }) {
   return (
     <section>
-      <h3 className="text-[13.5px] font-bold leading-tight tracking-tight text-[var(--color-brand-ink)]">
+      <h3 className="text-[14px] font-bold leading-tight tracking-tight text-[var(--color-brand-ink)]">
         {title}
       </h3>
       <p className="type-body mt-1 mb-3">
@@ -1903,7 +1903,7 @@ function QualityTierSelector({
               aria-checked={selected}
               disabled={disabled}
               onClick={() => onChange(tier.value)}
-              className={`brand-focus flex items-start gap-3 rounded-lg border px-4 py-3 text-left transition-colors ${
+              className={`brand-focus flex items-start gap-3 rounded-field border px-4 py-3 text-left transition-colors ${
                 selected
                   ? "border-[var(--color-brand-navy)] bg-white shadow-[0_0_0_1px_var(--color-brand-navy)]"
                   : "border-[var(--color-brand-border)] bg-white hover:border-[var(--color-brand-outline)]"
@@ -1923,7 +1923,7 @@ function QualityTierSelector({
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span className="text-[13.5px] font-semibold leading-snug text-[var(--color-brand-ink)]">
+                  <span className="text-[14px] font-semibold leading-snug text-[var(--color-brand-ink)]">
                     {tier.label}
                   </span>
                 </span>
@@ -1954,7 +1954,7 @@ function QualityTierSelector({
             href="/dashboard/billing"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold text-[var(--color-brand-navy)] underline underline-offset-2"
+            className="font-semibold text-[var(--color-brand-navy-deep)] underline underline-offset-2"
           >
             See plans
           </a>
@@ -2024,7 +2024,7 @@ function TierChangeConfirm({
         aria-modal="true"
         aria-labelledby="tier-change-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[380px] rounded-2xl bg-white p-6 shadow-[0_20px_60px_rgba(20,20,30,0.22)]"
+        className="w-full max-w-[380px] rounded-card bg-white p-6 shadow-[0_20px_60px_rgba(20,20,30,0.22)]"
       >
         <div
           id="tier-change-title"
@@ -2040,14 +2040,14 @@ function TierChangeConfirm({
           <button
             type="button"
             onClick={onCancel}
-            className="brand-focus cursor-pointer rounded-lg border border-[var(--color-brand-border)] px-4 py-2 text-[12.5px] font-semibold text-[var(--color-brand-ink)]"
+            className="brand-focus cursor-pointer rounded-field border border-[var(--color-brand-border)] px-4 py-2 text-[12.5px] font-semibold text-[var(--color-brand-ink)]"
           >
             Keep {label(from)}
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="brand-focus cursor-pointer rounded-lg bg-[var(--color-brand-navy-deep)] px-4 py-2 text-[12.5px] font-semibold text-white"
+            className="brand-focus cursor-pointer rounded-field bg-[var(--color-brand-navy-deep)] px-4 py-2 text-[12.5px] font-semibold text-white"
           >
             Change
           </button>
@@ -2093,20 +2093,20 @@ function NameFolderPopup({
           }
         }}
         aria-label="Folder name"
-        className="brand-focus mt-4 block w-full rounded-lg border border-[var(--color-brand-border)] bg-white px-3.5 py-2.5 text-[14px] text-[var(--color-brand-ink)] outline-none"
+        className="brand-focus mt-4 block w-full rounded-field border border-[var(--color-brand-border)] bg-white px-3.5 py-2.5 text-[14px] text-[var(--color-brand-ink)] outline-none"
       />
       <div className="mt-5 flex justify-end gap-2.5">
         <button
           type="button"
           onClick={onCancel}
-          className="brand-focus inline-flex h-10 items-center rounded-lg border border-[var(--color-brand-border)] bg-white px-4 text-[13.5px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
+          className="brand-focus inline-flex h-10 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
         >
           Cancel
         </button>
         <button
           type="button"
           onClick={() => onConfirm(value)}
-          className="brand-focus inline-flex h-10 items-center rounded-lg bg-[var(--color-brand-navy)] px-4 text-[13.5px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)]"
+          className="brand-focus inline-flex h-10 items-center rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)]"
         >
           Confirm
         </button>
@@ -2145,7 +2145,7 @@ function MixedFolderPopup({
 
       {subfolderNames.length > 0 && (
         <div className="mt-4">
-          <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-brand-muted)]">
+          <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
             Use an existing folder
           </div>
           <div className="flex flex-wrap gap-2">
@@ -2165,7 +2165,7 @@ function MixedFolderPopup({
       )}
 
       <div className="mt-4">
-        <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-brand-muted)]">
+        <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
           Or create a new folder
         </div>
         <div className="flex gap-2">
@@ -2180,13 +2180,13 @@ function MixedFolderPopup({
             }}
             placeholder="e.g. Candids"
             aria-label="New folder name"
-            className="brand-focus h-10 min-w-0 flex-1 rounded-lg border border-[var(--color-brand-border)] bg-white px-3 text-[13.5px] text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/70"
+            className="brand-focus h-10 min-w-0 flex-1 rounded-field border border-[var(--color-brand-border)] bg-white px-3 text-[14px] text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/70"
           />
           <button
             type="button"
             disabled={!newName.trim()}
             onClick={() => onCreate(newName.trim())}
-            className="brand-focus inline-flex h-10 shrink-0 items-center rounded-lg bg-[var(--color-brand-navy)] px-4 text-[13.5px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="brand-focus inline-flex h-10 shrink-0 items-center rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             Create
           </button>
@@ -2197,7 +2197,7 @@ function MixedFolderPopup({
         <button
           type="button"
           onClick={onSkip}
-          className="brand-focus inline-flex h-9 items-center rounded-lg px-3 text-[12.5px] font-medium text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)]"
+          className="brand-focus inline-flex h-9 items-center rounded-field px-3 text-[12.5px] font-medium text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)]"
         >
           Skip these photos
         </button>
@@ -2224,7 +2224,7 @@ function PopupShell({
         onClick={onClose}
         className="drawer-fade absolute inset-0 bg-[var(--color-brand-ink)]/30 backdrop-blur-[1px]"
       />
-      <div className="popup-pop relative max-h-[90vh] w-full max-w-[420px] overflow-y-auto rounded-xl border border-[var(--color-brand-border)] bg-white p-5 shadow-[0_18px_50px_rgba(42,34,24,0.18)]">
+      <div className="popup-pop relative max-h-[90vh] w-full max-w-[420px] overflow-y-auto rounded-card border border-[var(--color-brand-border)] bg-white p-5 shadow-menu">
         {children}
       </div>
     </div>
@@ -2322,9 +2322,9 @@ async function walkEntry(entry: FsEntry, out: File[], prefix: string): Promise<v
  */
 function UploadIllustration({ eventType }: { eventType: string | null }) {
   return (
-    <div className="rounded-lg border border-[var(--color-brand-border)] bg-white px-3 py-4">
+    <div className="rounded-field border border-[var(--color-brand-border)] bg-white px-3 py-4">
       <div className="flex flex-col items-center">
-        <span className="inline-flex items-center gap-1.5 rounded-md bg-[var(--color-brand-navy-soft)] px-2.5 py-1.5 text-[11.5px] font-semibold text-[var(--color-brand-navy)]">
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-[var(--color-brand-navy-soft)] px-2.5 py-1.5 text-[12px] font-semibold text-[var(--color-brand-navy-deep)]">
           <IconFolder size={14} />
           Your event folder
         </span>
@@ -2341,7 +2341,7 @@ function UploadIllustration({ eventType }: { eventType: string | null }) {
             </span>
             <span className="h-3 w-px bg-[var(--color-brand-border)]" aria-hidden />
             <IconFolder size={16} className="text-[var(--color-brand-muted)]" />
-            <span className="mt-1 max-w-full truncate text-[10.5px] font-medium text-[var(--color-brand-muted)]">
+            <span className="mt-1 max-w-full truncate text-[11px] font-medium text-[var(--color-brand-muted)]">
               {label}
             </span>
           </div>

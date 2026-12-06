@@ -42,7 +42,7 @@ export function ActiveUploadsIndicator() {
 
   return (
     <div className="fixed bottom-4 right-4 z-[200] w-[min(340px,calc(100vw-2rem))] sm:bottom-6 sm:right-6">
-      <div className="dash-rise overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-white shadow-[0_14px_44px_rgba(42,34,24,0.18)]">
+      <div className="dash-rise overflow-hidden rounded-card border border-[var(--color-brand-border)] bg-white shadow-menu">
         {elsewhere.map((upload, i) => (
           <UploadRow
             key={upload.bookingId}
@@ -57,14 +57,14 @@ export function ActiveUploadsIndicator() {
         ))}
 
         {expanded && elsewhere.length > 1 && (
-          <p className="border-t border-[var(--color-brand-border)] bg-[var(--color-brand-warning-soft)] px-3.5 py-2.5 text-[11.5px] leading-relaxed text-[var(--color-brand-warning)]">
+          <p className="border-t border-[var(--color-brand-border)] bg-[var(--color-brand-warning-soft)] px-3.5 py-2.5 text-[12px] leading-relaxed text-[var(--color-brand-warning)]">
             Uploading to {elsewhere.length} events at once — they share your connection, so both will
             take longer than one alone.
           </p>
         )}
 
         {!expanded && elsewhere.length > 1 && (
-          <p className="border-t border-[var(--color-brand-border)] px-3.5 py-2 text-[11.5px] text-[var(--color-brand-muted)]">
+          <p className="border-t border-[var(--color-brand-border)] px-3.5 py-2 text-[12px] text-[var(--color-brand-muted)]">
             +{elsewhere.length - 1} more upload{elsewhere.length - 1 === 1 ? "" : "s"} running
           </p>
         )}
@@ -106,7 +106,7 @@ function UploadRow({
         <ProgressRing percent={upload.percent} paused={upload.paused || cancelling} />
         <div className="min-w-0 flex-1">
           <div className="truncate text-[13px] font-semibold text-[var(--color-brand-ink)]">{upload.name}</div>
-          <div className="truncate text-[11.5px] tabular-nums text-[var(--color-brand-muted)]">
+          <div className="truncate text-[12px] tabular-nums text-[var(--color-brand-muted)]">
             {status} · {upload.photosDone.toLocaleString("en-IN")} of{" "}
             {upload.photosTotal.toLocaleString("en-IN")} photos
           </div>
@@ -125,7 +125,7 @@ function UploadRow({
       {expanded && (
         <>
           {stalled && !upload.paused && (
-            <p className="mx-3.5 mb-2.5 rounded-md bg-[var(--color-brand-warning-soft)] px-2.5 py-2 text-[11.5px] leading-relaxed text-[var(--color-brand-warning)]">
+            <p className="mx-3.5 mb-2.5 rounded-md bg-[var(--color-brand-warning-soft)] px-2.5 py-2 text-[12px] leading-relaxed text-[var(--color-brand-warning)]">
               Nothing has moved for a while. Browsers slow down tabs running in the background — open
               this event to get it going again.
             </p>
@@ -134,7 +134,7 @@ function UploadRow({
             <Link
               href={`/dashboard/events/${upload.bookingId}`}
               title="Open this event"
-              className="brand-focus inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--color-brand-border)] bg-white px-2.5 text-[12px] font-semibold text-[var(--color-brand-ink)] no-underline hover:border-[var(--color-brand-outline)]"
+              className="brand-focus inline-flex h-8 items-center gap-1.5 rounded-field border border-[var(--color-brand-border)] bg-white px-2.5 text-[12.5px] font-semibold text-[var(--color-brand-ink)] no-underline hover:border-[var(--color-brand-outline)]"
             >
               <IconOpen size={13} />
               Open event
@@ -154,7 +154,7 @@ function UploadRow({
                   void refreshDlpUsage();
                 }
               }}
-              className="brand-focus inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--color-brand-border)] bg-white px-2.5 text-[12px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:cursor-not-allowed disabled:opacity-60"
+              className="brand-focus inline-flex h-8 items-center gap-1.5 rounded-field border border-[var(--color-brand-border)] bg-white px-2.5 text-[12.5px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {upload.paused ? <IconPlay size={12} /> : <IconPause size={12} />}
               {upload.paused ? "Resume" : "Pause"}
@@ -174,7 +174,7 @@ function UploadRow({
                 // meter, alongside teardownBooking's own recalculateStorage.
                 void cancelUploadFor(upload.bookingId).finally(() => void settleStorage());
               }}
-              className="brand-focus inline-flex h-8 items-center rounded-md px-2.5 text-[12px] font-semibold text-[var(--color-brand-muted)] hover:bg-white hover:text-[var(--color-brand-danger)] disabled:cursor-not-allowed disabled:opacity-60"
+              className="brand-focus inline-flex h-8 items-center rounded-field px-2.5 text-[12px] font-semibold text-[var(--color-brand-muted)] hover:bg-white hover:text-[var(--color-brand-danger)] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {cancelling ? "Stopping…" : "Stop"}
             </button>
@@ -204,7 +204,7 @@ function ProgressRing({ percent, paused }: { percent: number; paused: boolean })
         />
       </svg>
       <span
-        className="absolute text-[9.5px] font-bold tabular-nums"
+        className="absolute text-[10px] font-bold tabular-nums"
         style={{ color: paused ? "var(--color-brand-muted)" : "var(--color-brand-navy)" }}
       >
         {percent}

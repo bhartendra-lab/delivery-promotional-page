@@ -74,7 +74,7 @@ export function ImageUpload({
 
   return (
     <div className="space-y-2">
-      <span className="block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-brand-muted)]">
+      <span className="block text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
         {label}
       </span>
 
@@ -86,7 +86,7 @@ export function ImageUpload({
         onDragLeave={() => setIsDragging(false)}
         onDrop={handleDrop}
         onClick={() => inputRef.current?.click()}
-        className={`relative flex h-44 cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed transition-all duration-200 ${
+        className={`relative flex h-44 cursor-pointer items-center justify-center overflow-hidden rounded-card border-2 border-dashed transition-all duration-200 ${
           isDragging
             ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)]"
             : "border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] hover:border-[var(--color-brand-navy)]"
@@ -108,13 +108,13 @@ export function ImageUpload({
           </>
         ) : (
           <div className="flex flex-col items-center gap-2 text-center text-[var(--color-brand-muted)]">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
+            <span className="flex h-11 w-11 items-center justify-center rounded-field bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
               <IconUpload size={20} />
             </span>
             <p className="text-sm font-medium text-[var(--color-brand-ink)]">
               {isDragging ? "Drop to upload" : "Click or drag to upload"}
             </p>
-            <p className="text-[11px] uppercase tracking-[0.18em] text-[var(--color-brand-muted)]">
+            <p className="text-[11px] uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
               PNG · JPG · WEBP · up to 5 MB
             </p>
           </div>

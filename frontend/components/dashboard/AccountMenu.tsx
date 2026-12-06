@@ -97,7 +97,7 @@ export function AccountMenu({ variant }: { variant: Variant }) {
           <Avatar logo={company?.logo} name={companyName} initials={initials} sizeCls="h-7 w-7" textCls="text-[11px]" />
           <span
             className={`min-w-0 flex-1 truncate text-[13px] font-semibold ${
-              settingsActive ? "text-[var(--color-brand-navy)]" : "text-[var(--color-brand-ink)]"
+              settingsActive ? "text-[var(--color-brand-navy-deep)]" : "text-[var(--color-brand-ink)]"
             }`}
           >
             {companyName}
@@ -123,7 +123,7 @@ export function AccountMenu({ variant }: { variant: Variant }) {
       {open && (
         <div
           role="menu"
-          className={`absolute ${menuPos} z-40 w-[240px] overflow-hidden rounded-[10px] border border-[var(--color-brand-border)] bg-white shadow-[0_8px_28px_rgba(42,34,24,0.14)]`}
+          className={`absolute ${menuPos} z-40 w-[240px] overflow-hidden rounded-field border border-[var(--color-brand-border)] bg-white shadow-float`}
         >
           <div className="flex items-center gap-2.5 border-b border-[var(--color-brand-border)] px-3.5 py-3">
             <Avatar logo={company?.logo} name={companyName} initials={initials} sizeCls="h-8 w-8" textCls="text-[12px]" />

@@ -142,7 +142,7 @@ export function BillingDetailsForm({
   }
 
   if (loading) {
-    return <div className="skeleton h-40 rounded-lg" />;
+    return <div className="skeleton h-40 rounded-field" />;
   }
 
   if (loadError) {
@@ -241,7 +241,7 @@ export function BillingDetailsForm({
               <button
                 type="button"
                 onClick={onCancel}
-                className="brand-focus inline-flex h-11 items-center justify-center rounded-lg border border-[var(--color-brand-border)] px-4 text-sm font-semibold text-[var(--color-brand-ink)] transition-colors hover:bg-[var(--color-brand-hover)]"
+                className="brand-focus inline-flex h-11 items-center justify-center rounded-field border border-[var(--color-brand-border)] px-4 text-[14px] font-semibold text-[var(--color-brand-ink)] transition-colors hover:bg-[var(--color-brand-hover)]"
               >
                 Back
               </button>
@@ -249,7 +249,7 @@ export function BillingDetailsForm({
             <button
               type="submit"
               disabled={!canSave || saveState === "saving"}
-              className="brand-focus flex-1 inline-flex h-11 items-center justify-center rounded-lg bg-[var(--color-brand-navy)] text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
+              className="brand-focus flex-1 inline-flex h-11 items-center justify-center rounded-field bg-[var(--color-brand-navy)] text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {saveState === "saving" ? "Saving…" : submitLabel}
             </button>

@@ -28,11 +28,11 @@ import {
   IconWhatsApp,
 } from "./icons";
 
-const CARD = "rounded-xl border border-[var(--color-brand-border)] bg-white";
+const CARD = "rounded-card border border-[var(--color-brand-border)] bg-white";
 const BTN =
-  "brand-focus inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-[var(--color-brand-border)] bg-white px-3.5 text-[12.5px] font-semibold text-[var(--color-brand-ink)] transition-colors hover:border-[var(--color-brand-outline)] disabled:opacity-50";
+  "brand-focus inline-flex h-10 items-center justify-center gap-1.5 rounded-field border border-[var(--color-brand-border)] bg-white px-3.5 text-[14px] font-semibold text-[var(--color-brand-ink)] transition-colors hover:border-[var(--color-brand-outline)] disabled:opacity-50";
 const BTN_WHATSAPP =
-  "brand-focus inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-[#1FA855] px-3.5 text-[13px] font-semibold text-white disabled:opacity-50";
+  "brand-focus inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-field bg-[var(--color-whatsapp)] px-3.5 text-[13px] font-semibold text-white disabled:opacity-50";
 
 /** One line per audience. The longer explanation is behind the card's info icon. */
 function guestLine(access: GuestAccessDescription, hasPublicPhotos: boolean): string {
@@ -111,7 +111,7 @@ export function ShareTab({
       {shareUrl ? (
         <>
           {!qr.coverUrl && (
-            <div role="status" className="flex items-start gap-2.5 rounded-lg border border-[#F0D9B5] bg-[var(--color-brand-warning-soft)] px-3.5 py-3 text-[13px] text-[var(--color-brand-warning)]">
+            <div role="status" className="flex items-start gap-2.5 rounded-field border border-[var(--color-brand-warning-border)] bg-[var(--color-brand-warning-soft)] px-3.5 py-3 text-[13px] text-[var(--color-brand-warning)]">
               <IconInfo size={15} className="mt-px shrink-0" />
               <span>No cover photo yet, so the link preview won&rsquo;t show a photo from this event. Add a cover before you send the link.</span>
             </div>
@@ -134,7 +134,7 @@ export function ShareTab({
           <SignupQuestionRow />
         </>
       ) : (
-        <div className="flex items-start gap-2.5 rounded-lg border border-[var(--color-brand-border)] bg-white px-3.5 py-3 text-[13px] text-[var(--color-brand-muted)]">
+        <div className="flex items-start gap-2.5 rounded-field border border-[var(--color-brand-border)] bg-white px-3.5 py-3 text-[13px] text-[var(--color-brand-muted)]">
           <IconInfo size={15} className="mt-px shrink-0" />
           <span>The gallery link appears here once the event is set up. Try reopening this event.</span>
         </div>
@@ -176,13 +176,13 @@ function SignupQuestionRow() {
           aria-expanded={editing}
           aria-controls={editorId}
           onClick={() => setEditing((v) => !v)}
-          className="brand-focus h-9 rounded text-[12.5px] font-semibold text-[var(--color-brand-navy)] hover:underline"
+          className="brand-focus h-9 rounded text-[12.5px] font-semibold text-[var(--color-brand-navy-deep)] hover:underline"
         >
           {editing ? "Done" : saved.length > 0 ? "Edit teams" : "Add teams"}
         </button>
       </div>
       {editing && (
-        <div id={editorId} className="border-t border-[#ECE5D8] px-4 py-3">
+        <div id={editorId} className="border-t border-[var(--color-brand-divider)] px-4 py-3">
           <GuestTeamsEditor key={JSON.stringify(saved)} saved={saved} eventType={meta.type} />
         </div>
       )}
@@ -193,11 +193,11 @@ function SignupQuestionRow() {
 function CardHeading({ icon, title, tip, line }: { icon: React.ReactNode; title: string; tip: string; line: string }) {
   return (
     <div className="flex items-start gap-3">
-      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
+      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-field bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
         {icon}
       </span>
       <div className="min-w-0">
-        <h3 className="flex items-center gap-1.5 text-[15.5px] font-bold tracking-tight text-[var(--color-brand-ink)]">
+        <h3 className="flex items-center gap-1.5 text-[15px] font-bold tracking-tight text-[var(--color-brand-ink)]">
           {title}
           <Tip text={tip} />
         </h3>
@@ -219,7 +219,7 @@ function MessageLine({ lang, onPreview, audience }: { lang: ShareLang; onPreview
         type="button"
         onClick={onPreview}
         aria-label={`Preview the message to ${audience}`}
-        className="brand-focus rounded font-semibold text-[var(--color-brand-navy)] hover:underline"
+        className="brand-focus rounded font-semibold text-[var(--color-brand-navy-deep)] hover:underline"
       >
         Preview
       </button>
@@ -328,9 +328,9 @@ function Audiences({
       </div>
 
       <section ref={panelRef} tabIndex={-1} aria-label="Message preview" className={`${CARD} scroll-my-4 outline-none`}>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[#ECE5D8] px-4 py-3">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[var(--color-brand-divider)] px-4 py-3">
           <h3 className="text-[13px] font-semibold text-[var(--color-brand-ink)]">Message preview</h3>
-          <div role="group" aria-label="Whose message to show" className="inline-flex rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] p-0.5">
+          <div role="group" aria-label="Whose message to show" className="inline-flex rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] p-0.5">
             {(["guests", "family"] as const).map((key) => (
               <button
                 key={key}
@@ -340,9 +340,9 @@ function Audiences({
                   setAudience(key);
                   setEditing(false);
                 }}
-                className={`brand-focus h-8 rounded-md px-3 text-[12.5px] font-semibold ${
+                className={`brand-focus h-8 rounded-field px-3 text-[12.5px] font-semibold ${
                   audience === key
-                    ? "bg-white text-[var(--color-brand-ink)] shadow-[0_1px_2px_rgba(42,34,24,0.12)]"
+                    ? "bg-white text-[var(--color-brand-ink)] shadow-card"
                     : "text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)]"
                 }`}
               >
@@ -359,7 +359,7 @@ function Audiences({
                 id={langId}
                 value={lang}
                 onChange={(e) => onLangChange(e.target.value as ShareLang)}
-                className="brand-focus h-9 cursor-pointer appearance-none rounded-lg border border-[var(--color-brand-border)] bg-white pl-2.5 pr-8 text-[12.5px] text-[var(--color-brand-ink)]"
+                className="brand-focus h-9 cursor-pointer appearance-none rounded-field border border-[var(--color-brand-border)] bg-white pl-2.5 pr-8 text-[12.5px] text-[var(--color-brand-ink)]"
               >
                 {SHARE_LANGUAGES.map((l) => (
                   <option key={l.code} value={l.code}>
@@ -388,10 +388,10 @@ function Audiences({
           ) : (
             <>
               {/* Exactly what is sent, in a WhatsApp bubble. */}
-              <div className="rounded-lg bg-[#EFE7DD] p-3 sm:p-4">
+              <div className="rounded-field bg-[var(--color-whatsapp-wall)] p-3 sm:p-4">
                 <p
                   lang={lang}
-                  className="w-fit max-w-full whitespace-pre-wrap rounded-lg rounded-tl-none bg-white px-3 py-2 text-[13px] leading-relaxed text-[var(--color-brand-ink)] shadow-[0_1px_1px_rgba(42,34,24,0.12)] [overflow-wrap:anywhere] sm:max-w-[520px]"
+                  className="w-fit max-w-full whitespace-pre-wrap rounded-field rounded-tl-none bg-white px-3 py-2 text-[13px] leading-relaxed text-[var(--color-brand-ink)] shadow-card [overflow-wrap:anywhere] sm:max-w-[520px]"
                 >
                   {audience === "guests" ? text : familyText || "This event has no passcode yet."}
                 </p>
@@ -406,7 +406,7 @@ function Audiences({
                   <button
                     type="button"
                     onClick={() => setEditing(true)}
-                    className="brand-focus h-8 rounded text-[12.5px] font-semibold text-[var(--color-brand-navy)] hover:underline"
+                    className="brand-focus h-8 rounded text-[12.5px] font-semibold text-[var(--color-brand-navy-deep)] hover:underline"
                   >
                     Edit guest message
                   </button>
@@ -463,7 +463,7 @@ function FamilyCard({
         line={line}
       />
 
-      <div className="flex items-stretch overflow-hidden rounded-lg border border-[var(--color-brand-border)] bg-white">
+      <div className="flex items-stretch overflow-hidden rounded-field border border-[var(--color-brand-border)] bg-white">
         <div className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2">
           <IconLock size={14} className="shrink-0 text-[var(--color-brand-navy)]" />
           <span className="sr-only">Family passcode</span>
@@ -506,12 +506,12 @@ function FamilyCard({
           <button
             type="button"
             onClick={() => setConfirming(true)}
-            className="brand-focus inline-flex h-10 items-center justify-center gap-1.5 rounded-lg text-[12.5px] font-semibold text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)]"
+            className="brand-focus inline-flex h-10 items-center justify-center gap-1.5 rounded-field text-[12.5px] font-semibold text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)]"
           >
             <IconRefresh size={13} /> Change passcode
           </button>
         ) : (
-          <div className="rounded-lg border border-[#F0D9B5] bg-[var(--color-brand-warning-soft)] px-3 py-2.5 text-[12.5px] text-[var(--color-brand-warning)]">
+          <div className="rounded-field border border-[var(--color-brand-warning-border)] bg-[var(--color-brand-warning-soft)] px-3 py-2.5 text-[12.5px] text-[var(--color-brand-warning)]">
             <p>Make a new passcode? {REGENERATE_PASSCODE_CONFIRM}</p>
             <div className="mt-2 flex items-center gap-3">
               <button
@@ -541,7 +541,7 @@ function FamilyCard({
 function UrlField({ url }: { url: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div className="flex items-stretch overflow-hidden rounded-lg border border-[var(--color-brand-border)] bg-white">
+    <div className="flex items-stretch overflow-hidden rounded-field border border-[var(--color-brand-border)] bg-white">
       <div className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2.5">
         <IconLink size={14} className="shrink-0 text-[var(--color-brand-navy)]" />
         <span className="truncate font-mono text-[12.5px] text-[var(--color-brand-ink)]">{url}</span>

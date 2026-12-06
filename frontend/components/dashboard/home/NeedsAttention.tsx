@@ -84,7 +84,7 @@ export function NeedsAttention({ onChanged }: { onChanged?: () => void }) {
             type="button"
             aria-expanded={expanded}
             onClick={() => setExpanded((v) => !v)}
-            className="brand-focus text-sm font-semibold text-[var(--color-brand-navy)] underline-offset-2 hover:underline"
+            className="brand-focus text-sm font-semibold text-[var(--color-brand-navy-deep)] underline-offset-2 hover:underline"
           >
             {expanded ? "Show less" : `View all (${merged.hidden} more)`}
           </button>
@@ -96,7 +96,7 @@ export function NeedsAttention({ onChanged }: { onChanged?: () => void }) {
       ) : state.status === "error" ? (
         <BlockError message="Could not load what needs your attention." onRetry={reload} />
       ) : (
-        <ul className="divide-y divide-[var(--color-brand-border)] overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)]">
+        <ul className="divide-y divide-[var(--color-brand-border)] overflow-hidden rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)]">
           {merged?.rows.map((row) => (
             <li key={row.key} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
               <div className="min-w-0 flex-1">
@@ -117,7 +117,7 @@ export function NeedsAttention({ onChanged }: { onChanged?: () => void }) {
                       type="button"
                       disabled={busyId === row.booking_id}
                       onClick={() => void reactivate(row)}
-                      className="brand-focus inline-flex h-8 items-center rounded-lg bg-[var(--color-brand-navy)] px-3 text-xs font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:opacity-60"
+                      className="brand-focus inline-flex h-8 items-center rounded-field bg-[var(--color-brand-navy)] px-3 text-[12.5px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:opacity-60"
                     >
                       {busyId === row.booking_id ? "Reactivating…" : "Make it live again"}
                     </button>
@@ -162,18 +162,18 @@ export function NeedsAttention({ onChanged }: { onChanged?: () => void }) {
 }
 
 const ACTION_CLASS =
-  "brand-focus inline-flex h-8 shrink-0 items-center rounded-lg border border-[var(--color-brand-border)] bg-white px-3 text-xs font-semibold text-[var(--color-brand-ink)] transition-colors hover:border-[var(--color-brand-outline)]";
+  "brand-focus inline-flex h-8 shrink-0 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-3 text-[12.5px] font-semibold text-[var(--color-brand-ink)] transition-colors hover:border-[var(--color-brand-outline)]";
 
 function AttentionSkeleton() {
   return (
-    <div className="divide-y divide-[var(--color-brand-border)] overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)]" aria-busy="true">
+    <div className="divide-y divide-[var(--color-brand-border)] overflow-hidden rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)]" aria-busy="true">
       {[0, 1, 2].map((i) => (
         <div key={i} className="flex items-center justify-between gap-4 px-4 py-3.5">
           <div className="space-y-2">
             <div className="skeleton h-3.5 w-40 rounded" />
             <div className="skeleton h-3 w-56 rounded" />
           </div>
-          <div className="skeleton h-8 w-20 rounded-lg" />
+          <div className="skeleton h-8 w-20 rounded-field" />
         </div>
       ))}
     </div>

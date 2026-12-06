@@ -74,7 +74,7 @@ export function EventQuantity({
             commit(e.target.value);
           }}
           aria-label="Number of events"
-          className="brand-focus h-11 w-20 rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] text-center text-lg font-bold tabular-nums text-[var(--color-brand-ink)]"
+          className="brand-focus h-11 w-20 rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] text-center text-lg font-bold tabular-nums text-[var(--color-brand-ink)]"
         />
         <button
           type="button"

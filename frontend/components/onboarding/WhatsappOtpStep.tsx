@@ -137,7 +137,7 @@ export function WhatsappOtpStep({
         <p
           role="alert"
           aria-live="polite"
-          className="mt-3 flex items-start gap-2 rounded-lg border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-3 py-2.5 text-sm text-[var(--color-brand-danger)]"
+          className="mt-3 flex items-start gap-2 rounded-field border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-3 py-2.5 text-sm text-[var(--color-brand-danger)]"
         >
           <IconWarningCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
@@ -149,7 +149,7 @@ export function WhatsappOtpStep({
           type="button"
           onClick={signInWithWhatsapp}
           disabled={leaving}
-          className="brand-focus mt-3 flex h-11 w-full items-center justify-center rounded-lg border border-[var(--color-brand-navy)] text-sm font-semibold text-[var(--color-brand-navy)] hover:bg-[var(--color-brand-navy-soft)] disabled:opacity-60"
+          className="brand-focus mt-3 flex h-11 w-full items-center justify-center rounded-field border border-[var(--color-brand-navy)] text-sm font-semibold text-[var(--color-brand-navy-deep)] hover:bg-[var(--color-brand-navy-soft)] disabled:opacity-60"
         >
           {leaving ? "Signing out…" : "Sign in with this WhatsApp number instead"}
         </button>
@@ -159,7 +159,7 @@ export function WhatsappOtpStep({
         type="button"
         disabled={code.length !== CODE_LEN || submitting}
         onClick={() => submit(code)}
-        className="brand-focus mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[var(--color-brand-navy)] text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
+        className="brand-focus mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-field bg-[var(--color-brand-navy)] text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {submitting ? "Verifying…" : "Verify"}
       </button>
@@ -172,7 +172,7 @@ export function WhatsappOtpStep({
             type="button"
             onClick={resend}
             disabled={resending}
-            className="brand-focus font-semibold text-[var(--color-brand-navy)] underline-offset-2 hover:underline disabled:opacity-60"
+            className="brand-focus font-semibold text-[var(--color-brand-navy-deep)] underline-offset-2 hover:underline disabled:opacity-60"
           >
             {resending ? "Resending…" : "Resend OTP"}
           </button>

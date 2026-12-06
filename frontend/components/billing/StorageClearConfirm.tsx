@@ -21,7 +21,7 @@ export function StorageClearConfirm({
   return (
     <div
       role="alert"
-      className="flex flex-col gap-3 rounded-lg border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-4 py-3"
+      className="flex flex-col gap-3 rounded-field border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-4 py-3"
     >
       <div className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--color-brand-danger)]">
         <IconWarningCircle className="mt-0.5 h-4 w-4 shrink-0" />

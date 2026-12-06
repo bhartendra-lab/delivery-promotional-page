@@ -68,7 +68,7 @@ export function DesktopUploadHint() {
         <button
           type="button"
           onClick={sendToSelf}
-          className="brand-focus mt-1.5 inline-flex items-center gap-1.5 rounded text-[12.5px] font-semibold text-[var(--color-brand-navy)] underline-offset-2 hover:underline"
+          className="brand-focus mt-1.5 inline-flex items-center gap-1.5 rounded text-[12.5px] font-semibold text-[var(--color-brand-navy-deep)] underline-offset-2 hover:underline"
         >
           <IconShare size={13} />
           {copied ? "Link copied" : "Send this link to yourself"}

@@ -109,17 +109,17 @@ export function GuestMessageEditor({
         rows={7}
         autoFocus
         aria-label="Message to guests"
-        className="brand-focus block w-full resize-y rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 py-2.5 font-[inherit] text-[13px] leading-relaxed text-[var(--color-brand-ink)] outline-none"
+        className="brand-focus block w-full resize-y rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 py-2.5 font-[inherit] text-[13px] leading-relaxed text-[var(--color-brand-ink)] outline-none"
       />
       <p className="text-[12.5px] text-[var(--color-brand-muted)]">
         <code>{NAME_TOKEN}</code> becomes each event&rsquo;s name and <code>{LINK_TOKEN}</code> its gallery link.{" "}
-        <button type="button" onClick={insertName} className="brand-focus rounded font-semibold text-[var(--color-brand-navy)] hover:underline">
+        <button type="button" onClick={insertName} className="brand-focus rounded font-semibold text-[var(--color-brand-navy-deep)] hover:underline">
           Insert event name
         </button>
       </p>
-      <div className="rounded-lg bg-[#EFE7DD] p-3">
+      <div className="rounded-field bg-[var(--color-whatsapp-wall)] p-3">
         <p className="mb-1.5 text-[12px] font-semibold text-[var(--color-brand-muted)]">How another event will read</p>
-        <p lang={lang} className="w-fit max-w-full whitespace-pre-wrap rounded-lg rounded-tl-none bg-white px-3 py-2 text-[13px] leading-relaxed text-[var(--color-brand-ink)] [overflow-wrap:anywhere]">
+        <p lang={lang} className="w-fit max-w-full whitespace-pre-wrap rounded-field rounded-tl-none bg-white px-3 py-2 text-[13px] leading-relaxed text-[var(--color-brand-ink)] [overflow-wrap:anywhere]">
           {renderGuestMessage(template, { eventName: "Asha & Vikram’s Wedding", url: "(that event’s link)" })}
         </p>
       </div>
@@ -130,7 +130,7 @@ export function GuestMessageEditor({
           type="button"
           disabled={busy || !template}
           onClick={() => (needsConfirm ? setConfirmed(template) : void save(template))}
-          className="brand-focus h-9 rounded-md bg-[var(--color-brand-navy)] px-3.5 text-[12.5px] font-semibold text-white disabled:opacity-50"
+          className="brand-focus h-9 rounded-field bg-[var(--color-brand-navy)] px-3.5 text-[12.5px] font-semibold text-white disabled:opacity-50"
         >
           {busy ? "Saving…" : problem && !needsConfirm ? "Save anyway" : "Save for all events"}
         </button>

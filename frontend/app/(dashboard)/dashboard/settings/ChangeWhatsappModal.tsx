@@ -90,7 +90,7 @@ export function ChangeWhatsappModal({
           {error && (
             <p
               role="alert"
-              className="flex items-start gap-2 rounded-lg border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-3 py-2.5 text-sm text-[var(--color-brand-danger)]"
+              className="flex items-start gap-2 rounded-field border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-3 py-2.5 text-sm text-[var(--color-brand-danger)]"
             >
               <IconWarningCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
@@ -100,7 +100,7 @@ export function ChangeWhatsappModal({
           <button
             type="submit"
             disabled={!validPhone || sameAsCurrent || submitting}
-            className="brand-focus flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[var(--color-brand-navy)] text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
+            className="brand-focus flex h-11 w-full items-center justify-center gap-2 rounded-field bg-[var(--color-brand-navy)] text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? "Sending code…" : "Send code"}
           </button>

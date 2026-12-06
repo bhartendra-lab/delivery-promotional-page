@@ -136,7 +136,7 @@ export function UpgradeModal({
           <button
             type="button"
             onClick={onRetryLoad}
-            className="brand-focus inline-flex h-10 items-center justify-center rounded-lg border border-[var(--color-brand-border)] px-4 text-sm font-semibold text-[var(--color-brand-ink)] transition-colors hover:bg-[var(--color-brand-hover)]"
+            className="brand-focus inline-flex h-10 items-center justify-center rounded-field border border-[var(--color-brand-border)] px-4 text-[14px] font-semibold text-[var(--color-brand-ink)] transition-colors hover:bg-[var(--color-brand-hover)]"
           >
             Retry
           </button>

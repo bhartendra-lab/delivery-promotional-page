@@ -109,7 +109,7 @@ export function CustomDomainDialog() {
               <Link
                 href="/dashboard/settings/domain"
                 onClick={handleClose}
-                className="brand-focus inline-flex h-10 items-center justify-center rounded-lg bg-[var(--color-brand-navy)] px-4 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+                className="brand-focus inline-flex h-10 items-center justify-center rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
               >
                 Finish in Settings
               </Link>

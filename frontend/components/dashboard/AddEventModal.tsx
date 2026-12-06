@@ -67,7 +67,7 @@ const TYPE_OPTIONS = EVENT_TYPES.map((type) => ({ value: type, label: type }));
 /** Text inputs here share the +91 control's height and surface, so a name and
  *  the number beside it read as one row. */
 const INPUT_CLASS =
-  "brand-focus block h-11 w-full rounded-field border sm:h-10 bg-[var(--color-brand-surface-raised)] px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/60 disabled:cursor-not-allowed disabled:opacity-60";
+  "brand-focus block h-11 w-full rounded-field border sm:h-10 bg-[var(--color-brand-surface-raised)] px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)] disabled:cursor-not-allowed disabled:opacity-60";
 const LABEL_CLASS = "mb-1.5 block text-[12.5px] font-semibold text-[var(--color-brand-ink)]";
 const HINT_CLASS = "text-[12px] leading-relaxed text-[var(--color-brand-muted)]";
 const ERROR_CLASS = "mt-1 text-[12px] text-[var(--color-brand-danger)]";
@@ -512,7 +512,7 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
         onClick={onClose}
         disabled={busy}
         // With a price on the main button, Cancel takes only its own width, so that label stays on one line.
-        className={`brand-focus inline-flex h-11 ${worth ? "flex-none" : "flex-1"} items-center justify-center rounded-lg border sm:h-10 sm:flex-none border-[var(--color-brand-border)] bg-white px-4 text-[13.5px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:opacity-50`}
+        className={`brand-focus inline-flex h-11 ${worth ? "flex-none" : "flex-1"} items-center justify-center rounded-field border sm:h-10 sm:flex-none border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:opacity-50`}
       >
         Cancel
       </button>
@@ -523,7 +523,7 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
         type="submit"
         form={FORM_ID}
         disabled={!eventType || dlpLoading || busy || (payMode && !purchase.settled)}
-        className="brand-focus inline-flex h-11 flex-[2] items-center justify-center gap-2 rounded-lg sm:h-10 sm:flex-none bg-[var(--color-brand-navy)] px-4 text-[13.5px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
+        className="brand-focus inline-flex h-11 flex-[2] items-center justify-center gap-2 rounded-field sm:h-10 sm:flex-none bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
       >
         {actionLabel}
       </button>
@@ -551,7 +551,7 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
     <Modal
       open
       onClose={busy ? () => {} : billingStage ? () => { resetFlow(); setStage("form"); } : onClose}
-      title={billingStage ? "Billing details" : celebrate ? "Create your first free event 🎉" : "Add new event"}
+      title={billingStage ? "Billing details" : celebrate ? "Create your first free event" : "Add new event"}
       subtitle={
         celebrate && !billingStage
           ? "Pick the event type, add the couple's or client's name, and create it. That's all."
@@ -597,14 +597,14 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
               <button
                 type="button"
                 onClick={() => void createPaidEvent()}
-                className="brand-focus inline-flex h-10 items-center rounded-lg bg-[var(--color-brand-navy)] px-4 text-[13.5px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)]"
+                className="brand-focus inline-flex h-10 items-center rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)]"
               >
                 Try again
               </button>
               <button
                 type="button"
                 onClick={onClose}
-                className="brand-focus inline-flex h-10 items-center rounded-lg border border-[var(--color-brand-border)] bg-white px-4 text-[13.5px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
+                className="brand-focus inline-flex h-10 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
               >
                 Close
               </button>
@@ -760,13 +760,13 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
             {dlpLoading ? (
               <div aria-hidden>
                 <div className="skeleton mb-2 h-4 w-28 rounded" />
-                <div className="skeleton h-10 w-full rounded-lg" />
+                <div className="skeleton h-10 w-full rounded-field" />
               </div>
             ) : payPerEvent ? (
               /* 6 · Pay per event: when the validity runs. Starting on the first
                   upload (not today) is what lets a studio set an event up early,
                   so it is said plainly before the event is created. */
-              <div className="flex gap-2.5 rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3.5 py-3">
+              <div className="flex gap-2.5 rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3.5 py-3">
                 <IconClock size={15} className="mt-0.5 shrink-0 text-[var(--color-brand-navy)]" />
                 <div className="text-[12.5px] leading-relaxed">
                   <p className="font-semibold text-[var(--color-brand-ink)]">{FIRST_UPLOAD_VALIDITY.title}</p>
@@ -802,7 +802,7 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
 
         {/* Pay mode: what "Continue to pay" buys, in one line. */}
         {payMode && (
-          <div className="rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3.5 py-2.5 text-[12.5px]">
+          <div className="rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3.5 py-2.5 text-[12.5px]">
             <div className="flex items-center justify-between gap-3">
               <span className="font-semibold text-[var(--color-brand-ink)]">1 event</span>
               <span className="font-semibold text-[var(--color-brand-ink)]">
@@ -832,7 +832,7 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
         )}
 
         {flow.phase === "dismissed" && (
-          <p className="rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 py-2 text-[12.5px] text-[var(--color-brand-ink)]">
+          <p className="rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 py-2 text-[12.5px] text-[var(--color-brand-ink)]">
             The payment wasn&apos;t completed. Everything you typed is still here, so pay whenever you&apos;re ready.
           </p>
         )}
@@ -843,7 +843,7 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
         {(serverError || (flow.phase === "error" && flow.code !== "BILLING_PROFILE_INCOMPLETE")) && (
           <p
             role="alert"
-            className="rounded-lg border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-3 py-2 text-[12.5px] text-[var(--color-brand-danger)]"
+            className="rounded-field border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-3 py-2 text-[12.5px] text-[var(--color-brand-danger)]"
           >
             {serverError ?? (flow.phase === "error" ? flow.message : null)}
           </p>
@@ -857,9 +857,9 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
 /** The top of the "Claim my free event" sheet: the moment, before the form. */
 function FreeEventHero() {
   return (
-    <div className="dash-rise relative overflow-hidden rounded-xl bg-[linear-gradient(120deg,#2b140d_0%,#7a3220_55%,#c25a3a_100%)] px-4 py-4 text-white">
+    <div className="dash-rise relative overflow-hidden rounded-card bg-[linear-gradient(120deg,#2b140d_0%,#7a3220_55%,#c25a3a_100%)] px-4 py-4 text-white">
       <span aria-hidden className="pointer-events-none absolute -right-6 -top-8 h-28 w-28 rounded-full bg-[radial-gradient(closest-side,rgba(255,227,163,0.55),transparent)]" />
-      <p className="relative text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#f6c66a]">Free event unlocked</p>
+      <p className="relative text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--color-offer-gold)]">Free event unlocked</p>
       <p className="relative mt-1 text-[15px] font-bold leading-snug">
         Face search, live delivery, the whole gallery. No payment needed.
       </p>
@@ -974,7 +974,7 @@ function PersonRow({
             onClick={onRemove}
             disabled={disabled}
             aria-label="Remove this person"
-            className="brand-focus flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[var(--color-brand-muted)] hover:bg-[var(--color-brand-hover)] hover:text-[var(--color-brand-ink)] disabled:opacity-50"
+            className="brand-focus flex h-10 w-10 shrink-0 items-center justify-center rounded-field text-[var(--color-brand-muted)] hover:bg-[var(--color-brand-hover)] hover:text-[var(--color-brand-ink)] disabled:opacity-50"
           >
             <IconX size={16} />
           </button>
@@ -1005,7 +1005,7 @@ function AddPersonButton({
         {...anchorProps}
         onClick={onClick}
         disabled={disabled}
-        className="brand-focus inline-flex min-h-10 items-center gap-1.5 self-start rounded-lg px-1 text-[13px] font-semibold text-[var(--color-brand-navy)] hover:underline disabled:opacity-50"
+        className="brand-focus inline-flex min-h-10 items-center gap-1.5 self-start rounded-field px-1 text-[13px] font-semibold text-[var(--color-brand-navy-deep)] hover:underline disabled:opacity-50"
       >
         <IconPlus size={14} weight="bold" />
         {label}

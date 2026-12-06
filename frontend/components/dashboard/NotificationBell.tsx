@@ -129,13 +129,13 @@ export function NotificationBell() {
           setOpen((o) => !o);
           setNow(Date.now());
         }}
-        className="brand-focus relative flex h-8 w-8 items-center justify-center rounded-md text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)]"
+        className="brand-focus relative flex h-8 w-8 items-center justify-center rounded-field text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)]"
       >
         <IconBell size={16} />
         {badge.dot &&
           (badge.label ? (
             <span
-              className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--color-brand-navy)] px-1 text-[9.5px] font-bold text-white ring-[1.5px] ring-white"
+              className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--color-brand-navy)] px-1 text-[10px] font-bold text-white ring-[1.5px] ring-white"
               aria-hidden
             >
               {badge.label}
@@ -152,16 +152,16 @@ export function NotificationBell() {
         <div
           role="dialog"
           aria-label="Notifications"
-          className="dash-rise fixed inset-x-0 top-[56px] z-[200] max-h-[calc(100dvh-56px)] overflow-y-auto border-b border-[var(--color-brand-border)] bg-white shadow-[0_16px_40px_rgba(42,34,24,0.16)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+8px)] sm:max-h-[480px] sm:w-[360px] sm:rounded-xl sm:border"
+          className="dash-rise fixed inset-x-0 top-[56px] z-[200] max-h-[calc(100dvh-56px)] overflow-y-auto border-b border-[var(--color-brand-border)] bg-white shadow-menu sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+8px)] sm:max-h-[480px] sm:w-[360px] sm:rounded-menu sm:border"
         >
           <div className="flex items-center justify-between gap-3 border-b border-[var(--color-brand-border)] px-4 py-3">
-            <span className="text-[13.5px] font-bold text-[var(--color-brand-ink)]">Notifications</span>
+            <span className="text-[14px] font-bold text-[var(--color-brand-ink)]">Notifications</span>
             <div className="flex items-center gap-1">
               {unread > 0 && (
                 <button
                   type="button"
                   onClick={() => markRead("all")}
-                  className="brand-focus rounded px-1.5 py-1 text-[12px] font-semibold text-[var(--color-brand-navy)] hover:underline"
+                  className="brand-focus rounded px-1.5 py-1 text-[12px] font-semibold text-[var(--color-brand-navy-deep)] hover:underline"
                 >
                   Mark all as read
                 </button>

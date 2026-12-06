@@ -214,15 +214,15 @@ export function CheckoutPanel({
   const showChooser = chooserOpen || (chooserReported && !selection);
 
   const payButton = selection && (
-    <div className={`rounded-xl ${celebrate && canPay ? "exclusive-pulse" : ""}`}>
+    <div className={`rounded-card ${celebrate && canPay ? "exclusive-pulse" : ""}`}>
       <button
         type="button"
         onClick={pay}
         disabled={!canPay}
         className={
           celebrate
-            ? "exclusive-seal cta-shine brand-focus inline-flex h-14 w-full items-center justify-center gap-2 rounded-xl px-4 text-base font-bold tracking-wide text-[var(--color-brand-ink)] transition-transform hover:-translate-y-px active:translate-y-0 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
-            : "brand-focus inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-brand-navy)] px-4 text-[15px] font-semibold text-white shadow-[0_6px_16px_rgba(42,34,24,0.16)] transition-[background-color,transform] hover:bg-[var(--color-brand-navy-deep)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none"
+            ? "exclusive-seal cta-shine brand-focus inline-flex h-14 w-full items-center justify-center gap-2 rounded-field px-4 text-base font-bold tracking-wide text-[var(--color-brand-ink)] transition-transform hover:-translate-y-px active:translate-y-0 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
+            : "brand-focus inline-flex h-12 w-full items-center justify-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white shadow-tooltip transition-[background-color,transform] hover:bg-[var(--color-brand-navy-deep)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none"
         }
       >
         {celebrate ? (
@@ -272,7 +272,7 @@ export function CheckoutPanel({
           <button
             type="button"
             onClick={() => setChooserOpen(false)}
-            className="brand-focus mt-5 inline-flex h-11 w-full items-center justify-center rounded-xl border border-[var(--color-brand-navy)] text-sm font-semibold text-[var(--color-brand-navy)] transition-colors hover:bg-[var(--color-brand-navy-soft)] lg:hidden"
+            className="brand-focus mt-5 inline-flex h-11 w-full items-center justify-center rounded-field border border-[var(--color-brand-navy)] text-[14px] font-semibold text-[var(--color-brand-navy-deep)] transition-colors hover:bg-[var(--color-brand-navy-soft)] lg:hidden"
           >
             Done
           </button>
@@ -281,34 +281,34 @@ export function CheckoutPanel({
 
       <aside
         aria-label="Your order"
-        className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-6 lg:rounded-2xl lg:border lg:border-[var(--color-brand-border)] lg:bg-[var(--color-brand-surface-raised)] lg:p-6 lg:shadow-[0_10px_30px_rgba(42,34,24,0.08)]"
+        className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-6 lg:rounded-card lg:border lg:border-[var(--color-brand-border)] lg:bg-[var(--color-brand-surface-raised)] lg:p-6 lg:shadow-float"
       >
         <div className="hidden items-baseline justify-between gap-3 lg:flex">
           <h2 className="text-base font-bold text-[var(--color-brand-ink)]">Your order</h2>
           {selection && (
-            <span className="truncate text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-brand-navy)]">
+            <span className="truncate text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-navy-deep)]">
               {planLabel(selection.plan)}
             </span>
           )}
         </div>
 
         {!selection ? (
-          <p className="rounded-lg bg-[var(--color-brand-bg)] px-4 py-3 text-sm text-[var(--color-brand-muted)]">
+          <p className="rounded-field bg-[var(--color-brand-bg)] px-4 py-3 text-sm text-[var(--color-brand-muted)]">
             This is your current plan. Pick another one to see the price.
           </p>
         ) : (
           <>
             {previewError && (
-              <p className="flex items-start gap-2 rounded-lg border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-3 py-2.5 text-sm text-[var(--color-brand-danger)]">
+              <p className="flex items-start gap-2 rounded-field border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-3 py-2.5 text-sm text-[var(--color-brand-danger)]">
                 <IconWarningCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 {previewError}
               </p>
             )}
             {isScheduled && preview?.mode === "scheduled" && (
-              <p className="rounded-lg bg-[var(--color-brand-bg)] px-3 py-2.5 text-sm text-[var(--color-brand-muted)]">{preview.message}</p>
+              <p className="rounded-field bg-[var(--color-brand-bg)] px-3 py-2.5 text-sm text-[var(--color-brand-muted)]">{preview.message}</p>
             )}
             <div
-              className={`transition-opacity duration-200 max-lg:rounded-2xl max-lg:border max-lg:border-[var(--color-brand-border)] max-lg:bg-[var(--color-brand-surface-raised)] max-lg:p-4 ${
+              className={`transition-opacity duration-200 max-lg:rounded-card max-lg:border max-lg:border-[var(--color-brand-border)] max-lg:bg-[var(--color-brand-surface-raised)] max-lg:p-4 ${
                 previewLoading ? "opacity-60" : ""
               }`}
             >
@@ -338,7 +338,7 @@ export function CheckoutPanel({
             </div>
             {/* Under lg the offer leads: it is what a first-time studio came for. */}
             <div className="flex flex-col gap-2 max-lg:order-first lg:border-t lg:border-[var(--color-brand-border)] lg:pt-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-brand-muted)]">Coupon</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">Coupon</p>
               <CouponField
                 serviceId={selection.plan._id}
                 quantity={isEvent ? selection.quantity : undefined}
@@ -350,7 +350,7 @@ export function CheckoutPanel({
         )}
 
         <div className="flex flex-col gap-2 lg:border-t lg:border-[var(--color-brand-border)] lg:pt-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-brand-muted)]">Billing</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">Billing</p>
           <CheckoutBillingFields
             studioName={company?.name}
             city={company?.city}
@@ -369,7 +369,7 @@ export function CheckoutPanel({
             {/* Under lg the note sits in the page, so the bar pinned to the
                 bottom of the sheet holds the button and little else. */}
             <p className="text-xs leading-relaxed text-[var(--color-brand-muted)] lg:hidden">{note}</p>
-            <div className="flex flex-col gap-2 max-lg:sticky max-lg:-bottom-5 max-lg:z-10 sm:max-lg:-bottom-6 max-lg:-mx-5 max-lg:-mb-5 max-lg:border-t max-lg:border-[var(--color-brand-border)] max-lg:bg-[var(--color-brand-surface-raised)] max-lg:px-5 max-lg:pt-3 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-lg:shadow-[0_-8px_24px_rgba(42,34,24,0.06)] sm:max-lg:-mx-7 sm:max-lg:-mb-6 sm:max-lg:px-7">
+            <div className="flex flex-col gap-2 max-lg:sticky max-lg:-bottom-5 max-lg:z-10 sm:max-lg:-bottom-6 max-lg:-mx-5 max-lg:-mb-5 max-lg:border-t max-lg:border-[var(--color-brand-border)] max-lg:bg-[var(--color-brand-surface-raised)] max-lg:px-5 max-lg:pt-3 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-lg:shadow-up sm:max-lg:-mx-7 sm:max-lg:-mb-6 sm:max-lg:px-7">
               {payButton}
               {securedBy && (
                 <p className="flex items-center justify-center gap-1 text-center text-[11px] text-[var(--color-brand-muted)] lg:hidden">
@@ -410,7 +410,7 @@ function SelectionBar({
   onToggle: () => void;
 }) {
   if (pending) {
-    return <div aria-hidden className="h-[68px] animate-pulse rounded-2xl bg-[var(--color-brand-track)] lg:hidden" />;
+    return <div aria-hidden className="h-[68px] animate-pulse rounded-card bg-[var(--color-brand-track)] lg:hidden" />;
   }
 
   let title = "Choose a plan";
@@ -438,9 +438,9 @@ function SelectionBar({
       disabled={!canClose && open}
       aria-expanded={open}
       aria-controls="checkout-plan-chooser"
-      className="brand-focus flex w-full items-center gap-3 rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] px-4 py-3.5 text-left transition-colors hover:border-[var(--color-brand-outline)] disabled:cursor-default lg:hidden"
+      className="brand-focus flex w-full items-center gap-3 rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] px-4 py-3.5 text-left transition-colors hover:border-[var(--color-brand-outline)] disabled:cursor-default lg:hidden"
     >
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-field bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
         {icon}
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
@@ -448,7 +448,7 @@ function SelectionBar({
         <span className="truncate text-xs text-[var(--color-brand-muted)]">{detail}</span>
       </span>
       {canClose && (
-        <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-[var(--color-brand-navy)]">
+        <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-[var(--color-brand-navy-deep)]">
           {open ? "Close" : "Change"}
           <IconCaretDown size={12} className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
         </span>

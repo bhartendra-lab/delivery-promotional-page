@@ -44,7 +44,7 @@ export function CollectionsRail(p: Props) {
 
       {p.collectionsOn && (
         <>
-          <div className="mb-1 mt-5 px-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--color-brand-muted)]">
+          <div className="mb-1 mt-5 px-2.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
             Client collections
           </div>
           {p.collections.length === 0 && (
@@ -61,12 +61,12 @@ export function CollectionsRail(p: Props) {
                 type="button"
                 onClick={() => p.onCollection(c._id)}
                 aria-current={active ? "page" : undefined}
-                className={`brand-focus w-full rounded-lg px-2.5 py-2 text-left transition-colors ${
+                className={`brand-focus w-full rounded-field px-2.5 py-2 text-left transition-colors ${
                   active ? "bg-[var(--color-brand-navy-soft)]" : "hover:bg-[var(--color-brand-hover)]"
                 }`}
               >
                 <span className="flex items-center gap-2">
-                  <span className={`min-w-0 flex-1 truncate text-[13px] font-semibold ${active ? "text-[var(--color-brand-navy)]" : "text-[var(--color-brand-ink)]"}`}>
+                  <span className={`min-w-0 flex-1 truncate text-[13px] font-semibold ${active ? "text-[var(--color-brand-navy-deep)]" : "text-[var(--color-brand-ink)]"}`}>
                     {c.name}
                   </span>
                   <span className="shrink-0 text-[12px] font-semibold tabular-nums text-[var(--color-brand-muted)]">{fmt(c.count)}</span>
@@ -87,7 +87,7 @@ export function CollectionsRail(p: Props) {
             <button
               type="button"
               onClick={p.onNew}
-              className="brand-focus mt-1 flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] font-semibold text-[var(--color-brand-navy)] hover:bg-[var(--color-brand-hover)]"
+              className="brand-focus mt-1 flex w-full items-center gap-2 rounded-field px-2.5 py-2 text-left text-[13px] font-semibold text-[var(--color-brand-navy-deep)] hover:bg-[var(--color-brand-hover)]"
             >
               <IconPlus size={14} />
               New collection
@@ -120,7 +120,7 @@ export function CollectionsPills(p: Props) {
         <button
           type="button"
           onClick={p.onNew}
-          className="brand-focus inline-flex shrink-0 items-center gap-1.5 rounded-full border border-dashed border-[var(--color-brand-outline)] px-3.5 py-1.5 text-[12.5px] font-semibold text-[var(--color-brand-navy)]"
+          className="brand-focus inline-flex shrink-0 items-center gap-1.5 rounded-full border border-dashed border-[var(--color-brand-outline)] px-3.5 py-1.5 text-[12.5px] font-semibold text-[var(--color-brand-navy-deep)]"
         >
           <IconPlus size={13} />
           New
@@ -135,9 +135,9 @@ export function StatusChip({ c }: { c: Pick<GuestCollection, "status" | "finaliz
   const sent = c.status === "final";
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-px text-[10.5px] font-semibold ${
+      className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-px text-[11px] font-semibold ${
         sent
-          ? "border border-[var(--color-brand-navy)] text-[var(--color-brand-navy)]"
+          ? "border border-[var(--color-brand-navy)] text-[var(--color-brand-navy-deep)]"
           : "bg-[var(--color-brand-track)] text-[var(--color-brand-muted)]"
       }`}
     >
@@ -153,9 +153,9 @@ function RailItem({ active, onClick, icon, label, count }: { active: boolean; on
       type="button"
       onClick={onClick}
       aria-current={active ? "page" : undefined}
-      className={`brand-focus flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] font-semibold transition-colors ${
+      className={`brand-focus flex w-full items-center gap-2 rounded-field px-2.5 py-2 text-left text-[13px] font-semibold transition-colors ${
         active
-          ? "bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]"
+          ? "bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy-deep)]"
           : "text-[var(--color-brand-ink)] hover:bg-[var(--color-brand-hover)]"
       }`}
     >

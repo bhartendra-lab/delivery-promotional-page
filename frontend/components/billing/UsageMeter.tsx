@@ -11,7 +11,7 @@ const SEVERITY_COLOR: Record<"ok" | "warning" | "danger", string> = {
 };
 
 export function UsageMeter({ snapshot, loading }: { snapshot: SubscriptionSnapshot | null; loading?: boolean }) {
-  if (loading) return <div className="skeleton h-[88px] rounded-xl" />;
+  if (loading) return <div className="skeleton h-[88px] rounded-card" />;
   if (!snapshot) return null;
 
   const storage = isStorageSnapshot(snapshot);
@@ -22,8 +22,8 @@ export function UsageMeter({ snapshot, loading }: { snapshot: SubscriptionSnapsh
   const severity = getUsageSeverity(pct);
 
   return (
-    <div className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] p-4">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-muted)]">
+    <div className="rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] p-4">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
         {storage ? "Storage used" : "Events used"}
       </p>
       {limit != null ? (

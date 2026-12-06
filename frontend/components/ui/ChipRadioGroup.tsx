@@ -101,9 +101,9 @@ export function ChipRadioGroup<T extends string>({
             disabled={disabled}
             onClick={() => onChange(option.value)}
             onKeyDown={(e) => onKeyDown(e, index)}
-            className={`brand-focus inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-[13px] transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 ${
+            className={`brand-focus inline-flex min-h-11 items-center justify-center gap-1.5 rounded-field px-3 py-2 text-[13px] transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10 ${
               active
-                ? "border border-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)] font-semibold text-[var(--color-brand-navy)]"
+                ? "border border-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)] font-semibold text-[var(--color-brand-navy-deep)]"
                 : `border bg-white font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] ${
                     invalid ? "border-[var(--color-brand-danger)]/60" : "border-[var(--color-brand-border)]"
                   }`

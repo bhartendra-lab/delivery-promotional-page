@@ -85,7 +85,7 @@ export function TypeConfirmModal({
     >
       <div
         ref={cardRef}
-        className="dash-rise w-full max-w-[444px] rounded-[14px] border border-[var(--color-brand-border)] bg-white p-7 shadow-[0_24px_64px_rgba(42,34,24,0.24)]"
+        className="dash-rise w-full max-w-[444px] rounded-card border border-[var(--color-brand-border)] bg-white p-7 shadow-modal"
       >
         <h3
           id="type-confirm-title"
@@ -96,7 +96,7 @@ export function TypeConfirmModal({
         <p className="mb-4 text-[13px] leading-relaxed text-[var(--color-brand-muted)]">{description}</p>
 
         {warningText && (
-          <div className="mb-[18px] flex items-start gap-2.5 rounded-lg border border-[#F0D9B5] bg-[var(--color-brand-warning-soft)] px-3 py-2.5">
+          <div className="mb-[18px] flex items-start gap-2.5 rounded-field border border-[var(--color-brand-warning-border)] bg-[var(--color-brand-warning-soft)] px-3 py-2.5">
             <IconWarning size={15} className="mt-px shrink-0 text-[var(--color-brand-warning)]" />
             <span className="text-[12.5px] leading-relaxed text-[var(--color-brand-warning)]">{warningText}</span>
           </div>
@@ -106,7 +106,7 @@ export function TypeConfirmModal({
           <>
             <div className="mb-2 text-[12.5px] font-semibold text-[var(--color-brand-ink)]">
               Type{" "}
-              <code className="rounded-[5px] border border-[var(--color-brand-border)] bg-[#F2F0EB] px-1.5 py-0.5 font-mono text-[12.5px] text-[var(--color-brand-navy)]">
+              <code className="rounded-md border border-[var(--color-brand-border)] bg-[var(--color-brand-hover)] px-1.5 py-0.5 font-mono text-[12.5px] text-[var(--color-brand-navy-deep)]">
                 {action}
               </code>{" "}
               to confirm
@@ -124,7 +124,7 @@ export function TypeConfirmModal({
               }}
               placeholder={`Type "${action}" here…`}
               aria-label={`Type ${action} to confirm`}
-              className="mb-5 block w-full rounded-lg border bg-white px-3.5 py-2.5 text-[14px] text-[var(--color-brand-ink)] outline-none transition-colors"
+              className="mb-5 block w-full rounded-field border bg-white px-3.5 py-2.5 text-[14px] text-[var(--color-brand-ink)] outline-none transition-colors"
               style={{
                 borderWidth: 1.5,
                 borderColor: matched ? "var(--color-brand-success)" : "var(--color-brand-border)",
@@ -139,7 +139,7 @@ export function TypeConfirmModal({
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="brand-focus inline-flex h-10 items-center rounded-lg border border-[var(--color-brand-border)] bg-white px-4 text-[13px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:opacity-50"
+            className="brand-focus inline-flex h-10 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:opacity-50"
           >
             Cancel
           </button>
@@ -147,7 +147,7 @@ export function TypeConfirmModal({
             type="button"
             onClick={() => matched && !busy && onConfirm()}
             disabled={!matched || busy}
-            className="brand-focus inline-flex h-10 items-center gap-2 rounded-lg px-5 text-[13px] font-bold capitalize text-white transition-colors disabled:cursor-not-allowed"
+            className="brand-focus inline-flex h-10 items-center gap-2 rounded-field px-5 text-[13px] font-bold capitalize text-white transition-colors disabled:cursor-not-allowed"
             style={{ background: matched && !busy ? confirmBg : "var(--color-brand-border)" }}
           >
             {busy ? (

@@ -83,9 +83,9 @@ export function DeleteAccountSection({ hasBillingAccess }: { hasBillingAccess: b
   const doneCopy = done ? deletionDoneMessage(done.scope, done.purge_at) : null;
   const copy = scope ? STUDIO_DELETION_COPY[scope] : null;
   const danger =
-    "brand-focus inline-flex h-10 items-center justify-center rounded-lg bg-[var(--color-brand-danger)] px-4 text-[13.5px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50";
+    "brand-focus inline-flex h-10 items-center justify-center rounded-field bg-[var(--color-brand-danger)] px-4 text-[14px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50";
   const plain =
-    "brand-focus inline-flex h-10 items-center justify-center rounded-lg border border-[var(--color-brand-border)] bg-white px-4 text-[13.5px] font-medium text-[var(--color-brand-ink)] disabled:opacity-50";
+    "brand-focus inline-flex h-10 items-center justify-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-medium text-[var(--color-brand-ink)] disabled:opacity-50";
 
   return (
     <section aria-labelledby="delete-account-heading" className="border-t border-[var(--color-brand-border)] px-1 pb-2 pt-5">
@@ -143,7 +143,7 @@ export function DeleteAccountSection({ hasBillingAccess }: { hasBillingAccess: b
             <p>{doneCopy.body}</p>
           </div>
         ) : (
-          <div className="space-y-4 text-[13.5px] leading-relaxed text-[var(--color-brand-muted)]">
+          <div className="space-y-4 text-[14px] leading-relaxed text-[var(--color-brand-muted)]">
             {!scope ? (
               <p>We will send a 6-digit code to {sentTo}. Admins delete the whole studio; anyone else deletes only their own account.</p>
             ) : (
@@ -165,7 +165,7 @@ export function DeleteAccountSection({ hasBillingAccess }: { hasBillingAccess: b
                   inputMode="numeric"
                   autoComplete="one-time-code"
                   aria-label="Code"
-                  className="brand-focus h-11 w-full rounded-lg border border-[var(--color-brand-border)] bg-white px-3 font-mono text-[16px] tracking-[0.3em] text-[var(--color-brand-ink)] outline-none"
+                  className="brand-focus h-11 w-full rounded-field border border-[var(--color-brand-border)] bg-white px-3 font-mono text-[16px] tracking-[0.3em] text-[var(--color-brand-ink)] outline-none"
                 />
               </>
             )}

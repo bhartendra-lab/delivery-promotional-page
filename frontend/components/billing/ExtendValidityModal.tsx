@@ -238,7 +238,7 @@ export function ExtendValidityModal({
       <div className="flex flex-col items-start gap-3 py-2" aria-live="polite">
         {timedOut ? (
           <>
-            <p className="text-[13.5px] leading-relaxed text-[var(--color-brand-ink)]">
+            <p className="text-[14px] leading-relaxed text-[var(--color-brand-ink)]">
               Your payment went through and is taking a moment to show. This usually takes a minute.
             </p>
             <button
@@ -247,7 +247,7 @@ export function ExtendValidityModal({
                 setTimedOut(false);
                 setPollRound((n) => n + 1);
               }}
-              className="brand-focus inline-flex h-10 items-center rounded-lg border border-[var(--color-brand-border)] bg-white px-4 text-[13.5px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
+              className="brand-focus inline-flex h-10 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
             >
               Check again
             </button>
@@ -255,7 +255,7 @@ export function ExtendValidityModal({
         ) : (
           <div className="flex items-center gap-3">
             <span className="inline-block h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-[var(--color-brand-border)] border-t-[var(--color-brand-navy)]" />
-            <p className="text-[13.5px] font-semibold text-[var(--color-brand-ink)]">Confirming your payment</p>
+            <p className="text-[14px] font-semibold text-[var(--color-brand-ink)]">Confirming your payment</p>
           </div>
         )}
       </div>
@@ -263,7 +263,7 @@ export function ExtendValidityModal({
   } else if (!hasBillingAccess) {
     // A Member who is neither an admin nor the billing contact cannot pay.
     body = (
-      <p className="py-2 text-[13.5px] leading-relaxed text-[var(--color-brand-ink)]">
+      <p className="py-2 text-[14px] leading-relaxed text-[var(--color-brand-ink)]">
         Ask your studio admin to extend this event.
       </p>
     );
@@ -272,7 +272,7 @@ export function ExtendValidityModal({
     // checkout refuses without it. Collected here, then the dialog carries on.
     body = (
       <div className="flex flex-col gap-3">
-        <p className="text-[13.5px] leading-relaxed text-[var(--color-brand-ink)]">
+        <p className="text-[14px] leading-relaxed text-[var(--color-brand-ink)]">
           Add your billing details first. They go on your invoice and decide how GST is charged.
         </p>
         <BillingDetailsForm
@@ -295,7 +295,7 @@ export function ExtendValidityModal({
     );
   } else if (event.options.length === 0) {
     body = (
-      <p className="py-2 text-[13.5px] leading-relaxed text-[var(--color-brand-ink)]">
+      <p className="py-2 text-[14px] leading-relaxed text-[var(--color-brand-ink)]">
         This event cannot be extended any further right now.
       </p>
     );
@@ -303,7 +303,7 @@ export function ExtendValidityModal({
     body = (
       <div className="flex flex-col gap-4">
         {guardLine && (
-          <div className="rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-warning-soft)] px-3.5 py-3">
+          <div className="rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-warning-soft)] px-3.5 py-3">
             <p className="text-[13px] font-semibold leading-snug text-[var(--color-brand-ink)]">{guardLine}</p>
             <p className="mt-1 text-[12.5px] leading-relaxed text-[var(--color-brand-muted)]">{guardFollowUp(guard)}</p>
           </div>
@@ -315,7 +315,7 @@ export function ExtendValidityModal({
             return (
               <label
                 key={option.months}
-                className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3.5 py-3 transition-colors ${
+                className={`flex cursor-pointer items-center gap-3 rounded-field border px-3.5 py-3 transition-colors ${
                   selected
                     ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-surface-raised)]"
                     : "border-[var(--color-brand-border)] bg-white hover:border-[var(--color-brand-outline)]"
@@ -337,7 +337,7 @@ export function ExtendValidityModal({
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="text-[14px] font-bold text-[var(--color-brand-ink)]">{periodLabel(option.months)}</span>
                     {option.best_value && (
-                      <span className="rounded-full bg-[var(--color-brand-success-soft)] px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.06em] text-[var(--color-brand-success)]">
+                      <span className="rounded-full bg-[var(--color-brand-success-soft)] px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--color-brand-success)]">
                         Best value
                       </span>
                     )}
@@ -350,7 +350,7 @@ export function ExtendValidityModal({
                   <span className="block text-[14px] font-bold tabular-nums text-[var(--color-brand-ink)]">
                     {formatPrice(option.price)}
                   </span>
-                  <span className="block text-[11.5px] text-[var(--color-brand-muted)]">
+                  <span className="block text-[12px] text-[var(--color-brand-muted)]">
                     {event.gstInclusive ? "GST included" : "Plus GST"}
                   </span>
                 </span>
@@ -360,7 +360,7 @@ export function ExtendValidityModal({
         </div>
 
         {picked && lockedByOther && (
-          <div className="flex flex-col items-start gap-2.5 rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3.5 py-3" aria-live="polite">
+          <div className="flex flex-col items-start gap-2.5 rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3.5 py-3" aria-live="polite">
             <p className="text-[13px] leading-relaxed text-[var(--color-brand-ink)]">
               A Client is paying for this right now. Check back in a few minutes.
             </p>
@@ -370,7 +370,7 @@ export function ExtendValidityModal({
                 reset();
                 setPreviewRound((n) => n + 1);
               }}
-              className="brand-focus inline-flex h-9 items-center rounded-lg border border-[var(--color-brand-border)] bg-white px-3.5 text-[13px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
+              className="brand-focus inline-flex h-9 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-3.5 text-[13px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
             >
               Check again
             </button>
@@ -380,7 +380,7 @@ export function ExtendValidityModal({
         {picked && !lockedByOther && (
           <>
             {preview && (
-              <dl className="flex flex-col gap-1 rounded-lg bg-[var(--color-brand-bg)] px-3.5 py-3 text-[12.5px] text-[var(--color-brand-muted)]">
+              <dl className="flex flex-col gap-1 rounded-field bg-[var(--color-brand-bg)] px-3.5 py-3 text-[12.5px] text-[var(--color-brand-muted)]">
                 <div className="flex justify-between gap-3">
                   <dt>{periodLabel(picked.months)} more</dt>
                   <dd className="tabular-nums">{formatInr(preview.taxable_value, { paise: true })}</dd>
@@ -456,7 +456,7 @@ export function ExtendValidityModal({
               type="button"
               onClick={onClose}
               disabled={processing}
-              className="brand-focus inline-flex h-10 items-center rounded-lg border border-[var(--color-brand-border)] bg-white px-4 text-[13.5px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:cursor-not-allowed disabled:opacity-50"
+              className="brand-focus inline-flex h-10 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               Not now
             </button>
@@ -464,7 +464,7 @@ export function ExtendValidityModal({
               type="button"
               onClick={pay}
               disabled={!canPay}
-              className="brand-focus inline-flex h-10 items-center rounded-lg bg-[var(--color-brand-navy)] px-4 text-[13.5px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
+              className="brand-focus inline-flex h-10 items-center rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {processing
                 ? "Opening payment…"

@@ -61,7 +61,7 @@ export function SortDropdown<T extends string>({
       {open && (
         <div
           role="listbox"
-          className={`dash-rise absolute z-30 mt-1.5 w-[172px] overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-white p-1 shadow-[0_14px_44px_rgba(42,34,24,0.18)] ${
+          className={`dash-rise absolute z-30 mt-1.5 w-[172px] overflow-hidden rounded-menu border border-[var(--color-brand-border)] bg-white p-1 shadow-menu ${
             align === "right" ? "right-0" : "left-0"
           }`}
         >

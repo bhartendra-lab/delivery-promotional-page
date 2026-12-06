@@ -25,21 +25,21 @@ export function InvoiceList({ invoices, loading }: { invoices: Invoice[]; loadin
     }
   }
 
-  if (loading) return <div className="skeleton h-40 rounded-xl" />;
+  if (loading) return <div className="skeleton h-40 rounded-card" />;
 
   if (invoices.length === 0) {
     return (
-      <p className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] p-5 text-sm text-[var(--color-brand-muted)]">
+      <p className="rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] p-5 text-sm text-[var(--color-brand-muted)]">
         No invoices yet. They&apos;ll appear here after your first payment.
       </p>
     );
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)]">
+    <div className="overflow-x-auto rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)]">
       <table className="w-full min-w-[480px] text-left text-sm">
         <thead>
-          <tr className="border-b border-[var(--color-brand-border)] text-xs uppercase tracking-[0.08em] text-[var(--color-brand-muted)]">
+          <tr className="border-b border-[var(--color-brand-border)] text-xs uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
             <th className="px-4 py-3 font-semibold">Invoice #</th>
             <th className="px-4 py-3 font-semibold">Date</th>
             <th className="px-4 py-3 font-semibold">Amount</th>
@@ -56,7 +56,7 @@ export function InvoiceList({ invoices, loading }: { invoices: Invoice[]; loadin
                     has its own number series (VYR/...), so the label says what
                     it is rather than leaving the prefix to explain itself. */}
                 {inv.kind === "renewal" && (
-                  <span className="ml-2 inline-block rounded-full bg-[var(--color-brand-bg)] px-2 py-0.5 align-middle text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[var(--color-brand-muted)]">
+                  <span className="ml-2 inline-block rounded-full bg-[var(--color-brand-bg)] px-2 py-0.5 align-middle text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
                     Event renewal
                   </span>
                 )}
@@ -82,7 +82,7 @@ export function InvoiceList({ invoices, loading }: { invoices: Invoice[]; loadin
                   onClick={() => handleDownload(inv._id)}
                   disabled={downloadingId === inv._id}
                   aria-label={`Download invoice ${inv.invoice_number}`}
-                  className="brand-focus inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--color-brand-muted)] transition-colors hover:bg-[var(--color-brand-border)] hover:text-[var(--color-brand-ink)] disabled:opacity-50"
+                  className="brand-focus inline-flex h-8 w-8 items-center justify-center rounded-field text-[var(--color-brand-muted)] transition-colors hover:bg-[var(--color-brand-border)] hover:text-[var(--color-brand-ink)] disabled:opacity-50"
                 >
                   {downloadingId === inv._id ? (
                     <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />

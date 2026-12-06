@@ -311,7 +311,7 @@ export function PlanChooser({
           </div>
           {!isLive && (
           <>
-          <div className="flex items-baseline justify-between rounded-lg bg-[var(--color-brand-bg)] px-4 py-3">
+          <div className="flex items-baseline justify-between rounded-field bg-[var(--color-brand-bg)] px-4 py-3">
             <span className="text-sm text-[var(--color-brand-muted)]">
               {qty} event{qty === 1 ? "" : "s"} × {formatInr(eventPlan.event_unit_price ?? 0)}
             </span>
@@ -330,7 +330,7 @@ export function PlanChooser({
           <button
             type="button"
             onClick={() => onContinue?.({ mode: "event", plan: eventPlan, quantity: qty })}
-            className="brand-focus inline-flex h-11 items-center justify-center rounded-lg bg-[var(--color-brand-navy)] text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+            className="brand-focus inline-flex h-11 items-center justify-center rounded-field bg-[var(--color-brand-navy)] text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
           >
             {continueLabel}
           </button>
@@ -384,7 +384,7 @@ export function PlanChooser({
           )}
 
           {activeStoragePlan && (
-            <div className="flex flex-col gap-1 rounded-lg bg-[var(--color-brand-bg)] px-4 py-3">
+            <div className="flex flex-col gap-1 rounded-field bg-[var(--color-brand-bg)] px-4 py-3">
               <div className="flex items-baseline justify-between">
                 <span className="text-sm text-[var(--color-brand-muted)]">
                   {/* A plan's name often already carries its size ("200 GB · Yearly"). */}
@@ -403,7 +403,7 @@ export function PlanChooser({
                 </span>
               </div>
               {lockedAsCurrent ? (
-                <span className="text-xs font-semibold text-[var(--color-brand-navy)]">Current plan</span>
+                <span className="text-xs font-semibold text-[var(--color-brand-navy-deep)]">Current plan</span>
               ) : lapsed && isCurrentStoragePlan ? (
                 <span className="text-xs text-[var(--color-brand-muted)]">Your plan ended — renewing starts a new period.</span>
               ) : downgrade ? (
@@ -424,7 +424,7 @@ export function PlanChooser({
               activeStoragePlan &&
               onContinue?.({ mode: "storage", plan: activeStoragePlan, isDowngrade: downgrade })
             }
-            className="brand-focus inline-flex h-11 items-center justify-center rounded-lg bg-[var(--color-brand-navy)] text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="brand-focus inline-flex h-11 items-center justify-center rounded-field bg-[var(--color-brand-navy)] text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {lockedAsCurrent
               ? "Current plan"
@@ -472,7 +472,7 @@ function PricingModelCards({
     onSelect(selectedMode === "event" ? "storage" : "event");
   }
 
-  const cardBase = `brand-focus relative flex flex-col rounded-xl border text-left transition-[border-color,background-color,box-shadow] duration-200 ${compact ? "p-4" : "p-5"}`;
+  const cardBase = `brand-focus relative flex flex-col rounded-field border text-left transition-[border-color,background-color,box-shadow] duration-200 ${compact ? "p-4" : "p-5"}`;
   const cardIdle = "border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] hover:border-[var(--color-brand-outline)]";
   const cardSelected = "border-[var(--color-brand-navy)] ring-1 ring-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)]";
 

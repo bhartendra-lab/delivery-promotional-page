@@ -64,7 +64,7 @@ export function DeliveryPreferencesPanel({
   const downloads = hasDownloads ? resolveDownloadChoice(value, context) : null;
   return (
     <div className="flex flex-col gap-3">
-      <div className="divide-y divide-[var(--color-brand-border)] overflow-hidden rounded-lg border border-[var(--color-brand-border)] bg-white">
+      <div className="divide-y divide-[var(--color-brand-border)] overflow-hidden rounded-field border border-[var(--color-brand-border)] bg-white">
         {leading}
         {downloads && <DownloadChoiceRow choice={downloads} value={value} onChange={onChange} disabled={disabled} />}
         {fields.map((field) => (
@@ -96,14 +96,14 @@ function DownloadChoiceRow({
   const groupId = useId();
   return (
     <div className="flex flex-col gap-2 px-4 py-3.5">
-      <div className="text-[13.5px] font-semibold leading-snug text-[var(--color-brand-ink)]">{choice.label}</div>
+      <div className="text-[14px] font-semibold leading-snug text-[var(--color-brand-ink)]">{choice.label}</div>
       <div role="radiogroup" aria-label={choice.label} className="flex flex-col gap-1.5">
         {choice.options.map((option) => {
           const selected = choice.selected === option.value;
           return (
             <label
               key={option.value}
-              className={`flex cursor-pointer gap-2.5 rounded-lg border px-3 py-2.5 transition-colors ${
+              className={`flex cursor-pointer gap-2.5 rounded-field border px-3 py-2.5 transition-colors ${
                 selected
                   ? "border-[var(--color-brand-navy-deep)] bg-[var(--color-brand-navy-soft)]"
                   : "border-[var(--color-brand-border)] bg-white"
@@ -184,7 +184,7 @@ function PreferenceRow({
             return (
               <label
                 key={option.value}
-                className={`flex cursor-pointer gap-2.5 rounded-lg border px-3 py-2.5 transition-colors ${
+                className={`flex cursor-pointer gap-2.5 rounded-field border px-3 py-2.5 transition-colors ${
                   selected
                     ? "border-[var(--color-brand-navy-deep)] bg-[var(--color-brand-navy-soft)]"
                     : "border-[var(--color-brand-border)] bg-white"
@@ -207,7 +207,7 @@ function PreferenceRow({
           })}
         </div>
         {note && (
-          <p className="text-[11.5px] font-medium leading-relaxed text-[var(--color-brand-warning)]">{note}</p>
+          <p className="text-[12px] font-medium leading-relaxed text-[var(--color-brand-warning)]">{note}</p>
         )}
         </>
       );
@@ -221,7 +221,7 @@ function PreferenceRow({
     <div className="flex flex-col gap-2 px-4 py-3.5">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <div className="text-[13.5px] font-semibold leading-snug text-[var(--color-brand-ink)]">
+          <div className="text-[14px] font-semibold leading-snug text-[var(--color-brand-ink)]">
             {field.label}
           </div>
           {field.description && (
@@ -241,7 +241,7 @@ function PreferenceRow({
           as intended. Shown regardless of the default, because the problem is
           real whichever way the studio arrived at it. */}
       {field.warning && (
-        <div className="rounded-md border border-[#F0D9B5] bg-[var(--color-brand-warning-soft)] px-3 py-2.5 text-[11.5px] leading-relaxed text-[var(--color-brand-warning)]">
+        <div className="rounded-md border border-[var(--color-brand-warning-border)] bg-[var(--color-brand-warning-soft)] px-3 py-2.5 text-[12px] leading-relaxed text-[var(--color-brand-warning)]">
           {field.warning}
         </div>
       )}
@@ -249,13 +249,13 @@ function PreferenceRow({
           what it just opted in to, at the moment it opts in. A locked row says
           why it is locked instead. */}
       {locked ? (
-        <div className="rounded-md bg-[var(--color-brand-navy-soft)] px-3 py-2.5 text-[11.5px] leading-relaxed text-[var(--color-brand-navy-deep)]">
+        <div className="rounded-md bg-[var(--color-brand-navy-soft)] px-3 py-2.5 text-[12px] leading-relaxed text-[var(--color-brand-navy-deep)]">
           {locked.note}
         </div>
       ) : (
         field.consequence &&
         !isDefault && (
-          <div className="rounded-md bg-[var(--color-brand-navy-soft)] px-3 py-2.5 text-[11.5px] leading-relaxed text-[var(--color-brand-navy-deep)]">
+          <div className="rounded-md bg-[var(--color-brand-navy-soft)] px-3 py-2.5 text-[12px] leading-relaxed text-[var(--color-brand-navy-deep)]">
             {field.consequence}
           </div>
         )
@@ -286,7 +286,7 @@ export function ToggleRow({
   return (
     <div className="flex items-start justify-between gap-4 px-4 py-3.5">
       <div className="min-w-0">
-        <div className="text-[13.5px] font-semibold leading-snug text-[var(--color-brand-ink)]">{label}</div>
+        <div className="text-[14px] font-semibold leading-snug text-[var(--color-brand-ink)]">{label}</div>
         {hint && (
           <p id={hintId} className="mt-0.5 text-[12.5px] leading-relaxed text-[var(--color-brand-muted)]">
             {hint}

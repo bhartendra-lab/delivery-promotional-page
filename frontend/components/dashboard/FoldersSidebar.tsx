@@ -120,7 +120,7 @@ export function FoldersSidebar({
       style={{ width: FOLDERS_W }}
     >
       <div className="flex items-center justify-between px-5 pb-3 pt-5">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-brand-muted)]">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
           Folders
         </span>
         {!empty && (
@@ -131,10 +131,10 @@ export function FoldersSidebar({
       </div>
 
       {empty ? (
-        <div className="mx-4 mt-2 rounded-lg border border-dashed border-[var(--color-brand-border)] bg-white px-4 py-5 text-center">
-          <IconFolder size={22} className="mx-auto mb-2 text-[#B5ADA4]" />
+        <div className="mx-4 mt-2 rounded-field border border-dashed border-[var(--color-brand-border)] bg-white px-4 py-5 text-center">
+          <IconFolder size={22} className="mx-auto mb-2 text-[var(--color-brand-muted)]" />
           <div className="text-[12.5px] font-semibold text-[var(--color-brand-ink)]">No folders yet</div>
-          <p className="mt-1 text-[11.5px] leading-relaxed text-[var(--color-brand-muted)]">
+          <p className="mt-1 text-[12px] leading-relaxed text-[var(--color-brand-muted)]">
             Upload a folder of photos to organise this event.
           </p>
         </div>
@@ -400,7 +400,7 @@ function FolderRowComponent({
         <span
           className={`min-w-0 flex-1 truncate text-[13px] ${
             isActive
-              ? "font-semibold text-[var(--color-brand-navy)]"
+              ? "font-semibold text-[var(--color-brand-navy-deep)]"
               : "font-medium text-[var(--color-brand-ink)]"
           }`}
         >
@@ -472,7 +472,7 @@ function FolderMenu({
       {open && (
         <div
           role="menu"
-          className="dash-rise absolute right-0 top-[calc(100%+2px)] z-30 w-[136px] overflow-hidden rounded-lg border border-[var(--color-brand-border)] bg-white p-1 shadow-[0_14px_44px_rgba(42,34,24,0.18)]"
+          className="dash-rise absolute right-0 top-[calc(100%+2px)] z-30 w-[136px] overflow-hidden rounded-menu border border-[var(--color-brand-border)] bg-white p-1 shadow-menu"
         >
           {items.map((item) => (
             <button

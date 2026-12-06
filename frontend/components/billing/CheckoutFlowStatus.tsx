@@ -47,7 +47,7 @@ export function CheckoutFlowStatus({
         <button
           type="button"
           onClick={onGoToDashboard}
-          className="brand-focus mt-2 inline-flex h-11 items-center justify-center rounded-lg bg-[var(--color-brand-navy)] px-6 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+          className="brand-focus mt-2 inline-flex h-11 items-center justify-center rounded-field bg-[var(--color-brand-navy)] px-6 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
         >
           Back to billing
         </button>
@@ -69,14 +69,14 @@ export function CheckoutFlowStatus({
           <button
             type="button"
             onClick={onRetry}
-            className="brand-focus inline-flex h-11 items-center justify-center rounded-lg bg-[var(--color-brand-navy)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+            className="brand-focus inline-flex h-11 items-center justify-center rounded-field bg-[var(--color-brand-navy)] px-5 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
           >
             Try again
           </button>
           <button
             type="button"
             onClick={onGoToDashboard}
-            className="brand-focus inline-flex h-11 items-center justify-center rounded-lg border border-[var(--color-brand-border)] px-5 text-sm font-semibold text-[var(--color-brand-ink)] transition-colors hover:bg-[var(--color-brand-hover)]"
+            className="brand-focus inline-flex h-11 items-center justify-center rounded-field border border-[var(--color-brand-border)] px-5 text-[14px] font-semibold text-[var(--color-brand-ink)] transition-colors hover:bg-[var(--color-brand-hover)]"
           >
             Back to dashboard
           </button>
@@ -95,7 +95,7 @@ export function CheckoutFlowStatus({
           href={state.shortUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="brand-focus inline-flex h-11 items-center justify-center rounded-lg bg-[var(--color-brand-navy)] px-6 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+          className="brand-focus inline-flex h-11 items-center justify-center rounded-field bg-[var(--color-brand-navy)] px-6 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
         >
           Open secure payment page →
         </a>
@@ -112,7 +112,7 @@ export function CheckoutFlowStatus({
         <button
           type="button"
           onClick={onRetry}
-          className="brand-focus inline-flex h-11 items-center justify-center rounded-lg border border-[var(--color-brand-border)] px-5 text-sm font-semibold text-[var(--color-brand-ink)] transition-colors hover:bg-[var(--color-brand-hover)]"
+          className="brand-focus inline-flex h-11 items-center justify-center rounded-field border border-[var(--color-brand-border)] px-5 text-[14px] font-semibold text-[var(--color-brand-ink)] transition-colors hover:bg-[var(--color-brand-hover)]"
         >
           Try again
         </button>

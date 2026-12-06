@@ -148,7 +148,7 @@ export function PhotoInfoTip({
             ? `flex h-6 w-6 items-center justify-center rounded-md bg-black/40 text-white transition-opacity hover:bg-black/60 focus-visible:opacity-100 group-hover:opacity-100 ${
                 open ? "opacity-100" : "opacity-0"
               }`
-            : "flex h-8 w-8 items-center justify-center rounded-lg text-white/90 hover:bg-white/10"
+            : "flex h-8 w-8 items-center justify-center rounded-field text-white/90 hover:bg-white/10"
         }
       >
         <IconInfo size={placement === "tile" ? 13 : 16} />
@@ -159,7 +159,7 @@ export function PhotoInfoTip({
           id={panelId}
           role="tooltip"
           onClick={(e) => e.stopPropagation()}
-          className={`absolute w-[248px] rounded-xl border border-[var(--color-brand-border)] bg-white p-3 text-left shadow-[0_12px_36px_rgba(42,34,24,0.20)] ${
+          className={`absolute w-[248px] rounded-menu border border-[var(--color-brand-border)] bg-white p-3 text-left shadow-menu ${
             placement === "tile"
               ? "bottom-[calc(100%+6px)] left-0"
               : "right-0 top-[calc(100%+6px)]"
@@ -186,8 +186,8 @@ export function PhotoInfoTip({
           <dl className="mt-2.5 flex flex-col gap-1.5 border-t border-[var(--color-brand-border)] pt-2.5">
             {rows.map((row) => (
               <div key={row.label} className="flex items-baseline justify-between gap-3">
-                <dt className="text-[11.5px] text-[var(--color-brand-muted)]">{row.label}</dt>
-                <dd className="text-[11.5px] font-semibold text-[var(--color-brand-ink)]">
+                <dt className="text-[12px] text-[var(--color-brand-muted)]">{row.label}</dt>
+                <dd className="text-[12px] font-semibold text-[var(--color-brand-ink)]">
                   {row.value}
                 </dd>
               </div>

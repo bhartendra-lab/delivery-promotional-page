@@ -121,7 +121,7 @@ export function RequestChangeDialog({
           <button
             type="button"
             onClick={onClose}
-            className="brand-focus inline-flex h-10 items-center rounded-lg border border-[var(--color-brand-border)] bg-white px-4 text-[13.5px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
+            className="brand-focus inline-flex h-10 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
           >
             Cancel
           </button>
@@ -130,7 +130,7 @@ export function RequestChangeDialog({
             onClick={() => void submit()}
             disabled={!!formError || !!busy}
             title={formError ?? undefined}
-            className="brand-focus inline-flex h-10 items-center rounded-lg bg-[var(--color-brand-navy)] px-4 text-[13.5px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
+            className="brand-focus inline-flex h-10 items-center rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {busy === "sending" ? "Sending…" : "Send request"}
           </button>
@@ -147,7 +147,7 @@ export function RequestChangeDialog({
               return (
                 <label
                   key={t.value}
-                  className={`flex cursor-pointer flex-col gap-0.5 rounded-lg border px-3 py-2.5 ${
+                  className={`flex cursor-pointer flex-col gap-0.5 rounded-field border px-3 py-2.5 ${
                     selected ? "border-[var(--color-brand-navy-deep)] bg-[var(--color-brand-navy-soft)]" : "border-[var(--color-brand-border)] bg-white"
                   } ${waiting ? "cursor-not-allowed opacity-60" : ""}`}
                 >
@@ -177,7 +177,7 @@ export function RequestChangeDialog({
               onChange={(e) => setName(e.target.value)}
               placeholder={currentName}
               autoComplete="off"
-              className="brand-focus h-10 w-full rounded-lg border border-[var(--color-brand-border)] bg-white px-3 text-[14px] text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/60"
+              className="brand-focus h-10 w-full rounded-field border border-[var(--color-brand-border)] bg-white px-3 text-[14px] text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]"
             />
             <span className="type-meta mt-1 block">Now: {currentName}</span>
           </label>
@@ -187,7 +187,7 @@ export function RequestChangeDialog({
           <div>
             <span className="type-label mb-1.5 block">New cover photo</span>
             {images.length > 0 && (
-              <ul className="grid max-h-56 grid-cols-4 gap-1.5 overflow-y-auto rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] p-1.5 sm:grid-cols-5">
+              <ul className="grid max-h-56 grid-cols-4 gap-1.5 overflow-y-auto rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] p-1.5 sm:grid-cols-5">
                 {images.slice(0, 60).map((p) => {
                   const selected = mediaId === p._id;
                   return (
@@ -221,14 +221,14 @@ export function RequestChangeDialog({
                 type="button"
                 onClick={() => fileRef.current?.click()}
                 disabled={!!busy}
-                className="brand-focus inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--color-brand-border)] bg-white px-3 text-[12.5px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:opacity-60"
+                className="brand-focus inline-flex h-9 items-center gap-1.5 rounded-field border border-[var(--color-brand-border)] bg-white px-3 text-[13px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:opacity-60"
               >
                 <IconUpload size={14} />
                 {busy === "uploading" ? "Uploading…" : "Upload a new photo"}
               </button>
               {uploadedPreview && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={uploadedPreview} alt="Your uploaded cover" className="h-9 w-14 rounded-md object-cover" />
+                <img src={uploadedPreview} alt="Your uploaded cover" className="h-9 w-14 rounded-field object-cover" />
               )}
               <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => void pickFile(e.target.files?.[0])} />
             </div>
@@ -242,12 +242,12 @@ export function RequestChangeDialog({
             onChange={(e) => setReason(e.target.value)}
             rows={3}
             placeholder="Tell us why, in a line or two."
-            className="brand-focus block w-full resize-none rounded-lg border border-[var(--color-brand-border)] bg-white px-3 py-2 text-[13px] text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/60"
+            className="brand-focus block w-full resize-none rounded-field border border-[var(--color-brand-border)] bg-white px-3 py-2 text-[13px] text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]"
           />
         </label>
 
         {error && (
-          <p role="alert" className="rounded-lg border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-3 py-2 text-[13px] text-[var(--color-brand-danger)]">
+          <p role="alert" className="rounded-field border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-3 py-2 text-[13px] text-[var(--color-brand-danger)]">
             {error}
           </p>
         )}

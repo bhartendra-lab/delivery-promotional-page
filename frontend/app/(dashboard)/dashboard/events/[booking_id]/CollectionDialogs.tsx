@@ -71,7 +71,7 @@ export function DashDialog({
       <div
         ref={ref}
         tabIndex={-1}
-        className="dash-rise flex max-h-[85vh] w-full flex-col rounded-t-[14px] border border-[var(--color-brand-border)] bg-white shadow-[0_24px_64px_rgba(42,34,24,0.24)] outline-none sm:rounded-[14px]"
+        className="dash-rise flex max-h-[85vh] w-full flex-col rounded-t-card border border-[var(--color-brand-border)] bg-white shadow-modal outline-none sm:rounded-card"
         style={{ maxWidth: width, paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         <div className="flex items-start justify-between gap-4 px-6 pt-5">
@@ -96,12 +96,12 @@ export function DashDialog({
 }
 
 const btnBase =
-  "brand-focus inline-flex h-10 items-center justify-center gap-1.5 rounded-lg px-4 text-[13px] font-semibold disabled:cursor-not-allowed disabled:opacity-50";
+  "brand-focus inline-flex h-10 items-center justify-center gap-1.5 rounded-field px-4 text-[13px] font-semibold disabled:cursor-not-allowed disabled:opacity-50";
 export const btnSecondary = `${btnBase} border border-[var(--color-brand-border)] bg-white text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]`;
 export const btnPrimary = `${btnBase} bg-[var(--color-brand-navy)] text-white hover:bg-[var(--color-brand-navy-deep)]`;
 const btnDanger = `${btnBase} bg-[var(--color-brand-danger)] text-white hover:opacity-90`;
 const inputCls =
-  "brand-focus h-11 w-full rounded-lg border border-[var(--color-brand-border)] bg-white px-3.5 text-[14px] text-[var(--color-brand-ink)] outline-none focus:border-[var(--color-brand-navy)]";
+  "brand-focus h-11 w-full rounded-field border border-[var(--color-brand-border)] bg-white px-3.5 text-[14px] text-[var(--color-brand-ink)] outline-none focus:border-[var(--color-brand-navy)]";
 
 const messageOf = (err: unknown, fallback: string) =>
   err instanceof ApiError && err.message ? err.message : err instanceof Error && err.message ? err.message : fallback;
@@ -278,7 +278,7 @@ export function DeleteCollectionDialog({
         </>
       }
     >
-      <p className="text-[13.5px] leading-relaxed text-[var(--color-brand-ink)]">
+      <p className="text-[14px] leading-relaxed text-[var(--color-brand-ink)]">
         Delete {collection.name}? Its {n.toLocaleString("en-IN")} {n === 1 ? "photo stays" : "photos stay"} in the gallery.
         {collection.status === "final" ? " The Client already sent it to you." : ""}
       </p>
@@ -394,7 +394,7 @@ export function StudioCollectionSheet({
       ) : !membership ? (
         <div className="flex flex-col gap-2 py-1">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="skeleton h-11 rounded-lg" />
+            <div key={i} className="skeleton h-11 rounded-field" />
           ))}
         </div>
       ) : (
@@ -409,11 +409,11 @@ export function StudioCollectionSheet({
                   aria-checked={info.state === "checked" ? true : info.state === "indeterminate" ? "mixed" : false}
                   disabled={busy.has(c._id)}
                   onClick={() => void apply(c)}
-                  className="brand-focus flex min-h-[48px] w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left hover:bg-[var(--color-brand-hover)] disabled:opacity-60"
+                  className="brand-focus flex min-h-[48px] w-full items-center gap-3 rounded-field px-2 py-1.5 text-left hover:bg-[var(--color-brand-hover)] disabled:opacity-60"
                 >
                   <DashCheck state={info.state} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13.5px] font-semibold text-[var(--color-brand-ink)]">{c.name}</span>
+                    <span className="block truncate text-[14px] font-semibold text-[var(--color-brand-ink)]">{c.name}</span>
                     {info.secondary && (
                       <span className="flex items-center gap-1 truncate text-[12px] text-[var(--color-brand-muted)]">
                         {c.status === "final" && <IconLock size={11} />}
@@ -461,7 +461,7 @@ export function StudioCollectionSheet({
                 <button
                   type="button"
                   onClick={() => setNaming(true)}
-                  className="brand-focus flex min-h-[44px] w-full items-center gap-3 rounded-lg px-2 text-left text-[13.5px] font-semibold text-[var(--color-brand-navy)] hover:bg-[var(--color-brand-hover)]"
+                  className="brand-focus flex min-h-[44px] w-full items-center gap-3 rounded-field px-2 text-left text-[14px] font-semibold text-[var(--color-brand-navy-deep)] hover:bg-[var(--color-brand-hover)]"
                 >
                   <span className="flex h-[18px] w-[18px] items-center justify-center">
                     <IconPlus size={16} />
@@ -482,7 +482,7 @@ function DashCheck({ state }: { state: "checked" | "unchecked" | "indeterminate"
   return (
     <span
       aria-hidden
-      className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] text-white ${
+      className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-md text-white ${
         on ? "bg-[var(--color-brand-navy)]" : "border-[1.5px] border-[var(--color-brand-outline)] bg-white"
       }`}
     >

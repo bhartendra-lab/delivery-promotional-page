@@ -846,7 +846,7 @@ export function EventHeader({
           aria-expanded={cover.open}
           aria-label={cover.open ? "Hide cover photo" : "Show cover photo"}
           title={cover.open ? "Hide cover photo" : "Cover photo"}
-          className="brand-focus relative h-11 w-16 shrink-0 overflow-hidden rounded-md border border-[var(--color-brand-border)]"
+          className="brand-focus relative h-11 w-16 shrink-0 overflow-hidden rounded-field border border-[var(--color-brand-border)]"
           style={
             cover.url
               ? { backgroundImage: `url(${cover.url})`, backgroundSize: "cover", backgroundPosition: cover.position || "center" }
@@ -854,7 +854,7 @@ export function EventHeader({
           }
         >
           {!cover.url && (
-            <span className="absolute inset-0 flex items-center justify-center bg-black/25 text-[10.5px] font-semibold text-white">
+            <span className="absolute inset-0 flex items-center justify-center bg-black/25 text-[11px] font-semibold text-white">
               Cover
             </span>
           )}
@@ -881,7 +881,7 @@ export function EventHeader({
             <span
               className="ml-1 inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-[2px] text-[11px] font-semibold"
               style={{
-                background: paused ? "#F2F0EB" : "var(--color-brand-navy-soft)",
+                background: paused ? "var(--color-brand-hover)" : "var(--color-brand-navy-soft)",
                 color: paused ? "var(--color-brand-muted)" : "var(--color-brand-navy)",
               }}
             >
@@ -903,7 +903,7 @@ export function EventHeader({
             type="button"
             onClick={onUploadMore}
             title={activeIsSystem ? "You'll choose a folder to upload into" : undefined}
-            className={`brand-focus h-9 items-center gap-2 rounded-lg bg-[var(--color-brand-navy)] px-3.5 text-[12.5px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] ${MOBILE_UPLOAD_ENABLED ? "inline-flex" : "hidden md:inline-flex"}`}
+            className={`brand-focus h-9 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-3.5 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] ${MOBILE_UPLOAD_ENABLED ? "inline-flex" : "hidden md:inline-flex"}`}
           >
             <IconUpload size={14} />
             Upload
@@ -930,8 +930,8 @@ function EmptyUploadCTA({
 }) {
   const [first, second, third] = exampleFoldersFor(eventType);
   return (
-    <div className="mx-6 my-8 flex flex-col items-center gap-3.5 rounded-xl border-2 border-dashed border-[var(--color-brand-outline)] bg-white px-8 py-12 text-center sm:mx-10">
-      <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
+    <div className="mx-6 my-8 flex flex-col items-center gap-3.5 rounded-card border-2 border-dashed border-[var(--color-brand-outline)] bg-white px-8 py-12 text-center sm:mx-10">
+      <div className="inline-flex h-16 w-16 items-center justify-center rounded-card bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
         <IconUpload size={30} />
       </div>
       <h3 className="text-[20px] font-bold tracking-tight text-[var(--color-brand-ink)]">Upload media to get started</h3>
@@ -951,7 +951,7 @@ function EmptyUploadCTA({
       <button
         type="button"
         onClick={onUpload}
-        className={`brand-focus mt-1.5 h-11 items-center gap-2 rounded-lg bg-[var(--color-brand-navy)] px-5 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] ${MOBILE_UPLOAD_ENABLED ? "inline-flex" : "hidden md:inline-flex"}`}
+        className={`brand-focus mt-1.5 h-11 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-5 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] ${MOBILE_UPLOAD_ENABLED ? "inline-flex" : "hidden md:inline-flex"}`}
       >
         <IconUpload size={16} />
         {dirSupported ? "Upload media" : "Add photos"}
@@ -1027,7 +1027,7 @@ function MobileFolderStrip({
               aria-pressed={selected}
               className={`brand-focus flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-semibold transition-colors ${
                 selected
-                  ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]"
+                  ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy-deep)]"
                   : "border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] text-[var(--color-brand-muted)] hover:border-[var(--color-brand-outline)]"
               }`}
             >
@@ -1349,7 +1349,7 @@ function EditMetaSheet({
       <form
         ref={cardRef}
         onSubmit={submit}
-        className="dash-rise relative max-h-[90vh] w-full overflow-y-auto rounded-t-2xl border border-[var(--color-brand-border)] bg-white p-5 shadow-[0_-8px_40px_rgba(42,34,24,0.18)] sm:w-full sm:max-w-[460px] sm:rounded-2xl sm:p-6 sm:shadow-[0_18px_50px_rgba(42,34,24,0.18)]"
+        className="dash-rise relative max-h-[90vh] w-full overflow-y-auto rounded-t-card border border-[var(--color-brand-border)] bg-white p-5 shadow-up sm:w-full sm:max-w-[460px] sm:rounded-card sm:p-6 sm:shadow-menu"
       >
         <div className="mb-4 flex items-start justify-between gap-4">
           <h3 id="edit-meta-title" className="text-[17px] font-bold tracking-tight text-[var(--color-brand-ink)]">
@@ -1368,7 +1368,7 @@ function EditMetaSheet({
         <label className="mb-1.5 flex items-center gap-1.5 text-[12.5px] font-semibold text-[var(--color-brand-ink)]" htmlFor="edit-event-name">
           Event name
           {nameLocked && (
-            <span className="inline-flex items-center gap-1 rounded-sm bg-[#F2F0EB] px-1.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[var(--color-brand-muted)]">
+            <span className="inline-flex items-center gap-1 rounded-sm bg-[var(--color-brand-hover)] px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
               Locked
             </span>
           )}
@@ -1397,10 +1397,10 @@ function EditMetaSheet({
           onChange={(e) => setName(e.target.value)}
           disabled={saving || nameLocked}
           title={nameLocked ? "The event name can't be changed on pay per event plans." : undefined}
-          className="brand-focus block w-full rounded-lg border border-[var(--color-brand-border)] bg-white px-3.5 py-2.5 text-[14px] text-[var(--color-brand-ink)] outline-none disabled:cursor-not-allowed disabled:bg-[var(--color-brand-bg)] disabled:text-[var(--color-brand-muted)]"
+          className="brand-focus block w-full rounded-field border border-[var(--color-brand-border)] bg-white px-3.5 py-2.5 text-[14px] text-[var(--color-brand-ink)] outline-none disabled:cursor-not-allowed disabled:bg-[var(--color-brand-bg)] disabled:text-[var(--color-brand-muted)]"
         />
         {nameLocked && (
-          <p className="mt-1.5 text-[11.5px] text-[var(--color-brand-muted)]">
+          <p className="mt-1.5 text-[12px] text-[var(--color-brand-muted)]">
             The event name can&apos;t be changed on pay per event plans.
             {chip?.kind === "ask" && " You can ask the Vyavasth team to change it."}
           </p>
@@ -1422,9 +1422,9 @@ function EditMetaSheet({
                 aria-pressed={active}
                 onClick={() => setType(t)}
                 disabled={saving}
-                className={`brand-focus inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2.5 text-[13px] transition-colors ${
+                className={`brand-focus inline-flex items-center justify-center gap-1.5 rounded-field px-3 py-2.5 text-[13px] transition-colors ${
                   active
-                    ? "border border-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)] font-semibold text-[var(--color-brand-navy)]"
+                    ? "border border-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)] font-semibold text-[var(--color-brand-navy-deep)]"
                     : "border border-[var(--color-brand-border)] bg-white font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
                 }`}
               >
@@ -1446,7 +1446,7 @@ function EditMetaSheet({
           max={dateBounds.max}
           onChange={(e) => setDate(e.target.value)}
           disabled={saving}
-          className="brand-focus block w-full rounded-lg border border-[var(--color-brand-border)] bg-white px-3.5 py-2.5 text-[14px] text-[var(--color-brand-ink)] outline-none"
+          className="brand-focus block w-full rounded-field border border-[var(--color-brand-border)] bg-white px-3.5 py-2.5 text-[14px] text-[var(--color-brand-ink)] outline-none"
         />
 
         {expiry && (
@@ -1478,7 +1478,7 @@ function EditMetaSheet({
         {error && (
           <p
             role="alert"
-            className="mt-4 rounded-lg border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-3 py-2 text-[12.5px] text-[var(--color-brand-danger)]"
+            className="mt-4 rounded-field border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-3 py-2 text-[12.5px] text-[var(--color-brand-danger)]"
           >
             {error}
           </p>
@@ -1489,14 +1489,14 @@ function EditMetaSheet({
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="brand-focus inline-flex h-10 items-center rounded-lg border border-[var(--color-brand-border)] bg-white px-4 text-[13.5px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:opacity-50"
+            className="brand-focus inline-flex h-10 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:opacity-50"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={!canSave}
-            className="brand-focus inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--color-brand-navy)] px-4 text-[13.5px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving ? (
               <>
@@ -1546,7 +1546,7 @@ function CancelSummaryCard({ saved, onClose }: { saved: number; onClose: () => v
         onClick={onClose}
         className="drawer-fade absolute inset-0 bg-[var(--color-brand-ink)]/40 backdrop-blur-[1px]"
       />
-      <div className="dash-rise relative max-h-[90vh] w-full overflow-y-auto rounded-t-2xl border border-[var(--color-brand-border)] bg-white p-5 shadow-[0_-8px_40px_rgba(42,34,24,0.18)] sm:w-full sm:max-w-[420px] sm:rounded-2xl sm:p-6 sm:shadow-[0_18px_50px_rgba(42,34,24,0.18)]">
+      <div className="dash-rise relative max-h-[90vh] w-full overflow-y-auto rounded-t-card border border-[var(--color-brand-border)] bg-white p-5 shadow-up sm:w-full sm:max-w-[420px] sm:rounded-card sm:p-6 sm:shadow-menu">
         <span
           className="mb-3.5 flex h-11 w-11 items-center justify-center rounded-full bg-[var(--color-brand-success-soft)] text-[var(--color-brand-success)]"
           aria-hidden
@@ -1556,7 +1556,7 @@ function CancelSummaryCard({ saved, onClose }: { saved: number; onClose: () => v
         <h3 id="cancel-summary-title" className="text-[17px] font-bold tracking-tight text-[var(--color-brand-ink)]">
           Upload stopped
         </h3>
-        <p className="mt-1.5 text-[13.5px] leading-relaxed text-[var(--color-brand-muted)]">
+        <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--color-brand-muted)]">
           {saved > 0 ? (
             <>
               <strong className="tabular-nums text-[var(--color-brand-ink)]">
@@ -1577,7 +1577,7 @@ function CancelSummaryCard({ saved, onClose }: { saved: number; onClose: () => v
           <button
             type="button"
             onClick={onClose}
-            className="brand-focus inline-flex h-10 items-center rounded-lg bg-[var(--color-brand-navy)] px-4 text-[13.5px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)]"
+            className="brand-focus inline-flex h-10 items-center rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)]"
           >
             Done
           </button>

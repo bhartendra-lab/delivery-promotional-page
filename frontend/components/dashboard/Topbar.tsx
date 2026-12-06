@@ -31,7 +31,7 @@ export function Topbar({ breadcrumb }: { breadcrumb: Breadcrumb }) {
           aria-current={dashActive ? "page" : undefined}
           className={`rounded-md px-2 py-1 text-[12px] font-semibold ${
             dashActive
-              ? "bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]"
+              ? "bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy-deep)]"
               : "text-[var(--color-brand-muted)]"
           }`}
         >
@@ -42,7 +42,7 @@ export function Topbar({ breadcrumb }: { breadcrumb: Breadcrumb }) {
           aria-current={eventsActive ? "page" : undefined}
           className={`rounded-md px-2 py-1 text-[12px] font-semibold ${
             eventsActive
-              ? "bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]"
+              ? "bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy-deep)]"
               : "text-[var(--color-brand-muted)]"
           }`}
         >
@@ -90,7 +90,7 @@ export function Topbar({ breadcrumb }: { breadcrumb: Breadcrumb }) {
           target="_blank"
           rel="noreferrer"
           title="Help"
-          className="brand-focus flex h-8 w-8 items-center justify-center rounded-md text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)]"
+          className="brand-focus flex h-8 w-8 items-center justify-center rounded-field text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)]"
         >
           <IconHelp size={16} />
         </a>

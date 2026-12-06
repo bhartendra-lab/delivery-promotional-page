@@ -61,8 +61,8 @@ export function GalleryPreferencesCard({
   }
 
   return (
-    <section className="flex flex-col rounded-xl border border-[var(--color-brand-border)] bg-white">
-      <h3 className="flex items-center gap-1.5 px-4 pb-3 pt-4 text-[15.5px] font-bold tracking-tight text-[var(--color-brand-ink)]">
+    <section className="flex flex-col rounded-card border border-[var(--color-brand-border)] bg-white">
+      <h3 className="flex items-center gap-1.5 px-4 pb-3 pt-4 text-[15px] font-bold tracking-tight text-[var(--color-brand-ink)]">
         What guests can do
         <Tip text="These apply to this event only, and change what every guest sees right away, including in galleries you have already shared." />
       </h3>
@@ -89,7 +89,7 @@ export function GalleryPreferencesCard({
           buttons asking to be pressed. Sticks to the bottom of the view so it
           stays in reach on a long list. */}
       {dirty && (
-        <div className="sticky bottom-0 flex items-center justify-end gap-2 rounded-b-xl border-t border-[#ECE5D8] bg-[var(--color-brand-bg)] px-4 py-3">
+        <div className="sticky bottom-0 flex items-center justify-end gap-2 rounded-b-card border-t border-[var(--color-brand-divider)] bg-[var(--color-brand-bg)] px-4 py-3">
           <span className="mr-auto text-[12.5px] text-[var(--color-brand-muted)]">Unsaved changes</span>
           <button
             type="button"
@@ -98,7 +98,7 @@ export function GalleryPreferencesCard({
               setDraftProfile(studioProfile.saved);
             }}
             disabled={saving}
-            className="brand-focus inline-flex h-9 items-center rounded-lg px-3 text-[12.5px] font-semibold text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)] disabled:opacity-50"
+            className="brand-focus inline-flex h-9 items-center rounded-field px-3 text-[12.5px] font-semibold text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)] disabled:opacity-50"
           >
             Cancel
           </button>
@@ -106,7 +106,7 @@ export function GalleryPreferencesCard({
             type="button"
             onClick={() => void save()}
             disabled={saving}
-            className="brand-focus inline-flex h-9 items-center rounded-lg bg-[var(--color-brand-navy)] px-4 text-[12.5px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:opacity-60"
+            className="brand-focus inline-flex h-9 items-center rounded-field bg-[var(--color-brand-navy)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:opacity-60"
           >
             {saving ? "Saving…" : "Save changes"}
           </button>

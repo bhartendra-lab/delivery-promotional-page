@@ -165,7 +165,7 @@ export function CouponField({
   if (applied) {
     const bonusLabel = appliedBonusLabel(applied.bonusEvents);
     return (
-      <div className="flex items-center gap-2 rounded-lg border border-dashed border-[var(--color-brand-navy)]/50 bg-[var(--color-brand-navy-soft)] px-3 py-2.5 text-sm">
+      <div className="flex items-center gap-2 rounded-field border border-dashed border-[var(--color-brand-navy)]/50 bg-[var(--color-brand-navy-soft)] px-3 py-2.5 text-sm">
         <IconCheck size={14} className="shrink-0 text-[var(--color-brand-navy)]" />
         <span className="font-bold tracking-wide text-[var(--color-brand-navy-deep)]">{applied.code}</span>
         <span className="text-[var(--color-brand-ink)]">
@@ -207,12 +207,12 @@ export function CouponField({
           aria-label="Coupon code"
           autoComplete="off"
           spellCheck={false}
-          className="brand-focus h-10 min-w-0 flex-1 rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 text-sm uppercase tracking-wide text-[var(--color-brand-ink)] placeholder:normal-case placeholder:tracking-normal placeholder:text-[var(--color-brand-muted)]/70"
+          className="brand-focus h-10 min-w-0 flex-1 rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 text-sm uppercase tracking-wide text-[var(--color-brand-ink)] placeholder:normal-case placeholder:tracking-normal placeholder:text-[var(--color-brand-muted)]/70"
         />
         <button
           type="submit"
           disabled={!input.trim() || validating}
-          className="brand-focus h-10 shrink-0 rounded-lg border border-[var(--color-brand-navy)] px-4 text-sm font-semibold text-[var(--color-brand-navy)] transition-colors hover:bg-[var(--color-brand-navy-soft)] disabled:cursor-not-allowed disabled:opacity-50"
+          className="brand-focus h-10 shrink-0 rounded-field border border-[var(--color-brand-navy)] px-4 text-sm font-semibold text-[var(--color-brand-navy-deep)] transition-colors hover:bg-[var(--color-brand-navy-soft)] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {validating ? "Checking…" : "Apply"}
         </button>

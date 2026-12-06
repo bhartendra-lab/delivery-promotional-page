@@ -116,7 +116,7 @@ export function QrColorPicker({
         onClick={generating ? undefined : onClose}
         className="drawer-fade absolute inset-0 bg-[var(--color-brand-ink)]/40 backdrop-blur-[1px]"
       />
-      <div className="dash-rise relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-2xl border border-[var(--color-brand-border)] bg-white shadow-[0_12px_40px_rgba(42,34,24,0.18)] sm:max-h-[85vh] sm:max-w-[560px] sm:rounded-xl">
+      <div className="dash-rise relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-card border border-[var(--color-brand-border)] bg-white shadow-menu sm:max-h-[85vh] sm:max-w-[560px] sm:rounded-card">
         {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-[var(--color-brand-border)] px-5 py-4">
           <div>
@@ -129,7 +129,7 @@ export function QrColorPicker({
           </div>
           <div className="flex shrink-0 items-center gap-2.5">
             {typeof qrLimit === "number" && (
-              <span className="rounded-full border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-2.5 py-1 text-[11.5px] font-semibold tabular-nums text-[var(--color-brand-muted)]">
+              <span className="rounded-full border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-2.5 py-1 text-[12px] font-semibold tabular-nums text-[var(--color-brand-muted)]">
                 {qrs.length} of {qrLimit} used
               </span>
             )}
@@ -226,7 +226,7 @@ export function QrColorPicker({
                       placeholder="A8425A"
                       maxLength={6}
                       aria-label="Custom hex colour"
-                      className="brand-focus h-9 w-[124px] rounded-lg border bg-white pl-5 pr-2.5 font-mono text-[13px] uppercase text-[var(--color-brand-ink)] outline-none"
+                      className="brand-focus h-9 w-[124px] rounded-field border bg-white pl-5 pr-2.5 font-mono text-[13px] uppercase text-[var(--color-brand-ink)] outline-none"
                       style={{
                         borderColor:
                           customHex.length === 0
@@ -288,7 +288,7 @@ export function QrColorPicker({
               type="button"
               onClick={generate}
               disabled={!canGenerate}
-              className="brand-focus inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--color-brand-navy)] px-5 text-[13.5px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
+              className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-5 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {generating ? (
                 <>
@@ -370,7 +370,7 @@ function Hint({ tone, children }: { tone: "info" | "warning" | "danger"; childre
         : { color: "var(--color-brand-muted)", background: "var(--color-brand-surface-raised)", border: "var(--color-brand-border)" };
   return (
     <div
-      className="rounded-lg px-3 py-2 text-[12.5px] leading-relaxed"
+      className="rounded-field px-3 py-2 text-[12.5px] leading-relaxed"
       style={{ color: styles.color, background: styles.background, border: `1px solid ${tone === "info" ? styles.border : `color-mix(in srgb, ${styles.border} 30%, transparent)`}` }}
     >
       {children}

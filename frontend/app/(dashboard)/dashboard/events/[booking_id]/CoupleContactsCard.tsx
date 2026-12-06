@@ -89,16 +89,16 @@ export function CoupleContactsCard({ slots, onAdded }: { slots: CoupleSlot[]; on
   }
 
   return (
-    <section className="@container flex shrink-0 flex-col overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-white">
-      <div className="flex items-center gap-3 border-b border-[#ECE5D8] px-4 py-4">
+    <section className="@container flex shrink-0 flex-col overflow-hidden rounded-card border border-[var(--color-brand-border)] bg-white">
+      <div className="flex items-center gap-3 border-b border-[var(--color-brand-divider)] px-4 py-4">
         <span
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px]"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-field"
           style={{ background: "var(--color-brand-navy-soft)", color: "var(--color-brand-navy)" }}
         >
           <IconHeart size={17} />
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="flex items-center gap-1.5 text-[15.5px] font-bold tracking-tight text-[var(--color-brand-ink)]">
+          <h3 className="flex items-center gap-1.5 text-[15px] font-bold tracking-tight text-[var(--color-brand-ink)]">
             {both ? "Add the couple's WhatsApp" : `Add ${ROLE_LABEL[slots[0].role]}'s WhatsApp`}
             <Tip text="A number added here makes that person a Client: they sign in with it and see the full gallery. If they already signed in with this number, their existing Guest entry becomes that partner." />
           </h3>
@@ -129,7 +129,7 @@ export function CoupleContactsCard({ slots, onAdded }: { slots: CoupleSlot[]; on
 
         {/* The checkbox wraps above the button on a narrow card rather than
             squeezing it; the button keeps its own line end. */}
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-[#ECE5D8] pt-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-[var(--color-brand-divider)] pt-3">
           {canNotify ? (
             <label
               htmlFor={notifyId}
@@ -146,14 +146,14 @@ export function CoupleContactsCard({ slots, onAdded }: { slots: CoupleSlot[]; on
               Send {both ? "them" : `the ${slots[0].role}`} the gallery link on WhatsApp
             </label>
           ) : (
-            <span className="text-[11.5px] text-[var(--color-brand-muted)]">
+            <span className="text-[12px] text-[var(--color-brand-muted)]">
               {both ? "Add one or both numbers." : "They can sign in with this number."}
             </span>
           )}
           <button
             type="submit"
             disabled={busy || !typedAnything}
-            className="brand-focus ml-auto inline-flex h-10 shrink-0 items-center gap-2 rounded-lg bg-[var(--color-brand-navy)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="brand-focus ml-auto inline-flex h-10 shrink-0 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {busy && <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-white/60 border-t-white" />}
             {busy ? "Adding…" : "Add"}
@@ -193,7 +193,7 @@ function CoupleRow({
       {slot.name ? (
         <div className="min-w-0 @md:flex @md:h-10 @md:flex-col @md:justify-center">
           <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">{role}</span>
-          <p className="truncate text-[13.5px] font-semibold text-[var(--color-brand-ink)]">{slot.name}</p>
+          <p className="truncate text-[14px] font-semibold text-[var(--color-brand-ink)]">{slot.name}</p>
         </div>
       ) : (
         <div className="min-w-0">
@@ -211,7 +211,7 @@ function CoupleRow({
             autoComplete="off"
             aria-invalid={nameError ? true : undefined}
             aria-describedby={nameError ? `${nameId}-error` : undefined}
-            className={`brand-focus block h-10 w-full rounded-field border bg-[var(--color-brand-surface-raised)] px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/60 disabled:opacity-60 ${
+            className={`brand-focus block h-10 w-full rounded-field border bg-[var(--color-brand-surface-raised)] px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)] disabled:opacity-60 ${
               nameError ? "border-[var(--color-brand-danger)]" : "border-[var(--color-brand-border)]"
             }`}
           />

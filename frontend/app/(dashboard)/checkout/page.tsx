@@ -243,7 +243,7 @@ function CheckoutShell() {
   if (!authChecked || loading) {
     return (
       <main className="flex min-h-screen flex-1 items-center justify-center bg-[var(--color-brand-bg)]">
-        <div className="skeleton h-64 w-full max-w-lg rounded-xl" />
+        <div className="skeleton h-64 w-full max-w-lg rounded-card" />
       </main>
     );
   }
@@ -255,7 +255,7 @@ function CheckoutShell() {
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="brand-focus inline-flex h-10 items-center justify-center rounded-lg border border-[var(--color-brand-border)] px-4 text-sm font-semibold text-[var(--color-brand-ink)]"
+          className="brand-focus inline-flex h-10 items-center justify-center rounded-field border border-[var(--color-brand-border)] px-4 text-[14px] font-semibold text-[var(--color-brand-ink)]"
         >
           Retry
         </button>
@@ -270,7 +270,7 @@ function CheckoutShell() {
       <main className="mx-auto flex min-h-screen w-full max-w-2xl flex-1 flex-col gap-6 bg-[var(--color-brand-bg)] px-6 py-16">
         <h1 className="text-2xl font-bold text-[var(--color-brand-ink)]">Choose a plan</h1>
         {guardMessage && (
-          <p className="rounded-lg border border-[var(--color-brand-warning)]/30 bg-[var(--color-brand-warning-soft)] px-4 py-3 text-sm text-[var(--color-brand-warning)]">
+          <p className="rounded-field border border-[var(--color-brand-warning)]/30 bg-[var(--color-brand-warning-soft)] px-4 py-3 text-sm text-[var(--color-brand-warning)]">
             {guardMessage}{" "}
             <a href="/dashboard/settings/billing" className="brand-focus font-semibold underline">
               Go to billing settings
@@ -366,7 +366,7 @@ function CheckoutShell() {
       <h1 className="text-2xl font-bold text-[var(--color-brand-ink)]">Confirm your purchase</h1>
 
       {billingProfileIncomplete && (
-        <p className="rounded-lg border border-[var(--color-brand-warning)]/30 bg-[var(--color-brand-warning-soft)] px-4 py-3 text-sm text-[var(--color-brand-warning)]">
+        <p className="rounded-field border border-[var(--color-brand-warning)]/30 bg-[var(--color-brand-warning-soft)] px-4 py-3 text-sm text-[var(--color-brand-warning)]">
           Add your billing address before you can check out — it&apos;s what decides whether GST is charged as
           CGST+SGST or IGST on your invoice.{" "}
           <a href="/dashboard/settings/billing#billing-details" className="brand-focus font-semibold underline">
@@ -375,7 +375,7 @@ function CheckoutShell() {
         </p>
       )}
       {previewError && !billingProfileIncomplete && (
-        <p className="rounded-lg border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-4 py-3 text-sm text-[var(--color-brand-danger)]">
+        <p className="rounded-field border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-4 py-3 text-sm text-[var(--color-brand-danger)]">
           {previewError}
         </p>
       )}
@@ -418,7 +418,7 @@ function CheckoutShell() {
         type="button"
         disabled={state.phase === "processing" || !canPay}
         onClick={() => effectiveSelection && fireCheckout(effectiveSelection)}
-        className="brand-focus inline-flex h-12 items-center justify-center rounded-lg bg-[var(--color-brand-navy)] text-base font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
+        className="brand-focus inline-flex h-12 items-center justify-center rounded-field bg-[var(--color-brand-navy)] text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {payLabel}
       </button>

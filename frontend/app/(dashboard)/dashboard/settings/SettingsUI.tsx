@@ -106,7 +106,7 @@ export function CopyableIdField({
         <button
           type="button"
           onClick={handleCopy}
-          className="brand-focus inline-flex h-7 shrink-0 items-center gap-1 rounded-field px-2 text-xs font-semibold text-[var(--color-brand-navy)] transition-colors hover:bg-[var(--color-brand-navy-soft)]"
+          className="brand-focus inline-flex h-7 shrink-0 items-center gap-1 rounded-field px-2 text-xs font-semibold text-[var(--color-brand-navy-deep)] transition-colors hover:bg-[var(--color-brand-navy-soft)]"
         >
           {copied ? (
             <>
@@ -173,7 +173,7 @@ export function Card({
 }) {
   return (
     <div
-      className={`overflow-hidden rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] shadow-[0_1px_3px_rgba(42,34,24,0.08)] ${
+      className={`overflow-hidden rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] shadow-card ${
         padded ? "p-5 sm:p-8" : ""
       } ${className}`}
     >
@@ -306,7 +306,7 @@ export function Field({
         aria-readonly={readOnly || undefined}
         maxLength={maxLength}
         aria-invalid={!!error}
-        className={`brand-focus h-10 w-full rounded-field border px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/60 focus:border-[var(--color-brand-outline)] ${error ? "border-[var(--color-brand-danger)]" : "border-[var(--color-brand-border)]"
+        className={`brand-focus h-10 w-full rounded-field border px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)] focus:border-[var(--color-brand-outline)] ${error ? "border-[var(--color-brand-danger)]" : "border-[var(--color-brand-border)]"
           } ${readOnly ? "cursor-default bg-[var(--color-brand-border)]/25 text-[var(--color-brand-muted)]" : "bg-[var(--color-brand-surface-raised)]"} ${isRow ? "lg:col-start-2 lg:row-start-1" : ""
           }`}
       />
@@ -386,7 +386,7 @@ export function PlatformLinkRow({
         spellCheck={false}
         aria-invalid={!!error}
         aria-describedby={error ? errorId : undefined}
-        className={`brand-focus h-10 w-full rounded-field border bg-[var(--color-brand-surface-raised)] px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/60 focus:border-[var(--color-brand-outline)] lg:col-start-2 lg:row-start-1 ${
+        className={`brand-focus h-10 w-full rounded-field border bg-[var(--color-brand-surface-raised)] px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)] focus:border-[var(--color-brand-outline)] lg:col-start-2 lg:row-start-1 ${
           error ? "border-[var(--color-brand-danger)]" : "border-[var(--color-brand-border)]"
         }`}
       />
@@ -452,7 +452,7 @@ export function RequiredVisitMarker({
       <span
         id={hintId}
         role="tooltip"
-        className="pointer-events-none absolute bottom-[calc(100%+6px)] right-0 z-20 hidden w-max max-w-[240px] rounded-lg bg-[var(--color-brand-ink)] px-2.5 py-1.5 text-[11.5px] font-medium leading-snug text-white shadow-[0_6px_20px_rgba(42,34,24,0.22)] group-focus-within:block group-hover:block"
+        className="pointer-events-none absolute bottom-[calc(100%+6px)] right-0 z-20 hidden w-max max-w-[240px] rounded-field bg-[var(--color-brand-ink)] px-2.5 py-1.5 text-[12px] font-medium leading-snug text-white shadow-tooltip group-focus-within:block group-hover:block"
       >
         {disabled
           ? "Add the link first."
@@ -639,7 +639,7 @@ function VerifiedFieldRow({
           <button
             type="button"
             onClick={onActionClick}
-            className="brand-focus shrink-0 cursor-pointer text-xs font-semibold text-[var(--color-brand-navy)] underline-offset-2 hover:underline"
+            className="brand-focus shrink-0 cursor-pointer text-xs font-semibold text-[var(--color-brand-navy-deep)] underline-offset-2 hover:underline"
           >
             {actionLabel}
           </button>
@@ -664,7 +664,7 @@ function VerifiedFieldRow({
           <button
             type="button"
             onClick={onActionClick}
-            className="brand-focus text-xs font-semibold text-[var(--color-brand-navy)] underline-offset-2 hover:underline"
+            className="brand-focus text-xs font-semibold text-[var(--color-brand-navy-deep)] underline-offset-2 hover:underline"
           >
             {actionLabel}
           </button>
@@ -963,7 +963,7 @@ export function SaveBar({
   return createPortal(
     // Breathing room above it, and above the phone's home indicator below.
     <div ref={barRef} className="save-bar-rise pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-      <div className="flex flex-col gap-3 rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] px-4 py-3 shadow-[0_-4px_28px_rgba(42,34,24,0.16)] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5">
+      <div className="flex flex-col gap-3 rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] px-4 py-3 shadow-up sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5">
         {/* One live region for every state this bar can be in — success,
             error and the blocked-reason explanation all need announcing, and
             it's simpler and more reliable than nesting a second (assertive)
@@ -1010,7 +1010,7 @@ export function SaveBar({
                 type="button"
                 onClick={onDiscard}
                 disabled={saveState === "saving"}
-                className="brand-focus inline-flex h-10 items-center justify-center whitespace-nowrap rounded-field border border-[var(--color-brand-border)] bg-white px-3 text-sm sm:px-4 font-semibold text-[var(--color-brand-ink)] transition-colors hover:border-[var(--color-brand-outline)] disabled:cursor-not-allowed disabled:opacity-60"
+                className="brand-focus inline-flex h-10 items-center justify-center whitespace-nowrap rounded-field border border-[var(--color-brand-border)] bg-white px-3 text-[14px] sm:px-4 font-semibold text-[var(--color-brand-ink)] transition-colors hover:border-[var(--color-brand-outline)] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 Cancel
               </button>
@@ -1019,7 +1019,7 @@ export function SaveBar({
               type="submit"
               form={formId}
               disabled={saveState === "saving" || !canSave}
-              className="brand-focus inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-field bg-[var(--color-brand-navy)] px-3 text-sm sm:gap-2 sm:px-5 font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
+              className="brand-focus inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-field bg-[var(--color-brand-navy)] px-3 text-[14px] sm:gap-2 sm:px-5 font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {saveState === "saving" ? (
                 <>

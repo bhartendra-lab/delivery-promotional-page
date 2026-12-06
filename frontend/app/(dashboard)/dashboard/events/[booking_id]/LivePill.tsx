@@ -137,7 +137,7 @@ export function LivePill({
       <IconArchive size={15} className="mt-px shrink-0 text-[var(--color-brand-warning)]" />
       <span className="flex-1">
         <span className="block text-[13px] font-semibold text-[var(--color-brand-ink)]">Archive</span>
-        <span className="mt-px block text-[11.5px] text-[var(--color-brand-muted)]">
+        <span className="mt-px block text-[12px] text-[var(--color-brand-muted)]">
           Start the 7-day countdown. Guests keep the gallery until it clears
         </span>
       </span>
@@ -155,8 +155,8 @@ export function LivePill({
   if (disabled) {
     const word = DISABLED_WORD[state];
     return (
-      <span className="inline-flex items-center gap-2 rounded-full border border-[var(--color-brand-border)] bg-[#F2F0EB] py-1.5 pl-3 pr-3 opacity-75">
-        <IconLock size={12} className="text-[#B5ADA4]" />
+      <span className="inline-flex items-center gap-2 rounded-full border border-[var(--color-brand-border)] bg-[var(--color-brand-hover)] py-1.5 pl-3 pr-3 opacity-75">
+        <IconLock size={12} className="text-[var(--color-brand-muted)]" />
         <span className="text-[13px] font-semibold text-[var(--color-brand-muted)]">{word}</span>
       </span>
     );
@@ -192,8 +192,8 @@ export function LivePill({
         </button>
 
         {open && (
-          <div className="absolute right-0 top-[calc(100%+8px)] z-40 w-[266px] overflow-hidden rounded-[10px] border border-[var(--color-brand-border)] bg-white shadow-[0_8px_28px_rgba(42,34,24,0.14)]">
-            <div className="border-b border-[var(--color-brand-border)] px-3.5 pb-2 pt-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-brand-muted)]">
+          <div className="absolute right-0 top-[calc(100%+8px)] z-40 w-[266px] overflow-hidden rounded-field border border-[var(--color-brand-border)] bg-white shadow-float">
+            <div className="border-b border-[var(--color-brand-border)] px-3.5 pb-2 pt-2.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
               Gallery availability
             </div>
             <button
@@ -207,7 +207,7 @@ export function LivePill({
               <span className="mt-[5px] h-2 w-2 shrink-0 rounded-full" style={{ background: nextDot }} />
               <span className="flex-1">
                 <span className="block text-[13px] font-semibold text-[var(--color-brand-ink)]">{nextLabel}</span>
-                <span className="mt-px block text-[11.5px] text-[var(--color-brand-muted)]">{nextDesc}</span>
+                <span className="mt-px block text-[12px] text-[var(--color-brand-muted)]">{nextDesc}</span>
               </span>
             </button>
             {extendRow}
@@ -261,7 +261,7 @@ function ExtendRow({
           Extend validity
         </span>
         <span
-          className="mt-px block text-[11.5px]"
+          className="mt-px block text-[12px]"
           style={{ color: closingSoon ? "var(--color-brand-warning)" : "var(--color-brand-muted)" }}
         >
           {detail}
@@ -278,7 +278,7 @@ function PendingValidityRow({ validity }: { validity: Extract<LivePillValidity, 
       <IconClock size={15} className="mt-px shrink-0 text-[var(--color-brand-muted)]" />
       <span className="flex-1">
         <span className="block text-[13px] font-semibold text-[var(--color-brand-ink)]">{FIRST_UPLOAD_VALIDITY.pendingTitle}</span>
-        <span className="mt-px block text-[11.5px] text-[var(--color-brand-muted)]">
+        <span className="mt-px block text-[12px] text-[var(--color-brand-muted)]">
           {pendingValidityDetail(validity.windowDays, validity.startsBy)}
         </span>
       </span>

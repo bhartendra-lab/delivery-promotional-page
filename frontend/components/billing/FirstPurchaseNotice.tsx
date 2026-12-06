@@ -29,7 +29,7 @@ export function FirstPurchaseNotice() {
   // Phones: the words get the full width on their own row, and the code and
   // the button share the row under them. From sm up, one row.
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-[var(--color-brand-navy)]/20 bg-[var(--color-brand-navy-soft)] p-4 text-sm text-[var(--color-brand-ink)] sm:flex-row sm:items-center sm:gap-4 sm:px-4 sm:py-3">
+    <div className="flex flex-col gap-3 rounded-card border border-[var(--color-brand-navy)]/20 bg-[var(--color-brand-navy-soft)] p-4 text-sm text-[var(--color-brand-ink)] sm:flex-row sm:items-center sm:gap-4 sm:px-4 sm:py-3">
       <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/70 text-[var(--color-brand-navy)] ring-1 ring-[var(--color-brand-navy)]/15">
           <IconSparkle size={16} />
@@ -50,7 +50,7 @@ export function FirstPurchaseNotice() {
         <button
           type="button"
           onClick={() => openUpgradeModal({ preset: "event" })}
-          className="brand-focus inline-flex h-9 flex-1 items-center justify-center whitespace-nowrap rounded-full bg-[var(--color-brand-navy)] px-4 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] sm:flex-none"
+          className="brand-focus inline-flex h-9 flex-1 items-center justify-center whitespace-nowrap rounded-full bg-[var(--color-brand-navy)] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] sm:flex-none"
         >
           Buy events
         </button>

@@ -17,9 +17,9 @@ export function BlockShell({ title, action, children }: { title: string; action?
 
 export function BlockError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <div role="alert" className="type-body flex items-center justify-between gap-3 rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] px-4 py-3">
+    <div role="alert" className="type-body flex items-center justify-between gap-3 rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] px-4 py-3">
       <span>{message}</span>
-      <button type="button" onClick={onRetry} className="brand-focus shrink-0 text-sm font-semibold text-[var(--color-brand-navy)] underline-offset-2 hover:underline">
+      <button type="button" onClick={onRetry} className="brand-focus shrink-0 text-sm font-semibold text-[var(--color-brand-navy-deep)] underline-offset-2 hover:underline">
         Try again
       </button>
     </div>

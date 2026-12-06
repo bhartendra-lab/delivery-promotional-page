@@ -39,12 +39,12 @@ export function ToggleSwitch({
         disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
       }`}
       style={{
-        background: checked ? "var(--color-brand-navy)" : "var(--color-brand-outline)",
+        background: checked ? "var(--color-brand-navy)" : "var(--color-brand-control)",
       }}
     >
       <span
         aria-hidden
-        className="h-[18px] w-[18px] rounded-full bg-white shadow-[0_1px_3px_rgba(42,34,24,0.28)]"
+        className="h-[18px] w-[18px] rounded-full bg-white shadow-knob"
         style={{
           // Transform (not `margin-left`) so the knob slides on the compositor,
           // matching the app's other motion. No overshoot — a settings toggle

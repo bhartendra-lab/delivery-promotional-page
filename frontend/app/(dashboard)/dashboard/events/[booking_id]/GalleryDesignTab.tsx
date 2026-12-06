@@ -197,16 +197,16 @@ export function GalleryDesignTab({
                 return next;
               });
             }}
-            className="brand-focus mt-3 text-[12px] font-semibold text-[var(--color-brand-navy)] hover:underline"
+            className="brand-focus mt-3 text-[12px] font-semibold text-[var(--color-brand-navy-deep)] hover:underline"
           >
             {showAllThemes ? "Show current collection only" : "Show all themes"}
           </button>
           <div className="mt-3 flex items-center gap-2">
-            <span className="text-[11.5px] text-[var(--color-brand-muted)]">Palette</span>
+            <span className="text-[12px] text-[var(--color-brand-muted)]">Palette</span>
             {[...theme.cover, theme.brand].map((c, i) => (
               <span
                 key={i}
-                className="h-5 w-5 rounded-[5px] border border-[rgba(42,34,24,0.1)]"
+                className="h-5 w-5 rounded-md border border-[rgba(42,34,24,0.1)]"
                 style={{ background: c }}
               />
             ))}
@@ -222,17 +222,17 @@ export function GalleryDesignTab({
             maxLength={MAX}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Add a short greeting your guests will see on the landing page…"
-            className="brand-focus block min-h-[96px] w-full resize-y rounded-lg border border-[var(--color-brand-border)] bg-white px-3 py-2.5 text-[13.5px] leading-relaxed text-[var(--color-brand-ink)] outline-none"
+            className="brand-focus block min-h-[96px] w-full resize-y rounded-field border border-[var(--color-brand-border)] bg-white px-3 py-2.5 text-[14px] leading-relaxed text-[var(--color-brand-ink)] outline-none"
           />
           <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
             {/* What the textarea can't show on its own: that Enter survives the
                 save, and that the cover is a three-line window onto a message
                 that can be much longer. */}
-            <span className="text-[11.5px] text-[var(--color-brand-muted)]">
+            <span className="text-[12px] text-[var(--color-brand-muted)]">
               Line breaks are kept. Guests see the first 3 lines, then Read more.
             </span>
             <span
-              className="ml-auto text-[11.5px] tabular-nums"
+              className="ml-auto text-[12px] tabular-nums"
               style={{ color: message.length > MAX - 40 ? "var(--color-brand-warning)" : "var(--color-brand-muted)" }}
             >
               {message.length} / {MAX}
@@ -246,7 +246,7 @@ export function GalleryDesignTab({
             type="button"
             onClick={save}
             disabled={!dirty || saving}
-            className="brand-focus inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--color-brand-navy)] px-4 text-[13.5px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving ? (
               <>
@@ -268,7 +268,7 @@ export function GalleryDesignTab({
       </div>
 
       {/* RIGHT — preview */}
-      <div className="flex min-w-0 flex-1 flex-col bg-[#F2F0EB]">
+      <div className="flex min-w-0 flex-1 flex-col bg-[var(--color-brand-hover)]">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-brand-border)] bg-white px-4 py-3 sm:gap-3 sm:px-5">
           <Segmented
             value={scope}
@@ -292,7 +292,7 @@ export function GalleryDesignTab({
         <div ref={previewRef} className="flex flex-1 justify-center p-4 sm:p-6 lg:overflow-hidden">
           {device === "desktop" ? (
             <FitWidth available={previewWidth} naturalWidth={DESKTOP_PREVIEW_MIN_WIDTH}>
-              <div className="flex w-full max-w-[760px] flex-col overflow-hidden rounded-xl border border-[var(--color-brand-outline)] bg-white shadow-[0_14px_36px_rgba(42,34,24,0.12)]">
+              <div className="flex w-full max-w-[760px] flex-col overflow-hidden rounded-card border border-[var(--color-brand-outline)] bg-white shadow-menu">
                 <div className="flex items-center gap-2.5 border-b border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3.5 py-2.5">
                   <span className="flex gap-1.5">
                     {["#E0796A", "#E6B84F", "#74B36A"].map((c) => (
@@ -324,7 +324,7 @@ export function GalleryDesignTab({
             </FitWidth>
           ) : (
             <FitWidth available={previewWidth} naturalWidth={PHONE_FRAME_WIDTH}>
-              <div className="shrink-0 rounded-[34px] bg-[var(--color-brand-ink)] p-2.5 shadow-[0_14px_36px_rgba(42,34,24,0.18)]" style={{ width: PHONE_FRAME_WIDTH }}>
+              <div className="shrink-0 rounded-[34px] bg-[var(--color-brand-ink)] p-2.5 shadow-menu" style={{ width: PHONE_FRAME_WIDTH }}>
                 <div className="relative overflow-hidden rounded-[26px] bg-white">
                   <div className="absolute left-1/2 top-2 z-10 h-5 w-[90px] -translate-x-1/2 rounded-full bg-[var(--color-brand-ink)]" />
                   <div className="h-[540px] overflow-hidden">
@@ -711,10 +711,10 @@ function SectionCard({
 }) {
   return (
     <section
-      className={`rounded-xl border border-[var(--color-brand-border)] bg-white px-4 pb-5 pt-4 sm:px-5 ${last ? "mb-4" : "mb-4"}`}
+      className={`rounded-card border border-[var(--color-brand-border)] bg-white px-4 pb-5 pt-4 sm:px-5 ${last ? "mb-4" : "mb-4"}`}
     >
       <div className="relative mb-3.5 flex items-center gap-1.5">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-brand-muted)]">{overline}</span>
+        <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">{overline}</span>
         {tip && <InfoTip text={tip} />}
       </div>
       {children}
@@ -775,12 +775,12 @@ function InfoTip({ text }: { text: string }) {
         onBlur={() => setShow(false)}
         className="brand-focus inline-flex cursor-help rounded-full"
       >
-        <IconInfo size={14} className="text-[#B5ADA4]" />
+        <IconInfo size={14} className="text-[var(--color-brand-muted)]" />
       </button>
       {show && (
         <span
           role="tooltip"
-          className="absolute left-0 right-0 top-[calc(100%+8px)] z-40 rounded-lg bg-[var(--color-brand-ink)] px-3 py-2.5 text-left text-[12px] font-medium normal-case leading-relaxed tracking-normal text-white shadow-[0_8px_24px_rgba(42,34,24,0.22)] sm:bottom-[calc(100%+8px)] sm:left-1/2 sm:right-auto sm:top-auto sm:w-[224px] sm:-translate-x-1/2"
+          className="absolute left-0 right-0 top-[calc(100%+8px)] z-40 rounded-field bg-[var(--color-brand-ink)] px-3 py-2.5 text-left text-[12px] font-medium normal-case leading-relaxed tracking-normal text-white shadow-float sm:bottom-[calc(100%+8px)] sm:left-1/2 sm:right-auto sm:top-auto sm:w-[224px] sm:-translate-x-1/2"
         >
           {text}
         </span>
@@ -796,13 +796,13 @@ function Select({ value, options, onChange }: { value: string; options: string[]
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="brand-focus flex w-full items-center justify-between gap-2 rounded-lg border border-[var(--color-brand-border)] bg-white px-3 py-2.5 text-left text-[13.5px] font-medium text-[var(--color-brand-ink)]"
+        className="brand-focus flex w-full items-center justify-between gap-2 rounded-field border border-[var(--color-brand-border)] bg-white px-3 py-2.5 text-left text-[14px] font-medium text-[var(--color-brand-ink)]"
       >
         <span>{value}</span>
         <IconChevron open={open} />
       </button>
       {open && (
-        <div className="absolute left-0 right-0 top-[calc(100%+4px)] z-20 overflow-hidden rounded-lg border border-[var(--color-brand-border)] bg-white shadow-[0_8px_24px_rgba(42,34,24,0.12)]">
+        <div className="absolute left-0 right-0 top-[calc(100%+4px)] z-20 overflow-hidden rounded-menu border border-[var(--color-brand-border)] bg-white shadow-float">
           {options.map((o) => (
             <button
               key={o}
@@ -811,7 +811,7 @@ function Select({ value, options, onChange }: { value: string; options: string[]
                 onChange(o);
                 setOpen(false);
               }}
-              className="flex w-full items-center justify-between px-3 py-2.5 text-left text-[13.5px]"
+              className="flex w-full items-center justify-between px-3 py-2.5 text-left text-[14px]"
               style={{
                 background: o === value ? "var(--color-brand-bg)" : "transparent",
                 fontWeight: o === value ? 600 : 500,
@@ -841,7 +841,7 @@ function Segmented({
   size?: "sm" | "md";
 }) {
   return (
-    <div className="inline-flex gap-0.5 rounded-[9px] border border-[var(--color-brand-border)] bg-[#F2F0EB] p-[3px]">
+    <div className="inline-flex gap-0.5 rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-hover)] p-[3px]">
       {options.map((o) => {
         const active = o.id === value;
         return (

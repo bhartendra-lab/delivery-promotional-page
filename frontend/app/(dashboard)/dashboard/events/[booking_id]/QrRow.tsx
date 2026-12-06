@@ -14,7 +14,7 @@ import { useEvent } from "./EventContext";
 import { IconDownload, IconQrCode } from "./icons";
 
 const BTN =
-  "brand-focus inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-[var(--color-brand-border)] bg-white px-3.5 text-[12.5px] font-semibold text-[var(--color-brand-ink)] transition-colors hover:border-[var(--color-brand-outline)] disabled:opacity-50";
+  "brand-focus inline-flex h-10 items-center justify-center gap-1.5 rounded-field border border-[var(--color-brand-border)] bg-white px-3.5 text-[14px] font-semibold text-[var(--color-brand-ink)] transition-colors hover:border-[var(--color-brand-outline)] disabled:opacity-50";
 
 /**
  * The Share view's QR row: the event's reusable QR, its downloads, and linking
@@ -111,7 +111,7 @@ export function QrRow({
   }
 
   return (
-    <section className="rounded-xl border border-[var(--color-brand-border)] bg-white">
+    <section className="rounded-card border border-[var(--color-brand-border)] bg-white">
       <div className="flex flex-wrap items-center gap-3 px-4 py-3">
         {assigned ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -162,7 +162,7 @@ export function QrRow({
                   <IconCaretDown size={11} />
                 </button>
                 {menuOpen && (
-                  <div role="menu" className="absolute right-0 top-[calc(100%+4px)] z-30 w-[200px] rounded-lg border border-[var(--color-brand-border)] bg-white p-1 shadow-[0_14px_44px_rgba(42,34,24,0.18)]">
+                  <div role="menu" className="absolute right-0 top-[calc(100%+4px)] z-30 w-[200px] rounded-menu border border-[var(--color-brand-border)] bg-white p-1 shadow-menu">
                     <button
                       type="button"
                       role="menuitem"
@@ -170,7 +170,7 @@ export function QrRow({
                         setMenuOpen(false);
                         setPickerOpen(true);
                       }}
-                      className="brand-focus flex min-h-10 w-full items-center rounded-md px-2.5 text-left text-[12.5px] font-semibold text-[var(--color-brand-ink)] hover:bg-[var(--color-brand-hover)]"
+                      className="brand-focus flex min-h-10 w-full items-center rounded-field px-2.5 text-left text-[12.5px] font-semibold text-[var(--color-brand-ink)] hover:bg-[var(--color-brand-hover)]"
                     >
                       Use a different QR
                     </button>
@@ -181,7 +181,7 @@ export function QrRow({
                         setMenuOpen(false);
                         setConfirmUnlink(true);
                       }}
-                      className="brand-focus flex min-h-10 w-full items-center rounded-md px-2.5 text-left text-[12.5px] font-semibold text-[var(--color-brand-danger)] hover:bg-[var(--color-brand-danger-soft)]"
+                      className="brand-focus flex min-h-10 w-full items-center rounded-field px-2.5 text-left text-[12.5px] font-semibold text-[var(--color-brand-danger)] hover:bg-[var(--color-brand-danger-soft)]"
                     >
                       Unlink
                     </button>
@@ -198,7 +198,7 @@ export function QrRow({
       </div>
 
       {confirmUnlink && (
-        <div className="flex flex-wrap items-center gap-3 border-t border-[#F0D9B5] bg-[var(--color-brand-warning-soft)] px-4 py-3 text-[12.5px] text-[var(--color-brand-warning)]">
+        <div className="flex flex-wrap items-center gap-3 border-t border-[var(--color-brand-warning-border)] bg-[var(--color-brand-warning-soft)] px-4 py-3 text-[12.5px] text-[var(--color-brand-warning)]">
           <p className="min-w-0 flex-1">
             Unlink this QR? Printed copies will show &ldquo;not linked&rdquo; until you link it to an event again.
           </p>
@@ -221,7 +221,7 @@ export function QrRow({
         </div>
       )}
       {error && (
-        <p role="alert" className="border-t border-[#ECE5D8] px-4 py-2 text-[12px] text-[var(--color-brand-danger)]">
+        <p role="alert" className="border-t border-[var(--color-brand-divider)] px-4 py-2 text-[12px] text-[var(--color-brand-danger)]">
           {error}
         </p>
       )}
@@ -310,9 +310,9 @@ function QrPicker({
       footer={
         pending ? (
           <div
-            className={`flex flex-col gap-3 rounded-lg border px-3.5 py-3 text-[13px] ${
+            className={`flex flex-col gap-3 rounded-field border px-3.5 py-3 text-[13px] ${
               otherEvent && isLive(pending)
-                ? "border-[#F0D9B5] bg-[var(--color-brand-warning-soft)] text-[var(--color-brand-ink)]"
+                ? "border-[var(--color-brand-warning-border)] bg-[var(--color-brand-warning-soft)] text-[var(--color-brand-ink)]"
                 : "border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] text-[var(--color-brand-ink)]"
             }`}
           >
@@ -338,7 +338,7 @@ function QrPicker({
                 type="button"
                 disabled={busy}
                 onClick={() => setPending(null)}
-                className="brand-focus inline-flex h-9 items-center rounded-lg px-3 text-[12.5px] font-semibold text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)] disabled:opacity-50"
+                className="brand-focus inline-flex h-9 items-center rounded-field px-3 text-[12.5px] font-semibold text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)] disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -346,7 +346,7 @@ function QrPicker({
                 type="button"
                 disabled={busy}
                 onClick={() => void link(pending)}
-                className="brand-focus inline-flex h-9 items-center rounded-lg bg-[var(--color-brand-navy)] px-4 text-[12.5px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:opacity-60"
+                className="brand-focus inline-flex h-9 items-center rounded-field bg-[var(--color-brand-navy)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:opacity-60"
               >
                 {busy ? "Saving…" : otherEvent ? "Move QR" : "Use this QR"}
               </button>
@@ -360,13 +360,13 @@ function QrPicker({
       {qrs && qrs.length === 0 && (
         <div className="flex flex-col items-start gap-2 text-[13px] text-[var(--color-brand-body)]">
           <p>{currentQrId ? "You have no other QR codes." : "You don't have a QR code yet."}</p>
-          <Link href="/dashboard/reusable-qr" className="brand-focus font-semibold text-[var(--color-brand-navy)] hover:underline">
+          <Link href="/dashboard/reusable-qr" className="brand-focus font-semibold text-[var(--color-brand-navy-deep)] hover:underline">
             Create a QR
           </Link>
         </div>
       )}
       {qrs && qrs.length > 0 && (
-        <ul className="divide-y divide-[var(--color-brand-border)] overflow-hidden rounded-lg border border-[var(--color-brand-border)]">
+        <ul className="divide-y divide-[var(--color-brand-border)] overflow-hidden rounded-field border border-[var(--color-brand-border)]">
           {qrs.map((qr) => {
             const ev = qr.assigned_event;
             const selected = pending?.unique_id === qr.unique_id;
@@ -397,7 +397,7 @@ function QrPicker({
                       {ev ? (isLive(qr) ? "Live event · picking it moves the QR" : "Event not live · picking it moves the QR") : "Free to use"}
                     </span>
                   </span>
-                  <span className="shrink-0 text-[12.5px] font-semibold text-[var(--color-brand-navy)]">{ev ? "Move here" : "Link"}</span>
+                  <span className="shrink-0 text-[12.5px] font-semibold text-[var(--color-brand-navy-deep)]">{ev ? "Move here" : "Link"}</span>
                 </button>
               </li>
             );

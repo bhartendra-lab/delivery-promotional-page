@@ -239,7 +239,7 @@ function ViewSwitch({ view, onChange, idBase }: { view: View; onChange: (view: V
       <div
         role="tablist"
         aria-label="Access and sharing"
-        className="inline-flex w-full max-w-[420px] gap-1 rounded-xl border border-[var(--color-brand-border)] bg-white p-1"
+        className="inline-flex w-full max-w-[420px] gap-1 rounded-card border border-[var(--color-brand-border)] bg-white p-1"
       >
         {VIEWS.map((v, i) => (
           <button
@@ -259,7 +259,7 @@ function ViewSwitch({ view, onChange, idBase }: { view: View; onChange: (view: V
               onChange(next);
               document.getElementById(`${idBase}-${next}-tab`)?.focus();
             }}
-            className={`brand-focus h-9 flex-1 rounded-lg text-[13px] font-semibold transition-colors ${
+            className={`brand-focus h-9 flex-1 rounded-field text-[13px] font-semibold transition-colors ${
               view === v.value
                 ? "bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy-deep)]"
                 : "text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)]"
@@ -397,9 +397,9 @@ function GuestsPanel({
   const total = guests?.length ?? 0;
 
   return (
-    <section className="flex flex-col rounded-xl border border-[var(--color-brand-border)] bg-white">
+    <section className="flex flex-col rounded-card border border-[var(--color-brand-border)] bg-white">
       <div className="flex items-center gap-3 px-4 pt-4">
-        <h3 className="flex flex-1 items-center gap-1.5 text-[15.5px] font-bold tracking-tight text-[var(--color-brand-ink)]">
+        <h3 className="flex flex-1 items-center gap-1.5 text-[15px] font-bold tracking-tight text-[var(--color-brand-ink)]">
           Guests
           {!loading && !error && guests && (
             <span className="font-semibold tabular-nums text-[var(--color-brand-muted)]">· {total.toLocaleString("en-IN")}</span>
@@ -410,7 +410,7 @@ function GuestsPanel({
           type="button"
           onClick={handleExport}
           disabled={exporting || loading || total === 0}
-          className="brand-focus inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-[var(--color-brand-border)] bg-white px-3 text-[12.5px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:cursor-not-allowed disabled:opacity-50"
+          className="brand-focus inline-flex h-9 shrink-0 items-center gap-1.5 rounded-field border border-[var(--color-brand-border)] bg-white px-3 text-[13px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <IconDownload size={13} />
           {exporting ? "Exporting…" : filter === "all" ? "Export" : "Export these"}
@@ -428,7 +428,7 @@ function GuestsPanel({
               type="button"
               aria-pressed={active}
               onClick={() => setFilter(active ? "all" : l.value)}
-              className={`brand-focus flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left transition-colors @lg:block ${
+              className={`brand-focus flex items-center justify-between gap-2 rounded-field border px-3 py-2 text-left transition-colors @lg:block ${
                 active
                   ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)]"
                   : "border-[var(--color-brand-border)] bg-white hover:border-[var(--color-brand-outline)]"
@@ -458,7 +458,7 @@ function GuestsPanel({
             placeholder="Search by name, email or phone"
             aria-label="Search guests"
             autoComplete="off"
-            className="brand-focus h-10 w-full rounded-lg border border-[var(--color-brand-border)] bg-white pl-9 pr-8 text-[13px] text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/70"
+            className="brand-focus h-10 w-full rounded-field border border-[var(--color-brand-border)] bg-white pl-9 pr-8 text-[13px] text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/70"
           />
           {search && (
             <button
@@ -474,14 +474,14 @@ function GuestsPanel({
       </div>
 
       {exportError && (
-        <div className="border-t border-[#ECE5D8] bg-[var(--color-brand-warning-soft)] px-4 py-2 text-[12px] text-[var(--color-brand-warning)]">
+        <div className="border-t border-[var(--color-brand-divider)] bg-[var(--color-brand-warning-soft)] px-4 py-2 text-[12px] text-[var(--color-brand-warning)]">
           {exportError}
         </div>
       )}
 
       {/* The list grows with the page: this view is the whole tab, so the
           page scrolls rather than a box inside it. */}
-      <div className="border-t border-[#ECE5D8]">
+      <div className="border-t border-[var(--color-brand-divider)]">
         {loading && (
           <div className="flex items-center justify-center gap-2 px-4 py-10 text-[12.5px] text-[var(--color-brand-muted)]">
             <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-navy)]" />
@@ -494,7 +494,7 @@ function GuestsPanel({
             <button
               type="button"
               onClick={() => void load()}
-              className="brand-focus mt-1 block w-full font-semibold text-[var(--color-brand-navy)] hover:underline"
+              className="brand-focus mt-1 block w-full font-semibold text-[var(--color-brand-navy-deep)] hover:underline"
             >
               Try again
             </button>
@@ -509,7 +509,7 @@ function GuestsPanel({
             <button
               type="button"
               onClick={() => setSearch("")}
-              className="brand-focus mt-1 block w-full font-semibold text-[var(--color-brand-navy)] hover:underline"
+              className="brand-focus mt-1 block w-full font-semibold text-[var(--color-brand-navy-deep)] hover:underline"
             >
               Clear search
             </button>
@@ -520,7 +520,7 @@ function GuestsPanel({
           visibleGuests?.map((g, index) => (
             <div key={g._id}>
               {showDivider && index === firstOtherIndex && (
-                <div className="border-b border-[#F1ECE2] bg-[var(--color-brand-bg)] px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
+                <div className="border-b border-[var(--color-brand-divider)] bg-[var(--color-brand-bg)] px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
                   Everyone else
                 </div>
               )}
@@ -566,7 +566,7 @@ function CoupleReminder({ slots, onAdded }: { slots: CoupleSlot[]; onAdded: () =
     );
   }
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-[#F0D9B5] bg-[var(--color-brand-warning-soft)] px-4 py-3">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card border border-[var(--color-brand-warning-border)] bg-[var(--color-brand-warning-soft)] px-4 py-3">
       <p className="min-w-0 flex-1 text-[13px] text-[var(--color-brand-ink)]">
         {who} missing.
         <span className="text-[var(--color-brand-body)]"> Add {slots.length === 2 ? "them" : "it"} to send the gallery and give full access.</span>
@@ -574,7 +574,7 @@ function CoupleReminder({ slots, onAdded }: { slots: CoupleSlot[]; onAdded: () =
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="brand-focus inline-flex h-9 shrink-0 items-center rounded-lg border border-[var(--color-brand-border)] bg-white px-3 text-[12.5px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
+        className="brand-focus inline-flex h-9 shrink-0 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-3 text-[13px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
       >
         Add {slots.length === 2 ? "numbers" : "number"}
       </button>
@@ -679,12 +679,12 @@ function GuestRow({
   const clientRole = CLIENT_ROLE_LABEL[guest.client_role ?? ""];
 
   return (
-    <div className="flex flex-col gap-2 border-b border-[#F1ECE2] px-4 py-3 last:border-b-0">
+    <div className="flex flex-col gap-2 border-b border-[var(--color-brand-divider)] px-4 py-3 last:border-b-0">
       <div className="flex items-center gap-3">
         <Avatar name={shownName} photoUrl={guestPhotoUrl(guest)} />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <span className="truncate text-[13.5px] font-semibold text-[var(--color-brand-ink)]">{shownName}</span>
+            <span className="truncate text-[14px] font-semibold text-[var(--color-brand-ink)]">{shownName}</span>
             <RoleBadge level={level} />
           </div>
           {/* One quiet line: how to reach them, then where their level came
@@ -726,7 +726,7 @@ function GuestRow({
           }}
         />
       </div>
-      {error && <p className="text-[11.5px] text-[var(--color-brand-danger)]">{error}</p>}
+      {error && <p className="text-[12px] text-[var(--color-brand-danger)]">{error}</p>}
     </div>
   );
 }
@@ -873,7 +873,7 @@ function GuestAccessMenu({
         aria-controls={open ? menuId : undefined}
         disabled={disabled}
         onClick={() => setOpen((v) => !v)}
-        className="brand-focus inline-flex h-9 shrink-0 items-center gap-1 rounded-lg border border-[var(--color-brand-border)] bg-white px-2.5 text-[12.5px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:opacity-50"
+        className="brand-focus inline-flex h-9 shrink-0 items-center gap-1 rounded-field border border-[var(--color-brand-border)] bg-white px-2.5 text-[13px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:opacity-50"
       >
         Change
         <IconCaretDown size={11} />
@@ -888,7 +888,7 @@ function GuestAccessMenu({
             // Hidden until the layout effect above has measured and placed it,
             // so it never flashes at the top-left corner first.
             style={{ visibility: "hidden", top: 0, left: 0 }}
-            className="fixed z-[60] overflow-hidden rounded-lg border border-[var(--color-brand-border)] bg-white p-1 shadow-[0_14px_44px_rgba(42,34,24,0.18)]"
+            className="fixed z-[60] overflow-hidden rounded-menu border border-[var(--color-brand-border)] bg-white p-1 shadow-menu"
           >
             {confirming ? (
               <ConfirmStep
@@ -927,7 +927,7 @@ function GuestAccessMenu({
                   close();
                   void onSelect(action);
                 }}
-                className={`brand-focus flex min-h-11 w-full flex-col justify-center rounded-md px-2.5 py-1.5 text-left ${
+                className={`brand-focus flex min-h-11 w-full flex-col justify-center rounded-field px-2.5 py-1.5 text-left ${
                   action.disabled ? "cursor-not-allowed opacity-50 " : ""
                 }${
                   action.destructive
@@ -983,7 +983,7 @@ function ConfirmStep({
           type="button"
           disabled={working}
           onClick={onCancel}
-          className="brand-focus inline-flex h-9 items-center rounded-lg px-3 text-[12.5px] font-semibold text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)] disabled:opacity-50"
+          className="brand-focus inline-flex h-9 items-center rounded-field px-3 text-[12.5px] font-semibold text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)] disabled:opacity-50"
         >
           Back
         </button>
@@ -992,11 +992,11 @@ function ConfirmStep({
           type="button"
           disabled={working}
           onClick={onConfirm}
-          className={`brand-focus inline-flex h-9 items-center rounded-lg px-3.5 text-[12.5px] font-semibold text-white disabled:opacity-60 ${
-            warning
-              ? "bg-[var(--color-brand-danger)] hover:opacity-90"
-              : "bg-[var(--color-brand-navy)] hover:bg-[var(--color-brand-navy-deep)]"
-          }`}
+          className={`brand-focus inline-flex h-9 items-center rounded-field px-3.5 text-[13px] font-semibold text-white disabled:opacity-60 ${
+ warning
+ ? "bg-[var(--color-brand-danger)] hover:opacity-90"
+ : "bg-[var(--color-brand-navy)] hover:bg-[var(--color-brand-navy-deep)]"
+ }`}
         >
           {working ? "Saving…" : copy.confirmLabel}
         </button>
@@ -1014,8 +1014,8 @@ function RoleBadge({ level }: { level: GuestAccessLevel }) {
     level === "client"
       ? "bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy-deep)]"
       : level === "host"
-        ? "bg-[#EFEAE0] text-[var(--color-brand-body)]"
-        : "bg-[#F4F2EE] text-[var(--color-brand-muted)]";
+        ? "bg-[var(--color-brand-divider)] text-[var(--color-brand-body)]"
+        : "bg-[var(--color-brand-hover)] text-[var(--color-brand-muted)]";
   return (
     <span className={`inline-flex shrink-0 items-center rounded-full px-2 py-[1px] text-[11px] font-medium ${tone}`}>
       {level === "client" ? "Client" : level === "host" ? "Full access" : "Guest"}

@@ -62,7 +62,7 @@ export function CoverPositionModal({
         if (e.target === e.currentTarget && !busy) onCancel();
       }}
     >
-      <div className="dash-rise flex max-h-[92vh] w-full max-w-[560px] flex-col overflow-hidden rounded-[14px] border border-[var(--color-brand-border)] bg-white shadow-[0_24px_64px_rgba(42,34,24,0.24)]">
+      <div className="dash-rise flex max-h-[92vh] w-full max-w-[560px] flex-col overflow-hidden rounded-card border border-[var(--color-brand-border)] bg-white shadow-modal">
         <div className="flex items-center justify-between gap-4 border-b border-[var(--color-brand-border)] px-5 py-4">
           <div>
             <h3 id="cover-position-title" className="text-[16px] font-bold tracking-tight text-[var(--color-brand-ink)]">
@@ -107,7 +107,7 @@ export function CoverPositionModal({
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="brand-focus inline-flex h-10 items-center rounded-lg border border-[var(--color-brand-border)] bg-white px-4 text-[13.5px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:opacity-50"
+            className="brand-focus inline-flex h-10 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:opacity-50"
           >
             Cancel
           </button>
@@ -115,7 +115,7 @@ export function CoverPositionModal({
             type="button"
             onClick={() => void onSave(dragPos)}
             disabled={busy}
-            className="brand-focus inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--color-brand-navy)] px-4 text-[13.5px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {busy ? (
               <>

@@ -183,7 +183,7 @@ export function StudioDetailsStep({
 
       <form onSubmit={submit} className="mt-7 space-y-4">
         <label className="block">
-          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-muted)]">
+          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
             Studio name
             <span aria-hidden="true" className="ml-0.5 text-[var(--color-brand-danger)]">*</span>
           </span>
@@ -193,17 +193,17 @@ export function StudioDetailsStep({
             onChange={(e) => setStudioName(e.target.value)}
             required
             placeholder="e.g. Radiant Studios"
-            className="brand-focus h-11 w-full rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/70"
+            className="brand-focus h-11 w-full rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/70"
           />
         </label>
 
         {needsNumber && (
         <label className="block">
-          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-muted)]">
+          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
             WhatsApp number
             <span aria-hidden="true" className="ml-0.5 text-[var(--color-brand-danger)]">*</span>
           </span>
-          <div className="flex h-11 items-center rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)]">
+          <div className="flex h-11 items-center rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)]">
             <span className="flex h-full items-center border-r border-[var(--color-brand-border)] px-3 text-sm font-medium text-[var(--color-brand-muted)]">
               +91
             </span>
@@ -215,14 +215,14 @@ export function StudioDetailsStep({
               maxLength={10}
               required
               placeholder="98765 43210"
-              className="brand-focus h-full flex-1 bg-transparent px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/60"
+              className="brand-focus h-full flex-1 bg-transparent px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]"
             />
           </div>
         </label>
         )}
 
         <label className="block">
-          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-muted)]">
+          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
             City
             <span aria-hidden="true" className="ml-0.5 text-[var(--color-brand-danger)]">*</span>
           </span>
@@ -238,7 +238,7 @@ export function StudioDetailsStep({
             placeholder="e.g. Bhopal"
             aria-invalid={aboutErrors.city ? true : undefined}
             aria-describedby={aboutErrors.city ? "studio-city-error" : undefined}
-            className="brand-focus h-11 w-full rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/70"
+            className="brand-focus h-11 w-full rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/70"
           />
           {/* Suggestions only: any text is accepted, for a town not on the list. */}
           <datalist id={cityListId}>
@@ -255,7 +255,7 @@ export function StudioDetailsStep({
 
         {needsState && (
           <label className="block">
-            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-muted)]">
+            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
               State
               <span aria-hidden="true" className="ml-0.5 text-[var(--color-brand-danger)]">*</span>
             </span>
@@ -263,7 +263,7 @@ export function StudioDetailsStep({
               value={stateCode}
               onChange={(e) => setStateCode(e.target.value)}
               required
-              className="brand-focus h-11 w-full cursor-pointer rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 text-sm text-[var(--color-brand-ink)] outline-none"
+              className="brand-focus h-11 w-full cursor-pointer rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 text-sm text-[var(--color-brand-ink)] outline-none"
             >
               <option value="">Choose your state</option>
               {GST_STATE_CODES.map((st) => (
@@ -277,7 +277,7 @@ export function StudioDetailsStep({
         )}
 
         <label className="block">
-          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-muted)]">
+          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
             How did you hear about us <span className="normal-case tracking-normal">(optional)</span>
           </span>
           <select
@@ -285,7 +285,7 @@ export function StudioDetailsStep({
             onChange={(e) => chooseSource(e.target.value as AcquisitionSource | "")}
             aria-invalid={aboutErrors.source ? true : undefined}
             aria-describedby={aboutErrors.source ? "studio-source-error" : undefined}
-            className="brand-focus h-11 w-full cursor-pointer rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 text-sm text-[var(--color-brand-ink)] outline-none"
+            className="brand-focus h-11 w-full cursor-pointer rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 text-sm text-[var(--color-brand-ink)] outline-none"
           >
             <option value="">Choose one</option>
             {ACQUISITION_OPTIONS.map((o) => (
@@ -303,7 +303,7 @@ export function StudioDetailsStep({
 
         {source === "other" && (
           <label className="block">
-            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-muted)]">
+            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
               Tell us in a few words
             </span>
             <input
@@ -316,7 +316,7 @@ export function StudioDetailsStep({
               autoComplete="off"
               aria-invalid={aboutErrors.other ? true : undefined}
               aria-describedby={aboutErrors.other ? "studio-other-error" : undefined}
-              className="brand-focus h-11 w-full rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 text-sm text-[var(--color-brand-ink)] outline-none"
+              className="brand-focus h-11 w-full rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 text-sm text-[var(--color-brand-ink)] outline-none"
             />
             {aboutErrors.other && (
               <p id="studio-other-error" className="mt-1.5 text-xs text-[var(--color-brand-danger)]">
@@ -333,7 +333,7 @@ export function StudioDetailsStep({
               setReferralOpen(true);
               setTimeout(() => referralInputRef.current?.focus(), 0);
             }}
-            className="brand-focus rounded-sm text-xs font-semibold text-[var(--color-brand-navy)] underline-offset-2 hover:underline"
+            className="brand-focus rounded-sm text-xs font-semibold text-[var(--color-brand-navy-deep)] underline-offset-2 hover:underline"
           >
             Have a referral code?
           </button>
@@ -341,18 +341,18 @@ export function StudioDetailsStep({
 
         {!referral.done && showReferral && (
           <div>
-            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-muted)]">
+            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
               Referral code <span className="normal-case tracking-normal">(optional)</span>
             </span>
             {referral.invitedBy ? (
-              <div className="flex h-11 items-center justify-between gap-3 rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-navy-soft)] px-3">
+              <div className="flex h-11 items-center justify-between gap-3 rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-navy-soft)] px-3">
                 <span className="truncate text-sm font-semibold text-[var(--color-brand-ink)]">
                   Referred by {referral.invitedBy}
                 </span>
                 <button
                   type="button"
                   onClick={() => setReferral((r) => ({ ...r, invitedBy: null, source: "manual" }))}
-                  className="brand-focus shrink-0 rounded-sm text-xs font-semibold text-[var(--color-brand-navy)] underline underline-offset-2 hover:text-[var(--color-brand-navy-deep)]"
+                  className="brand-focus shrink-0 rounded-sm text-xs font-semibold text-[var(--color-brand-navy-deep)] underline underline-offset-2 hover:text-[var(--color-brand-navy-deep)]"
                 >
                   Change
                 </button>
@@ -371,7 +371,7 @@ export function StudioDetailsStep({
                 placeholder="If another studio invited you"
                 aria-invalid={referral.error ? true : undefined}
                 aria-describedby={referral.error ? "referral-code-error" : undefined}
-                className="brand-focus h-11 w-full rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 font-mono text-sm tracking-[0.08em] text-[var(--color-brand-ink)] outline-none placeholder:font-sans placeholder:tracking-normal placeholder:text-[var(--color-brand-muted)]/70"
+                className="brand-focus h-11 w-full rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 font-mono text-sm tracking-[0.08em] text-[var(--color-brand-ink)] outline-none placeholder:font-sans placeholder:tracking-normal placeholder:text-[var(--color-brand-muted)]/70"
               />
             )}
             {referral.error && (
@@ -385,7 +385,7 @@ export function StudioDetailsStep({
         {error && (
           <p
             role="alert"
-            className="flex items-start gap-2 rounded-lg border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-3 py-2.5 text-sm text-[var(--color-brand-danger)]"
+            className="flex items-start gap-2 rounded-field border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-3 py-2.5 text-sm text-[var(--color-brand-danger)]"
           >
             <IconWarningCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
@@ -395,7 +395,7 @@ export function StudioDetailsStep({
         <button
           type="submit"
           disabled={!canSubmit}
-          className="brand-focus flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[var(--color-brand-navy)] text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
+          className="brand-focus flex h-12 w-full items-center justify-center gap-2 rounded-field bg-[var(--color-brand-navy)] text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {needsNumber ? (
             <>

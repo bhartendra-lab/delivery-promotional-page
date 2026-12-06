@@ -168,7 +168,7 @@ export function UploadPreviewStrip({
                 disabled={!p?.url}
                 onClick={() => p?.url && setOpen(p)}
                 aria-label={`Enlarge preview of ${file.name}`}
-                className="brand-focus relative block aspect-[4/5] w-full overflow-hidden rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] disabled:cursor-default"
+                className="brand-focus relative block aspect-[4/5] w-full overflow-hidden rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] disabled:cursor-default"
               >
                 {p?.url ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -206,7 +206,7 @@ export function UploadPreviewStrip({
             <IconX size={18} />
           </button>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={open.url} alt={`Preview of ${open.name}`} className="max-h-full max-w-full rounded-lg object-contain" onClick={(e) => e.stopPropagation()} />
+          <img src={open.url} alt={`Preview of ${open.name}`} className="max-h-full max-w-full rounded-field object-contain" onClick={(e) => e.stopPropagation()} />
         </div>
       )}
     </div>

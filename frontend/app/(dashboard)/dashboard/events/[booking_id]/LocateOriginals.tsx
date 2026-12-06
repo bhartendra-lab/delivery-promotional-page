@@ -384,10 +384,10 @@ function LocateModal({
         if (e.target === e.currentTarget) close();
       }}
     >
-      <div className="dash-rise flex h-full w-full flex-col overflow-hidden bg-white shadow-[0_24px_64px_rgba(42,34,24,0.24)] sm:h-auto sm:max-h-[88vh] sm:w-full sm:max-w-[560px] sm:rounded-[16px] sm:border sm:border-[var(--color-brand-border)]">
+      <div className="dash-rise flex h-full w-full flex-col overflow-hidden bg-white shadow-modal sm:h-auto sm:max-h-[88vh] sm:w-full sm:max-w-[560px] sm:rounded-card sm:border sm:border-[var(--color-brand-border)]">
         <header className="flex items-center justify-between gap-4 border-b border-[var(--color-brand-border)] px-6 py-4">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-field bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
               <IconTarget size={18} />
             </span>
             <div>
@@ -404,7 +404,7 @@ function LocateModal({
             onClick={close}
             disabled={busy}
             aria-label="Close"
-            className="brand-focus flex h-8 w-8 items-center justify-center rounded-md text-[var(--color-brand-muted)] hover:bg-[var(--color-brand-hover)] hover:text-[var(--color-brand-ink)] disabled:opacity-40"
+            className="brand-focus flex h-8 w-8 items-center justify-center rounded-field text-[var(--color-brand-muted)] hover:bg-[var(--color-brand-hover)] hover:text-[var(--color-brand-ink)] disabled:opacity-40"
           >
             <IconX size={16} />
           </button>
@@ -487,7 +487,7 @@ function LocateModal({
                 <button
                   type="button"
                   onClick={() => setPhase("what")}
-                  className="brand-focus inline-flex h-9 items-center rounded-lg border border-[var(--color-brand-border)] bg-white px-3.5 text-[13px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
+                  className="brand-focus inline-flex h-9 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-3.5 text-[13px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
                 >
                   Back
                 </button>
@@ -497,7 +497,7 @@ function LocateModal({
                   type="button"
                   onClick={() => setPhase("picker")}
                   disabled={items.length === 0}
-                  className="brand-focus inline-flex h-9 items-center gap-2 rounded-lg bg-[var(--color-brand-navy)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="brand-focus inline-flex h-9 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <IconArrowRight size={15} />
                   {items.length ? `Locate ${fmt(items.length)} ${items.length === 1 ? "photo" : "photos"}` : "Choose what to locate"}
@@ -507,7 +507,7 @@ function LocateModal({
                 <button
                   type="button"
                   onClick={phase === "review" ? close : tryAgain}
-                  className="brand-focus inline-flex h-9 items-center rounded-lg border border-[var(--color-brand-border)] bg-white px-3.5 text-[13px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
+                  className="brand-focus inline-flex h-9 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-3.5 text-[13px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
                 >
                   {phase === "review" ? "Cancel" : "Try Again"}
                 </button>
@@ -517,7 +517,7 @@ function LocateModal({
                   type="button"
                   onClick={() => void startCopy()}
                   disabled={includedMatches.length === 0}
-                  className="brand-focus inline-flex h-9 items-center gap-2 rounded-lg bg-[var(--color-brand-navy)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="brand-focus inline-flex h-9 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <IconArrowRight size={15} />
                   {`Copy ${fmt(includedMatches.length)}`}
@@ -527,7 +527,7 @@ function LocateModal({
                 <button
                   type="button"
                   onClick={close}
-                  className="brand-focus inline-flex h-9 items-center rounded-lg bg-[var(--color-brand-navy)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)]"
+                  className="brand-focus inline-flex h-9 items-center rounded-field bg-[var(--color-brand-navy)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)]"
                 >
                   Done
                 </button>
@@ -547,7 +547,7 @@ function LocateModal({
 function ChromeRequiredPanel() {
   return (
     <div className="flex flex-col items-center gap-3 py-10 text-center">
-      <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
+      <span className="inline-flex h-14 w-14 items-center justify-center rounded-card bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
         <IconMonitor size={26} />
       </span>
       <h3 className="text-[16px] font-bold text-[var(--color-brand-ink)]">
@@ -577,7 +577,7 @@ function StepsGraphic() {
         key={`step-${i}`}
         className="flex items-center gap-3 sm:min-w-0 sm:flex-1 sm:flex-col sm:gap-2 sm:text-center"
       >
-        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[var(--color-brand-navy)] shadow-[0_1px_3px_rgba(42,34,24,0.12)]">
+        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[var(--color-brand-navy)] shadow-card">
           {step.icon}
         </span>
         <span className="text-[12px] font-medium leading-snug text-[var(--color-brand-ink)]">
@@ -598,7 +598,7 @@ function StepsGraphic() {
     }
   });
   return (
-    <div className="mb-5 flex flex-col gap-2 rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] p-4 sm:flex-row sm:items-center sm:gap-1">
+    <div className="mb-5 flex flex-col gap-2 rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] p-4 sm:flex-row sm:items-center sm:gap-1">
       {nodes}
     </div>
   );
@@ -621,10 +621,10 @@ function WhatPanel({
   const row = (key: string, on: boolean, disabled: boolean, onToggle: () => void, label: React.ReactNode, count: number, chip?: React.ReactNode) => (
     <li key={key}>
       <label
-        className={`flex min-h-[48px] cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-[var(--color-brand-hover)] ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
+        className={`flex min-h-[48px] cursor-pointer items-center gap-3 rounded-field px-2 py-1.5 hover:bg-[var(--color-brand-hover)] ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
       >
         <input type="checkbox" checked={on} disabled={disabled} onChange={onToggle} className="h-4 w-4 accent-[var(--color-brand-navy)]" />
-        <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold text-[var(--color-brand-ink)]">{label}</span>
+        <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-[var(--color-brand-ink)]">{label}</span>
         {chip}
         <span className="shrink-0 text-[12px] font-semibold tabular-nums text-[var(--color-brand-muted)]">{fmt(count)}</span>
       </label>
@@ -634,7 +634,7 @@ function WhatPanel({
     <div>
       <p className="mb-3 text-[13px] font-semibold text-[var(--color-brand-ink)]">What should we locate?</p>
       {loadError && (
-        <p className="mb-3 rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-warning-soft)] px-3.5 py-3 text-[12.5px] text-[var(--color-brand-ink)]">
+        <p className="mb-3 rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-warning-soft)] px-3.5 py-3 text-[12.5px] text-[var(--color-brand-ink)]">
           {loadError}
         </p>
       )}
@@ -678,7 +678,7 @@ function PickerPanel({
       <StepsGraphic />
 
       {loadError ? (
-        <p className="mb-4 rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-warning-soft)] px-3.5 py-3 text-[12.5px] leading-relaxed text-[var(--color-brand-ink)]">
+        <p className="mb-4 rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-warning-soft)] px-3.5 py-3 text-[12.5px] leading-relaxed text-[var(--color-brand-ink)]">
           {loadError}
         </p>
       ) : loading ? (
@@ -700,11 +700,11 @@ function PickerPanel({
             type="button"
             onClick={onUseSaved}
             disabled={loading || !!loadError}
-            className="brand-focus flex items-center gap-3 rounded-xl border border-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)] px-4 py-3 text-left hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+            className="brand-focus flex items-center gap-3 rounded-field border border-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)] px-4 py-3 text-left hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
           >
             <IconFolder size={18} className="shrink-0 text-[var(--color-brand-navy)]" />
             <span className="min-w-0">
-              <span className="block truncate text-[13.5px] font-semibold text-[var(--color-brand-ink)]">
+              <span className="block truncate text-[14px] font-semibold text-[var(--color-brand-ink)]">
                 Use “{savedHandle.name}”
               </span>
               <span className="block text-[12px] text-[var(--color-brand-muted)]">
@@ -717,11 +717,11 @@ function PickerPanel({
           type="button"
           onClick={onPick}
           disabled={loading || !!loadError}
-          className="brand-focus flex items-center gap-3 rounded-xl border border-[var(--color-brand-border)] bg-white px-4 py-3 text-left hover:border-[var(--color-brand-outline)] disabled:cursor-not-allowed disabled:opacity-60"
+          className="brand-focus flex items-center gap-3 rounded-field border border-[var(--color-brand-border)] bg-white px-4 py-3 text-left hover:border-[var(--color-brand-outline)] disabled:cursor-not-allowed disabled:opacity-60"
         >
           <IconFolder size={18} className="shrink-0 text-[var(--color-brand-muted)]" />
           <span className="min-w-0">
-            <span className="block text-[13.5px] font-semibold text-[var(--color-brand-ink)]">
+            <span className="block text-[14px] font-semibold text-[var(--color-brand-ink)]">
               {savedHandle ? "Choose a different folder…" : "Choose folder…"}
             </span>
             <span className="block text-[12px] text-[var(--color-brand-muted)]">
@@ -769,7 +769,7 @@ function ReviewPanel({
   if (found === 0) {
     return (
       <div className="flex flex-col items-center gap-2.5 py-8 text-center">
-        <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--color-brand-bg)] text-[var(--color-brand-muted)]">
+        <span className="inline-flex h-12 w-12 items-center justify-center rounded-card bg-[var(--color-brand-bg)] text-[var(--color-brand-muted)]">
           <IconWarning size={22} />
         </span>
         <p className="text-[14px] font-semibold text-[var(--color-brand-ink)]">
@@ -785,7 +785,7 @@ function ReviewPanel({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="rounded-lg border border-[var(--color-brand-success-soft)] bg-[var(--color-brand-success-soft)] px-3.5 py-2.5">
+      <div className="rounded-field border border-[var(--color-brand-success-soft)] bg-[var(--color-brand-success-soft)] px-3.5 py-2.5">
         <p className="text-[13px] font-semibold text-[var(--color-brand-ink)]">
           Found {fmt(found)} of {fmt(targetCount)} selected photos
         </p>
@@ -805,10 +805,10 @@ function ReviewPanel({
               &ldquo;save as&rdquo;. Usually the same photo, but worth a quick glance.
             </InfoTip>
           </h3>
-          <p className="mb-2 text-[11.5px] text-[var(--color-brand-muted)]">
+          <p className="mb-2 text-[12px] text-[var(--color-brand-muted)]">
             Untick any that aren&apos;t the right photo.
           </p>
-          <div className="flex flex-col divide-y divide-[var(--color-brand-border)] rounded-lg border border-[var(--color-brand-border)]">
+          <div className="flex flex-col divide-y divide-[var(--color-brand-border)] rounded-field border border-[var(--color-brand-border)]">
             {modified.map((m) => (
               <label
                 key={m.target._id}
@@ -839,7 +839,7 @@ function ReviewPanel({
             {conflicts.map((m) => (
               <div
                 key={m.target._id}
-                className="rounded-lg border border-[var(--color-brand-border)] px-3 py-2.5"
+                className="rounded-field border border-[var(--color-brand-border)] px-3 py-2.5"
               >
                 <p
                   className="mb-1.5 truncate text-[12.5px] font-semibold text-[var(--color-brand-ink)]"
@@ -869,7 +869,7 @@ function ReviewPanel({
         </section>
       )}
 
-      <p className="text-[11.5px] text-[var(--color-brand-muted)]">
+      <p className="text-[12px] text-[var(--color-brand-muted)]">
         Sorted into per-folder subfolders inside “{OUTPUT_DIR}”.
       </p>
     </div>
@@ -903,7 +903,7 @@ function InfoTip({ label, children }: { label: string; children: React.ReactNode
       {open && (
         <span
           role="tooltip"
-          className="absolute left-0 top-full z-40 mt-1.5 w-[240px] rounded-lg border border-[var(--color-brand-border)] bg-white px-3 py-2 text-[11.5px] font-normal normal-case leading-relaxed text-[var(--color-brand-muted)] shadow-[0_10px_30px_rgba(42,34,24,0.16)]"
+          className="absolute left-0 top-full z-40 mt-1.5 w-[240px] rounded-menu border border-[var(--color-brand-border)] bg-white px-3 py-2 text-[12px] font-normal normal-case leading-relaxed text-[var(--color-brand-muted)] shadow-float"
         >
           {children}
         </span>
@@ -921,7 +921,7 @@ function ChooseDestinationPanel({
 }) {
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-start gap-2.5 rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-warning-soft)] px-3.5 py-3">
+      <div className="flex items-start gap-2.5 rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-warning-soft)] px-3.5 py-3">
         <IconInfo size={15} className="mt-0.5 shrink-0 text-[var(--color-brand-warning)]" />
         <p className="text-[12.5px] leading-relaxed text-[var(--color-brand-ink)]">
           A “{OUTPUT_DIR}” folder from a previous run is already here. What should we do?
@@ -930,9 +930,9 @@ function ChooseDestinationPanel({
       <button
         type="button"
         onClick={onReplace}
-        className="brand-focus flex flex-col items-start gap-1 rounded-xl border border-[var(--color-brand-border)] bg-white px-4 py-3 text-left hover:border-[var(--color-brand-outline)]"
+        className="brand-focus flex flex-col items-start gap-1 rounded-field border border-[var(--color-brand-border)] bg-white px-4 py-3 text-left hover:border-[var(--color-brand-outline)]"
       >
-        <span className="text-[13.5px] font-semibold text-[var(--color-brand-ink)]">Replace it</span>
+        <span className="text-[14px] font-semibold text-[var(--color-brand-ink)]">Replace it</span>
         <span className="text-[12px] text-[var(--color-brand-muted)]">
           Make it match exactly this run&apos;s selection — anything else in there is removed.
         </span>
@@ -940,9 +940,9 @@ function ChooseDestinationPanel({
       <button
         type="button"
         onClick={onCreateNew}
-        className="brand-focus flex flex-col items-start gap-1 rounded-xl border border-[var(--color-brand-border)] bg-white px-4 py-3 text-left hover:border-[var(--color-brand-outline)]"
+        className="brand-focus flex flex-col items-start gap-1 rounded-field border border-[var(--color-brand-border)] bg-white px-4 py-3 text-left hover:border-[var(--color-brand-outline)]"
       >
-        <span className="text-[13.5px] font-semibold text-[var(--color-brand-ink)]">
+        <span className="text-[14px] font-semibold text-[var(--color-brand-ink)]">
           Keep it, create a new copy
         </span>
         <span className="text-[12px] text-[var(--color-brand-muted)]">
@@ -993,7 +993,7 @@ function DonePanel({
   return (
     <div className="flex flex-col gap-4 py-2">
       <div className="flex flex-col items-center gap-2 text-center">
-        <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--color-brand-success-soft)] text-[var(--color-brand-success)]">
+        <span className="inline-flex h-12 w-12 items-center justify-center rounded-card bg-[var(--color-brand-success-soft)] text-[var(--color-brand-success)]">
           <IconCheck size={24} />
         </span>
         <p className="text-[15px] font-bold text-[var(--color-brand-ink)]">
@@ -1019,7 +1019,7 @@ function DonePanel({
           {notFoundGroups.length > 0 && (
             <ul className="flex flex-wrap justify-center gap-1.5" role="list">
               {notFoundGroups.map((g) => (
-                <li key={g.placement} className="rounded-full bg-[var(--color-brand-warning-soft)] px-2.5 py-1 text-[11.5px] font-semibold text-[var(--color-brand-ink)]">
+                <li key={g.placement} className="rounded-full bg-[var(--color-brand-warning-soft)] px-2.5 py-1 text-[12px] font-semibold text-[var(--color-brand-ink)]">
                   {g.placement} · {fmt(g.count)}
                 </li>
               ))}
@@ -1029,7 +1029,7 @@ function DonePanel({
             type="button"
             onClick={onDownloadNotFound}
             disabled={zipping}
-            className="brand-focus inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-brand-border)] bg-white px-3.5 py-1.5 text-[12px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:cursor-not-allowed disabled:opacity-60"
+            className="brand-focus inline-flex items-center gap-1.5 rounded-field border border-[var(--color-brand-border)] bg-white px-3.5 py-1.5 text-[12px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {zipping ? (
               <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-navy)]" />
@@ -1060,7 +1060,7 @@ function Stat({
         ? "var(--color-brand-warning)"
         : "var(--color-brand-muted)";
   return (
-    <div className="rounded-lg border border-[var(--color-brand-border)] bg-white px-2 py-3 text-center">
+    <div className="rounded-field border border-[var(--color-brand-border)] bg-white px-2 py-3 text-center">
       <div className="text-[20px] font-bold" style={{ color }}>
         {fmt(value)}
       </div>
@@ -1072,7 +1072,7 @@ function Stat({
 function ErrorPanel({ message }: { message: string | null }) {
   return (
     <div className="flex flex-col items-center gap-2.5 py-8 text-center">
-      <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--color-brand-danger-soft)] text-[var(--color-brand-danger)]">
+      <span className="inline-flex h-12 w-12 items-center justify-center rounded-card bg-[var(--color-brand-danger-soft)] text-[var(--color-brand-danger)]">
         <IconWarning size={22} />
       </span>
       <p className="text-[14px] font-semibold text-[var(--color-brand-ink)]">Couldn&apos;t finish</p>

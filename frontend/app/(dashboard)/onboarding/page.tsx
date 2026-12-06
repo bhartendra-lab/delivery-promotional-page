@@ -122,7 +122,7 @@ export default function OnboardingPage() {
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="brand-focus inline-flex h-10 items-center justify-center rounded-lg border border-[var(--color-brand-border)] px-4 text-sm font-semibold text-[var(--color-brand-ink)]"
+          className="brand-focus inline-flex h-10 items-center justify-center rounded-field border border-[var(--color-brand-border)] px-4 text-[14px] font-semibold text-[var(--color-brand-ink)]"
         >
           Retry
         </button>
@@ -139,7 +139,7 @@ export default function OnboardingPage() {
 
         <OnboardingProgress step={step} total={needsNumber ? 2 : 1} />
 
-        <div className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] p-6 shadow-[0_4px_12px_rgba(42,34,24,0.08)] sm:p-9">
+        <div className="rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] p-6 shadow-raised sm:p-9">
           {step === "details" || !details ? (
             <StudioDetailsStep
               needsNumber={needsNumber}

@@ -140,7 +140,7 @@ export function ConfirmingPayment({
         <button
           type="button"
           onClick={onGoToDashboard}
-          className="brand-focus mt-2 inline-flex h-11 items-center justify-center rounded-lg bg-[var(--color-brand-navy)] px-6 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+          className="brand-focus mt-2 inline-flex h-11 items-center justify-center rounded-field bg-[var(--color-brand-navy)] px-6 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
         >
           Go to dashboard
         </button>
@@ -167,14 +167,14 @@ export function ConfirmingPayment({
               attemptsRef.current = 0;
               setPhase("polling");
             }}
-            className="brand-focus inline-flex h-11 items-center justify-center rounded-lg border border-[var(--color-brand-border)] px-5 text-sm font-semibold text-[var(--color-brand-ink)] transition-colors hover:bg-[var(--color-brand-hover)]"
+            className="brand-focus inline-flex h-11 items-center justify-center rounded-field border border-[var(--color-brand-border)] px-5 text-[14px] font-semibold text-[var(--color-brand-ink)] transition-colors hover:bg-[var(--color-brand-hover)]"
           >
             Check again
           </button>
           <button
             type="button"
             onClick={onGoToDashboard}
-            className="brand-focus inline-flex h-11 items-center justify-center rounded-lg bg-[var(--color-brand-navy)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+            className="brand-focus inline-flex h-11 items-center justify-center rounded-field bg-[var(--color-brand-navy)] px-5 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
           >
             Go to dashboard
           </button>

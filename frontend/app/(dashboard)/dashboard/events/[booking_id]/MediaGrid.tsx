@@ -30,8 +30,8 @@ const DASHBOARD_MODAL_THEME: DownloadModalTheme = {
   muted: "var(--color-brand-muted)",
   brand: "var(--color-brand-navy-deep)",
   onBrand: "#fff",
-  error: "var(--color-brand-danger, #b3261e)",
-  errorSoft: "var(--color-brand-danger-soft, #fdecea)",
+  error: "var(--color-brand-danger, var(--color-brand-danger))",
+  errorSoft: "var(--color-brand-danger-soft, var(--color-brand-danger-soft))",
   shadow: "0 20px 60px rgba(20,20,30,0.22)",
 };
 
@@ -434,7 +434,7 @@ export function MediaGrid({
   if (items.length === 0) {
     return (
       <>
-        <div className="rounded-lg border border-dashed border-[var(--color-brand-border)] bg-white px-6 py-12 text-center text-[13px] text-[var(--color-brand-muted)]">
+        <div className="rounded-field border border-dashed border-[var(--color-brand-border)] bg-white px-6 py-12 text-center text-[13px] text-[var(--color-brand-muted)]">
           {deleting ? <DeletingNotice /> : emptyMessage ?? "No photos in this folder yet."}
         </div>
         {confirm && (
@@ -454,7 +454,7 @@ export function MediaGrid({
     <>
       {/* Selection toolbar */}
       {selected.size > 0 && (
-        <div className="dash-rise sticky top-2 z-20 mb-3 flex flex-wrap items-center gap-3 rounded-lg border border-[var(--color-brand-border)] bg-white px-3.5 py-2.5 shadow-[0_4px_16px_rgba(42,34,24,0.08)]">
+        <div className="dash-rise sticky top-2 z-20 mb-3 flex flex-wrap items-center gap-3 rounded-field border border-[var(--color-brand-border)] bg-white px-3.5 py-2.5 shadow-raised">
           <span className="text-[13px] font-semibold text-[var(--color-brand-ink)]">
             {selected.size.toLocaleString("en-IN")} selected
           </span>
@@ -463,7 +463,7 @@ export function MediaGrid({
             type="button"
             onClick={() => void selectAll()}
             disabled={allSelected || selectingAll}
-            className="brand-focus inline-flex items-center gap-1.5 rounded text-[12.5px] font-semibold text-[var(--color-brand-navy)] hover:underline disabled:opacity-40 disabled:no-underline"
+            className="brand-focus inline-flex items-center gap-1.5 rounded text-[12.5px] font-semibold text-[var(--color-brand-navy-deep)] hover:underline disabled:opacity-40 disabled:no-underline"
           >
             {selectingAll && (
               <span
@@ -733,10 +733,10 @@ function DeleteConfirm({
       <div
         ref={ref}
         tabIndex={-1}
-        className="dash-rise w-full max-w-[420px] rounded-[14px] border border-[var(--color-brand-border)] bg-white p-6 shadow-[0_24px_64px_rgba(42,34,24,0.24)] outline-none"
+        className="dash-rise w-full max-w-[420px] rounded-card border border-[var(--color-brand-border)] bg-white p-6 shadow-modal outline-none"
       >
         <div className="mb-4 flex items-start justify-between gap-4">
-          <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brand-danger-soft)] text-[var(--color-brand-danger)]">
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-field bg-[var(--color-brand-danger-soft)] text-[var(--color-brand-danger)]">
             <IconTrash size={18} />
           </span>
           <button
@@ -764,7 +764,7 @@ function DeleteConfirm({
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="brand-focus inline-flex h-10 items-center rounded-lg border border-[var(--color-brand-border)] bg-white px-4 text-[13px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:opacity-50"
+            className="brand-focus inline-flex h-10 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:opacity-50"
           >
             Cancel
           </button>
@@ -772,7 +772,7 @@ function DeleteConfirm({
             type="button"
             onClick={onConfirm}
             disabled={busy}
-            className="brand-focus inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--color-brand-danger)] px-4 text-[13px] font-semibold text-white hover:opacity-90 disabled:opacity-60"
+            className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-danger)] px-4 text-[14px] font-semibold text-white hover:opacity-90 disabled:opacity-60"
           >
             {busy ? (
               <>
@@ -844,7 +844,7 @@ function PhotoMenu({
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-[calc(100%+6px)] z-20 w-[176px] overflow-hidden rounded-[10px] border border-[var(--color-brand-border)] bg-white shadow-[0_8px_28px_rgba(42,34,24,0.16)]"
+          className="absolute right-0 top-[calc(100%+6px)] z-20 w-[176px] overflow-hidden rounded-field border border-[var(--color-brand-border)] bg-white shadow-float"
         >
           <button
             type="button"

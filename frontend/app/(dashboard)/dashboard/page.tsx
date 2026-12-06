@@ -85,7 +85,7 @@ export default function DashboardHomePage() {
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-7">
       {company?.gmb_skipped === true && !company?.google_place_id && !gmbNudgeDismissed && (
-        <div className="flex items-start gap-3 rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] px-4 py-3">
+        <div className="flex items-start gap-3 rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] px-4 py-3">
           <IconGlobe className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-brand-muted)]" />
           <div className="flex-1 text-sm">
             <p className="font-semibold text-[var(--color-brand-ink)]">Add your Google listing to collect reviews.</p>
@@ -95,7 +95,7 @@ export default function DashboardHomePage() {
           </div>
           <a
             href="/dashboard/settings/google"
-            className="brand-focus shrink-0 text-sm font-semibold text-[var(--color-brand-navy)] underline-offset-2 hover:underline"
+            className="brand-focus shrink-0 text-sm font-semibold text-[var(--color-brand-navy-deep)] underline-offset-2 hover:underline"
           >
             Add it now
           </a>
@@ -126,7 +126,7 @@ export default function DashboardHomePage() {
       {!dlpLoading && createBlocked && !awaitingFirstPayment && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-lg border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-4 py-3 text-sm text-[var(--color-brand-danger)]"
+          className="flex items-start gap-2.5 rounded-field border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-4 py-3 text-sm text-[var(--color-brand-danger)]"
         >
           <IconWarningCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span className="flex-1">
@@ -135,7 +135,7 @@ export default function DashboardHomePage() {
           <button
             type="button"
             onClick={() => openUpgradeModal({ preset: "event" })}
-            className="brand-focus shrink-0 rounded-lg border border-current px-3 py-1 text-xs font-semibold"
+            className="brand-focus shrink-0 rounded-field border border-current px-3 py-1 text-xs font-semibold"
           >
             Buy more events
           </button>
@@ -151,7 +151,7 @@ export default function DashboardHomePage() {
           <button
             type="button"
             onClick={openCreate}
-            className="brand-focus inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--color-brand-navy)] px-4 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+            className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
           >
             <IconPlus />
             Add event

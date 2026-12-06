@@ -122,7 +122,7 @@ function WatermarkPresetsPageInner() {
           type="button"
           onClick={() => setModal({ mode: "create" })}
           disabled={atLimit}
-          className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-sm font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
+          className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
           title={atLimit ? "Preset limit reached" : undefined}
         >
           <IconPlus size={16} />
@@ -156,7 +156,7 @@ function WatermarkPresetsPageInner() {
                     {p.name || "Untitled"}
                   </span>
                   {p.is_default && (
-                    <span className="inline-flex shrink-0 items-center rounded-full bg-[var(--color-brand-navy-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-brand-navy)]">
+                    <span className="inline-flex shrink-0 items-center rounded-full bg-[var(--color-brand-navy-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-brand-navy-deep)]">
                       Default
                     </span>
                   )}
@@ -251,7 +251,7 @@ function EmptyState({ onAdd }: { onAdd: () => void }) {
       <button
         type="button"
         onClick={onAdd}
-        className="brand-focus mt-1 inline-flex h-9 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-sm font-semibold text-white hover:bg-[var(--color-brand-navy-deep)]"
+        className="brand-focus mt-1 inline-flex h-9 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)]"
       >
         Add watermark
       </button>

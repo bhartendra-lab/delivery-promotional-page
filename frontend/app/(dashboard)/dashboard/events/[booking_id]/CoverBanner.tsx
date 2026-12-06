@@ -151,7 +151,7 @@ export function CoverBanner({
                 <button
                   type="button"
                   onClick={onRequestChange}
-                  className="brand-focus inline-flex items-center rounded-md border border-[var(--color-brand-border)] bg-white/90 px-2 py-1 text-[11.5px] font-semibold text-[var(--color-brand-navy-deep)] shadow-[0_2px_10px_rgba(42,34,24,0.1)] backdrop-blur-sm hover:bg-white"
+                  className="brand-focus inline-flex items-center rounded-md border border-[var(--color-brand-border)] bg-white/90 px-2 py-1 text-[12px] font-semibold text-[var(--color-brand-navy-deep)] shadow-raised backdrop-blur-sm hover:bg-white"
                 >
                   Request change
                 </button>
@@ -159,13 +159,13 @@ export function CoverBanner({
               {requestChip?.kind === "waiting" && (
                 <span
                   title={requestChip.title}
-                  className="inline-flex items-center rounded-md border border-[var(--color-brand-border)] bg-[var(--color-brand-navy-soft)]/95 px-2 py-1 text-[11.5px] font-semibold text-[var(--color-brand-navy-deep)] backdrop-blur-sm"
+                  className="inline-flex items-center rounded-md border border-[var(--color-brand-border)] bg-[var(--color-brand-navy-soft)]/95 px-2 py-1 text-[12px] font-semibold text-[var(--color-brand-navy-deep)] backdrop-blur-sm"
                 >
                   {requestChip.label}
                 </span>
               )}
               {decisionLine && requestChip?.kind === "ask" && (
-                <span className="max-w-[260px] truncate rounded-md bg-white/90 px-2 py-1 text-[11.5px] text-[var(--color-brand-body)] backdrop-blur-sm" title={decisionLine}>
+                <span className="max-w-[260px] truncate rounded-md bg-white/90 px-2 py-1 text-[12px] text-[var(--color-brand-body)] backdrop-blur-sm" title={decisionLine}>
                   {decisionLine}
                 </span>
               )}
@@ -173,7 +173,7 @@ export function CoverBanner({
           )}
           {/* Hover cluster — hidden at rest, revealed on hover/focus. Always
               shown on touch screens, which have no hover to reveal it. */}
-          <div className="absolute right-4 top-4 z-20 flex items-center divide-x divide-[var(--color-brand-border)] overflow-hidden rounded-md border border-[var(--color-brand-border)] bg-white/90 opacity-0 shadow-[0_2px_10px_rgba(42,34,24,0.1)] backdrop-blur-sm transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100 sm:right-6 [@media(hover:none)]:opacity-100">
+          <div className="absolute right-4 top-4 z-20 flex items-center divide-x divide-[var(--color-brand-border)] overflow-hidden rounded-md border border-[var(--color-brand-border)] bg-white/90 opacity-0 shadow-raised backdrop-blur-sm transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100 sm:right-6 [@media(hover:none)]:opacity-100">
             {!coverLocked && (
               <CoverActionButton
                 onClick={() => fileRef.current?.click()}
@@ -257,7 +257,7 @@ function CoverLockChip() {
         type="button"
         {...anchorProps}
         aria-label="Cover locked"
-        className="brand-focus inline-flex cursor-help items-center gap-1.5 rounded-md border border-[var(--color-brand-border)] bg-white/90 px-2 py-1 text-[11.5px] font-semibold text-[var(--color-brand-ink)] shadow-[0_2px_10px_rgba(42,34,24,0.1)] backdrop-blur-sm"
+        className="brand-focus inline-flex cursor-help items-center gap-1.5 rounded-md border border-[var(--color-brand-border)] bg-white/90 px-2 py-1 text-[12px] font-semibold text-[var(--color-brand-ink)] shadow-raised backdrop-blur-sm"
       >
         <IconLock size={12} className="text-[var(--color-brand-muted)]" />
         Locked
@@ -329,7 +329,7 @@ function FullscreenPreview({ url, onClose }: { url: string; onClose: () => void 
       <img
         src={url}
         alt="Cover photo, full size"
-        className="max-h-full max-w-full rounded-lg object-contain shadow-[0_20px_60px_rgba(0,0,0,0.5)]"
+        className="max-h-full max-w-full rounded-field object-contain shadow-[0_20px_60px_rgba(0,0,0,0.5)]"
         onClick={(e) => e.stopPropagation()}
       />
     </div>

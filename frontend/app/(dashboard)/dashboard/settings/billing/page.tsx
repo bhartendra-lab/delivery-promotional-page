@@ -157,7 +157,7 @@ export default function BillingSettingsPage() {
           <button
             type="button"
             onClick={() => openUpgradeModal()}
-            className="brand-focus inline-flex h-10 items-center justify-center rounded-lg bg-[var(--color-brand-navy)] px-4 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+            className="brand-focus inline-flex h-10 items-center justify-center rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
           >
             Upgrade plan
           </button>
@@ -176,7 +176,7 @@ export default function BillingSettingsPage() {
               type="button"
               onClick={handleResume}
               disabled={autoRenewBusy}
-              className="brand-focus text-sm font-medium text-[var(--color-brand-navy)] underline-offset-2 hover:underline disabled:opacity-60"
+              className="brand-focus text-sm font-medium text-[var(--color-brand-navy-deep)] underline-offset-2 hover:underline disabled:opacity-60"
             >
               {autoRenewBusy ? "Starting…" : resumeLabel}
             </button>
@@ -208,7 +208,7 @@ export default function BillingSettingsPage() {
 
       {cancelConfirmOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--color-brand-ink)]/30 p-4">
-          <div className="w-full max-w-md rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] p-6">
+          <div className="w-full max-w-md rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] p-6">
             <h3 className="text-lg font-bold text-[var(--color-brand-ink)]">Turn off auto-renew?</h3>
             <p className="mt-2 text-sm text-[var(--color-brand-muted)]">
               Your plan stays active until{" "}
@@ -225,7 +225,7 @@ export default function BillingSettingsPage() {
               <button
                 type="button"
                 onClick={() => setCancelConfirmOpen(false)}
-                className="brand-focus inline-flex h-10 items-center justify-center rounded-lg border border-[var(--color-brand-border)] px-4 text-sm font-semibold text-[var(--color-brand-ink)]"
+                className="brand-focus inline-flex h-10 items-center justify-center rounded-field border border-[var(--color-brand-border)] px-4 text-[14px] font-semibold text-[var(--color-brand-ink)]"
               >
                 Keep auto-renew
               </button>
@@ -233,7 +233,7 @@ export default function BillingSettingsPage() {
                 type="button"
                 disabled={autoRenewBusy}
                 onClick={handleCancel}
-                className="brand-focus inline-flex h-10 items-center justify-center rounded-lg bg-[var(--color-brand-danger)] px-4 text-sm font-semibold text-white disabled:opacity-60"
+                className="brand-focus inline-flex h-10 items-center justify-center rounded-field bg-[var(--color-brand-danger)] px-4 text-[14px] font-semibold text-white disabled:opacity-60"
               >
                 {autoRenewBusy ? "Turning off…" : "Turn it off"}
               </button>

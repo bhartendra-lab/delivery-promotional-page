@@ -1302,7 +1302,7 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
       {toastMsg && (
         <div className="pointer-events-none fixed inset-x-0 top-6 z-[230] flex justify-center px-4">
           <div
-            className={`toast-rise pointer-events-auto inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-[13px] font-semibold text-white shadow-[0_8px_24px_rgba(42,34,24,0.18)] ${
+            className={`toast-rise pointer-events-auto inline-flex items-center gap-2 rounded-field px-4 py-2.5 text-[13px] font-semibold text-white shadow-float ${
               toastMsg.type === "error" ? "bg-[var(--color-brand-danger)]" : "bg-[var(--color-brand-success)]"
             }`}
           >
@@ -1346,10 +1346,10 @@ function TerminalOverlay({
       className="absolute inset-0 z-30 flex items-start justify-center overflow-y-auto px-4 py-8 sm:items-center"
       style={{ background: "rgba(42,34,24,0.48)", backdropFilter: "blur(3px)" }}
     >
-      <div className="dash-rise w-full max-w-[460px] rounded-[16px] border border-[var(--color-brand-border)] bg-white p-7 text-center shadow-[0_24px_64px_rgba(42,34,24,0.24)]">
+      <div className="dash-rise w-full max-w-[460px] rounded-card border border-[var(--color-brand-border)] bg-white p-7 text-center shadow-modal">
         {coverUrl && (
           <div
-            className="mx-auto mb-5 h-24 w-full max-w-[280px] overflow-hidden rounded-xl"
+            className="mx-auto mb-5 h-24 w-full max-w-[280px] overflow-hidden rounded-card"
             style={{ backgroundImage: `url(${coverUrl})`, backgroundSize: "cover", backgroundPosition: "center" }}
             aria-hidden
           />
@@ -1368,7 +1368,7 @@ function TerminalOverlay({
         <h2 className="text-[19px] font-bold tracking-tight text-[var(--color-brand-ink)]">
           {archived ? "This event is archived" : "This event has expired"}
         </h2>
-        <p className="mx-auto mt-2 max-w-[380px] text-[13.5px] leading-relaxed text-[var(--color-brand-muted)]">
+        <p className="mx-auto mt-2 max-w-[380px] text-[14px] leading-relaxed text-[var(--color-brand-muted)]">
           {archived
             ? "Guests can still open the gallery for 7 days after archiving, with a countdown. Then its photos are cleared automatically. Restore it to stop the countdown and edit it again, or clear its data now to free up storage."
             : "This event’s access window has closed and its media has been removed. The cover photo is kept for your records, but the gallery can’t be restored."}
@@ -1380,7 +1380,7 @@ function TerminalOverlay({
               type="button"
               onClick={onRestore}
               disabled={busy}
-              className="brand-focus inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[var(--color-brand-navy)] px-5 text-[13.5px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
+              className="brand-focus inline-flex h-11 items-center justify-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-5 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {busy ? (
                 <span className="h-4 w-4 animate-spin rounded-full border-[2px] border-white/60 border-t-white" />
@@ -1391,7 +1391,7 @@ function TerminalOverlay({
               type="button"
               onClick={onClearData}
               disabled={busy}
-              className="brand-focus inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-5 text-[13.5px] font-semibold text-[var(--color-brand-danger)] transition-colors hover:border-[var(--color-brand-danger)]/60 disabled:cursor-not-allowed disabled:opacity-60"
+              className="brand-focus inline-flex h-11 items-center justify-center gap-2 rounded-field border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-5 text-[14px] font-semibold text-[var(--color-brand-danger)] transition-colors hover:border-[var(--color-brand-danger)]/60 disabled:cursor-not-allowed disabled:opacity-60"
             >
               Clear data
             </button>

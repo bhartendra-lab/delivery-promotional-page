@@ -35,7 +35,7 @@ export function PayPerEventExplainer({ snapshot }: { snapshot: SubscriptionSnaps
   if (!countBased) return null;
 
   return (
-    <div className="mt-5 rounded-lg bg-[var(--color-brand-bg)] px-4 py-3.5">
+    <div className="mt-5 rounded-field bg-[var(--color-brand-bg)] px-4 py-3.5">
       <p className="text-sm font-semibold text-[var(--color-brand-ink)]">How pay per event works</p>
       <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-sm leading-relaxed text-[var(--color-brand-muted)]">
         <li>Buy events as you need them. Each event stays live for 3 months.</li>

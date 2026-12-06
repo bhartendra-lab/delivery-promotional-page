@@ -112,7 +112,7 @@ export function WelcomeDialog() {
 
   if (unpaid) {
     return (
-      <Modal open={open} onClose={handleClose} title="Your studio is ready 🎉" size="sm" dismissOnBackdrop={false}>
+      <Modal open={open} onClose={handleClose} title="Your studio is ready" size="sm" dismissOnBackdrop={false}>
         <div className="flex flex-col items-center gap-4 text-center">
           <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
             <IconSparkle size={26} />
@@ -122,7 +122,7 @@ export function WelcomeDialog() {
             deliveries land.
           </p>
           {coupon && (
-            <div className="flex w-full flex-col items-center gap-2 rounded-lg bg-[var(--color-brand-navy-soft)] px-4 py-3">
+            <div className="flex w-full flex-col items-center gap-2 rounded-field bg-[var(--color-brand-navy-soft)] px-4 py-3">
               <p className="text-base font-bold text-[var(--color-brand-ink)]">{coupon.headline}</p>
               {coupon.subline && <p className="text-xs text-[var(--color-brand-muted)]">{coupon.subline}</p>}
               <CopyCouponCode code={coupon.code} />
@@ -135,14 +135,14 @@ export function WelcomeDialog() {
             <button
               type="button"
               onClick={choosePlan}
-              className="brand-focus inline-flex h-11 w-full items-center justify-center rounded-lg bg-[var(--color-brand-navy)] text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+              className="brand-focus inline-flex h-11 w-full items-center justify-center rounded-field bg-[var(--color-brand-navy)] text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
             >
               Buy events
             </button>
             <button
               type="button"
               onClick={handleClose}
-              className="brand-focus inline-flex h-11 w-full items-center justify-center rounded-lg border border-[var(--color-brand-border)] text-sm font-semibold text-[var(--color-brand-ink)] transition-colors hover:bg-[var(--color-brand-hover)]"
+              className="brand-focus inline-flex h-11 w-full items-center justify-center rounded-field border border-[var(--color-brand-border)] text-[14px] font-semibold text-[var(--color-brand-ink)] transition-colors hover:bg-[var(--color-brand-hover)]"
             >
               Not now
             </button>
@@ -159,7 +159,7 @@ export function WelcomeDialog() {
   const onFreePlan = snapshot?.service?.service_type === "Free";
 
   return (
-    <Modal open={open} onClose={handleClose} title="You're all set 🎉" size="sm" dismissOnBackdrop={false}>
+    <Modal open={open} onClose={handleClose} title="You're all set" size="sm" dismissOnBackdrop={false}>
       <div className="flex flex-col items-center gap-4 text-center">
         <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
           <IconSparkle size={26} />
@@ -177,7 +177,7 @@ export function WelcomeDialog() {
         <button
           type="button"
           onClick={handleClose}
-          className="brand-focus mt-2 inline-flex h-11 w-full items-center justify-center rounded-lg bg-[var(--color-brand-navy)] text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+          className="brand-focus mt-2 inline-flex h-11 w-full items-center justify-center rounded-field bg-[var(--color-brand-navy)] text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
         >
           Create your first event
         </button>

@@ -55,7 +55,7 @@ export function useTip<T extends HTMLElement = HTMLElement>(text: string) {
         <span
           id={tipId}
           role="tooltip"
-          className="pointer-events-none fixed z-[70] rounded-lg bg-[var(--color-brand-ink)] px-3 py-2.5 text-left text-[11.5px] font-medium normal-case leading-relaxed tracking-normal text-white shadow-[0_6px_20px_rgba(42,34,24,0.22)]"
+          className="pointer-events-none fixed z-[70] rounded-field bg-[var(--color-brand-ink)] px-3 py-2.5 text-left text-[12px] font-medium normal-case leading-relaxed tracking-normal text-white shadow-tooltip"
           style={{ top: pos.top, left: pos.left, width: pos.width, transform: pos.above ? "translateY(-100%)" : undefined }}
         >
           {text}
@@ -96,7 +96,7 @@ export function Tip({ text }: { text: string }) {
         onClick={() => (isOpen ? close() : open())}
         className="brand-focus inline-flex cursor-help items-center rounded-full"
       >
-        <IconInfo size={14} className="text-[#B5ADA4]" />
+        <IconInfo size={14} className="text-[var(--color-brand-muted)]" />
       </button>
       {tip}
     </span>

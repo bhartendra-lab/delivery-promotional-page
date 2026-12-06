@@ -49,7 +49,7 @@ export function UploadProgress({
 
   return (
     <section className="px-6 pb-12 pt-10 sm:px-10">
-      <div className="overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-white">
+      <div className="overflow-hidden rounded-card border border-[var(--color-brand-border)] bg-white">
         {/* Hero — animated brand mark */}
         <div
           className="border-b border-[var(--color-brand-border)] px-8 pb-7 pt-10 text-center"
@@ -97,7 +97,7 @@ export function UploadProgress({
                 </div>
               </div>
               <div
-                className="absolute -bottom-2.5 -right-2.5 inline-flex h-14 w-14 items-center justify-center rounded-full border border-[var(--color-brand-border)] bg-white text-[17px] font-bold tabular-nums shadow-[0_2px_8px_rgba(42,34,24,0.06)]"
+                className="absolute -bottom-2.5 -right-2.5 inline-flex h-14 w-14 items-center justify-center rounded-full border border-[var(--color-brand-border)] bg-white text-[17px] font-bold tabular-nums shadow-raised"
                 style={{ color: paused ? "var(--color-brand-muted)" : "var(--color-brand-navy)" }}
               >
                 {progress.percent}%
@@ -246,7 +246,7 @@ export function UploadProgress({
 
         {/* Per-folder progress */}
         <div className="px-8 pb-2 pt-5">
-          <div className="mb-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--color-brand-muted)]">
+          <div className="mb-3 text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
             Folder progress
           </div>
           {progress.folders.map((f, i) => {
@@ -276,13 +276,13 @@ export function UploadProgress({
                     size={16}
                     className={done ? "text-[var(--color-brand-muted)]" : "text-[var(--color-brand-navy)]"}
                   />
-                  <span className="flex-1 text-[13.5px] font-semibold text-[var(--color-brand-ink)]">{f.name}</span>
+                  <span className="flex-1 text-[14px] font-semibold text-[var(--color-brand-ink)]">{f.name}</span>
                   <span className="text-[12.5px] tabular-nums text-[var(--color-brand-muted)]">
                     {f.done.toLocaleString("en-IN")} / {f.count.toLocaleString("en-IN")}
                     {done && <span className="ml-2 font-semibold text-[var(--color-brand-success)]">Done</span>}
                   </span>
                 </div>
-                <div className="ml-[34px] h-[3px] overflow-hidden rounded-full bg-[#F2F0EB]">
+                <div className="ml-[34px] h-[3px] overflow-hidden rounded-full bg-[var(--color-brand-track)]">
                   <div
                     className="h-full rounded-full"
                     style={{

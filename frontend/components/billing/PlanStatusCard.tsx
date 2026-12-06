@@ -5,11 +5,11 @@ import type { SubscriptionSnapshot } from "@/lib/billing-types";
 import { planPeriodLine } from "@/lib/subscription-status";
 
 export function PlanStatusCard({ snapshot, loading }: { snapshot: SubscriptionSnapshot | null; loading?: boolean }) {
-  if (loading) return <div className="skeleton h-[96px] rounded-xl" />;
+  if (loading) return <div className="skeleton h-[96px] rounded-card" />;
 
   if (!snapshot || !snapshot.service) {
     return (
-      <div className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] p-5">
+      <div className="rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] p-5">
         <p className="text-sm text-[var(--color-brand-muted)]">
           No plan on record. Contact support if this looks wrong.
         </p>
@@ -22,8 +22,8 @@ export function PlanStatusCard({ snapshot, loading }: { snapshot: SubscriptionSn
   const periodLine = planPeriodLine(snapshot);
 
   return (
-    <div className="rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] p-5">
-      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-brand-navy)]">
+    <div className="rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] p-5">
+      <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-navy-deep)]">
         {service.service_type}
       </p>
       <h3 className="mt-1 text-xl font-bold text-[var(--color-brand-ink)]">{planName}</h3>

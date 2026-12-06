@@ -93,7 +93,7 @@ export function LikedFilters({
   }, [filters.guestIds, guests]);
 
   return (
-    <div className="mb-4 mt-6 flex flex-wrap items-center gap-2 rounded-xl border border-[var(--color-brand-border)] bg-white px-3 py-2">
+    <div className="mb-4 mt-6 flex flex-wrap items-center gap-2 rounded-card border border-[var(--color-brand-border)] bg-white px-3 py-2">
       <AllLikedReset active={narrowingActive} count={likedCount} onClick={resetToAllLiked} />
 
       <span className="mx-0.5 hidden h-5 w-px shrink-0 bg-[var(--color-brand-border)] sm:block" aria-hidden />
@@ -171,7 +171,7 @@ function AllLikedReset({
       title={active ? "Clear Host picks, Team and Guest filters" : "Showing every liked photo"}
       className={`brand-focus inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-semibold transition-colors ${
         active
-          ? "text-[var(--color-brand-navy)] hover:bg-[var(--color-brand-navy-soft)]"
+          ? "text-[var(--color-brand-navy-deep)] hover:bg-[var(--color-brand-navy-soft)]"
           : "cursor-default text-[var(--color-brand-muted)]"
       }`}
     >
@@ -180,7 +180,7 @@ function AllLikedReset({
       {count > 0 && (
         <span
           className={`inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold ${
-            active ? "bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]" : "bg-[#F2F0EB] text-[var(--color-brand-muted)]"
+            active ? "bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy-deep)]" : "bg-[var(--color-brand-hover)] text-[var(--color-brand-muted)]"
           }`}
         >
           {count.toLocaleString("en-IN")}
@@ -222,7 +222,7 @@ function QuickPill({
       {typeof count === "number" && count > 0 && (
         <span
           className={`inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold ${
-            active ? "bg-white/25 text-white" : "bg-[#F2F0EB] text-[var(--color-brand-muted)]"
+            active ? "bg-white/25 text-white" : "bg-[var(--color-brand-hover)] text-[var(--color-brand-muted)]"
           }`}
         >
           {count.toLocaleString("en-IN")}
@@ -282,9 +282,9 @@ export function FilterDropdown({
           setOpen((v) => !v);
           if (!open) onOpen?.();
         }}
-        className={`brand-focus inline-flex max-w-[190px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[12.5px] font-medium transition-colors ${
+        className={`brand-focus inline-flex max-w-[190px] items-center gap-1.5 rounded-field border px-3 py-1.5 text-[12.5px] font-medium transition-colors ${
           on
-            ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]"
+            ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy-deep)]"
             : "border-[var(--color-brand-border)] bg-white text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
         }`}
       >
@@ -300,7 +300,7 @@ export function FilterDropdown({
 
       {open && (
         <div
-          className={`dash-rise absolute z-30 mt-1.5 w-[260px] overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-white p-1 shadow-[0_14px_44px_rgba(42,34,24,0.18)] ${
+          className={`dash-rise absolute z-30 mt-1.5 w-[260px] overflow-hidden rounded-menu border border-[var(--color-brand-border)] bg-white p-1 shadow-menu ${
             align === "right" ? "right-0" : "left-0"
           }`}
         >
@@ -404,7 +404,7 @@ export function GuestPicker({
             <button
               type="button"
               onClick={onRetry}
-              className="brand-focus mt-1 block w-full font-semibold text-[var(--color-brand-navy)] hover:underline"
+              className="brand-focus mt-1 block w-full font-semibold text-[var(--color-brand-navy-deep)] hover:underline"
             >
               Try again
             </button>

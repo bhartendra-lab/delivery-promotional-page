@@ -187,7 +187,7 @@ export function LinkEventModal({
         onClick={submitting ? undefined : onClose}
         className="drawer-fade absolute inset-0 bg-[var(--color-brand-ink)]/40 backdrop-blur-[1px]"
       />
-      <div className="dash-rise relative flex h-[90vh] w-full flex-col overflow-hidden rounded-t-2xl border border-[var(--color-brand-border)] bg-white shadow-[0_12px_40px_rgba(42,34,24,0.18)] sm:h-auto sm:max-h-[85vh] sm:max-w-[640px] sm:rounded-xl">
+      <div className="dash-rise relative flex h-[90vh] w-full flex-col overflow-hidden rounded-t-card border border-[var(--color-brand-border)] bg-white shadow-menu sm:h-auto sm:max-h-[85vh] sm:max-w-[640px] sm:rounded-card">
         {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-[var(--color-brand-border)] px-5 py-4">
           <div className="min-w-0">
@@ -220,7 +220,7 @@ export function LinkEventModal({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search live events…"
-              className="brand-focus h-10 w-full rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] pl-9 pr-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/70"
+              className="brand-focus h-10 w-full rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] pl-9 pr-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/70"
             />
           </div>
         </div>
@@ -228,7 +228,7 @@ export function LinkEventModal({
         {/* Body */}
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
           {submitError && (
-            <div role="alert" className="mb-3 rounded-lg border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-3 py-2 text-[12.5px] text-[var(--color-brand-danger)]">
+            <div role="alert" className="mb-3 rounded-field border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-3 py-2 text-[12.5px] text-[var(--color-brand-danger)]">
               {submitError}
             </div>
           )}
@@ -241,7 +241,7 @@ export function LinkEventModal({
               <button
                 type="button"
                 onClick={() => void loadFirstPage()}
-                className="brand-focus inline-flex h-9 items-center rounded-lg border border-[var(--color-brand-border)] bg-white px-4 text-[13px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
+                className="brand-focus inline-flex h-9 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[13px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
               >
                 Try again
               </button>
@@ -282,7 +282,7 @@ export function LinkEventModal({
                     type="button"
                     onClick={() => void loadMore()}
                     disabled={loadingMore}
-                    className="brand-focus inline-flex h-9 items-center gap-2 rounded-lg border border-[var(--color-brand-border)] bg-white px-4 text-[13px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:opacity-60"
+                    className="brand-focus inline-flex h-9 items-center gap-2 rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[13px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:opacity-60"
                   >
                     {loadingMore ? (
                       <>
@@ -323,7 +323,7 @@ export function LinkEventModal({
                 type="button"
                 onClick={() => setPending(null)}
                 disabled={submitting}
-                className="brand-focus inline-flex h-9 items-center rounded-lg border border-[var(--color-brand-border)] bg-white px-4 text-[13px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:opacity-50"
+                className="brand-focus inline-flex h-9 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[13px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -331,7 +331,7 @@ export function LinkEventModal({
                 type="button"
                 onClick={() => void link(pending)}
                 disabled={submitting}
-                className="brand-focus inline-flex h-9 items-center gap-2 rounded-lg bg-[var(--color-brand-navy)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:opacity-60"
+                className="brand-focus inline-flex h-9 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:opacity-60"
               >
                 {submitting ? (
                   <>
@@ -378,7 +378,7 @@ function EventOption({
       onClick={onClick}
       disabled={disabled}
       aria-pressed={highlighted}
-      className="brand-focus group relative flex flex-col overflow-hidden rounded-xl border bg-[var(--color-brand-surface-raised)] text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+      className="brand-focus group relative flex flex-col overflow-hidden rounded-field border bg-[var(--color-brand-surface-raised)] text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60"
       style={{
         borderColor: highlighted ? "var(--color-brand-navy)" : "var(--color-brand-border)",
         boxShadow: highlighted ? "0 0 0 1px var(--color-brand-navy)" : undefined,
@@ -419,7 +419,7 @@ function EventOption({
           {row.name}
         </span>
         {!highlighted && (
-          <span className="shrink-0 text-[11.5px] font-semibold text-[var(--color-brand-navy)] opacity-0 transition-opacity group-hover:opacity-100">
+          <span className="shrink-0 text-[12px] font-semibold text-[var(--color-brand-navy-deep)] opacity-0 transition-opacity group-hover:opacity-100">
             Select
           </span>
         )}
@@ -432,7 +432,7 @@ function EventGridSkeleton() {
   return (
     <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
       {Array.from({ length: 4 }).map((_, i) => (
-        <div key={i} className="overflow-hidden rounded-xl border border-[var(--color-brand-border)]">
+        <div key={i} className="overflow-hidden rounded-card border border-[var(--color-brand-border)]">
           <div className="skeleton aspect-[16/9] w-full rounded-none" />
           <div className="p-3">
             <div className="skeleton h-3.5 w-2/3 rounded" />

@@ -60,7 +60,7 @@ export function EventTabStrip({
                 cursor: locked ? "not-allowed" : "pointer",
                 fontWeight: isActive ? 600 : 500,
                 color: locked
-                  ? "#B5ADA4"
+                  ? "var(--color-brand-muted)"
                   : isActive
                   ? "var(--color-brand-navy)"
                   : "var(--color-brand-muted)",
@@ -68,13 +68,13 @@ export function EventTabStrip({
               }}
             >
               <span>{t.label}</span>
-              {locked && <IconLock size={13} className="shrink-0 text-[#B5ADA4]" />}
+              {locked && <IconLock size={13} className="shrink-0 text-[var(--color-brand-muted)]" />}
               {t.count != null && !locked && (
                 <span
-                  className="rounded-full px-2 py-0.5 text-[11.5px] font-semibold tabular-nums"
+                  className="rounded-full px-2 py-0.5 text-[12px] font-semibold tabular-nums"
                   style={{
                     color: isActive ? "var(--color-brand-navy)" : "var(--color-brand-muted)",
-                    background: isActive ? "var(--color-brand-navy-soft)" : "#F2F0EB",
+                    background: isActive ? "var(--color-brand-navy-soft)" : "var(--color-brand-hover)",
                   }}
                 >
                   {t.count.toLocaleString("en-IN")}
@@ -85,7 +85,7 @@ export function EventTabStrip({
               )}
             </button>
             {locked && hovered === t.id && t.tooltip && (
-              <div className="absolute left-0 top-[calc(100%+6px)] z-40 w-[232px] rounded-lg bg-[var(--color-brand-ink)] px-3 py-2.5 text-[12px] font-medium leading-relaxed text-white shadow-[0_6px_20px_rgba(42,34,24,0.22)]">
+              <div className="absolute left-0 top-[calc(100%+6px)] z-40 w-[232px] rounded-field bg-[var(--color-brand-ink)] px-3 py-2.5 text-[12px] font-medium leading-relaxed text-white shadow-tooltip">
                 <span className="absolute -top-[5px] left-[22px] h-2.5 w-2.5 rotate-45 bg-[var(--color-brand-ink)]" />
                 {t.tooltip}
               </div>

@@ -20,7 +20,7 @@ export function EventBadge({ type }: { type: EventType }) {
   const tone = TONES[type] ?? FALLBACK;
   return (
     <span
-      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em]"
+      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.1em]"
       style={{ color: tone.fg, background: tone.bg }}
     >
       <span

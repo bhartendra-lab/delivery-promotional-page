@@ -123,7 +123,7 @@ export function OtpCodeStep({
           type="button"
           onClick={onBack}
           aria-label="Back"
-          className="brand-focus flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[var(--color-brand-muted)] hover:bg-[var(--color-brand-border)] hover:text-[var(--color-brand-ink)]"
+          className="brand-focus flex h-7 w-7 shrink-0 items-center justify-center rounded-field text-[var(--color-brand-muted)] hover:bg-[var(--color-brand-border)] hover:text-[var(--color-brand-ink)]"
         >
           <IconArrowLeft size={14} />
         </button>
@@ -136,7 +136,7 @@ export function OtpCodeStep({
         <p
           role="alert"
           aria-live="polite"
-          className="mt-3 flex items-start gap-2 rounded-lg border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-3 py-2.5 text-sm text-[var(--color-brand-danger)]"
+          className="mt-3 flex items-start gap-2 rounded-field border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-3 py-2.5 text-sm text-[var(--color-brand-danger)]"
         >
           <IconWarningCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
@@ -147,7 +147,7 @@ export function OtpCodeStep({
         type="button"
         disabled={code.length !== CODE_LEN || submitting}
         onClick={() => submitCode(code)}
-        className="brand-focus mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[var(--color-brand-navy)] text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
+        className="brand-focus mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-field bg-[var(--color-brand-navy)] text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {submitting ? "Verifying…" : "Verify"}
       </button>
@@ -160,7 +160,7 @@ export function OtpCodeStep({
             type="button"
             onClick={resend}
             disabled={resending}
-            className="brand-focus font-semibold text-[var(--color-brand-navy)] underline-offset-2 hover:underline disabled:opacity-60"
+            className="brand-focus font-semibold text-[var(--color-brand-navy-deep)] underline-offset-2 hover:underline disabled:opacity-60"
           >
             {resending ? "Resending…" : "Resend OTP"}
           </button>

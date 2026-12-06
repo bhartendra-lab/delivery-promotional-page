@@ -59,7 +59,7 @@ export function PhoneInput({
         aria-label={ariaLabel}
         aria-invalid={invalid || undefined}
         aria-describedby={ariaDescribedBy}
-        className="brand-focus h-full min-w-0 flex-1 bg-transparent px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/60 disabled:cursor-not-allowed disabled:opacity-60"
+        className="brand-focus h-full min-w-0 flex-1 bg-transparent px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)] disabled:cursor-not-allowed disabled:opacity-60"
       />
     </div>
   );

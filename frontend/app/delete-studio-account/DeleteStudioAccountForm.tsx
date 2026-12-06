@@ -49,32 +49,32 @@ export function DeleteStudioAccountForm() {
     }
   }
 
-  const field = "h-12 w-full rounded-2xl border border-[#E8E2D8] bg-white px-4 text-[16px] font-semibold text-[#2A2218] outline-none focus:border-[#C25A3A]";
-  const button = "h-12 w-full rounded-full bg-[#C25A3A] text-[15px] font-extrabold text-white disabled:opacity-50";
+  const field = "h-12 w-full rounded-card border border-[var(--color-brand-border)] bg-white px-4 text-[16px] font-semibold text-[var(--color-brand-ink)] outline-none focus:border-[var(--color-brand-navy)]";
+  const button = "h-12 w-full rounded-full bg-[var(--color-brand-navy)] text-[15px] font-bold text-white disabled:opacity-50";
   const doneCopy = done ? deletionDoneMessage(done.scope, done.purge_at) : null;
   return (
-    <main className="mx-auto flex min-h-[100dvh] max-w-[460px] flex-col gap-5 bg-[#FAFAF8] px-5 py-12 text-[#2A2218]">
+    <main className="mx-auto flex min-h-[100dvh] max-w-[460px] flex-col gap-5 bg-[var(--color-brand-bg)] px-5 py-12 text-[var(--color-brand-ink)]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/vyavasth-icon.svg" alt="Vyavasth" className="h-10 w-10" />
-      <h1 className="text-[26px] font-extrabold tracking-tight">Delete your Vyavasth studio account</h1>
+      <h1 className="text-[26px] font-bold tracking-tight">Delete your Vyavasth studio account</h1>
       {step === "done" && doneCopy ? (
-        <div className="space-y-2 text-[15px] leading-relaxed text-[#5C5246]" role="status">
-          <p className="font-bold text-[#2A2218]">{doneCopy.title}</p>
+        <div className="space-y-2 text-[15px] leading-relaxed text-[var(--color-brand-body)]" role="status">
+          <p className="font-bold text-[var(--color-brand-ink)]">{doneCopy.title}</p>
           <p>{doneCopy.body}</p>
         </div>
       ) : (
         <>
-          <p className="text-[14px] leading-relaxed text-[#5C5246]">{STUDIO_DELETION_WEB_INTRO}</p>
-          <section className="space-y-3 text-[14px] leading-relaxed text-[#5C5246]">
+          <p className="text-[14px] leading-relaxed text-[var(--color-brand-body)]">{STUDIO_DELETION_WEB_INTRO}</p>
+          <section className="space-y-3 text-[14px] leading-relaxed text-[var(--color-brand-body)]">
             <p>
-              <b className="text-[#2A2218]">{STUDIO_DELETION_HEADINGS.deletes}</b> {STUDIO_DELETION_COPY.studio.deletes} For a team member, only:{" "}
+              <b className="text-[var(--color-brand-ink)]">{STUDIO_DELETION_HEADINGS.deletes}</b> {STUDIO_DELETION_COPY.studio.deletes} For a team member, only:{" "}
               {STUDIO_DELETION_COPY.user.deletes}
             </p>
             <p>
-              <b className="text-[#2A2218]">{STUDIO_DELETION_HEADINGS.keeps}</b> {STUDIO_DELETION_COPY.studio.keeps}
+              <b className="text-[var(--color-brand-ink)]">{STUDIO_DELETION_HEADINGS.keeps}</b> {STUDIO_DELETION_COPY.studio.keeps}
             </p>
             <p>
-              <b className="text-[#2A2218]">{STUDIO_DELETION_HEADINGS.howLong}</b> {STUDIO_DELETION_COPY.studio.howLong} You can also delete your account in the Vyavasth Studio app (Studio tab) or on the dashboard (Settings, Plan & Billing).
+              <b className="text-[var(--color-brand-ink)]">{STUDIO_DELETION_HEADINGS.howLong}</b> {STUDIO_DELETION_COPY.studio.howLong} You can also delete your account in the Vyavasth Studio app (Studio tab) or on the dashboard (Settings, Plan & Billing).
             </p>
           </section>
           {step === "enter" ? (
@@ -94,7 +94,7 @@ export function DeleteStudioAccountForm() {
             </div>
           ) : (
             <div className="space-y-3">
-              <p className="text-[14px] text-[#5C5246]">{STUDIO_DELETION_CODE_SENT_WEB}</p>
+              <p className="text-[14px] text-[var(--color-brand-body)]">{STUDIO_DELETION_CODE_SENT_WEB}</p>
               <input
                 className={`${field} font-mono tracking-[0.3em]`}
                 value={code}
@@ -109,7 +109,7 @@ export function DeleteStudioAccountForm() {
             </div>
           )}
           {error && (
-            <p className="text-[14px] font-bold text-[#E2524C]" role="alert">
+            <p className="text-[14px] font-bold text-[var(--color-brand-danger)]" role="alert">
               {error}
             </p>
           )}

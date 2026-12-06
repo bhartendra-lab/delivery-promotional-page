@@ -21,13 +21,13 @@ export function PostUploadBanner({
   return (
     <div
       className="flex shrink-0 items-center gap-3.5 border-b px-4 py-2.5 sm:px-10"
-      style={{ background: "#FFFBF2", borderColor: "#F0D9B5" }}
+      style={{ background: "#FFFBF2", borderColor: "var(--color-brand-warning-border)" }}
     >
       <span
-        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border"
+        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-field border"
         style={{
           background: "var(--color-brand-warning-soft)",
-          borderColor: "#F0D9B5",
+          borderColor: "var(--color-brand-warning-border)",
           color: "var(--color-brand-warning)",
         }}
       >

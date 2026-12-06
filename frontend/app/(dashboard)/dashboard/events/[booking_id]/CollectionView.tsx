@@ -170,7 +170,7 @@ export function CollectionView({
   const sent = collection.status === "final";
   const asMedia = useMemo(() => items.map((m) => ({ ...m, booking_id: bookingId }) as MediaItem & CuratorItem), [items, bookingId]);
 
-  const tool = "brand-focus inline-flex h-9 items-center gap-1.5 rounded-md border border-[var(--color-brand-border)] bg-white px-3 text-[12.5px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:cursor-not-allowed disabled:opacity-50";
+  const tool = "brand-focus inline-flex h-9 items-center gap-1.5 rounded-field border border-[var(--color-brand-border)] bg-white px-3 text-[13px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:cursor-not-allowed disabled:opacity-50";
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -185,7 +185,7 @@ export function CollectionView({
         </div>
         {target && (
           <div className="mt-2 max-w-[360px]">
-            <div className="flex justify-between text-[11.5px] font-semibold text-[var(--color-brand-muted)]">
+            <div className="flex justify-between text-[12px] font-semibold text-[var(--color-brand-muted)]">
               <span>{target.label}</span>
               {target.note && <span className="text-[var(--color-brand-navy)]">{target.note}</span>}
             </div>

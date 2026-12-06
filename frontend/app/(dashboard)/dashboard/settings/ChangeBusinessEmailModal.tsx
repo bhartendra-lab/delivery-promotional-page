@@ -97,7 +97,7 @@ export function ChangeBusinessEmailModal({
           </p>
 
           <label className="block">
-            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-muted)]">
+            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
               Email
             </span>
             <input
@@ -111,7 +111,7 @@ export function ChangeBusinessEmailModal({
               required
               autoFocus
               placeholder="studio@email.com"
-              className={`brand-focus h-10 w-full rounded-lg border border-[var(--color-brand-border)] px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/60 ${
+              className={`brand-focus h-10 w-full rounded-field border border-[var(--color-brand-border)] px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)] ${
                 sameAsLogin ? "cursor-default bg-[var(--color-brand-border)]/25 text-[var(--color-brand-muted)]" : "bg-[var(--color-brand-bg)]"
               }`}
             />
@@ -129,7 +129,7 @@ export function ChangeBusinessEmailModal({
           {error && (
             <p
               role="alert"
-              className="flex items-start gap-2 rounded-lg border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-3 py-2.5 text-sm text-[var(--color-brand-danger)]"
+              className="flex items-start gap-2 rounded-field border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-3 py-2.5 text-sm text-[var(--color-brand-danger)]"
             >
               <IconWarningCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
@@ -139,7 +139,7 @@ export function ChangeBusinessEmailModal({
           <button
             type="submit"
             disabled={!canSend || submitting}
-            className="brand-focus flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[var(--color-brand-navy)] text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
+            className="brand-focus flex h-11 w-full items-center justify-center gap-2 rounded-field bg-[var(--color-brand-navy)] text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? "Sending code…" : "Send code"}
           </button>

@@ -32,14 +32,14 @@ export function SubscriptionBanner({
 
   return (
     <div
-      className={`flex flex-wrap items-center gap-3 rounded-lg border px-4 py-3 text-sm ${TONE_CLASSES[content.tone]} ${className ?? ""}`}
+      className={`flex flex-wrap items-center gap-3 rounded-field border px-4 py-3 text-sm ${TONE_CLASSES[content.tone]} ${className ?? ""}`}
       role={content.tone === "danger" ? "alert" : undefined}
     >
       <IconWarningCircle size={16} className="shrink-0" />
       <span className="flex-1">{content.message}</span>
       <Link
         href="/dashboard/settings/billing"
-        className="brand-focus shrink-0 rounded-lg border border-current px-3 py-1.5 text-xs font-semibold"
+        className="brand-focus shrink-0 rounded-field border border-current px-3 py-1.5 text-xs font-semibold"
       >
         {content.ctaLabel}
       </Link>

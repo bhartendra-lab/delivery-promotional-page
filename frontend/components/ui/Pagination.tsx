@@ -83,13 +83,13 @@ function PageBtn({ children, active, disabled, onClick, ...rest }: {
       disabled={disabled}
       onClick={onClick}
       {...rest}
-      className={`brand-focus inline-flex h-8 min-w-[2rem] items-center justify-center rounded-lg px-2 text-sm font-medium transition-colors ${
-        active
-          ? "bg-[var(--color-brand-navy)] text-white"
-          : disabled
-            ? "cursor-not-allowed text-[var(--color-brand-muted)]/40"
-            : "border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
-      }`}
+      className={`brand-focus inline-flex h-8 min-w-[2rem] items-center justify-center rounded-field px-2 text-[12.5px] font-medium transition-colors ${
+ active
+ ? "bg-[var(--color-brand-navy)] text-white"
+ : disabled
+ ? "cursor-not-allowed text-[var(--color-brand-muted)]/40"
+ : "border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
+ }`}
     >
       {children}
     </button>

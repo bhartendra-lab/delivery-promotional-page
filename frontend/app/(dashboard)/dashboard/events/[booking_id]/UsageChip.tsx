@@ -68,11 +68,11 @@ export function UsageChip({ cap, onAddCapacity }: { cap: PhotoCap; onAddCapacity
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((v) => !v)}
-        className={`brand-focus inline-flex h-9 items-center gap-2 rounded-lg border px-3 text-[12.5px] font-semibold tabular-nums ${
-          nearlyFull
-            ? "border-[#F0D9B5] bg-[var(--color-brand-warning-soft)] text-[var(--color-brand-warning)]"
-            : "border-[var(--color-brand-border)] bg-white text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
-        }`}
+        className={`brand-focus inline-flex h-9 items-center gap-2 rounded-field border px-3 text-[13px] font-semibold tabular-nums ${
+ nearlyFull
+ ? "border-[var(--color-brand-warning-border)] bg-[var(--color-brand-warning-soft)] text-[var(--color-brand-warning)]"
+ : "border-[var(--color-brand-border)] bg-white text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
+ }`}
       >
         <span className="relative h-1.5 w-10 overflow-hidden rounded-full bg-[var(--color-brand-border)]" aria-hidden>
           <span
@@ -89,7 +89,7 @@ export function UsageChip({ cap, onAddCapacity }: { cap: PhotoCap; onAddCapacity
           role="dialog"
           aria-label="Upload limit"
           style={{ top: pos.top, left: pos.left, width: Math.min(PANEL_WIDTH, window.innerWidth - PANEL_MARGIN * 2) }}
-          className="fixed z-[60] rounded-xl border border-[var(--color-brand-border)] bg-white p-4 text-[13px] shadow-[0_14px_44px_rgba(42,34,24,0.18)]"
+          className="fixed z-[60] rounded-menu border border-[var(--color-brand-border)] bg-white p-4 text-[13px] shadow-menu"
         >
           <p className="font-bold text-[var(--color-brand-ink)]">
             {fmt(cap.used)} of {fmt(cap.cap)} uploads used
@@ -118,7 +118,7 @@ export function UsageChip({ cap, onAddCapacity }: { cap: PhotoCap; onAddCapacity
             </p>
           )}
 
-          <ul className="mt-3 space-y-1 border-t border-[#ECE5D8] pt-3 text-[12px] leading-relaxed text-[var(--color-brand-muted)]">
+          <ul className="mt-3 space-y-1 border-t border-[var(--color-brand-divider)] pt-3 text-[12px] leading-relaxed text-[var(--color-brand-muted)]">
             <li>Deleting a photo doesn&apos;t give its upload back.</li>
             {weight4k > 1 && <li>A 4K photo uses {weight4k} uploads. Other photos use 1.</li>}
           </ul>
@@ -129,7 +129,7 @@ export function UsageChip({ cap, onAddCapacity }: { cap: PhotoCap; onAddCapacity
               setOpen(false);
               onAddCapacity();
             }}
-            className="brand-focus mt-3 inline-flex h-9 w-full items-center justify-center rounded-lg border border-[var(--color-brand-border)] bg-white text-[12.5px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
+            className="brand-focus mt-3 inline-flex h-9 w-full items-center justify-center rounded-field border border-[var(--color-brand-border)] bg-white text-[13px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
           >
             Add more uploads
           </button>

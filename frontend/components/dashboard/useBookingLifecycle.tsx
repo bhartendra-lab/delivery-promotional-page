@@ -74,7 +74,7 @@ export function useBookingLifecycle(reload: () => Promise<void> | void) {
   const toastNode = toast ? (
     <div className="pointer-events-none fixed inset-x-0 top-6 z-[230] flex justify-center px-4">
       <div
-        className={`toast-rise pointer-events-auto inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-[13px] font-semibold text-white shadow-[0_8px_24px_rgba(42,34,24,0.18)] ${
+        className={`toast-rise pointer-events-auto inline-flex items-center gap-2 rounded-field px-4 py-2.5 text-[13px] font-semibold text-white shadow-float ${
           toast.type === "error" ? "bg-[var(--color-brand-danger)]" : "bg-[var(--color-brand-success)]"
         }`}
       >

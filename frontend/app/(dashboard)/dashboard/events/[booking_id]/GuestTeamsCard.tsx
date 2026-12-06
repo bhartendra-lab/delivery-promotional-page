@@ -62,14 +62,14 @@ export function GuestTeamsEditor({ saved, eventType }: { saved: string[]; eventT
               aria-label={`Team ${i + 1}`}
               maxLength={MAX_TEAM_LENGTH}
               disabled={busy}
-              className="brand-focus block h-10 min-w-0 flex-1 rounded-lg border border-[var(--color-brand-border)] bg-white px-3 text-[13.5px] text-[var(--color-brand-ink)] outline-none disabled:opacity-60"
+              className="brand-focus block h-10 min-w-0 flex-1 rounded-field border border-[var(--color-brand-border)] bg-white px-3 text-[14px] text-[var(--color-brand-ink)] outline-none disabled:opacity-60"
             />
             <button
               type="button"
               onClick={() => setTeams((prev) => prev.filter((_, j) => j !== i))}
               disabled={busy}
               aria-label={`Remove ${team.trim() || `team ${i + 1}`}`}
-              className="brand-focus inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--color-brand-border)] text-[var(--color-brand-muted)] hover:border-[var(--color-brand-outline)] hover:text-[var(--color-brand-ink)] disabled:opacity-50"
+              className="brand-focus inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-field border border-[var(--color-brand-border)] text-[var(--color-brand-muted)] hover:border-[var(--color-brand-outline)] hover:text-[var(--color-brand-ink)] disabled:opacity-50"
             >
               <IconX size={14} />
             </button>
@@ -85,7 +85,7 @@ export function GuestTeamsEditor({ saved, eventType }: { saved: string[]; eventT
                 type="button"
                 onClick={() => setTeams((prev) => [...prev, s])}
                 disabled={busy}
-                className="brand-focus inline-flex h-9 items-center gap-1 rounded-full border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 text-[12px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:opacity-50"
+                className="brand-focus inline-flex h-9 items-center gap-1 rounded-full border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 text-[13px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:opacity-50"
               >
                 <IconPlus size={12} /> {s}
               </button>
@@ -94,7 +94,7 @@ export function GuestTeamsEditor({ saved, eventType }: { saved: string[]; eventT
               type="button"
               onClick={() => setTeams((prev) => [...prev, ""])}
               disabled={busy}
-              className="brand-focus inline-flex h-9 items-center gap-1.5 rounded-lg border border-dashed border-[var(--color-brand-outline)] px-3 text-[12.5px] font-semibold text-[var(--color-brand-navy)] hover:bg-[var(--color-brand-navy-soft)] disabled:opacity-50"
+              className="brand-focus inline-flex h-9 items-center gap-1.5 rounded-field border border-dashed border-[var(--color-brand-outline)] px-3 text-[13px] font-semibold text-[var(--color-brand-navy-deep)] hover:bg-[var(--color-brand-navy-soft)] disabled:opacity-50"
             >
               <IconPlus size={14} /> {suggestions.length > 0 ? "Custom team" : "Add team"}
             </button>
@@ -117,7 +117,7 @@ export function GuestTeamsEditor({ saved, eventType }: { saved: string[]; eventT
               setError(null);
             }}
             disabled={busy}
-            className="brand-focus inline-flex h-9 items-center rounded-lg px-3 text-[12.5px] font-semibold text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)] disabled:opacity-50"
+            className="brand-focus inline-flex h-9 items-center rounded-field px-3 text-[12.5px] font-semibold text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)] disabled:opacity-50"
           >
             Cancel
           </button>
@@ -125,7 +125,7 @@ export function GuestTeamsEditor({ saved, eventType }: { saved: string[]; eventT
             type="button"
             onClick={() => void save()}
             disabled={busy}
-            className="brand-focus inline-flex h-9 items-center gap-2 rounded-lg bg-[var(--color-brand-navy)] px-4 text-[12.5px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:opacity-60"
+            className="brand-focus inline-flex h-9 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:opacity-60"
           >
             {busy && <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-white/60 border-t-white" />}
             {busy ? "Saving…" : "Save teams"}

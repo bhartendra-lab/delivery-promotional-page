@@ -312,14 +312,14 @@ export default function CustomDomainPage() {
               type="button"
               onClick={handleRemove}
               disabled={removing}
-              className="brand-focus inline-flex h-11 items-center justify-center rounded-lg bg-[var(--color-brand-danger)] px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-1"
+              className="brand-focus inline-flex h-11 items-center justify-center rounded-field bg-[var(--color-brand-danger)] px-4 text-[14px] font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-1"
             >
               {removing ? "Removing…" : status === "active" ? "Remove domain" : "Cancel setup"}
             </button>
             <button
               type="button"
               onClick={() => setConfirmRemove(false)}
-              className="brand-focus inline-flex h-11 items-center justify-center rounded-lg border border-[var(--color-brand-border)] px-4 text-sm font-semibold text-[var(--color-brand-ink)] transition-colors hover:bg-[var(--color-brand-hover)] sm:flex-1"
+              className="brand-focus inline-flex h-11 items-center justify-center rounded-field border border-[var(--color-brand-border)] px-4 text-[14px] font-semibold text-[var(--color-brand-ink)] transition-colors hover:bg-[var(--color-brand-hover)] sm:flex-1"
             >
               Keep it
             </button>
@@ -394,7 +394,7 @@ function PausedState({
         <button
           type="button"
           onClick={onUpgrade}
-          className="brand-focus inline-flex h-11 items-center justify-center rounded-lg bg-[var(--color-brand-navy)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+          className="brand-focus inline-flex h-11 items-center justify-center rounded-field bg-[var(--color-brand-navy)] px-5 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
         >
           Upgrade plan
         </button>
@@ -425,7 +425,7 @@ function LockedCard({ onUpgrade }: { onUpgrade: () => void }) {
         <button
           type="button"
           onClick={onUpgrade}
-          className="brand-focus inline-flex h-11 items-center justify-center rounded-lg bg-[var(--color-brand-navy)] px-5 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+          className="brand-focus inline-flex h-11 items-center justify-center rounded-field bg-[var(--color-brand-navy)] px-5 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
         >
           Upgrade plan
         </button>
@@ -453,8 +453,8 @@ function ActiveState({
           Verified
         </span>
       </div>
-      <div className="rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] px-4 py-3">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand-muted)]">
+      <div className="rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-4 py-3">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
           Your gallery links now look like
         </p>
         <code className="mt-1 block truncate font-mono text-[13px] text-[var(--color-brand-ink)]">
@@ -512,7 +512,7 @@ function FailedState({
       </div>
 
       {error && (
-        <p className="rounded-lg border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-3 py-2.5 text-sm text-[var(--color-brand-danger)]">
+        <p className="rounded-field border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-3 py-2.5 text-sm text-[var(--color-brand-danger)]">
           {error}
         </p>
       )}
@@ -583,7 +583,7 @@ function RecheckRow({
           onClick={onRecheck}
           disabled={rechecking || waiting}
           aria-busy={rechecking}
-          className="brand-focus inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[var(--color-brand-border)] px-4 text-sm font-semibold text-[var(--color-brand-ink)] transition-colors hover:bg-[var(--color-brand-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+          className="brand-focus inline-flex h-10 items-center justify-center gap-2 rounded-field border border-[var(--color-brand-border)] px-4 text-[14px] font-semibold text-[var(--color-brand-ink)] transition-colors hover:bg-[var(--color-brand-hover)] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {/* A spinner, not just a label swap. A DNS check can take a second or
               two, and a button whose only feedback is three extra characters

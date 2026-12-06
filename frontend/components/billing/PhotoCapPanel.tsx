@@ -164,7 +164,7 @@ export function PhotoCapPanel({
       <div className="flex flex-col items-start gap-3" aria-live="polite">
         {timedOut ? (
           <>
-            <p className="text-[13.5px] leading-relaxed text-[var(--color-brand-ink)]">
+            <p className="text-[14px] leading-relaxed text-[var(--color-brand-ink)]">
               Your payment went through but the capacity has not shown up yet. This usually takes a minute.
             </p>
             <button
@@ -173,7 +173,7 @@ export function PhotoCapPanel({
                 setTimedOut(false);
                 setPollRound((n) => n + 1);
               }}
-              className="brand-focus inline-flex h-10 items-center rounded-lg border border-[var(--color-brand-border)] bg-white px-4 text-[13.5px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
+              className="brand-focus inline-flex h-10 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
             >
               Check again
             </button>
@@ -181,7 +181,7 @@ export function PhotoCapPanel({
         ) : (
           <div className="flex items-center gap-3">
             <span className="inline-block h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-[var(--color-brand-border)] border-t-[var(--color-brand-navy)]" />
-            <p className="text-[13.5px] font-semibold text-[var(--color-brand-ink)]">Confirming your payment</p>
+            <p className="text-[14px] font-semibold text-[var(--color-brand-ink)]">Confirming your payment</p>
           </div>
         )}
       </div>
@@ -193,7 +193,7 @@ export function PhotoCapPanel({
   if (state.phase === "error" && state.code === "BILLING_PROFILE_INCOMPLETE") {
     return (
       <div className="flex flex-col gap-3">
-        <p className="text-[13.5px] leading-relaxed text-[var(--color-brand-ink)]">
+        <p className="text-[14px] leading-relaxed text-[var(--color-brand-ink)]">
           Add your billing details first. They go on your invoice and decide how GST is charged.
         </p>
         <BillingDetailsForm
@@ -243,13 +243,13 @@ export function PhotoCapPanel({
       {hasBillingAccess ? (
         <>
           <div className="flex flex-wrap items-center gap-3">
-            <div className="inline-flex items-center rounded-lg border border-[var(--color-brand-border)] bg-white">
+            <div className="inline-flex items-center rounded-field border border-[var(--color-brand-border)] bg-white">
               <button
                 type="button"
                 aria-label="Add less capacity"
                 disabled={blocks <= min || processing}
                 onClick={() => setPicked(blocks - 1)}
-                className="brand-focus h-9 w-9 rounded-l-lg text-base font-semibold text-[var(--color-brand-ink)] hover:bg-[var(--color-brand-hover)] disabled:cursor-not-allowed disabled:opacity-40"
+                className="brand-focus h-9 w-9 rounded-l-field text-base font-semibold text-[var(--color-brand-ink)] hover:bg-[var(--color-brand-hover)] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 −
               </button>
@@ -261,7 +261,7 @@ export function PhotoCapPanel({
                 aria-label="Add more capacity"
                 disabled={blocks >= MAX_PHOTO_CAP_BLOCKS || processing}
                 onClick={() => setPicked(blocks + 1)}
-                className="brand-focus h-9 w-9 rounded-r-lg text-base font-semibold text-[var(--color-brand-ink)] hover:bg-[var(--color-brand-hover)] disabled:cursor-not-allowed disabled:opacity-40"
+                className="brand-focus h-9 w-9 rounded-r-field text-base font-semibold text-[var(--color-brand-ink)] hover:bg-[var(--color-brand-hover)] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 +
               </button>
@@ -293,7 +293,7 @@ export function PhotoCapPanel({
               type="button"
               onClick={pay}
               disabled={!eventPlan || processing}
-              className="brand-focus inline-flex h-10 items-center rounded-lg bg-[var(--color-brand-navy)] px-4 text-[13.5px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
+              className="brand-focus inline-flex h-10 items-center rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {processing ? "Opening payment…" : payLabel}
             </button>
@@ -302,7 +302,7 @@ export function PhotoCapPanel({
                 type="button"
                 onClick={secondary.onClick}
                 disabled={processing}
-                className="brand-focus inline-flex h-10 items-center rounded-lg border border-[var(--color-brand-border)] bg-white px-4 text-[13.5px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:cursor-not-allowed disabled:opacity-50"
+                className="brand-focus inline-flex h-10 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {secondary.label}
               </button>
@@ -322,7 +322,7 @@ export function PhotoCapPanel({
               <button
                 type="button"
                 onClick={secondary.onClick}
-                className="brand-focus inline-flex h-10 items-center rounded-lg border border-[var(--color-brand-border)] bg-white px-4 text-[13.5px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
+                className="brand-focus inline-flex h-10 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
               >
                 {secondary.label}
               </button>

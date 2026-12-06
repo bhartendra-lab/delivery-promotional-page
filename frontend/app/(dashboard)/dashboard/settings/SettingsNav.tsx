@@ -187,7 +187,7 @@ export function SettingsNav() {
     <nav className="space-y-9" aria-label="Settings sections">
       {groups.map((group) => (
         <div key={group.heading}>
-          <p className="mb-2 flex items-baseline justify-between gap-2 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand-muted)]">
+          <p className="mb-2 flex items-baseline justify-between gap-2 px-3 text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
             {group.heading}
             <SetupCount items={group.items} done={done} />
           </p>
@@ -201,9 +201,9 @@ export function SettingsNav() {
                     href={item.href}
                     onClick={(e) => handleNavClick(e, item.href)}
                     aria-current={active ? "page" : undefined}
-                    className={`flex items-center gap-2.5 rounded-pill px-3 py-2 text-sm font-medium transition-colors ${
+                    className={`flex items-center gap-2.5 rounded-field px-3 py-2 text-sm font-medium transition-colors ${
                       active
-                        ? "bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]"
+                        ? "bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy-deep)]"
                         : "text-[var(--color-brand-ink)] hover:bg-[var(--color-brand-hover)]"
                     }`}
                   >
@@ -285,11 +285,11 @@ export function SettingsMobileNav() {
       {open && (
         <nav
           aria-label="Settings sections"
-          className="dash-rise absolute inset-x-0 z-30 mt-1.5 overflow-hidden rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] p-2 shadow-[0_14px_44px_rgba(42,34,24,0.18)]"
+          className="dash-rise absolute inset-x-0 z-30 mt-1.5 overflow-hidden rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] p-2 shadow-menu"
         >
           {groups.map((group) => (
             <div key={group.heading} className="mb-1 last:mb-0">
-              <p className="flex items-baseline justify-between gap-2 px-2.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand-muted)]">
+              <p className="flex items-baseline justify-between gap-2 px-2.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
                 {group.heading}
                 <SetupCount items={group.items} done={done} />
               </p>
@@ -306,9 +306,9 @@ export function SettingsMobileNav() {
                           handleNavClick(e, item.href);
                         }}
                         aria-current={active ? "page" : undefined}
-                        className={`flex items-center gap-2.5 rounded-pill px-2.5 py-2.5 text-sm font-medium transition-colors ${
+                        className={`flex items-center gap-2.5 rounded-field px-2.5 py-2.5 text-sm font-medium transition-colors ${
                           active
-                            ? "bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]"
+                            ? "bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy-deep)]"
                             : "text-[var(--color-brand-ink)] hover:bg-[var(--color-brand-hover)]"
                         }`}
                       >

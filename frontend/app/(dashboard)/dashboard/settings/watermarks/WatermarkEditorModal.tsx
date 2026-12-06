@@ -28,7 +28,7 @@ export const WATERMARK_POSITIONS: WatermarkPosition[] = [
 ];
 
 // Neutral mid-tone sample "photo" so watermark opacity/placement reads clearly.
-const SAMPLE_BG = "linear-gradient(135deg, #6b7280 0%, #9ca3af 45%, #d1d5db 100%)";
+const SAMPLE_BG = "linear-gradient(135deg, var(--color-brand-muted) 0%, var(--color-brand-outline) 45%, var(--color-brand-border) 100%)";
 
 // This preview is calibrated to the exact frames the renderer bakes onto: the
 // compressor caps every photo's long edge at 2560px, so a 3:2 export is
@@ -145,7 +145,7 @@ export function WatermarkPreview({
   if (!photo) {
     return (
       <div
-        className={`relative overflow-hidden rounded-xl ${className}`}
+        className={`relative overflow-hidden rounded-card ${className}`}
         style={{ background: SAMPLE_BG, aspectRatio: orientation === "landscape" ? "3 / 2" : "2 / 3" }}
       >
         {src && (
@@ -162,7 +162,7 @@ export function WatermarkPreview({
   return (
     <div
       ref={frame}
-      className={`relative overflow-hidden rounded-xl bg-[var(--color-brand-track)] ${className}`}
+      className={`relative overflow-hidden rounded-card bg-[var(--color-brand-track)] ${className}`}
       style={{ aspectRatio: orientation === "landscape" ? "3 / 2" : "2 / 3" }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -304,7 +304,7 @@ export function SampleToneSwitcher({
             <button
               type="button"
               onClick={() => fileInput.current?.click()}
-              className="brand-focus rounded text-[12px] font-semibold text-[var(--color-brand-navy)] hover:underline"
+              className="brand-focus rounded text-[12px] font-semibold text-[var(--color-brand-navy-deep)] hover:underline"
             >
               Change
             </button>
@@ -344,7 +344,7 @@ function AnchorGrid({
             aria-label={p}
             aria-pressed={active}
             onClick={() => onChange(p)}
-            className={`flex h-9 items-center justify-center rounded-md border transition-colors ${
+            className={`flex h-9 items-center justify-center rounded-field border transition-colors ${
               active
                 ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)]"
                 : "border-[var(--color-brand-border)] hover:border-[var(--color-brand-navy)]"
@@ -377,7 +377,7 @@ function Slider({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 flex items-center justify-between text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-brand-muted)]">
+      <span className="mb-1.5 flex items-center justify-between text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
         {label}
         <span className="tabular-nums text-[var(--color-brand-ink)]">{value}%</span>
       </span>
@@ -493,7 +493,7 @@ export function WatermarkEditorModal({
           <button
             type="button"
             onClick={onClose}
-            className="brand-focus flex h-8 w-8 items-center justify-center rounded-md text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)]"
+            className="brand-focus flex h-8 w-8 items-center justify-center rounded-field text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)]"
             aria-label="Close"
           >
             <IconX size={18} />
@@ -509,19 +509,19 @@ export function WatermarkEditorModal({
             columns close in height. */}
         <div className="space-y-5">
           <label className="block">
-            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-brand-muted)]">
+            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
               Name
             </span>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Light corner mark"
-              className="brand-focus h-10 w-full rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/60 focus:border-[var(--color-brand-outline)]"
+              className="brand-focus h-10 w-full rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)] focus:border-[var(--color-brand-outline)]"
             />
           </label>
 
           <div className="mx-auto w-full max-w-md space-y-1.5">
-            <span className="block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-brand-muted)]">
+            <span className="block text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
               Preview
             </span>
             <WatermarkSamplePair src={previewSrc} position={position} size={size} opacity={opacity} tone={tone} ownPhoto={ownPhoto} />
@@ -547,7 +547,7 @@ export function WatermarkEditorModal({
               </p>
             </div>
             <div>
-              <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-brand-muted)]">
+              <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
                 Position
               </span>
               <AnchorGrid value={position} onChange={setPosition} />
@@ -569,7 +569,7 @@ export function WatermarkEditorModal({
           <button
             type="button"
             onClick={onClose}
-            className="brand-focus h-10 rounded-lg border border-[var(--color-brand-border)] px-4 text-sm font-semibold text-[var(--color-brand-ink)] hover:bg-[var(--color-brand-hover)]"
+            className="brand-focus h-10 rounded-field border border-[var(--color-brand-border)] px-4 text-sm font-semibold text-[var(--color-brand-ink)] hover:bg-[var(--color-brand-hover)]"
           >
             Cancel
           </button>
@@ -577,7 +577,7 @@ export function WatermarkEditorModal({
             type="button"
             onClick={handleSave}
             disabled={!canSave || saving}
-            className="brand-focus inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--color-brand-navy)] px-5 text-sm font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
+            className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-5 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {saving ? (
               <>

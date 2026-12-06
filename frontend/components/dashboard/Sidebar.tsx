@@ -126,9 +126,9 @@ export function Sidebar({
                 key={item.id}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`my-1 flex flex-col items-center justify-center gap-1.5 rounded-xl px-1 py-3.5 no-underline transition-colors ${
+                className={`my-1 flex flex-col items-center justify-center gap-1.5 rounded-field px-1 py-3.5 no-underline transition-colors ${
                   active
-                    ? "bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)] font-medium"
+                    ? "bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy-deep)] font-medium"
                     : "text-[var(--color-brand-ink)] hover:bg-[var(--color-brand-hover)] font-normal"
                 }`}
               >
@@ -149,9 +149,9 @@ export function Sidebar({
               key={item.id}
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`my-0.5 flex h-10 items-center gap-6 rounded-xl px-3 no-underline transition-colors ${
+              className={`my-0.5 flex h-10 items-center gap-6 rounded-field px-3 no-underline transition-colors ${
                 active
-                  ? "bg-[var(--color-brand-navy-soft)] font-medium text-[var(--color-brand-navy)]"
+                  ? "bg-[var(--color-brand-navy-soft)] font-medium text-[var(--color-brand-navy-deep)]"
                   : "font-normal text-[var(--color-brand-ink)] hover:bg-[var(--color-brand-hover)]"
               }`}
             >
@@ -193,7 +193,7 @@ function ReferEntry({ collapsed, active }: { collapsed: boolean; active: boolean
         title="Refer a Studio"
         aria-label="Refer a Studio"
         aria-current={active ? "page" : undefined}
-        className="brand-focus mb-1.5 flex h-9 items-center justify-center rounded-lg text-[var(--color-brand-muted)] no-underline transition-colors hover:bg-[var(--color-brand-hover)] hover:text-[var(--color-brand-ink)]"
+        className="brand-focus mb-1.5 flex h-9 items-center justify-center rounded-field text-[var(--color-brand-muted)] no-underline transition-colors hover:bg-[var(--color-brand-hover)] hover:text-[var(--color-brand-ink)]"
       >
         <IconGift size={18} className={active ? "text-[var(--color-brand-navy)]" : ""} />
       </Link>
@@ -203,8 +203,8 @@ function ReferEntry({ collapsed, active }: { collapsed: boolean; active: boolean
     <Link
       href={REFER_HREF}
       aria-current={active ? "page" : undefined}
-      className={`brand-focus mb-1.5 flex h-8 items-center gap-2 rounded-lg px-2.5 text-[12.5px] no-underline transition-colors hover:bg-[var(--color-brand-hover)] ${
-        active ? "font-medium text-[var(--color-brand-navy)]" : "text-[var(--color-brand-body)] hover:text-[var(--color-brand-ink)]"
+      className={`brand-focus mb-1.5 flex h-8 items-center gap-2 rounded-field px-2.5 text-[12.5px] no-underline transition-colors hover:bg-[var(--color-brand-hover)] ${
+        active ? "font-medium text-[var(--color-brand-navy-deep)]" : "text-[var(--color-brand-body)] hover:text-[var(--color-brand-ink)]"
       }`}
     >
       <IconGift size={16} className={active ? "text-[var(--color-brand-navy)]" : "text-[var(--color-brand-muted)]"} />
@@ -284,12 +284,12 @@ function EventsMeter({
     return (
       <div className="mb-1.5 rounded-md border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 py-2.5">
         <div className="mb-1.5 flex items-baseline justify-between">
-          <span className="text-[11.5px] font-semibold text-[var(--color-brand-ink)]">Events</span>
+          <span className="text-[12px] font-semibold text-[var(--color-brand-ink)]">Events</span>
           <span className="text-[11px] tabular-nums text-[var(--color-brand-muted)]">
             {used} / {limit}
           </span>
         </div>
-        <div className="h-1 overflow-hidden rounded-full bg-[#F2F0EB]">
+        <div className="h-1 overflow-hidden rounded-full bg-[var(--color-brand-track)]">
           <div
             className="h-full rounded-full"
             style={{
@@ -298,7 +298,7 @@ function EventsMeter({
             }}
           />
         </div>
-        <p className="mt-1 text-[10.5px] text-[var(--color-brand-muted)]">{remaining} left</p>
+        <p className="mt-1 text-[11px] text-[var(--color-brand-muted)]">{remaining} left</p>
       </div>
     );
   }
@@ -318,18 +318,18 @@ function EventsMeter({
     return (
       <div className="mb-1.5 rounded-md border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 py-2.5">
         <div className="mb-1.5 flex items-baseline justify-between">
-          <span className="text-[11.5px] font-semibold text-[var(--color-brand-ink)]">Storage</span>
+          <span className="text-[12px] font-semibold text-[var(--color-brand-ink)]">Storage</span>
           <span className="text-[11px] tabular-nums text-[var(--color-brand-muted)]">
             {used.toFixed(1)} / {limit.toFixed(1)} GB
           </span>
         </div>
-        <div className="h-1 overflow-hidden rounded-full bg-[#F2F0EB]">
+        <div className="h-1 overflow-hidden rounded-full bg-[var(--color-brand-track)]">
           <div
             className="h-full rounded-full"
             style={{ width: `${pct}%`, background: barColor }}
           />
         </div>
-        <p className="mt-1 flex items-center gap-1.5 text-[10.5px] text-[var(--color-brand-muted)]">
+        <p className="mt-1 flex items-center gap-1.5 text-[11px] text-[var(--color-brand-muted)]">
           <span>{remaining.toFixed(1)} GB left</span>
           {syncing && (
             <span className="inline-flex items-center gap-1 text-[var(--color-brand-muted)]">
@@ -346,7 +346,7 @@ function EventsMeter({
   return (
     <div className="mb-1.5 rounded-md border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 py-2.5">
       <div className="flex items-baseline justify-between">
-        <span className="text-[11.5px] font-semibold text-[var(--color-brand-ink)]">Events</span>
+        <span className="text-[12px] font-semibold text-[var(--color-brand-ink)]">Events</span>
         <span className="text-[11px] tabular-nums text-[var(--color-brand-muted)]">{used}</span>
       </div>
     </div>

@@ -82,11 +82,11 @@ export function QrCard({
   }
 
   return (
-    <article className="dash-rise @container rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] transition-colors hover:border-[var(--color-brand-outline)]">
+    <article className="dash-rise @container rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] transition-colors hover:border-[var(--color-brand-outline)]">
       <div className="flex flex-col gap-4 p-4 @md:flex-row @md:items-stretch @md:gap-5">
         {/* QR thumbnail on a faint tint of its own colour. */}
         <div
-          className="flex aspect-square w-24 shrink-0 items-center justify-center self-start rounded-lg p-2.5 @md:h-32 @md:w-32 @md:self-center"
+          className="flex aspect-square w-24 shrink-0 items-center justify-center self-start rounded-field p-2.5 @md:h-32 @md:w-32 @md:self-center"
           style={{ background: tint(qr.color_code, 0.1) }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -103,7 +103,7 @@ export function QrCard({
         <div className="flex min-w-0 flex-1 flex-col gap-4 @3xl:flex-row @3xl:items-stretch @3xl:gap-6">
           {/* QR identity */}
           <div className="flex flex-col justify-center gap-1.5 @3xl:w-44 @3xl:shrink-0">
-            <p className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-muted)]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
               Reusable QR
             </p>
             <span className="inline-flex items-center gap-2">
@@ -124,14 +124,14 @@ export function QrCard({
           {/* Linked event — grows to fill; divider on the left when the
               columns are side by side, on top when they stack. */}
           <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 border-t border-[var(--color-brand-border)] pt-4 @3xl:border-l @3xl:border-t-0 @3xl:pl-6 @3xl:pt-0">
-            <p className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-muted)]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
               Linked event
             </p>
             {assigned ? (
               <div className="flex min-w-0 flex-col gap-2">
                 <div className="flex min-w-0 items-center gap-3">
                   <span
-                    className="h-11 w-[68px] shrink-0 rounded-md ring-1 ring-black/5"
+                    className="h-11 w-[68px] shrink-0 rounded-field ring-1 ring-black/5"
                     style={
                       assigned.background_image
                         ? { backgroundImage: `url(${assigned.background_image})`, backgroundSize: "cover", backgroundPosition: "center" }
@@ -150,12 +150,12 @@ export function QrCard({
                   <button
                     type="button"
                     onClick={() => setConfirmingUnlink(true)}
-                    className="brand-focus inline-flex w-fit items-center text-[11.5px] font-semibold text-[var(--color-brand-muted)] hover:text-[var(--color-brand-danger)]"
+                    className="brand-focus inline-flex w-fit items-center text-[12px] font-semibold text-[var(--color-brand-muted)] hover:text-[var(--color-brand-danger)]"
                   >
                     Unlink
                   </button>
                 ) : (
-                  <div className="flex flex-wrap items-center gap-2 rounded-lg border border-[#F0D9B5] bg-[var(--color-brand-warning-soft)] px-2.5 py-1.5 text-[11.5px] text-[var(--color-brand-warning)]">
+                  <div className="flex flex-wrap items-center gap-2 rounded-field border border-[var(--color-brand-warning-border)] bg-[var(--color-brand-warning-soft)] px-2.5 py-1.5 text-[12px] text-[var(--color-brand-warning)]">
                     Unlink from &ldquo;{assigned.name}&rdquo;?
                     <button
                       type="button"
@@ -194,7 +194,7 @@ export function QrCard({
           <button
             type="button"
             onClick={() => setLinkOpen(true)}
-            className="brand-focus inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--color-brand-navy)] px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+            className="brand-focus inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-field bg-[var(--color-brand-navy)] px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
           >
             {assigned ? "Change event" : "Link event"}
           </button>
@@ -202,7 +202,7 @@ export function QrCard({
             type="button"
             onClick={() => void download()}
             disabled={downloading}
-            className="brand-focus inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--color-brand-border)] bg-white px-3 text-[13px] font-medium text-[var(--color-brand-ink)] transition-colors hover:border-[var(--color-brand-outline)] disabled:opacity-60"
+            className="brand-focus inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-field border border-[var(--color-brand-border)] bg-white px-3 text-[13px] font-medium text-[var(--color-brand-ink)] transition-colors hover:border-[var(--color-brand-outline)] disabled:opacity-60"
           >
             {downloading ? (
               <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-navy)]" />
@@ -216,7 +216,7 @@ export function QrCard({
             onClick={() => setDeleteOpen(true)}
             title="Delete QR"
             aria-label="Delete QR"
-            className="brand-focus inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-transparent px-3 text-[13px] font-medium text-[var(--color-brand-danger)] transition-colors hover:border-[var(--color-brand-danger)]/30 hover:bg-[var(--color-brand-danger-soft)]"
+            className="brand-focus inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-field border border-transparent px-3 text-[13px] font-medium text-[var(--color-brand-danger)] transition-colors hover:border-[var(--color-brand-danger)]/30 hover:bg-[var(--color-brand-danger-soft)]"
           >
             <IconTrash size={15} />
             Delete
@@ -265,7 +265,7 @@ function StatusBadge({ status, isActive }: { status?: GalleryPublishStatus; isAc
   // The same reading every other screen uses (lib/event-status.ts).
   const state = eventDisplayStatus({ gallery_publish_status: status, is_active: isActive });
   return (
-    <span className="mt-0.5 inline-flex items-center gap-1.5 text-[11.5px] font-medium text-[var(--color-brand-muted)]">
+    <span className="mt-0.5 inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--color-brand-muted)]">
       <span className="h-1.5 w-1.5 rounded-full" style={{ background: EVENT_STATUS_DOT[state] }} aria-hidden />
       {EVENT_STATUS_LABEL[state]}
     </span>

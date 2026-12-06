@@ -196,7 +196,7 @@ function EventsList() {
               onClick={() => void exportLeads()}
               disabled={exportingLeads}
               title="One file with every guest and Client from all your events"
-              className="brand-focus inline-flex h-10 items-center gap-2 rounded-lg border border-[var(--color-brand-border)] bg-white px-4 text-sm font-semibold text-[var(--color-brand-ink)] transition-colors hover:border-[var(--color-brand-outline)] disabled:opacity-60"
+              className="brand-focus inline-flex h-10 items-center gap-2 rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-semibold text-[var(--color-brand-ink)] transition-colors hover:border-[var(--color-brand-outline)] disabled:opacity-60"
             >
               {exportingLeads ? (
                 <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-navy)]" />
@@ -208,7 +208,7 @@ function EventsList() {
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="brand-focus inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--color-brand-navy)] px-4 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+              className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
             >
               <IconPlus />
               Add event
@@ -283,11 +283,11 @@ function EventsList() {
                 type="button"
                 onClick={() => pickFilter(f)}
                 aria-pressed={on}
-                className={`brand-focus inline-flex h-8 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
-                  on
-                    ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]"
-                    : "border-[var(--color-brand-border)] text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)]"
-                }`}
+                className={`brand-focus inline-flex h-8 items-center gap-1.5 rounded-full border px-3.5 text-[12.5px] font-semibold transition-colors ${
+ on
+ ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy-deep)]"
+ : "border-[var(--color-brand-border)] text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)]"
+ }`}
               >
                 {FILTER_LABEL[f]}
                 {typeof count === "number" && <span className="tabular-nums opacity-70">{count}</span>}
@@ -300,7 +300,7 @@ function EventsList() {
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-lg border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-4 py-3 text-sm text-[var(--color-brand-danger)]"
+          className="flex items-start gap-2 rounded-field border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-4 py-3 text-sm text-[var(--color-brand-danger)]"
         >
           <IconWarningCircle className="mt-0.5 h-4 w-4 shrink-0" />
           {error}
@@ -349,8 +349,8 @@ function EventsList() {
 
 function EmptyState({ onCreate }: { onCreate: () => void }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-5 rounded-xl border border-dashed border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-6 py-14 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[var(--color-brand-bg)] text-[var(--color-brand-muted)]">
+    <div className="flex flex-col items-center justify-center gap-5 rounded-card border border-dashed border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-6 py-14 text-center">
+      <div className="flex h-14 w-14 items-center justify-center rounded-field bg-[var(--color-brand-bg)] text-[var(--color-brand-muted)]">
         <IconCalendar size={28} />
       </div>
       <div className="space-y-1">
@@ -362,7 +362,7 @@ function EmptyState({ onCreate }: { onCreate: () => void }) {
       <button
         type="button"
         onClick={onCreate}
-        className="brand-focus inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--color-brand-navy)] px-5 text-sm font-semibold text-white hover:bg-[var(--color-brand-navy-deep)]"
+        className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-5 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)]"
       >
         <IconPlus />
         Create your first event
@@ -388,8 +388,8 @@ function NoResults({ filter, hasSearch, onClear }: { filter: EventsFilter; hasSe
   const title = hasSearch ? "No matching events" : EMPTY_TITLE[filter];
   const description = hasSearch ? "No events match your search and filter. Try changing them." : EMPTY_TEXT[filter];
   return (
-    <div className="flex flex-col items-center justify-center gap-5 rounded-xl border border-dashed border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-6 py-14 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[var(--color-brand-bg)] text-[var(--color-brand-muted)]">
+    <div className="flex flex-col items-center justify-center gap-5 rounded-card border border-dashed border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-6 py-14 text-center">
+      <div className="flex h-14 w-14 items-center justify-center rounded-field bg-[var(--color-brand-bg)] text-[var(--color-brand-muted)]">
         <IconZoomOut size={26} />
       </div>
       <div className="space-y-1">
@@ -399,7 +399,7 @@ function NoResults({ filter, hasSearch, onClear }: { filter: EventsFilter; hasSe
       <button
         type="button"
         onClick={onClear}
-        className="brand-focus inline-flex h-10 items-center gap-2 rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] px-5 text-sm font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
+        className="brand-focus inline-flex h-10 items-center gap-2 rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] px-5 text-[14px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
       >
         Clear filters
       </button>
@@ -413,7 +413,7 @@ function CardGridSkeleton() {
       {Array.from({ length: 6 }).map((_, i) => (
         <div
           key={i}
-          className="overflow-hidden rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)]"
+          className="overflow-hidden rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)]"
           style={{ animationDelay: `${i * 0.06}s` }}
         >
           <div className="skeleton aspect-[5/2] w-full rounded-none" />
@@ -427,7 +427,7 @@ function CardGridSkeleton() {
             </div>
             <div className="flex items-center justify-between pt-1">
               <div className="skeleton h-3 w-24 rounded" />
-              <div className="skeleton h-9 w-9 rounded-lg" />
+              <div className="skeleton h-9 w-9 rounded-field" />
             </div>
           </div>
         </div>

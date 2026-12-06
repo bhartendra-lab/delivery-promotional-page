@@ -64,7 +64,7 @@ export function OriginFilterButton({
     await onRenameCamera(id, name.trim());
   };
 
-  const sectionTitle = "px-2.5 pb-1 pt-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--color-brand-muted)]";
+  const sectionTitle = "px-2.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]";
   const rowBase = "flex w-full items-start gap-2.5 rounded-md px-2.5 py-2 text-left";
 
   return (
@@ -76,7 +76,7 @@ export function OriginFilterButton({
         onClick={() => setOpen((v) => !v)}
         className={`brand-focus inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-[12px] font-semibold hover:border-[var(--color-brand-outline)] ${
           value
-            ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]"
+            ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy-deep)]"
             : "border-[var(--color-brand-border)] bg-white text-[var(--color-brand-ink)]"
         }`}
       >
@@ -87,7 +87,7 @@ export function OriginFilterButton({
         <div
           role="dialog"
           aria-label="Filter by upload or camera"
-          className="dash-rise absolute right-0 z-30 mt-1.5 max-h-[min(70vh,520px)] w-[min(92vw,340px)] overflow-y-auto rounded-xl border border-[var(--color-brand-border)] bg-white p-1 shadow-[0_14px_44px_rgba(42,34,24,0.18)]"
+          className="dash-rise absolute right-0 z-30 mt-1.5 max-h-[min(70vh,520px)] w-[min(92vw,340px)] overflow-y-auto rounded-menu border border-[var(--color-brand-border)] bg-white p-1 shadow-menu"
         >
           <div className={sectionTitle}>Upload sessions</div>
           {origins.sessions.map((s) => {
@@ -104,7 +104,7 @@ export function OriginFilterButton({
                 <Tick on={selected} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[13px] font-semibold text-[var(--color-brand-ink)]">{title}</span>
-                  <span className="block truncate text-[11.5px] text-[var(--color-brand-muted)]">{sessionSubtitle(s)}</span>
+                  <span className="block truncate text-[12px] text-[var(--color-brand-muted)]">{sessionSubtitle(s)}</span>
                 </span>
               </button>
             );
@@ -114,7 +114,7 @@ export function OriginFilterButton({
               <Tick on={false} muted />
               <span className="min-w-0 flex-1">
                 <span className="block text-[13px] font-medium text-[var(--color-brand-muted)]">Earlier uploads</span>
-                <span className="block text-[11.5px] text-[var(--color-brand-muted)]">
+                <span className="block text-[12px] text-[var(--color-brand-muted)]">
                   {photoCountLabel(origins.earlier_uploads.photo_count)} · uploaded before sessions were recorded
                 </span>
               </span>
@@ -167,7 +167,7 @@ export function OriginFilterButton({
                   <Tick on={selected} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[13px] font-semibold text-[var(--color-brand-ink)]">{d.label}</span>
-                    <span className="block truncate text-[11.5px] text-[var(--color-brand-muted)]">
+                    <span className="block truncate text-[12px] text-[var(--color-brand-muted)]">
                       {d.name ? `${d.make} ${d.model} · ` : ""}
                       {photoCountLabel(d.photo_count)}
                     </span>
@@ -190,7 +190,7 @@ export function OriginFilterButton({
               <Tick on={false} muted />
               <span className="min-w-0 flex-1">
                 <span className="block text-[13px] font-medium text-[var(--color-brand-muted)]">Unknown camera</span>
-                <span className="block text-[11.5px] text-[var(--color-brand-muted)]">
+                <span className="block text-[12px] text-[var(--color-brand-muted)]">
                   {photoCountLabel(origins.unknown_device.photo_count)}
                 </span>
               </span>
@@ -249,14 +249,14 @@ export function OriginFilterBar({
   const what = `${photoCountLabel(count)} from ${filter.label}${folderLabel ? ` in ${folderLabel}` : ""}`;
 
   return (
-    <div className="dash-rise mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-navy-soft)] px-3.5 py-2.5">
+    <div className="dash-rise mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-navy-soft)] px-3.5 py-2.5">
       <span className="min-w-0 flex-1 text-[13px] text-[var(--color-brand-ink)]">
         Showing <span className="font-semibold">{what}</span>
       </span>
       <button
         type="button"
         onClick={onClear}
-        className="brand-focus inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-[12.5px] font-semibold text-[var(--color-brand-navy)] hover:bg-white"
+        className="brand-focus inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-[12.5px] font-semibold text-[var(--color-brand-navy-deep)] hover:bg-white"
       >
         <IconX size={13} /> Clear filter
       </button>

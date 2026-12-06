@@ -65,7 +65,7 @@ export function ThisMonth() {
                     type="button"
                     onClick={() => void exportLeads()}
                     disabled={exporting}
-                    className="brand-focus mt-1.5 text-xs font-semibold text-[var(--color-brand-navy)] underline-offset-2 hover:underline disabled:opacity-60"
+                    className="brand-focus mt-1.5 text-xs font-semibold text-[var(--color-brand-navy-deep)] underline-offset-2 hover:underline disabled:opacity-60"
                   >
                     {exporting ? "Preparing the file…" : "Export all leads"}
                   </button>

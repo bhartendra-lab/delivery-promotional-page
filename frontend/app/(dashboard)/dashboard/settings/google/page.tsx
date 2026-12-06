@@ -124,12 +124,12 @@ export default function GoogleReviewsPage() {
       />
 
       {connected ? (
-        <p className="flex items-center gap-2 rounded-lg border border-[var(--color-brand-success)]/30 bg-[var(--color-brand-success-soft)] px-4 py-3 text-sm font-medium text-[var(--color-brand-success)]">
+        <p className="flex items-center gap-2 rounded-field border border-[var(--color-brand-success)]/30 bg-[var(--color-brand-success-soft)] px-4 py-3 text-sm font-medium text-[var(--color-brand-success)]">
           <CheckIcon className="h-3.5 w-3.5 shrink-0" />
           Connected. {savedReviewEnabled ? "Galleries show a Leave a review button." : "Asking guests for reviews is turned off."}
         </p>
       ) : (
-        <p className="rounded-lg border border-[#F0D9B5] bg-[var(--color-brand-warning-soft)] px-4 py-3 text-sm text-[var(--color-brand-ink)]">
+        <p className="rounded-field border border-[var(--color-brand-warning-border)] bg-[var(--color-brand-warning-soft)] px-4 py-3 text-sm text-[var(--color-brand-ink)]">
           Not connected yet. Add your listing below so guests can review you.
         </p>
       )}
@@ -177,7 +177,7 @@ export default function GoogleReviewsPage() {
                 href="/guides/google-review-link"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="brand-focus inline-flex items-center gap-1.5 rounded-md text-xs font-semibold text-[var(--color-brand-navy)] hover:underline"
+                className="brand-focus inline-flex items-center gap-1.5 rounded-md text-xs font-semibold text-[var(--color-brand-navy-deep)] hover:underline"
               >
                 <OpenIcon className="h-3.5 w-3.5" />
                 Show me how to get this link
@@ -187,7 +187,7 @@ export default function GoogleReviewsPage() {
                   href={reviewCheck.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="brand-focus inline-flex items-center gap-1.5 rounded-md text-xs font-semibold text-[var(--color-brand-navy)] hover:underline"
+                  className="brand-focus inline-flex items-center gap-1.5 rounded-md text-xs font-semibold text-[var(--color-brand-navy-deep)] hover:underline"
                 >
                   <OpenIcon className="h-3.5 w-3.5" />
                   Test this link
@@ -212,7 +212,7 @@ export default function GoogleReviewsPage() {
                       href={`https://search.google.com/local/writereview?placeid=${encodeURIComponent(googlePlaceId)}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="brand-focus inline-flex items-center gap-1.5 rounded-md text-xs font-semibold text-[var(--color-brand-navy)] hover:underline"
+                      className="brand-focus inline-flex items-center gap-1.5 rounded-md text-xs font-semibold text-[var(--color-brand-navy-deep)] hover:underline"
                     >
                       <OpenIcon className="h-3.5 w-3.5" />
                       See your Google Reviews page

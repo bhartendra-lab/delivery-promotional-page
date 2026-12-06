@@ -94,7 +94,7 @@ export default function ReferralsSettingsPage() {
             onClick={() => trackEvent("referral_link_shared", { channel: "whatsapp" })}
             target="_blank"
             rel="noopener noreferrer"
-            className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+            className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
           >
             <IconWhatsApp size={15} />
             Share on WhatsApp

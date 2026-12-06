@@ -84,7 +84,7 @@ export function EventExpiryField({
             disabled={disabled}
             aria-invalid={dateError ? true : undefined}
             aria-describedby={dateError ? dateErrorId : undefined}
-            className={`brand-focus block w-full rounded-lg border bg-white px-3.5 py-2.5 text-[14px] text-[var(--color-brand-ink)] outline-none sm:max-w-[220px] ${
+            className={`brand-focus block w-full rounded-field border bg-white px-3.5 py-2.5 text-[14px] text-[var(--color-brand-ink)] outline-none sm:max-w-[220px] ${
               dateError ? "border-[var(--color-brand-danger)]" : "border-[var(--color-brand-border)]"
             }`}
           />

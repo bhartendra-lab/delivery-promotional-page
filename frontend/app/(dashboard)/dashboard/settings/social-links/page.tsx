@@ -183,7 +183,7 @@ export default function SocialLinksPage() {
               <button
                 type="button"
                 onClick={() => setRequired(null)}
-                className="brand-focus shrink-0 rounded-md text-[13px] font-semibold text-[var(--color-brand-navy)] hover:underline"
+                className="brand-focus shrink-0 rounded-md text-[13px] font-semibold text-[var(--color-brand-navy-deep)] hover:underline"
               >
                 Remove
               </button>

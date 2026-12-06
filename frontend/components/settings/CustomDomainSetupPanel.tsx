@@ -82,7 +82,7 @@ export function CustomDomainSetupPanel({
             <DnsRecord hostname={pendingHostname} cnameTarget={cnameTarget} />
           </>
         ) : (
-          <div className="rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] px-4 py-3.5">
+          <div className="rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-4 py-3.5">
             <p className="text-sm font-semibold text-[var(--color-brand-ink)]">
               DNS is correct — issuing your certificate.
             </p>
@@ -133,7 +133,7 @@ export function CustomDomainSetupPanel({
       {error && (
         <p
           role="alert"
-          className="flex items-start gap-2 rounded-lg border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-3 py-2.5 text-sm text-[var(--color-brand-danger)]"
+          className="flex items-start gap-2 rounded-field border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-3 py-2.5 text-sm text-[var(--color-brand-danger)]"
         >
           <IconWarningCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
@@ -143,7 +143,7 @@ export function CustomDomainSetupPanel({
       <button
         type="submit"
         disabled={submitting || value.trim() === ""}
-        className="brand-focus inline-flex h-11 w-full items-center justify-center rounded-lg bg-[var(--color-brand-navy)] text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:px-5"
+        className="brand-focus inline-flex h-11 w-full items-center justify-center rounded-field bg-[var(--color-brand-navy)] text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:px-5"
       >
         {submitting ? "Adding domain…" : "Add domain"}
       </button>
@@ -164,13 +164,13 @@ export function DnsRecord({
   cnameTarget: string;
 }) {
   return (
-    <div className="space-y-3 rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface)] p-4">
+    <div className="space-y-3 rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] p-4">
       <div className="grid grid-cols-[72px_minmax(0,1fr)] items-center gap-x-3 gap-y-1">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand-muted)]">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
           Type
         </span>
         <code className="font-mono text-[13px] text-[var(--color-brand-ink)]">CNAME</code>
-        <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brand-muted)]">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
           Name
         </span>
         <code className="truncate font-mono text-[13px] text-[var(--color-brand-ink)]">

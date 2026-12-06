@@ -35,7 +35,7 @@ export const OtpCodeInput = forwardRef<HTMLInputElement, OtpCodeInputProps>(func
           return (
             <div
               key={i}
-              className="flex h-12 flex-1 items-center justify-center rounded-lg border text-lg font-bold tabular-nums transition-[border-color,box-shadow] duration-150"
+              className="flex h-12 flex-1 items-center justify-center rounded-field border text-lg font-bold tabular-nums transition-[border-color,box-shadow] duration-150"
               style={{
                 borderColor: active ? "var(--color-brand-navy)" : "var(--color-brand-border)",
                 boxShadow: active ? "0 0 0 3px var(--color-brand-navy-soft)" : "none",

@@ -19,7 +19,7 @@ export function RecentEvents() {
     <BlockShell
       title="Recent events"
       action={
-        <Link href="/dashboard/events" className="brand-focus text-sm font-semibold text-[var(--color-brand-navy)] underline-offset-2 hover:underline">
+        <Link href="/dashboard/events" className="brand-focus text-sm font-semibold text-[var(--color-brand-navy-deep)] underline-offset-2 hover:underline">
           All events
         </Link>
       }
@@ -27,8 +27,8 @@ export function RecentEvents() {
       {state.status === "loading" ? (
         <div className="grid gap-3 sm:grid-cols-2" aria-busy="true">
           {Array.from({ length: RECENT_COUNT }).map((_, i) => (
-            <div key={i} className="flex items-center gap-3 rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] p-3">
-              <div className="skeleton h-14 w-20 shrink-0 rounded-lg" />
+            <div key={i} className="flex items-center gap-3 rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] p-3">
+              <div className="skeleton h-14 w-20 shrink-0 rounded-field" />
               <div className="flex-1 space-y-2">
                 <div className="skeleton h-3.5 w-3/4 rounded" />
                 <div className="skeleton h-3 w-1/2 rounded" />
@@ -40,7 +40,7 @@ export function RecentEvents() {
         <BlockError message="Could not load your recent events." onRetry={reload} />
       ) : state.data.bookings.length === 0 ? (
         // A line, not a button: "Add event" at the top of the Dashboard is the one way in.
-        <p className="type-body rounded-xl border border-dashed border-[var(--color-brand-border)] px-4 py-4">No live events yet.</p>
+        <p className="type-body rounded-card border border-dashed border-[var(--color-brand-border)] px-4 py-4">No live events yet.</p>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
           {state.data.bookings.map((row) => (
@@ -61,11 +61,11 @@ function RecentRow({ row }: { row: Booking }) {
   return (
     <Link
       href={`/dashboard/events/${encodeURIComponent(row._id)}`}
-      className="brand-focus flex items-center gap-3 rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] p-3 transition-colors hover:border-[var(--color-brand-outline)]"
+      className="brand-focus flex items-center gap-3 rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] p-3 transition-colors hover:border-[var(--color-brand-outline)]"
     >
       <span
         aria-hidden
-        className="h-14 w-20 shrink-0 rounded-lg bg-[var(--color-brand-track)] bg-cover bg-center"
+        className="h-14 w-20 shrink-0 rounded-field bg-[var(--color-brand-track)] bg-cover bg-center"
         style={row.background_image ? { backgroundImage: `url(${row.background_image})` } : undefined}
       />
       <span className="min-w-0 flex-1">

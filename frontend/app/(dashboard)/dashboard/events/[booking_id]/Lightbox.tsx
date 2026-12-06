@@ -335,7 +335,7 @@ function ToolButton({
       aria-label={label}
       onClick={onClick}
       disabled={disabled}
-      className={`flex h-9 w-9 items-center justify-center rounded-lg text-white transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
+      className={`flex h-9 w-9 items-center justify-center rounded-field text-white transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
         danger ? "hover:bg-[var(--color-brand-danger)]" : "hover:bg-white/15"
       }`}
     >

@@ -154,7 +154,7 @@ export function Modal({
         aria-labelledby={titleId}
         aria-describedby={subtitle ? subtitleId : undefined}
         tabIndex={-1}
-        className={`modal-pop modal-slide-up relative flex min-h-0 w-full flex-1 flex-col bg-[var(--color-brand-bg)] sm:flex-none sm:rounded-card sm:border sm:border-[var(--color-brand-border)] sm:shadow-[0_24px_60px_rgba(42,34,24,0.18)] sm:max-h-[85vh] ${SIZE_CLASSES[size]}`}
+        className={`modal-pop modal-slide-up relative flex min-h-0 w-full flex-1 flex-col bg-[var(--color-brand-bg)] sm:flex-none sm:rounded-card sm:border sm:border-[var(--color-brand-border)] sm:shadow-modal sm:max-h-[85vh] ${SIZE_CLASSES[size]}`}
       >
         <header className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] px-5 pb-4 pt-[max(1rem,env(safe-area-inset-top))] sm:static sm:rounded-t-card sm:px-7 sm:py-5">
           <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -173,7 +173,7 @@ export function Modal({
           <button
             type="button"
             onClick={onClose}
-            className="brand-focus flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--color-brand-muted)] transition-colors hover:bg-[var(--color-brand-border)] hover:text-[var(--color-brand-ink)]"
+            className="brand-focus flex h-8 w-8 shrink-0 items-center justify-center rounded-field text-[var(--color-brand-muted)] transition-colors hover:bg-[var(--color-brand-border)] hover:text-[var(--color-brand-ink)]"
             aria-label="Close"
           >
             <IconX size={16} />

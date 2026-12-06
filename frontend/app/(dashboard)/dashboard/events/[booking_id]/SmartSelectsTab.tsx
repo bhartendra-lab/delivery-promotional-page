@@ -105,7 +105,7 @@ export function SmartSelectsTab({
         <button
           type="button"
           onClick={() => setLikedFilters(resetLikedScope)}
-          className="brand-focus text-[12.5px] font-semibold text-[var(--color-brand-navy)] hover:underline"
+          className="brand-focus text-[12.5px] font-semibold text-[var(--color-brand-navy-deep)] hover:underline"
         >
           Clear filters to see all liked photos
         </button>
@@ -158,7 +158,7 @@ export function SmartSelectsTab({
       <button
         type="button"
         onClick={() => setDownloadedGuestIds([])}
-        className="brand-focus text-[12.5px] font-semibold text-[var(--color-brand-navy)] hover:underline"
+        className="brand-focus text-[12.5px] font-semibold text-[var(--color-brand-navy-deep)] hover:underline"
       >
         Show every downloaded photo
       </button>
@@ -297,7 +297,7 @@ export function SmartSelectsTab({
                     ? "Add photos to a collection first, or wait for the Client to."
                     : undefined
               }
-              className="brand-focus inline-flex h-11 shrink-0 items-center gap-2 rounded-lg bg-[var(--color-brand-navy)] px-5 text-[13.5px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
+              className="brand-focus inline-flex h-11 shrink-0 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-5 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <IconTarget size={16} />
               Locate Originals
@@ -383,8 +383,8 @@ function SkeletonGrid() {
 
 function EmptyState() {
   return (
-    <div className="mx-auto my-8 flex max-w-[480px] flex-col items-center gap-3.5 rounded-xl border-2 border-dashed border-[var(--color-brand-outline)] bg-white px-8 py-12 text-center">
-      <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
+    <div className="mx-auto my-8 flex max-w-[480px] flex-col items-center gap-3.5 rounded-card border-2 border-dashed border-[var(--color-brand-outline)] bg-white px-8 py-12 text-center">
+      <div className="inline-flex h-16 w-16 items-center justify-center rounded-card bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
         <IconHeart size={30} />
       </div>
       <h3 className="text-[19px] font-bold tracking-tight text-[var(--color-brand-ink)]">No liked photos yet</h3>
@@ -398,8 +398,8 @@ function EmptyState() {
 
 function NoDownloadsState() {
   return (
-    <div className="mx-auto my-8 flex max-w-[480px] flex-col items-center gap-3.5 rounded-xl border-2 border-dashed border-[var(--color-brand-outline)] bg-white px-8 py-12 text-center">
-      <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
+    <div className="mx-auto my-8 flex max-w-[480px] flex-col items-center gap-3.5 rounded-card border-2 border-dashed border-[var(--color-brand-outline)] bg-white px-8 py-12 text-center">
+      <div className="inline-flex h-16 w-16 items-center justify-center rounded-card bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
         <IconDownload size={30} />
       </div>
       <h3 className="text-[19px] font-bold tracking-tight text-[var(--color-brand-ink)]">No downloads yet</h3>

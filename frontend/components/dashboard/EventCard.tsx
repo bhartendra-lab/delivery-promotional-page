@@ -138,7 +138,7 @@ export function EventCard({ row, onOpen, locked = false, onArchive, onRestore, o
   const filled = Boolean(row.background_image);
 
   return (
-    <article className="dash-rise group relative flex flex-col rounded-xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] transition-colors hover:border-[var(--color-brand-outline)]">
+    <article className="dash-rise group relative flex flex-col rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] transition-colors hover:border-[var(--color-brand-outline)]">
       <button
         type="button"
         onClick={() => onOpen(row)}
@@ -147,7 +147,7 @@ export function EventCard({ row, onOpen, locked = false, onArchive, onRestore, o
       >
         {/* Cover */}
         <div
-          className="relative aspect-[5/2] w-full overflow-hidden rounded-t-xl"
+          className="relative aspect-[5/2] w-full overflow-hidden rounded-t-card"
           style={
             filled
               ? {
@@ -225,7 +225,7 @@ export function EventCard({ row, onOpen, locked = false, onArchive, onRestore, o
           instead: its validity has not started, so there is nothing to count. */}
       {warning && warning.tone === "info" && (
         <div
-          className="mx-4 mb-3 flex items-center gap-1.5 rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-2.5 py-1.5 text-[11.5px] font-semibold text-[var(--color-brand-muted)]"
+          className="mx-4 mb-3 flex items-center gap-1.5 rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-2.5 py-1.5 text-[12px] font-semibold text-[var(--color-brand-muted)]"
           title={warning.detail}
         >
           <IconInfo size={13} className="shrink-0" />
@@ -235,7 +235,7 @@ export function EventCard({ row, onOpen, locked = false, onArchive, onRestore, o
       )}
       {warning && warning.tone !== "info" && (
         <div
-          className="mx-4 mb-3 flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11.5px] font-semibold"
+          className="mx-4 mb-3 flex items-center gap-1.5 rounded-field px-2.5 py-1.5 text-[12px] font-semibold"
           style={
             warning.daysLeft <= 7
               ? { color: "var(--color-brand-danger)", background: "var(--color-brand-danger-soft)" }
@@ -261,7 +261,7 @@ export function EventCard({ row, onOpen, locked = false, onArchive, onRestore, o
                     void doRestore();
                   }}
                   disabled={locked || busy}
-                  className="brand-focus inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[var(--color-brand-navy)] px-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="brand-focus inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-field bg-[var(--color-brand-navy)] px-3 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {acting === "restore" ? <Spinner /> : <IconRestore size={15} />}
                   Restore
@@ -275,7 +275,7 @@ export function EventCard({ row, onOpen, locked = false, onArchive, onRestore, o
                     setConfirm("delete");
                   }}
                   disabled={locked || busy}
-                  className="brand-focus inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-3 text-sm font-semibold text-[var(--color-brand-danger)] transition-colors hover:border-[var(--color-brand-danger)]/60 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="brand-focus inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-field border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-3 text-[14px] font-semibold text-[var(--color-brand-danger)] transition-colors hover:border-[var(--color-brand-danger)]/60 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <IconTrash size={15} />
                   Clear data
@@ -362,7 +362,7 @@ function MetricsInfo() {
       >
         <IconInfo size={13} />
       </button>
-      <div className="pointer-events-none absolute bottom-[calc(100%+8px)] right-0 z-20 w-[224px] rounded-lg bg-[var(--color-brand-ink)] px-3 py-2.5 text-[11.5px] font-medium leading-relaxed text-white opacity-0 shadow-[0_6px_20px_rgba(42,34,24,0.22)] transition-opacity duration-150 group-hover/info:opacity-100 group-focus-within/info:opacity-100">
+      <div className="pointer-events-none absolute bottom-[calc(100%+8px)] right-0 z-20 w-[224px] rounded-field bg-[var(--color-brand-ink)] px-3 py-2.5 text-[12px] font-medium leading-relaxed text-white opacity-0 shadow-tooltip transition-opacity duration-150 group-hover/info:opacity-100 group-focus-within/info:opacity-100">
         <span className="absolute -bottom-[5px] right-[10px] h-2.5 w-2.5 rotate-45 bg-[var(--color-brand-ink)]" />
         <strong className="font-semibold">Views</strong> — guests who opened the gallery ·{" "}
         <strong className="font-semibold">WhatsApp</strong> — clicks on your &quot;Contact
@@ -416,7 +416,7 @@ function ShareMenu({
         aria-expanded={open}
         aria-label="Share"
         title="Share"
-        className="brand-focus flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--color-brand-border)] text-[var(--color-brand-muted)] transition-colors hover:border-[var(--color-brand-outline)] hover:text-[var(--color-brand-ink)]"
+        className="brand-focus flex h-9 w-9 items-center justify-center rounded-field border border-[var(--color-brand-border)] text-[var(--color-brand-muted)] transition-colors hover:border-[var(--color-brand-outline)] hover:text-[var(--color-brand-ink)]"
       >
         <IconShare size={15} />
       </button>
@@ -424,7 +424,7 @@ function ShareMenu({
       {open && (
         <div
           role="menu"
-          className="absolute bottom-[calc(100%+6px)] right-0 z-20 w-[190px] overflow-hidden rounded-[10px] border border-[var(--color-brand-border)] bg-white shadow-[0_8px_28px_rgba(42,34,24,0.16)]"
+          className="absolute bottom-[calc(100%+6px)] right-0 z-20 w-[190px] overflow-hidden rounded-field border border-[var(--color-brand-border)] bg-white shadow-float"
         >
           <button
             type="button"
