@@ -1,21 +1,11 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { IconX } from "@/components/ui/icons";
-
-const FOCUSABLE_SELECTOR =
-  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+import { useDialogLayer } from "./useDialogLayer";
 
 type Size = "sm" | "md" | "lg" | "xl";
-
-/**
- * Open modals, bottom to top. A dialog can now open over another one (the
- * photo-limit terms over the upgrade modal), and only the TOP one may answer
- * Escape or trap Tab — otherwise one Escape closes both. The page's scroll lock
- * is released only when the last one closes.
- */
-const openModals: symbol[] = [];
 
 const SIZE_CLASSES: Record<Size, string> = {
   sm: "sm:max-w-md",
@@ -63,70 +53,8 @@ export function Modal({
   const titleId = useId();
   const subtitleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
-  const previouslyFocused = useRef<HTMLElement | null>(null);
 
-  // Read through a ref (kept current every render) rather than depending on
-  // `onClose` directly in the effect below. Every caller passes an inline
-  // callback that's a new function identity on every render of that caller
-  // — if the focus-trap effect depended on it, typing into any field inside
-  // the modal (a normal controlled-input re-render) would tear the effect
-  // down and re-run it on every keystroke, which re-focuses the first
-  // focusable element in the dialog and yanks focus out of whatever the
-  // user was typing into.
-  const onCloseRef = useRef(onClose);
-  useEffect(() => {
-    onCloseRef.current = onClose;
-  });
-
-  useEffect(() => {
-    if (!open) return;
-
-    const self = Symbol("modal");
-    openModals.push(self);
-    const isTop = () => openModals[openModals.length - 1] === self;
-
-    previouslyFocused.current = document.activeElement as HTMLElement | null;
-    const panel = panelRef.current;
-    const focusables = panel?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
-    if (focusables && focusables.length > 0) {
-      focusables[0].focus();
-    } else {
-      panel?.focus();
-    }
-
-    function onKeyDown(e: KeyboardEvent) {
-      if (!isTop()) return;
-      if (e.key === "Escape") {
-        onCloseRef.current();
-        return;
-      }
-      if (e.key !== "Tab") return;
-      const current = panel?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
-      if (!current || current.length === 0) return;
-      const list = Array.from(current);
-      const first = list[0];
-      const last = list[list.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    }
-
-    document.addEventListener("keydown", onKeyDown);
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      const at = openModals.indexOf(self);
-      if (at >= 0) openModals.splice(at, 1);
-      if (openModals.length === 0) document.body.style.overflow = "";
-      previouslyFocused.current?.focus();
-    };
-    // Deliberately excludes `onClose` — see onCloseRef above. This effect
-    // should only run on a real open/close transition.
-  }, [open]);
+  useDialogLayer({ open, panelRef, onEscape: onClose });
 
   if (!open) return null;
   // SSR-guarded: no DOM to portal into during server rendering. Every
