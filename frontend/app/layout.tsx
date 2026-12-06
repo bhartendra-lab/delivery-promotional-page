@@ -23,6 +23,8 @@ const geistMono = Geist_Mono({
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
+  // Event title option only: fetched when a gallery uses it, not preloaded on every route.
+  preload: false,
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 });
@@ -35,12 +37,16 @@ const playfair = Playfair_Display({
 
 const lora = Lora({
   variable: "--font-lora",
+  // Event title option only: fetched when a gallery uses it, not preloaded on every route.
+  preload: false,
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 });
 
 const dmSans = DM_Sans({
   variable: "--font-dm-sans",
+  // Event title option only: fetched when a gallery uses it, not preloaded on every route.
+  preload: false,
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 });
