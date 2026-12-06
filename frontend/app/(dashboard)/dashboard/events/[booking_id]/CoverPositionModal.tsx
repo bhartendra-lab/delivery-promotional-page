@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { IconX } from "./icons";
 import { clamp, formatPos, parsePosNums } from "./coverPosition";
 import { Button } from "@/components/ui/Button";
+import { useDialogLayer } from "@/components/ui/useDialogLayer";
 
 /**
  * Shown right after a studio picks a cover photo (upload or "Set as cover
@@ -44,13 +45,10 @@ export function CoverPositionModal({
     dragRef.current = null;
   };
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !busy) onCancel();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [busy, onCancel]);
+  // Shared dialog engine: Escape (not while saving), Tab trap, scroll lock,
+  // focus in and back out.
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogLayer({ open: true, panelRef, onEscape: onCancel, closable: !busy, initialFocus: "keep-or-panel" });
 
   return (
     <div
@@ -63,7 +61,7 @@ export function CoverPositionModal({
         if (e.target === e.currentTarget && !busy) onCancel();
       }}
     >
-      <div className="dash-rise flex max-h-[92vh] w-full max-w-[560px] flex-col overflow-hidden rounded-card border border-[var(--color-brand-border)] bg-white shadow-modal">
+      <div ref={panelRef} tabIndex={-1} className="dash-rise flex max-h-[92vh] w-full max-w-[560px] outline-none flex-col overflow-hidden rounded-card border border-[var(--color-brand-border)] bg-white shadow-modal">
         <div className="flex items-center justify-between gap-4 border-b border-[var(--color-brand-border)] px-5 py-4">
           <div>
             <h3 id="cover-position-title" className="text-[16px] font-bold tracking-tight text-[var(--color-brand-ink)]">

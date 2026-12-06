@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { IconUpload, IconDownload, IconX, IconMove, IconExpand, IconLock } from "./icons";
 import { useTip } from "@/components/ui/Tip";
 import { clamp, parsePosNums } from "./coverPosition";
 import { downloadImage } from "@/lib/media-actions";
+import { useDialogLayer } from "@/components/ui/useDialogLayer";
 
 const RAW_RE =
   /\.(raw|cr2|cr3|nef|nrw|arw|srf|sr2|orf|rw2|dng|raf|3fr|kdc|mef|mrw|pef|ptx|r3d|rwl|srw|x3f|erf|fff|iiq)$/i;
@@ -304,17 +305,18 @@ function CoverActionButton({
 
 /** Minimal full-screen preview of the cover — Escape or scrim click closes it. */
 function FullscreenPreview({ url, onClose }: { url: string; onClose: () => void }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  // Shared dialog engine: Escape, scroll lock, focus in and back out.
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogLayer({ open: true, panelRef, onEscape: onClose, initialFocus: "keep-or-panel" });
 
   return (
     <div
-      className="fixed inset-0 z-[200] flex items-center justify-center p-6"
+      ref={panelRef}
+      tabIndex={-1}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Cover preview"
+      className="fixed inset-0 z-[200] flex items-center justify-center p-6 outline-none"
       style={{ background: "rgba(42,34,24,0.9)" }}
       onClick={onClose}
     >
