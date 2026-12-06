@@ -17,6 +17,7 @@ import { Lightbox } from "./Lightbox";
 import { PhotoInfoTip } from "./PhotoInfoTip";
 import { IconCheck, IconDotsVertical, IconDownload, IconHeart, IconImage, IconTrash, IconX } from "./icons";
 import { Button } from "@/components/ui/Button";
+import { useDialogLayer } from "@/components/ui/useDialogLayer";
 
 /**
  * The download pre-flight in dashboard clothing. The modal is shared with the
@@ -711,14 +712,9 @@ function DeleteConfirm({
   onConfirm: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !busy) onCancel();
-    };
-    document.addEventListener("keydown", onKey);
-    ref.current?.focus();
-    return () => document.removeEventListener("keydown", onKey);
-  }, [busy, onCancel]);
+  // Shared dialog engine: Escape (not while deleting), Tab trap, scroll lock,
+  // focus to the card and back out; only the top dialog answers Escape.
+  useDialogLayer({ open: true, panelRef: ref, onEscape: onCancel, closable: !busy, initialFocus: "keep-or-panel" });
 
   return (
     <div

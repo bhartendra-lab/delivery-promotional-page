@@ -42,6 +42,7 @@ import {
 } from "./icons";
 import { StatusChip } from "./CollectionsRail";
 import { Button } from "@/components/ui/Button";
+import { useDialogLayer } from "@/components/ui/useDialogLayer";
 
 const fmt = (n: number) => n.toLocaleString("en-IN");
 
@@ -187,13 +188,10 @@ function LocateModal({
     onClose();
   }, [busy, onClose]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [close]);
+  // Shared dialog engine: Escape (close() already refuses mid-scan), Tab trap,
+  // scroll lock, focus in and back out; only the top dialog answers Escape.
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogLayer({ open: true, panelRef, onEscape: close, initialFocus: "keep-or-panel" });
 
   /* scan */
   const runScan = useCallback(
@@ -385,7 +383,7 @@ function LocateModal({
         if (e.target === e.currentTarget) close();
       }}
     >
-      <div className="dash-rise flex h-full w-full flex-col overflow-hidden bg-white shadow-modal sm:h-auto sm:max-h-[88vh] sm:w-full sm:max-w-[560px] sm:rounded-card sm:border sm:border-[var(--color-brand-border)]">
+      <div ref={panelRef} tabIndex={-1} className="dash-rise flex h-full w-full flex-col overflow-hidden bg-white shadow-modal outline-none sm:h-auto sm:max-h-[88vh] sm:w-full sm:max-w-[560px] sm:rounded-card sm:border sm:border-[var(--color-brand-border)]">
         <header className="flex items-center justify-between gap-4 border-b border-[var(--color-brand-border)] px-6 py-4">
           <div className="flex items-center gap-2.5">
             <span className="inline-flex h-9 w-9 items-center justify-center rounded-field bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
