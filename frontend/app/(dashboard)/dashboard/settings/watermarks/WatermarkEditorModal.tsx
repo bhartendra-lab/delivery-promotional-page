@@ -15,6 +15,7 @@ import { trimmedPreviewUrl } from "@/lib/watermark-trim";
 import { Spinner } from "../SettingsUI";
 import { IconX } from "@/components/ui/icons";
 import { Button } from "@/components/ui/Button";
+import { useDialogLayer } from "@/components/ui/useDialogLayer";
 
 export const WATERMARK_POSITIONS: WatermarkPosition[] = [
   "top-left",
@@ -469,9 +470,14 @@ export function WatermarkEditorModal({
     }
   }
 
+  // Shared dialog engine: Escape closes (not while saving), Tab trap, scroll
+  // lock, focus in and back out, and only the top dialog answers Escape.
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogLayer({ open: true, panelRef, onEscape: onClose, closable: !saving, initialFocus: "keep-or-panel" });
+
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col bg-black/40 sm:items-center sm:justify-center sm:p-4"
+      className="fixed inset-0 z-50 flex flex-col bg-[var(--color-brand-ink)]/40 sm:items-center sm:justify-center sm:p-4"
       role="dialog"
       aria-modal
       onClick={onClose}
@@ -484,7 +490,9 @@ export function WatermarkEditorModal({
           column with the other controls) could leave both ends
           simultaneously out of view with no visible way back to either. */}
       <div
-        className="flex w-full flex-1 flex-col overflow-hidden bg-[var(--color-brand-bg)] shadow-xl sm:max-h-[90vh] sm:w-full sm:max-w-2xl sm:flex-none sm:rounded-card"
+        ref={panelRef}
+        tabIndex={-1}
+        className="flex w-full flex-1 flex-col overflow-hidden bg-[var(--color-brand-bg)] shadow-modal outline-none sm:max-h-[90vh] sm:w-full sm:max-w-2xl sm:flex-none sm:rounded-card"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[var(--color-brand-border)] px-5 pb-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 sm:py-4">
