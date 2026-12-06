@@ -6,6 +6,7 @@ import type { Guest } from "@/lib/types";
 import { hasActiveLikedFilters, resetLikedScope, type LikedFilters as LikedFiltersState } from "./EventContext";
 import { IconCaretDown, IconCheck, IconDownload, IconHeart, IconSearch, IconUsers } from "./icons";
 import { SortDropdown, type SortOption } from "./SortDropdown";
+import { Spinner } from "@/components/ui/Spinner";
 
 const SORT_OPTIONS: SortOption<LikedFiltersState["sort"]>[] = [
   { value: "likes", label: "Most liked" },
@@ -394,7 +395,7 @@ export function GuestPicker({
       <div className="max-h-[260px] overflow-y-auto py-1">
         {loading && (
           <div className="flex items-center justify-center gap-2 px-3 py-6 text-[12.5px] text-[var(--color-brand-muted)]">
-            <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
+            <Spinner />
             Loading guests…
           </div>
         )}

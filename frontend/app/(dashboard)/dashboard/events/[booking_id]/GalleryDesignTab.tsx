@@ -21,6 +21,7 @@ import {
   IconCaretDown,
 } from "./icons";
 import { Button } from "@/components/ui/Button";
+import { Spinner } from "@/components/ui/Spinner";
 
 const OCCASION_TIP_LABEL: Record<Occasion, string> = {
   wedding: "wedding",
@@ -250,7 +251,7 @@ export function GalleryDesignTab({
           >
             {saving ? (
               <>
-                <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-white/60 border-t-white" />
+                <Spinner tone="inverse" />
                 Saving…
               </>
             ) : savedTick ? (

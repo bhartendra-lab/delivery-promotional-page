@@ -43,6 +43,7 @@ import {
 import { StatusChip } from "./CollectionsRail";
 import { Button } from "@/components/ui/Button";
 import { useDialogLayer } from "@/components/ui/useDialogLayer";
+import { Spinner } from "@/components/ui/Spinner";
 
 const fmt = (n: number) => n.toLocaleString("en-IN");
 
@@ -680,7 +681,7 @@ function PickerPanel({
         </p>
       ) : loading ? (
         <p className="mb-4 flex items-center gap-2 text-[13px] text-[var(--color-brand-muted)]">
-          <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
+          <Spinner />
           Loading the photos to locate…
         </p>
       ) : (
@@ -734,7 +735,7 @@ function PickerPanel({
 function ScanningPanel({ scanned }: { scanned: number }) {
   return (
     <div className="flex flex-col items-center gap-3 py-10 text-center">
-      <span className="h-9 w-9 animate-spin rounded-full border-[3px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
+      <Spinner size="xl" />
       <p className="text-[14px] font-semibold text-[var(--color-brand-ink)]">Scanning your folder…</p>
       <p className="text-[12.5px] text-[var(--color-brand-muted)]">
         {fmt(scanned)} file{scanned === 1 ? "" : "s"} checked
@@ -955,7 +956,7 @@ function CopyingPanel({ prog }: { prog: CopyProgress }) {
   const pct = prog.total === 0 ? 0 : Math.round((prog.copied / prog.total) * 100);
   return (
     <div className="flex flex-col items-center gap-3 py-10 text-center">
-      <span className="h-9 w-9 animate-spin rounded-full border-[3px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
+      <Spinner size="xl" />
       <p className="text-[14px] font-semibold text-[var(--color-brand-ink)]">Copying originals…</p>
       <p className="text-[12.5px] text-[var(--color-brand-muted)]">
         {fmt(prog.copied)} of {fmt(prog.total)}
@@ -1029,7 +1030,7 @@ function DonePanel({
             className="brand-focus inline-flex items-center gap-1.5 rounded-field border border-[var(--color-brand-border)] bg-white px-3.5 py-1.5 text-[12px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {zipping ? (
-              <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
+              <Spinner />
             ) : (
               <IconDownload size={13} />
             )}

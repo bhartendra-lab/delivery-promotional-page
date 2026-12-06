@@ -24,6 +24,7 @@ import {
   AlertIcon,
 } from "../SettingsUI";
 import { Button } from "@/components/ui/Button";
+import { Spinner } from "@/components/ui/Spinner";
 
 /** How often to re-read our own status while a domain is mid-setup. Polls the
  *  backend's cached fields, never Cloudflare — the 30-minute reconciliation
@@ -590,7 +591,7 @@ function RecheckRow({
               two, and a button whose only feedback is three extra characters
               reads as "nothing happened". */}
           {rechecking && (
-            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
+            <Spinner />
           )}
           {rechecking
             ? "Checking…"

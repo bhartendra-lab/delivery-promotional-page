@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useDialogLayer } from "@/components/ui/useDialogLayer";
 import { IconWarning } from "./icons";
 import { Button } from "@/components/ui/Button";
+import { Spinner } from "@/components/ui/Spinner";
 
 export type ConfirmAction = "activate" | "deactivate" | "archive" | "delete";
 
@@ -130,7 +131,7 @@ export function TypeConfirmModal({
           >
             {busy ? (
               <>
-                <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-white/60 border-t-white" />
+                <Spinner tone="inverse" />
                 Working…
               </>
             ) : (

@@ -6,6 +6,7 @@ import type { AssignedEventSummary, Booking, QrCode } from "@/lib/types";
 import { IconX, IconSearch } from "@/components/ui/icons";
 import { Button } from "@/components/ui/Button";
 import { useDialogLayer } from "@/components/ui/useDialogLayer";
+import { Spinner } from "@/components/ui/Spinner";
 
 const PAGE_SIZE = 12;
 
@@ -285,7 +286,7 @@ export function LinkEventModal({
                   >
                     {loadingMore ? (
                       <>
-                        <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
+                        <Spinner />
                         Loading…
                       </>
                     ) : (
@@ -334,7 +335,7 @@ export function LinkEventModal({
               >
                 {submitting ? (
                   <>
-                    <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-white/60 border-t-white" />
+                    <Spinner tone="inverse" />
                     {currentBookingId ? "Relinking…" : "Linking…"}
                   </>
                 ) : currentBookingId ? (

@@ -5,6 +5,7 @@ import { IconX } from "./icons";
 import { clamp, formatPos, parsePosNums } from "./coverPosition";
 import { Button } from "@/components/ui/Button";
 import { useDialogLayer } from "@/components/ui/useDialogLayer";
+import { Spinner } from "@/components/ui/Spinner";
 
 /**
  * Shown right after a studio picks a cover photo (upload or "Set as cover
@@ -116,7 +117,7 @@ export function CoverPositionModal({
           >
             {busy ? (
               <>
-                <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-white/60 border-t-white" />
+                <Spinner tone="inverse" />
                 Saving…
               </>
             ) : (

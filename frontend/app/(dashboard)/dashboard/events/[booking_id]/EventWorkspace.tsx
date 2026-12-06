@@ -77,6 +77,7 @@ import { SmartSelectsTab } from "./SmartSelectsTab";
 import { GalleryDesignTab } from "./GalleryDesignTab";
 import { AccessSharingTab } from "./AccessSharingTab";
 import { Button } from "@/components/ui/Button";
+import { Spinner } from "@/components/ui/Spinner";
 
 
 // Media grid loads one page on first paint and one more each scroll-to-end.
@@ -1384,7 +1385,7 @@ function TerminalOverlay({
               className="px-5"
             >
               {busy ? (
-                <span className="h-4 w-4 animate-spin rounded-full border-[2px] border-white/60 border-t-white" />
+                <Spinner tone="inverse" />
               ) : null}
               Restore
             </Button>

@@ -17,6 +17,7 @@ import {
 import { useEvent } from "./EventContext";
 import { IconHeart } from "./icons";
 import { Button } from "@/components/ui/Button";
+import { Spinner } from "@/components/ui/Spinner";
 
 const ROLE_LABEL: Record<CoupleRole, string> = COUPLE_ROLE_LABEL;
 const EMPTY: CoupleContactDraft = { name: "", phone: "" };
@@ -156,7 +157,7 @@ export function CoupleContactsCard({ slots, onAdded }: { slots: CoupleSlot[]; on
             disabled={busy || !typedAnything}
             className="ml-auto shrink-0"
           >
-            {busy && <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-white/60 border-t-white" />}
+            {busy && <Spinner tone="inverse" />}
             {busy ? "Adding…" : "Add"}
           </Button>
         </div>

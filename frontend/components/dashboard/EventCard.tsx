@@ -25,6 +25,7 @@ import {
   IconRestore,
 } from "@/components/ui/icons";
 import { Button } from "@/components/ui/Button";
+import { Spinner } from "@/components/ui/Spinner";
 
 type Props = {
   row: Booking;
@@ -264,7 +265,7 @@ export function EventCard({ row, onOpen, locked = false, onArchive, onRestore, o
                   disabled={locked || busy}
                   className="flex-1 gap-1.5 px-3"
                 >
-                  {acting === "restore" ? <Spinner /> : <IconRestore size={15} />}
+                  {acting === "restore" ? <Spinner tone="inverse" /> : <IconRestore size={15} />}
                   Restore
                 </Button>
               )}
@@ -455,11 +456,5 @@ function ShareMenu({
         </div>
       )}
     </div>
-  );
-}
-
-function Spinner() {
-  return (
-    <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-white/60 border-t-white" />
   );
 }

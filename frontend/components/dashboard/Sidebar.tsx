@@ -8,6 +8,7 @@ import { isCountBasedPlan, isStorageBasedPlan, getUsageSeverity } from "@/lib/ty
 import { IconHome, IconCalendar, IconQrCode, IconSidebar, IconGift } from "@/components/ui/icons";
 import { useChrome } from "./ChromeContext";
 import { AccountMenu } from "./AccountMenu";
+import { Spinner } from "@/components/ui/Spinner";
 
 const SIDEBAR_W_EXPANDED = 240;
 const SIDEBAR_W_COLLAPSED = 80;
@@ -333,7 +334,7 @@ function EventsMeter({
           <span>{remaining.toFixed(1)} GB left</span>
           {syncing && (
             <span className="inline-flex items-center gap-1 text-[var(--color-brand-muted)]">
-              <span className="h-2.5 w-2.5 shrink-0 animate-spin rounded-full border border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
+              <Spinner />
               updating…
             </span>
           )}

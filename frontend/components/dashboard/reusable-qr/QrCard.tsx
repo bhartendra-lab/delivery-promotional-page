@@ -10,6 +10,7 @@ import { TypeConfirmModal } from "@/app/(dashboard)/dashboard/events/[booking_id
 import { IconDownload, IconTrash } from "@/app/(dashboard)/dashboard/events/[booking_id]/icons";
 import { LinkEventModal } from "./LinkEventModal";
 import { Button } from "@/components/ui/Button";
+import { Spinner } from "@/components/ui/Spinner";
 
 /**
  * F1b — one QR card, laid out as a three-zone horizontal row: QR thumbnail ·
@@ -206,7 +207,7 @@ export function QrCard({
             className="w-full gap-1.5 px-3"
           >
             {downloading ? (
-              <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
+              <Spinner />
             ) : (
               <IconDownload size={14} />
             )}

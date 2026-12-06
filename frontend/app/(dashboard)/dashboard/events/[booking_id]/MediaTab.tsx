@@ -45,6 +45,7 @@ import { PhotoCapPanel } from "@/components/billing/PhotoCapPanel";
 import type { PhotoCap } from "@/lib/billing-types";
 import { UsageChip } from "./UsageChip";
 import { Button } from "@/components/ui/Button";
+import { Spinner } from "@/components/ui/Spinner";
 
 /** An upload dialog opening awaiting confirmation, stashed while the watermark reminder is up. */
 type UploadIntent = { step: UploadModalStep; target: UploadFolderOption | null; folderOnly: boolean };
@@ -1511,7 +1512,7 @@ function EditMetaSheet({
           >
             {saving ? (
               <>
-                <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-white/60 border-t-white" />
+                <Spinner tone="inverse" />
                 Saving…
               </>
             ) : (

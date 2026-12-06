@@ -52,6 +52,7 @@ import {
   IconX,
 } from "./icons";
 import { Button } from "@/components/ui/Button";
+import { Spinner } from "@/components/ui/Spinner";
 
 /**
  * Tab 3 · Access & Sharing — three views: Share (one shared link and one family
@@ -485,7 +486,7 @@ function GuestsPanel({
       <div className="border-t border-[var(--color-brand-divider)]">
         {loading && (
           <div className="flex items-center justify-center gap-2 px-4 py-10 text-[12.5px] text-[var(--color-brand-muted)]">
-            <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
+            <Spinner />
             Loading guests…
           </div>
         )}

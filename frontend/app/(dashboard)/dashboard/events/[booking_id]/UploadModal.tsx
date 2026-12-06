@@ -44,6 +44,7 @@ import {
 } from "./icons";
 import { Button } from "@/components/ui/Button";
 import { useDialogLayer } from "@/components/ui/useDialogLayer";
+import { Spinner } from "@/components/ui/Spinner";
 
 /** What the modal hands back once the user commits a selection. */
 export type UploadPlan = (
@@ -1811,7 +1812,7 @@ function StorageEstimateNotice({
     <div className="flex items-center gap-2 border-t border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-6 py-2.5 text-[12px] text-[var(--color-brand-muted)]">
       {estimating ? (
         <>
-          <span className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
+          <Spinner />
           <span>Estimating upload size…</span>
         </>
       ) : (

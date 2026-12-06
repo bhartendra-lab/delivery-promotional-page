@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/icons";
 import { PhoneInput } from "@/components/ui/PhoneInput";
 import { Button } from "@/components/ui/Button";
+import { Spinner as SharedSpinner } from "@/components/ui/Spinner";
 
 /**
  * Shared presentational primitives for the sectioned Settings area.
@@ -1109,12 +1110,8 @@ export function CheckIcon({ className }: { className?: string }) {
 }
 
 export function Spinner() {
-  return (
-    <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2.5" />
-      <path d="M21 12a9 9 0 00-9-9" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-    </svg>
-  );
+  // The shared spinner, in the text colour of the button it sits in.
+  return <SharedSpinner tone="current" />;
 }
 
 /** The nearest ancestor that scrolls vertically: the dashboard's <main>. */

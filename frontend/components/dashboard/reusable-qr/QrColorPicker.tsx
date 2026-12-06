@@ -8,6 +8,7 @@ import { DEFAULT_HEX, expandHex, luminance, MAX_SCANNABLE_LUMINANCE, PRESETS } f
 import { useCompany } from "@/lib/useCompany";
 import { IconX, IconPlus, IconCheck, IconPalette } from "@/components/ui/icons";
 import { Button } from "@/components/ui/Button";
+import { Spinner } from "@/components/ui/Spinner";
 
 /**
  * F1a — the "paint style" generate modal, opened from the "Generate new QR"
@@ -293,7 +294,7 @@ export function QrColorPicker({
             >
               {generating ? (
                 <>
-                  <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-white/60 border-t-white" />
+                  <Spinner tone="inverse" />
                   Generating…
                 </>
               ) : (

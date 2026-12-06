@@ -50,6 +50,7 @@ import { IconCheck, IconClock, IconPlus, IconX } from "@/components/ui/icons";
 import { formatInr } from "@/lib/plans";
 import { FIRST_UPLOAD_VALIDITY } from "@/lib/event-validity";
 import { Button } from "@/components/ui/Button";
+import { Spinner } from "@/components/ui/Spinner";
 
 type Props = {
   open: boolean;
@@ -481,12 +482,12 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
   const worth = freeEventWorth({ celebrate: payMode && celebrate, total: purchase.total, listPrice: purchase.listPrice });
   const actionLabel = paying ? (
     <>
-      <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-white/60 border-t-white" />
+      <Spinner tone="inverse" />
       {isFreeEvent(purchase.total) ? "Creating…" : "Opening payment…"}
     </>
   ) : submitting ? (
     <>
-      <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-white/60 border-t-white" />
+      <Spinner tone="inverse" />
       Creating…
     </>
   ) : payMode && celebrate && (purchase.total == null || isFreeEvent(purchase.total)) ? (
@@ -886,7 +887,7 @@ function PaidStatus({ title, body, spinner, actions }: { title: string; body: st
       {spinner ? (
         <div className="relative flex h-16 w-16 items-center justify-center">
           <div className="fx-glow-pulse absolute inset-0 rounded-full bg-[var(--color-brand-terracotta-soft)]" />
-          <div className="relative h-9 w-9 animate-spin rounded-full border-[3px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
+          <Spinner size="xl" className="relative" />
         </div>
       ) : (
         <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-brand-success-soft)] text-[var(--color-brand-success)]">

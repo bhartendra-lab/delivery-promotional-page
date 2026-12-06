@@ -37,6 +37,7 @@ import {
   IconCaretDown,
 } from "@/components/ui/icons";
 import { Button } from "@/components/ui/Button";
+import { Spinner } from "@/components/ui/Spinner";
 
 const PAGE_SIZE = 20;
 
@@ -199,7 +200,7 @@ function EventsList() {
               title="One file with every guest and Client from all your events"
             >
               {exportingLeads ? (
-                <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
+                <Spinner />
               ) : (
                 <IconDownload size={15} />
               )}

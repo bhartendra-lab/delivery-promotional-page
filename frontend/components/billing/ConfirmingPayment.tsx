@@ -9,6 +9,7 @@ import { autoRenews } from "@/lib/subscription-status";
 import { useSubscription } from "@/components/billing/SubscriptionProvider";
 import { useChrome } from "@/components/dashboard/ChromeContext";
 import { Button } from "@/components/ui/Button";
+import { Spinner } from "@/components/ui/Spinner";
 
 type Purpose = "event_topup" | "subscription" | "tier_upgrade" | "resume";
 
@@ -188,7 +189,7 @@ export function ConfirmingPayment({
     <div className="flex min-h-[420px] flex-col items-center justify-center gap-5 px-6 text-center">
       <div className="relative flex h-16 w-16 items-center justify-center">
         <div className="fx-glow-pulse absolute inset-0 rounded-full bg-[var(--color-brand-terracotta-soft)]" />
-        <div className="relative h-9 w-9 animate-spin rounded-full border-[3px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
+        <Spinner size="xl" className="relative" />
       </div>
       <h2 className="text-xl font-bold text-[var(--color-brand-ink)]">Confirming your payment…</h2>
       <p className="text-sm text-[var(--color-brand-muted)]">

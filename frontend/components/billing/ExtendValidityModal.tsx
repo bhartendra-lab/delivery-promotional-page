@@ -21,6 +21,7 @@ import { useCheckoutFlow } from "@/components/billing/useCheckoutFlow";
 import { useEventPlan } from "@/components/billing/useEventPlan";
 import { BillingDetailsForm } from "@/components/billing/BillingDetailsForm";
 import { Button } from "@/components/ui/Button";
+import { Spinner } from "@/components/ui/Spinner";
 
 /** Same cadence as the photo-limit panel: the extension is granted by webhook. */
 const POLL_INTERVAL_MS = 2000;
@@ -254,7 +255,7 @@ export function ExtendValidityModal({
           </>
         ) : (
           <div className="flex items-center gap-3">
-            <span className="inline-block h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
+            <Spinner size="md" />
             <p className="text-[14px] font-semibold text-[var(--color-brand-ink)]">Confirming your payment</p>
           </div>
         )}

@@ -5,6 +5,7 @@ import { isCoupleEventType } from "@/lib/event-clients";
 import { useEvent } from "./EventContext";
 import { IconPlus, IconX } from "./icons";
 import { Button } from "@/components/ui/Button";
+import { Spinner } from "@/components/ui/Spinner";
 
 /** What update-booking keeps (see the backend's sanitizeGuestTypes). The form
  *  says so up front rather than letting a save quietly trim. */
@@ -128,7 +129,7 @@ export function GuestTeamsEditor({ saved, eventType }: { saved: string[]; eventT
             disabled={busy}
             className="px-4"
           >
-            {busy && <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-white/60 border-t-white" />}
+            {busy && <Spinner tone="inverse" />}
             {busy ? "Saving…" : "Save teams"}
           </Button>
         </div>

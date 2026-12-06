@@ -18,6 +18,7 @@ import { PhotoInfoTip } from "./PhotoInfoTip";
 import { IconCheck, IconDotsVertical, IconDownload, IconHeart, IconImage, IconTrash, IconX } from "./icons";
 import { Button } from "@/components/ui/Button";
 import { useDialogLayer } from "@/components/ui/useDialogLayer";
+import { Spinner } from "@/components/ui/Spinner";
 
 /**
  * The download pre-flight in dashboard clothing. The modal is shared with the
@@ -468,10 +469,7 @@ export function MediaGrid({
             className="brand-focus inline-flex items-center gap-1.5 rounded text-[12.5px] font-semibold text-[var(--color-brand-terracotta-deep)] hover:underline disabled:opacity-40 disabled:no-underline"
           >
             {selectingAll && (
-              <span
-                aria-hidden
-                className="h-3 w-3 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]"
-              />
+<Spinner />
             )}
             Select all ({selectAllCount.toLocaleString("en-IN")})
           </button>
@@ -490,7 +488,7 @@ export function MediaGrid({
               className="brand-focus inline-flex items-center gap-1.5 rounded-md border border-[var(--color-brand-border)] bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {downloading ? (
-                <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
+                <Spinner />
               ) : (
                 <IconDownload size={14} />
               )}
@@ -626,7 +624,7 @@ export function MediaGrid({
       {hasMore && (
         <div ref={sentinelRef} className="flex items-center justify-center py-8" aria-hidden>
           <span className="inline-flex items-center gap-2 text-[12.5px] text-[var(--color-brand-muted)]">
-            <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
+            <Spinner />
             {loadingMore ? "Loading more photos…" : "Scroll to load more"}
           </span>
         </div>
@@ -688,10 +686,7 @@ export function MediaGrid({
 function DeletingNotice() {
   return (
     <span className="inline-flex items-center gap-2">
-      <span
-        aria-hidden
-        className="h-4 w-4 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]"
-      />
+      <Spinner />
       Deleting photos…
     </span>
   );
@@ -771,7 +766,7 @@ function DeleteConfirm({
           >
             {busy ? (
               <>
-                <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-white/60 border-t-white" />
+                <Spinner tone="inverse" />
                 Deleting…
               </>
             ) : (

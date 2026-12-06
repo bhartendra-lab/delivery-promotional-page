@@ -15,6 +15,7 @@ import { CheckoutFlowStatus } from "@/components/billing/CheckoutFlowStatus";
 import { CheckoutPanel, type CheckoutPayRequest } from "@/components/billing/CheckoutPanel";
 import { useCheckoutFlow } from "@/components/billing/useCheckoutFlow";
 import { IconWarningCircle } from "@/components/ui/icons";
+import { Spinner } from "@/components/ui/Spinner";
 
 /**
  * Every purchase of events or a plan, the studio's first one included (the
@@ -144,7 +145,7 @@ export function UpgradeModal({
       ) : !loaded ? (
         // Never mount the chooser against an empty catalog — see the `loaded` prop doc above.
         <div className="flex flex-col items-center justify-center gap-3 py-16">
-          <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
+          <Spinner size="lg" />
           <p className="text-sm text-[var(--color-brand-muted)]">Loading plans…</p>
         </div>
       ) : (

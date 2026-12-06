@@ -9,6 +9,7 @@ import type { Company } from "@/lib/types";
 import { StudioDetailsStep } from "@/components/onboarding/StudioDetailsStep";
 import { WhatsappOtpStep } from "@/components/onboarding/WhatsappOtpStep";
 import type { StudioDetailsInput } from "@/lib/api";
+import { Spinner } from "@/components/ui/Spinner";
 
 type Step = "details" | "otp";
 type LoadState = { status: "loading" } | { status: "error"; message: string } | { status: "ready" };
@@ -108,7 +109,7 @@ export default function OnboardingPage() {
     return (
       <main className="flex min-h-screen flex-1 items-center justify-center bg-[var(--color-brand-bg)]">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
+          <Spinner size="lg" />
           <p className="text-sm text-[var(--color-brand-muted)]">Loading your studio…</p>
         </div>
       </main>

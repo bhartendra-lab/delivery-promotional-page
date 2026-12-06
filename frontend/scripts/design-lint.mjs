@@ -22,7 +22,7 @@ const SCOPE = [
   "app/(dashboard)", "components/dashboard", "components/ui", "components/billing",
   "components/settings", "components/onboarding", "app/delete-account", "app/delete-studio-account",
 ];
-const SKIP = ["app/(dashboard)/login/"];
+const SKIP = ["app/(dashboard)/login/", "components/ui/Spinner.tsx"];
 
 const RULES = [
   { id: "radius", re: /\brounded-(?:[tblr]{1,2}-)?(?:lg|xl|2xl|3xl|pill|\[(?:\d|1\d|2[0-4])px\])(?![\w-])/g,
@@ -39,6 +39,8 @@ const RULES = [
     hint: "Plus Jakarta Sans is loaded at 400-700; use font-bold" },
   { id: "hand-made-button", re: /brand-focus inline-flex h-(?:8|9|10|11|12)\b[^"`]*bg-\[var\(--color-brand-(?:terracotta|danger)\)\]/g,
     hint: "use <Button> (or buttonClass for a Link) from components/ui/Button" },
+  { id: "hand-made-spinner", re: /\banimate-spin\b/g,
+    hint: "use <Spinner> from components/ui/Spinner" },
   { id: "deleted-token", re: /var\(--color-brand-navy(?:-deep|-soft)?\)|var\(--color-brand-surface\)|var\(--color-(?:primary|secondary|accent|text-on-primary)\)/g,
     hint: "this token no longer exists (navy is now terracotta)" },
 ];

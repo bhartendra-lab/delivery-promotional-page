@@ -5,6 +5,7 @@ import { getInvoice } from "@/lib/billing";
 import type { Invoice } from "@/lib/billing-types";
 import { formatInr } from "@/lib/plans";
 import { IconDownload } from "@/components/ui/icons";
+import { Spinner } from "@/components/ui/Spinner";
 
 const formatDate = (ms: number) =>
   new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(new Date(ms));
@@ -85,7 +86,7 @@ export function InvoiceList({ invoices, loading }: { invoices: Invoice[]; loadin
                   className="brand-focus inline-flex h-8 w-8 items-center justify-center rounded-field text-[var(--color-brand-muted)] transition-colors hover:bg-[var(--color-brand-border)] hover:text-[var(--color-brand-ink)] disabled:opacity-50"
                 >
                   {downloadingId === inv._id ? (
-                    <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                    <Spinner tone="current" />
                   ) : (
                     <IconDownload size={15} />
                   )}

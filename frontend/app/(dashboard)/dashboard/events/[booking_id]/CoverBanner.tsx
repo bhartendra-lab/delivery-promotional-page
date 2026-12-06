@@ -6,6 +6,7 @@ import { useTip } from "@/components/ui/Tip";
 import { clamp, parsePosNums } from "./coverPosition";
 import { downloadImage } from "@/lib/media-actions";
 import { useDialogLayer } from "@/components/ui/useDialogLayer";
+import { Spinner } from "@/components/ui/Spinner";
 
 const RAW_RE =
   /\.(raw|cr2|cr3|nef|nrw|arw|srf|sr2|orf|rw2|dng|raf|3fr|kdc|mef|mrw|pef|ptx|r3d|rwl|srw|x3f|erf|fff|iiq)$/i;
@@ -214,7 +215,7 @@ export function CoverBanner({
               className="brand-focus inline-flex items-center gap-1.5 rounded-md border border-[var(--color-brand-border)] bg-white/90 px-3 py-1.5 text-[12.5px] font-semibold text-[var(--color-brand-ink)] backdrop-blur-sm hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
             >
               {busy ? (
-                <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
+                <Spinner />
               ) : (
                 <IconUpload size={14} className="text-[var(--color-brand-muted)]" />
               )}
@@ -295,7 +296,7 @@ function CoverActionButton({
       className="brand-focus flex h-8 w-8 items-center justify-center text-[var(--color-brand-muted)] transition-colors hover:bg-[var(--color-brand-bg)] hover:text-[var(--color-brand-ink)] disabled:cursor-not-allowed disabled:opacity-50"
     >
       {busy ? (
-        <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
+        <Spinner />
       ) : (
         icon
       )}
