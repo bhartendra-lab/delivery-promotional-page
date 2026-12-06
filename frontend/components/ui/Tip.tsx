@@ -55,7 +55,7 @@ export function useTip<T extends HTMLElement = HTMLElement>(text: string) {
         <span
           id={tipId}
           role="tooltip"
-          className="pointer-events-none fixed z-[70] rounded-field bg-[var(--color-brand-ink)] px-3 py-2.5 text-left text-[12px] font-medium normal-case leading-relaxed tracking-normal text-white shadow-tooltip"
+          className="pointer-events-none fixed z-(--layer-tooltip) rounded-field bg-[var(--color-brand-ink)] px-3 py-2.5 text-left text-[12px] font-medium normal-case leading-relaxed tracking-normal text-white shadow-tooltip"
           style={{ top: pos.top, left: pos.left, width: pos.width, transform: pos.above ? "translateY(-100%)" : undefined }}
         >
           {text}

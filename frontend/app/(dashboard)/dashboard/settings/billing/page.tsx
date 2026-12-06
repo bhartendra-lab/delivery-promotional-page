@@ -207,7 +207,7 @@ export default function BillingSettingsPage() {
       <DeleteAccountSection hasBillingAccess />
 
       {cancelConfirmOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--color-brand-ink)]/30 p-4">
+        <div className="fixed inset-0 z-(--layer-dialog) flex items-center justify-center bg-[var(--color-brand-ink)]/30 p-4">
           <div className="w-full max-w-md rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] p-6">
             <h3 className="text-lg font-bold text-[var(--color-brand-ink)]">Turn off auto-renew?</h3>
             <p className="mt-2 text-sm text-[var(--color-brand-muted)]">

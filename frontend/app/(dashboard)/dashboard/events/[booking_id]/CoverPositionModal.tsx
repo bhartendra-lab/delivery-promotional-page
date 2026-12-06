@@ -56,7 +56,7 @@ export function CoverPositionModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="cover-position-title"
-      className="fixed inset-0 z-[210] flex items-center justify-center px-4"
+      className="fixed inset-0 z-(--layer-viewer) flex items-center justify-center px-4"
       style={{ background: "rgba(42,34,24,0.48)", backdropFilter: "blur(3px)" }}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !busy) onCancel();

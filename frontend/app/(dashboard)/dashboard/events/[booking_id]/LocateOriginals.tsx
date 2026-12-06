@@ -378,7 +378,7 @@ function LocateModal({
       role="dialog"
       aria-modal="true"
       aria-label="Locate original images"
-      className="fixed inset-0 z-[220] flex items-stretch justify-center sm:items-center sm:px-4"
+      className="fixed inset-0 z-(--layer-confirm) flex items-stretch justify-center sm:items-center sm:px-4"
       style={{ background: "rgba(42,34,24,0.48)", backdropFilter: "blur(3px)" }}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) close();

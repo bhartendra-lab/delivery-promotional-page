@@ -1302,7 +1302,7 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
       )}
 
       {toastMsg && (
-        <div className="pointer-events-none fixed inset-x-0 top-6 z-[230] flex justify-center px-4">
+        <div className="pointer-events-none fixed inset-x-0 top-6 z-(--layer-toast) flex justify-center px-4">
           <div
             className={`toast-rise pointer-events-auto inline-flex items-center gap-2 rounded-field px-4 py-2.5 text-[13px] font-semibold text-white shadow-float ${
               toastMsg.type === "error" ? "bg-[var(--color-brand-danger)]" : "bg-[var(--color-brand-success)]"

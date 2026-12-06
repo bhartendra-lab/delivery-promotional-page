@@ -90,7 +90,7 @@ export function UsageChip({ cap, onAddCapacity }: { cap: PhotoCap; onAddCapacity
           role="dialog"
           aria-label="Upload limit"
           style={{ top: pos.top, left: pos.left, width: Math.min(PANEL_WIDTH, window.innerWidth - PANEL_MARGIN * 2) }}
-          className="fixed z-[60] rounded-menu border border-[var(--color-brand-border)] bg-white p-4 text-[13px] shadow-menu"
+          className="fixed z-(--layer-popover) rounded-menu border border-[var(--color-brand-border)] bg-white p-4 text-[13px] shadow-menu"
         >
           <p className="font-bold text-[var(--color-brand-ink)]">
             {fmt(cap.used)} of {fmt(cap.cap)} uploads used

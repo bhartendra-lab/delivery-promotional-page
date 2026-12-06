@@ -57,7 +57,7 @@ export function TypeConfirmModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="type-confirm-title"
-      className="fixed inset-0 z-[200] flex items-center justify-center px-4"
+      className="fixed inset-0 z-(--layer-overlay) flex items-center justify-center px-4"
       style={{ background: "rgba(42,34,24,0.48)", backdropFilter: "blur(3px)" }}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !busy) onCancel();

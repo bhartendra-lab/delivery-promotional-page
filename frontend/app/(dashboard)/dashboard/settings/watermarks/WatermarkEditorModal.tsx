@@ -477,7 +477,7 @@ export function WatermarkEditorModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col bg-[var(--color-brand-ink)]/40 sm:items-center sm:justify-center sm:p-4"
+      className="fixed inset-0 z-(--layer-dialog) flex flex-col bg-[var(--color-brand-ink)]/40 sm:items-center sm:justify-center sm:p-4"
       role="dialog"
       aria-modal
       onClick={onClose}

@@ -889,7 +889,7 @@ export function UploadModal({
          where every pixel belongs to the content instead. Correctness no longer
          depends on picking the right thresholds — `max-h-full` derives from
          this box, so whatever the offset, the panel fits. */
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-hidden px-4 py-6 [@media(min-height:760px)]:pt-16 [@media(min-height:900px)]:pt-24"
+      className="fixed inset-0 z-(--layer-dialog) flex items-start justify-center overflow-hidden px-4 py-6 [@media(min-height:760px)]:pt-16 [@media(min-height:900px)]:pt-24"
       role="dialog"
       aria-modal="true"
       aria-label="Upload media"
@@ -2019,7 +2019,7 @@ function TierChangeConfirm({
   const label = (v: UploadVariant) => QUALITY_TIERS.find((t) => t.value === v)?.label ?? v;
   return (
     <div
-      className="fixed inset-0 z-[240] flex items-center justify-center p-5"
+      className="fixed inset-0 z-(--layer-nested) flex items-center justify-center p-5"
       style={{ background: "rgba(31,26,14,0.55)" }}
       onClick={onCancel}
     >

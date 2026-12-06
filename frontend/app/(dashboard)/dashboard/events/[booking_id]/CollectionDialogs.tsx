@@ -49,7 +49,7 @@ export function DashDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      className="fixed inset-0 z-[220] flex items-end justify-center sm:items-center sm:px-4"
+      className="fixed inset-0 z-(--layer-confirm) flex items-end justify-center sm:items-center sm:px-4"
       style={{ background: "rgba(42,34,24,0.48)" }}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !busy) onClose();

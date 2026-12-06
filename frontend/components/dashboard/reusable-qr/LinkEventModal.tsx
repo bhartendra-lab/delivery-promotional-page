@@ -176,7 +176,7 @@ export function LinkEventModal({
 
   return (
     <div
-      className="fixed inset-0 z-[120] flex items-end justify-center sm:items-center sm:px-4"
+      className="fixed inset-0 z-(--layer-overlay) flex items-end justify-center sm:items-center sm:px-4"
       role="dialog"
       aria-modal="true"
       aria-label="Link QR to an event"

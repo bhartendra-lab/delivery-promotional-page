@@ -42,7 +42,7 @@ export function ActiveUploadsIndicator() {
   if (elsewhere.length === 0) return null;
 
   return (
-    <div className="fixed bottom-4 right-4 z-[200] w-[min(340px,calc(100vw-2rem))] sm:bottom-6 sm:right-6">
+    <div className="fixed bottom-4 right-4 z-(--layer-overlay) w-[min(340px,calc(100vw-2rem))] sm:bottom-6 sm:right-6">
       <div className="dash-rise overflow-hidden rounded-card border border-[var(--color-brand-border)] bg-white shadow-menu">
         {elsewhere.map((upload, i) => (
           <UploadRow

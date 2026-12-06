@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SCOPE = [
   "app/(dashboard)", "components/dashboard", "components/ui", "components/billing",
-  "components/settings", "components/onboarding", "app/delete-account", "app/delete-studio-account",
+  "components/settings", "components/onboarding", "components/ConsentBanner.tsx", "app/delete-account", "app/delete-studio-account",
 ];
 const SKIP = ["app/(dashboard)/login/", "components/ui/Spinner.tsx"];
 
@@ -41,6 +41,8 @@ const RULES = [
     hint: "use <Button> (or buttonClass for a Link) from components/ui/Button" },
   { id: "hand-made-spinner", re: /\banimate-spin\b/g,
     hint: "use <Spinner> from components/ui/Spinner" },
+  { id: "z-index", re: /(?<![\w-])z-(?:50|\[\d+\])(?![\w\]])/g,
+    hint: "use a named layer, z-(--layer-dialog|popover|overlay|viewer|confirm|toast|nested|tooltip); plain z-10 to z-40 for in-page stacking" },
   { id: "deleted-token", re: /var\(--color-brand-navy(?:-deep|-soft)?\)|var\(--color-brand-surface\)|var\(--color-(?:primary|secondary|accent|text-on-primary)\)/g,
     hint: "this token no longer exists (navy is now terracotta)" },
 ];
@@ -58,7 +60,7 @@ const quiet = process.argv.includes("--quiet");
 const counts = Object.fromEntries(RULES.map((r) => [r.id, 0]));
 for (const scope of SCOPE) {
   let files = [];
-  try { files = walk(join(ROOT, scope)); } catch { continue; }
+  try { files = scope.endsWith(".tsx") ? [join(ROOT, scope)] : walk(join(ROOT, scope)); } catch { continue; }
   for (const file of files) {
     const rel = relative(ROOT, file);
     if (SKIP.some((s) => rel.startsWith(s))) continue;

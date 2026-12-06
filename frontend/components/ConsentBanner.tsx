@@ -44,7 +44,7 @@ export function ConsentBanner() {
       role="dialog"
       aria-live="polite"
       aria-label="Cookie notice"
-      className="fixed bottom-4 left-4 right-4 z-[60] rounded-2xl border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] p-4 shadow-lg sm:right-auto sm:max-w-[440px]"
+      className="fixed bottom-4 left-4 right-4 z-(--layer-popover) rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] p-4 shadow-float sm:right-auto sm:max-w-[440px]"
     >
       <p className="m-0 mb-3.5 text-[13px] leading-relaxed text-[var(--color-brand-ink)]">
         We use cookies to measure how Vyavasth is used and to show our ads on other platforms.

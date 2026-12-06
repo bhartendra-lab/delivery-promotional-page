@@ -890,7 +890,7 @@ function GuestAccessMenu({
             // Hidden until the layout effect above has measured and placed it,
             // so it never flashes at the top-left corner first.
             style={{ visibility: "hidden", top: 0, left: 0 }}
-            className="fixed z-[60] overflow-hidden rounded-menu border border-[var(--color-brand-border)] bg-white p-1 shadow-menu"
+            className="fixed z-(--layer-popover) overflow-hidden rounded-menu border border-[var(--color-brand-border)] bg-white p-1 shadow-menu"
           >
             {confirming ? (
               <ConfirmStep

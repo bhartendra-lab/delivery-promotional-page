@@ -1344,7 +1344,7 @@ function EditMetaSheet({
 
   return (
     <div
-      className="fixed inset-0 z-[55] flex items-end justify-center sm:items-center"
+      className="fixed inset-0 z-(--layer-dialog) flex items-end justify-center sm:items-center"
       role="dialog"
       aria-modal="true"
       aria-labelledby="edit-meta-title"
@@ -1547,7 +1547,7 @@ function CancelSummaryCard({ saved, onClose }: { saved: number; onClose: () => v
 
   return (
     <div
-      className="fixed inset-0 z-[55] flex items-end justify-center sm:items-center"
+      className="fixed inset-0 z-(--layer-dialog) flex items-end justify-center sm:items-center"
       role="dialog"
       aria-modal="true"
       aria-labelledby="cancel-summary-title"

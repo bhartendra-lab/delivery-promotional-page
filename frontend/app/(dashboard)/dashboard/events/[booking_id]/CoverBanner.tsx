@@ -317,7 +317,7 @@ function FullscreenPreview({ url, onClose }: { url: string; onClose: () => void 
       role="dialog"
       aria-modal="true"
       aria-label="Cover preview"
-      className="fixed inset-0 z-[200] flex items-center justify-center p-6 outline-none"
+      className="fixed inset-0 z-(--layer-overlay) flex items-center justify-center p-6 outline-none"
       style={{ background: "rgba(42,34,24,0.9)" }}
       onClick={onClose}
     >

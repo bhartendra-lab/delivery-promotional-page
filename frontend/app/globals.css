@@ -31,6 +31,18 @@ button:disabled {
 }
 
 :root {
+  /* Layers for everything fixed to the screen, bottom to top. Use as
+     z-(--layer-dialog). In-page stacking (sticky bars, a dropdown inside a
+     card) keeps plain z-10 to z-40. A tooltip is always on top. */
+  --layer-dialog: 50;    /* Modal, upload dialog, watermark editor, sheets */
+  --layer-popover: 60;   /* menus and popovers anchored to the page, consent banner */
+  --layer-overlay: 200;  /* hand-built dialogs, notification panel, upload status */
+  --layer-viewer: 210;   /* photo viewer, cover position editor */
+  --layer-confirm: 220;  /* confirms that can open over the viewer */
+  --layer-toast: 230;    /* toasts */
+  --layer-nested: 240;   /* a confirm or preview inside another dialog */
+  --layer-tooltip: 300;  /* tooltips, above everything */
+
   --background: #FAFAF8;
   --foreground: #2A2218;
 

@@ -64,7 +64,7 @@ export function Modal({
   if (typeof document === "undefined") return null;
 
   return createPortal(
-    <div className="fixed inset-x-0 top-0 z-50 flex h-[100dvh] flex-col sm:items-center sm:justify-center sm:p-4">
+    <div className="fixed inset-x-0 top-0 z-(--layer-dialog) flex h-[100dvh] flex-col sm:items-center sm:justify-center sm:p-4">
       <button
         type="button"
         aria-label="Close dialog"

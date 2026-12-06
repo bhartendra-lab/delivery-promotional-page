@@ -193,7 +193,7 @@ export function UploadPreviewStrip({
           role="dialog"
           aria-modal="true"
           aria-label={`Preview of ${open.name}`}
-          className="fixed inset-0 z-[300] flex items-center justify-center bg-black/80 p-4 outline-none"
+          className="fixed inset-0 z-(--layer-nested) flex items-center justify-center bg-black/80 p-4 outline-none"
           onClick={() => setOpen(null)}
         >
           <button

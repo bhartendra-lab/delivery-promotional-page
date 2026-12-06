@@ -152,7 +152,7 @@ export function NotificationBell() {
         <div
           role="dialog"
           aria-label="Notifications"
-          className="dash-rise fixed inset-x-0 top-[56px] z-[200] max-h-[calc(100dvh-56px)] overflow-y-auto border-b border-[var(--color-brand-border)] bg-white shadow-menu sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+8px)] sm:max-h-[480px] sm:w-[360px] sm:rounded-menu sm:border"
+          className="dash-rise fixed inset-x-0 top-[56px] z-(--layer-overlay) max-h-[calc(100dvh-56px)] overflow-y-auto border-b border-[var(--color-brand-border)] bg-white shadow-menu sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+8px)] sm:max-h-[480px] sm:w-[360px] sm:rounded-menu sm:border"
         >
           <div className="flex items-center justify-between gap-3 border-b border-[var(--color-brand-border)] px-4 py-3">
             <span className="text-[14px] font-bold text-[var(--color-brand-ink)]">Notifications</span>

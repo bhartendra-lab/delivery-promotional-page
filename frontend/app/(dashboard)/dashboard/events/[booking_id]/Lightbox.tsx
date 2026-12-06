@@ -195,7 +195,7 @@ export function Lightbox({
       role="dialog"
       aria-modal="true"
       aria-label="Image preview"
-      className="fixed inset-0 z-[210] flex flex-col outline-none"
+      className="fixed inset-0 z-(--layer-viewer) flex flex-col outline-none"
       style={{ background: "rgba(42,34,24,0.92)" }}
     >
       {/* Top toolbar. `relative z-10` is load-bearing: the stage below is also
