@@ -238,7 +238,7 @@ function EventsList() {
               onChange={(e) => setSearchText(e.target.value)}
               placeholder="Search events…"
               aria-label="Search events"
-              className="brand-focus h-10 w-full rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] pl-9 pr-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/70"
+              className="brand-focus h-10 w-full rounded-field border border-[var(--color-brand-control)] bg-[var(--color-brand-surface-raised)] pl-9 pr-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/70"
             />
             {searchText && (
               <button
@@ -258,7 +258,7 @@ function EventsList() {
               <select
                 value={view.sort}
                 onChange={(e) => pickSort(e.target.value as EventsSort)}
-                className="brand-focus h-10 cursor-pointer appearance-none rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] pl-3 pr-9 text-sm font-medium text-[var(--color-brand-ink)]"
+                className="brand-focus h-10 cursor-pointer appearance-none rounded-field border border-[var(--color-brand-control)] bg-[var(--color-brand-surface-raised)] pl-3 pr-9 text-sm font-medium text-[var(--color-brand-ink)]"
               >
                 {EVENTS_SORTS.map((s) => (
                   <option key={s} value={s}>

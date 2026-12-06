@@ -308,7 +308,7 @@ export function Field({
         aria-readonly={readOnly || undefined}
         maxLength={maxLength}
         aria-invalid={!!error}
-        className={`brand-focus h-10 w-full rounded-field border px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)] focus:border-[var(--color-brand-outline)] ${error ? "border-[var(--color-brand-danger)]" : "border-[var(--color-brand-border)]"
+        className={`brand-focus h-10 w-full rounded-field border px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)] focus:border-[var(--color-brand-terracotta)] ${error ? "border-[var(--color-brand-danger)]" : "border-[var(--color-brand-control)]"
           } ${readOnly ? "cursor-default bg-[var(--color-brand-border)]/25 text-[var(--color-brand-muted)]" : "bg-[var(--color-brand-surface-raised)]"} ${isRow ? "lg:col-start-2 lg:row-start-1" : ""
           }`}
       />
@@ -388,8 +388,8 @@ export function PlatformLinkRow({
         spellCheck={false}
         aria-invalid={!!error}
         aria-describedby={error ? errorId : undefined}
-        className={`brand-focus h-10 w-full rounded-field border bg-[var(--color-brand-surface-raised)] px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)] focus:border-[var(--color-brand-outline)] lg:col-start-2 lg:row-start-1 ${
-          error ? "border-[var(--color-brand-danger)]" : "border-[var(--color-brand-border)]"
+        className={`brand-focus h-10 w-full rounded-field border bg-[var(--color-brand-surface-raised)] px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)] focus:border-[var(--color-brand-terracotta)] lg:col-start-2 lg:row-start-1 ${
+          error ? "border-[var(--color-brand-danger)]" : "border-[var(--color-brand-control)]"
         }`}
       />
       {error && (
@@ -839,7 +839,7 @@ export function SelectField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         required={required}
-        className={`brand-focus h-10 w-full rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] px-3 text-sm text-[var(--color-brand-ink)] outline-none focus:border-[var(--color-brand-outline)] ${isRow ? "lg:col-start-2 lg:row-start-1" : ""
+        className={`brand-focus h-10 w-full rounded-field border border-[var(--color-brand-control)] bg-[var(--color-brand-surface-raised)] px-3 text-sm text-[var(--color-brand-ink)] outline-none focus:border-[var(--color-brand-terracotta)] ${isRow ? "lg:col-start-2 lg:row-start-1" : ""
           }`}
       >
         <option value="" disabled>

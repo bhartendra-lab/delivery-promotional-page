@@ -186,7 +186,7 @@ export function CheckoutBillingFields({
               className={`brand-focus h-10 w-full cursor-pointer appearance-none truncate rounded-field border bg-[var(--color-brand-bg)] pl-3 pr-8 text-sm ${
                 stateMissing
                   ? "border-[var(--color-brand-danger)] bg-[var(--color-brand-danger-soft)] text-[var(--color-brand-danger)] ring-2 ring-[var(--color-brand-danger)]/20"
-                  : `border-[var(--color-brand-border)] ${stateCode ? "text-[var(--color-brand-ink)]" : "text-[var(--color-brand-muted)]"}`
+                  : `border-[var(--color-brand-control)] ${stateCode ? "text-[var(--color-brand-ink)]" : "text-[var(--color-brand-muted)]"}`
               }`}
             >
               <option value="" disabled>
@@ -225,7 +225,7 @@ export function CheckoutBillingFields({
             autoComplete="off"
             spellCheck={false}
             aria-invalid={gstinError ? true : undefined}
-            className="brand-focus h-10 w-full rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 text-sm uppercase tracking-wide text-[var(--color-brand-ink)] placeholder:normal-case placeholder:tracking-normal placeholder:text-[var(--color-brand-muted)]/70"
+            className="brand-focus h-10 w-full rounded-field border border-[var(--color-brand-control)] bg-[var(--color-brand-bg)] px-3 text-sm uppercase tracking-wide text-[var(--color-brand-ink)] placeholder:normal-case placeholder:tracking-normal placeholder:text-[var(--color-brand-muted)]/70"
           />
         </label>
       </div>

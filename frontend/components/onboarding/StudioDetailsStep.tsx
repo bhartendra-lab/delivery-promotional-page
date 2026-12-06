@@ -194,7 +194,7 @@ export function StudioDetailsStep({
             onChange={(e) => setStudioName(e.target.value)}
             required
             placeholder="e.g. Radiant Studios"
-            className="brand-focus h-11 w-full rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/70"
+            className="brand-focus h-11 w-full rounded-field border border-[var(--color-brand-control)] bg-[var(--color-brand-bg)] px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/70"
           />
         </label>
 
@@ -239,7 +239,7 @@ export function StudioDetailsStep({
             placeholder="e.g. Bhopal"
             aria-invalid={aboutErrors.city ? true : undefined}
             aria-describedby={aboutErrors.city ? "studio-city-error" : undefined}
-            className="brand-focus h-11 w-full rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/70"
+            className="brand-focus h-11 w-full rounded-field border border-[var(--color-brand-control)] bg-[var(--color-brand-bg)] px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/70"
           />
           {/* Suggestions only: any text is accepted, for a town not on the list. */}
           <datalist id={cityListId}>
@@ -264,7 +264,7 @@ export function StudioDetailsStep({
               value={stateCode}
               onChange={(e) => setStateCode(e.target.value)}
               required
-              className="brand-focus h-11 w-full cursor-pointer rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 text-sm text-[var(--color-brand-ink)] outline-none"
+              className="brand-focus h-11 w-full cursor-pointer rounded-field border border-[var(--color-brand-control)] bg-[var(--color-brand-bg)] px-3 text-sm text-[var(--color-brand-ink)] outline-none"
             >
               <option value="">Choose your state</option>
               {gstStateOptions(stateCode).map((st) => (
@@ -286,7 +286,7 @@ export function StudioDetailsStep({
             onChange={(e) => chooseSource(e.target.value as AcquisitionSource | "")}
             aria-invalid={aboutErrors.source ? true : undefined}
             aria-describedby={aboutErrors.source ? "studio-source-error" : undefined}
-            className="brand-focus h-11 w-full cursor-pointer rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 text-sm text-[var(--color-brand-ink)] outline-none"
+            className="brand-focus h-11 w-full cursor-pointer rounded-field border border-[var(--color-brand-control)] bg-[var(--color-brand-bg)] px-3 text-sm text-[var(--color-brand-ink)] outline-none"
           >
             <option value="">Choose one</option>
             {ACQUISITION_OPTIONS.map((o) => (
@@ -317,7 +317,7 @@ export function StudioDetailsStep({
               autoComplete="off"
               aria-invalid={aboutErrors.other ? true : undefined}
               aria-describedby={aboutErrors.other ? "studio-other-error" : undefined}
-              className="brand-focus h-11 w-full rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 text-sm text-[var(--color-brand-ink)] outline-none"
+              className="brand-focus h-11 w-full rounded-field border border-[var(--color-brand-control)] bg-[var(--color-brand-bg)] px-3 text-sm text-[var(--color-brand-ink)] outline-none"
             />
             {aboutErrors.other && (
               <p id="studio-other-error" className="mt-1.5 text-xs text-[var(--color-brand-danger)]">
@@ -372,7 +372,7 @@ export function StudioDetailsStep({
                 placeholder="If another studio invited you"
                 aria-invalid={referral.error ? true : undefined}
                 aria-describedby={referral.error ? "referral-code-error" : undefined}
-                className="brand-focus h-11 w-full rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 font-mono text-sm tracking-[0.08em] text-[var(--color-brand-ink)] outline-none placeholder:font-sans placeholder:tracking-normal placeholder:text-[var(--color-brand-muted)]/70"
+                className="brand-focus h-11 w-full rounded-field border border-[var(--color-brand-control)] bg-[var(--color-brand-bg)] px-3 font-mono text-sm tracking-[0.08em] text-[var(--color-brand-ink)] outline-none placeholder:font-sans placeholder:tracking-normal placeholder:text-[var(--color-brand-muted)]/70"
               />
             )}
             {referral.error && (

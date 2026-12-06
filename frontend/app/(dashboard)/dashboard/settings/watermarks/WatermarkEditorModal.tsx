@@ -525,7 +525,7 @@ export function WatermarkEditorModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Light corner mark"
-              className="brand-focus h-10 w-full rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)] focus:border-[var(--color-brand-outline)]"
+              className="brand-focus h-10 w-full rounded-field border border-[var(--color-brand-control)] bg-[var(--color-brand-surface-raised)] px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)] focus:border-[var(--color-brand-terracotta)]"
             />
           </label>
 

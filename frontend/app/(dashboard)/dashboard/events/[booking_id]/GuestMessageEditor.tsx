@@ -110,7 +110,7 @@ export function GuestMessageEditor({
         rows={7}
         autoFocus
         aria-label="Message to guests"
-        className="brand-focus block w-full resize-y rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 py-2.5 font-[inherit] text-[13px] leading-relaxed text-[var(--color-brand-ink)] outline-none"
+        className="brand-focus block w-full resize-y rounded-field border border-[var(--color-brand-control)] bg-[var(--color-brand-bg)] px-3 py-2.5 font-[inherit] text-[13px] leading-relaxed text-[var(--color-brand-ink)] outline-none"
       />
       <p className="text-[12.5px] text-[var(--color-brand-muted)]">
         <code>{NAME_TOKEN}</code> becomes each event&rsquo;s name and <code>{LINK_TOKEN}</code> its gallery link.{" "}

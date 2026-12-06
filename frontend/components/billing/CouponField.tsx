@@ -207,7 +207,7 @@ export function CouponField({
           aria-label="Coupon code"
           autoComplete="off"
           spellCheck={false}
-          className="brand-focus h-10 min-w-0 flex-1 rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 text-sm uppercase tracking-wide text-[var(--color-brand-ink)] placeholder:normal-case placeholder:tracking-normal placeholder:text-[var(--color-brand-muted)]/70"
+          className="brand-focus h-10 min-w-0 flex-1 rounded-field border border-[var(--color-brand-control)] bg-[var(--color-brand-bg)] px-3 text-sm uppercase tracking-wide text-[var(--color-brand-ink)] placeholder:normal-case placeholder:tracking-normal placeholder:text-[var(--color-brand-muted)]/70"
         />
         <button
           type="submit"

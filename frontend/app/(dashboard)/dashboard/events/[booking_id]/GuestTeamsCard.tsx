@@ -64,7 +64,7 @@ export function GuestTeamsEditor({ saved, eventType }: { saved: string[]; eventT
               aria-label={`Team ${i + 1}`}
               maxLength={MAX_TEAM_LENGTH}
               disabled={busy}
-              className="brand-focus block h-10 min-w-0 flex-1 rounded-field border border-[var(--color-brand-border)] bg-white px-3 text-[14px] text-[var(--color-brand-ink)] outline-none disabled:opacity-60"
+              className="brand-focus block h-10 min-w-0 flex-1 rounded-field border border-[var(--color-brand-control)] bg-white px-3 text-[14px] text-[var(--color-brand-ink)] outline-none disabled:opacity-60"
             />
             <button
               type="button"

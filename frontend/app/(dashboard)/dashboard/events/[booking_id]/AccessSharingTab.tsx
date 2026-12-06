@@ -460,7 +460,7 @@ function GuestsPanel({
             placeholder="Search by name, email or phone"
             aria-label="Search guests"
             autoComplete="off"
-            className="brand-focus h-10 w-full rounded-field border border-[var(--color-brand-border)] bg-white pl-9 pr-8 text-[13px] text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/70"
+            className="brand-focus h-10 w-full rounded-field border border-[var(--color-brand-control)] bg-white pl-9 pr-8 text-[13px] text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/70"
           />
           {search && (
             <button

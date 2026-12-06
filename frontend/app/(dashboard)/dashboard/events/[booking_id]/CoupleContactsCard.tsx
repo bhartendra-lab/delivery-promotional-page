@@ -214,7 +214,7 @@ function CoupleRow({
             aria-invalid={nameError ? true : undefined}
             aria-describedby={nameError ? `${nameId}-error` : undefined}
             className={`brand-focus block h-10 w-full rounded-field border bg-[var(--color-brand-surface-raised)] px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)] disabled:opacity-60 ${
-              nameError ? "border-[var(--color-brand-danger)]" : "border-[var(--color-brand-border)]"
+              nameError ? "border-[var(--color-brand-danger)]" : "border-[var(--color-brand-control)]"
             }`}
           />
           {nameError && (

@@ -359,7 +359,7 @@ function Audiences({
                 id={langId}
                 value={lang}
                 onChange={(e) => onLangChange(e.target.value as ShareLang)}
-                className="brand-focus h-9 cursor-pointer appearance-none rounded-field border border-[var(--color-brand-border)] bg-white pl-2.5 pr-8 text-[12.5px] text-[var(--color-brand-ink)]"
+                className="brand-focus h-9 cursor-pointer appearance-none rounded-field border border-[var(--color-brand-control)] bg-white pl-2.5 pr-8 text-[12.5px] text-[var(--color-brand-ink)]"
               >
                 {SHARE_LANGUAGES.map((l) => (
                   <option key={l.code} value={l.code}>

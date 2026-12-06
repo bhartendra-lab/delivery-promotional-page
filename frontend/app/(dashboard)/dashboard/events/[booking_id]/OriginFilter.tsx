@@ -144,7 +144,7 @@ export function OriginFilterButton({
                     onChange={(e) => setRenaming({ id: d.id, name: e.target.value })}
                     placeholder={`${d.make} ${d.model}`}
                     aria-label="Camera name"
-                    className="brand-focus min-w-0 flex-1 rounded-md border border-[var(--color-brand-border)] px-2 py-1.5 text-[13px]"
+                    className="brand-focus min-w-0 flex-1 rounded-md border border-[var(--color-brand-control)] px-2 py-1.5 text-[13px]"
                   />
                   <button
                     type="submit"

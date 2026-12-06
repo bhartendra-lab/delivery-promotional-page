@@ -39,7 +39,7 @@ export function PhoneInput({
   return (
     <div
       className={`flex h-10 items-center rounded-field border bg-[var(--color-brand-surface-raised)] ${
-        invalid ? "border-[var(--color-brand-danger)]" : "border-[var(--color-brand-border)]"
+        invalid ? "border-[var(--color-brand-danger)]" : "border-[var(--color-brand-control)]"
       } ${className}`}
     >
       <span className="flex h-full items-center border-r border-[var(--color-brand-border)] px-3 text-sm font-medium text-[var(--color-brand-muted)]">

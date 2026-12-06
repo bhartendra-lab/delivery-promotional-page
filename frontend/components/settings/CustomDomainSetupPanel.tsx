@@ -120,7 +120,7 @@ export function CustomDomainSetupPanel({
           placeholder="gallery.yourstudio.com"
           aria-invalid={showLocalError ? true : undefined}
           aria-describedby="custom-domain-help"
-          className="brand-focus h-10 w-full rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] px-3 text-sm text-[var(--color-brand-ink)] placeholder:text-[var(--color-brand-muted)]"
+          className="brand-focus h-10 w-full rounded-field border border-[var(--color-brand-control)] bg-[var(--color-brand-surface-raised)] px-3 text-sm text-[var(--color-brand-ink)] placeholder:text-[var(--color-brand-muted)]"
         />
         <p id="custom-domain-help" className="mt-1.5 text-xs text-[var(--color-brand-muted)]">
           Use a subdomain you own, like <span className="font-mono">gallery.yourstudio.com</span>.

@@ -224,7 +224,7 @@ export function GalleryDesignTab({
             maxLength={MAX}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Add a short greeting your guests will see on the landing page…"
-            className="brand-focus block min-h-[96px] w-full resize-y rounded-field border border-[var(--color-brand-border)] bg-white px-3 py-2.5 text-[14px] leading-relaxed text-[var(--color-brand-ink)] outline-none"
+            className="brand-focus block min-h-[96px] w-full resize-y rounded-field border border-[var(--color-brand-control)] bg-white px-3 py-2.5 text-[14px] leading-relaxed text-[var(--color-brand-ink)] outline-none"
           />
           <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
             {/* What the textarea can't show on its own: that Enter survives the

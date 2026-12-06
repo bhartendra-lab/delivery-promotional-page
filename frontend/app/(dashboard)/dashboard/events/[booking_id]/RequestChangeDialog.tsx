@@ -176,7 +176,7 @@ export function RequestChangeDialog({
               onChange={(e) => setName(e.target.value)}
               placeholder={currentName}
               autoComplete="off"
-              className="brand-focus h-10 w-full rounded-field border border-[var(--color-brand-border)] bg-white px-3 text-[14px] text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]"
+              className="brand-focus h-10 w-full rounded-field border border-[var(--color-brand-control)] bg-white px-3 text-[14px] text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]"
             />
             <span className="type-meta mt-1 block">Now: {currentName}</span>
           </label>
@@ -241,7 +241,7 @@ export function RequestChangeDialog({
             onChange={(e) => setReason(e.target.value)}
             rows={3}
             placeholder="Tell us why, in a line or two."
-            className="brand-focus block w-full resize-none rounded-field border border-[var(--color-brand-border)] bg-white px-3 py-2 text-[13px] text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]"
+            className="brand-focus block w-full resize-none rounded-field border border-[var(--color-brand-control)] bg-white px-3 py-2 text-[13px] text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]"
           />
         </label>
 

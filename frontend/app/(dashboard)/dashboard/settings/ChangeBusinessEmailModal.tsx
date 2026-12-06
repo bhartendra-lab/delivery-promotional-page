@@ -112,7 +112,7 @@ export function ChangeBusinessEmailModal({
               required
               autoFocus
               placeholder="studio@email.com"
-              className={`brand-focus h-10 w-full rounded-field border border-[var(--color-brand-border)] px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)] ${
+              className={`brand-focus h-10 w-full rounded-field border border-[var(--color-brand-control)] px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)] ${
                 sameAsLogin ? "cursor-default bg-[var(--color-brand-border)]/25 text-[var(--color-brand-muted)]" : "bg-[var(--color-brand-bg)]"
               }`}
             />

@@ -164,7 +164,7 @@ export function DeleteAccountSection({ hasBillingAccess }: { hasBillingAccess: b
                   inputMode="numeric"
                   autoComplete="one-time-code"
                   aria-label="Code"
-                  className="brand-focus h-11 w-full rounded-field border border-[var(--color-brand-border)] bg-white px-3 font-mono text-[16px] tracking-[0.3em] text-[var(--color-brand-ink)] outline-none"
+                  className="brand-focus h-11 w-full rounded-field border border-[var(--color-brand-control)] bg-white px-3 font-mono text-[16px] tracking-[0.3em] text-[var(--color-brand-ink)] outline-none"
                 />
               </>
             )}

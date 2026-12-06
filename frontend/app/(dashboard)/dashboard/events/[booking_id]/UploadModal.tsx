@@ -1037,7 +1037,7 @@ export function UploadModal({
                         value={presetChoice ?? ""}
                         onChange={(e) => setPresetChoice(e.target.value || null)}
                         disabled={savingPrefs}
-                        className="brand-focus h-9 min-w-[200px] rounded-field border border-[var(--color-brand-border)] bg-white px-2.5 text-[13px] text-[var(--color-brand-ink)]"
+                        className="brand-focus h-9 min-w-[200px] rounded-field border border-[var(--color-brand-control)] bg-white px-2.5 text-[13px] text-[var(--color-brand-ink)]"
                       >
                         <option value="">
                           {`Default (${watermarkPresets.find((p) => p.is_default)?.name || "none set"})`}
@@ -2097,7 +2097,7 @@ function NameFolderPopup({
           }
         }}
         aria-label="Folder name"
-        className="brand-focus mt-4 block w-full rounded-field border border-[var(--color-brand-border)] bg-white px-3.5 py-2.5 text-[14px] text-[var(--color-brand-ink)] outline-none"
+        className="brand-focus mt-4 block w-full rounded-field border border-[var(--color-brand-control)] bg-white px-3.5 py-2.5 text-[14px] text-[var(--color-brand-ink)] outline-none"
       />
       <div className="mt-5 flex justify-end gap-2.5">
         <Button variant="secondary"
@@ -2182,7 +2182,7 @@ function MixedFolderPopup({
             }}
             placeholder="e.g. Candids"
             aria-label="New folder name"
-            className="brand-focus h-10 min-w-0 flex-1 rounded-field border border-[var(--color-brand-border)] bg-white px-3 text-[14px] text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/70"
+            className="brand-focus h-10 min-w-0 flex-1 rounded-field border border-[var(--color-brand-control)] bg-white px-3 text-[14px] text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/70"
           />
           <Button
             type="button"
