@@ -16,6 +16,8 @@ import { parseAlbumSize } from "@/lib/collections/studio";
 import type { GuestCollection, MembershipRef } from "@/lib/collections/types";
 import { IconLock, IconPlus, IconTrash, IconX } from "./icons";
 import type { StudioCollections } from "./useStudioCollections";
+import { useDialogLayer } from "@/components/ui/useDialogLayer";
+import { buttonClass } from "@/components/ui/Button";
 
 /**
  * The dashboard's small dialogs for collections, in the studio's own
@@ -39,24 +41,9 @@ export function DashDialog({
 }) {
   const titleId = useId();
   const ref = useRef<HTMLDivElement>(null);
-  const closeRef = useRef(onClose);
-  const busyRef = useRef(busy);
-  useEffect(() => {
-    closeRef.current = onClose;
-    busyRef.current = busy;
-  });
-  useEffect(() => {
-    const before = document.activeElement as HTMLElement | null;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !busyRef.current) closeRef.current();
-    };
-    document.addEventListener("keydown", onKey);
-    if (!ref.current?.contains(document.activeElement)) ref.current?.focus();
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      if (before?.isConnected) before.focus();
-    };
-  }, []);
+  // Shared dialog engine: Escape (not while busy), Tab trap, scroll lock,
+  // focus kept on an autofocused field or moved to the panel, and back out on close.
+  useDialogLayer({ open: true, panelRef: ref, onEscape: onClose, closable: !busy, initialFocus: "keep-or-panel" });
   return (
     <div
       role="dialog"
@@ -95,11 +82,10 @@ export function DashDialog({
   );
 }
 
-const btnBase =
-  "brand-focus inline-flex h-10 items-center justify-center gap-1.5 rounded-field px-4 text-[13px] font-semibold disabled:cursor-not-allowed disabled:opacity-50";
-export const btnSecondary = `${btnBase} border border-[var(--color-brand-border)] bg-white text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]`;
-export const btnPrimary = `${btnBase} bg-[var(--color-brand-navy)] text-white hover:bg-[var(--color-brand-navy-deep)]`;
-const btnDanger = `${btnBase} bg-[var(--color-brand-danger)] text-white hover:opacity-90`;
+// Collection dialogs' buttons: the shared Button classes, a touch tighter gap.
+export const btnSecondary = buttonClass({ variant: "secondary", className: "gap-1.5 font-semibold" });
+export const btnPrimary = buttonClass({ className: "gap-1.5" });
+const btnDanger = buttonClass({ variant: "danger", className: "gap-1.5" });
 const inputCls =
   "brand-focus h-11 w-full rounded-field border border-[var(--color-brand-border)] bg-white px-3.5 text-[14px] text-[var(--color-brand-ink)] outline-none focus:border-[var(--color-brand-navy)]";
 
