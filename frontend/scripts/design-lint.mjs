@@ -1,0 +1,73 @@
+#!/usr/bin/env node
+/**
+ * Design lint for the studio dashboard: flags drift from the design system
+ * (Design System v2, synced Dec 2026). No dependencies.
+ *
+ *   npm run lint:design             report, exit 1 if anything is found
+ *   npm run lint:design -- --quiet  counts per rule only
+ *
+ * Guest-gallery screens (components/event, components/validity, app/(client))
+ * are themed per event and are not checked. The login page is a marketing panel
+ * with its own display type and is skipped too. Arbitrary radii above 24px
+ * (device frames in previews) are allowed. Put `design-lint-ignore` in a
+ * comment on a line to exempt it on purpose.
+ */
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const SCOPE = [
+  "app/(dashboard)", "components/dashboard", "components/ui", "components/billing",
+  "components/settings", "components/onboarding", "app/delete-account", "app/delete-studio-account",
+];
+const SKIP = ["app/(dashboard)/login/"];
+
+const RULES = [
+  { id: "radius", re: /\brounded-(?:[tblr]{1,2}-)?(?:lg|xl|2xl|3xl|pill|\[(?:\d|1\d|2[0-4])px\])(?![\w-])/g,
+    hint: "use rounded-field (controls), rounded-menu (popovers), rounded-card (cards, dialogs) or rounded-sheet" },
+  { id: "shadow", re: /\bshadow-\[[^\]]*rgba\(42,\s*34,\s*24[^\]]*\]/g,
+    hint: "use shadow-card, -raised, -tooltip, -float, -menu, -modal, -up or -knob" },
+  { id: "half-pixel", re: /\btext-\[(?!12\.5px)\d+\.\dpx\]/g,
+    hint: "the scale has whole pixels plus 12.5px; round to the nearest step" },
+  { id: "raw-hex", re: /\b(?:bg|text|border|fill|stroke|ring|outline|divide|from|to|via)-\[#[0-9a-fA-F]{3,8}\]/g,
+    hint: "use a --color-brand-* token" },
+  { id: "small-terracotta-text", re: /(?<![\w:-])text-\[var\(--color-brand-navy\)\](?=[^"`]*\b(?:font-(?:medium|semibold|bold)|text-(?:xs|sm|\[\d)))/g,
+    hint: "terracotta text is 4.36:1; use --color-brand-navy-deep for words, keep --color-brand-navy for icons and fills" },
+  { id: "extrabold", re: /(?<![\w:-])font-extrabold\b/g,
+    hint: "Plus Jakarta Sans is loaded at 400-700; use font-bold" },
+  { id: "deleted-token", re: /var\(--color-brand-surface\)|var\(--color-(?:primary|secondary|accent|text-on-primary)\)/g,
+    hint: "this token no longer exists" },
+];
+
+function walk(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) walk(p, out);
+    else if (/\.(tsx|ts)$/.test(name) && !/\.test\./.test(name)) out.push(p);
+  }
+  return out;
+}
+
+const quiet = process.argv.includes("--quiet");
+const counts = Object.fromEntries(RULES.map((r) => [r.id, 0]));
+for (const scope of SCOPE) {
+  let files = [];
+  try { files = walk(join(ROOT, scope)); } catch { continue; }
+  for (const file of files) {
+    const rel = relative(ROOT, file);
+    if (SKIP.some((s) => rel.startsWith(s))) continue;
+    readFileSync(file, "utf8").split("\n").forEach((line, i) => {
+      if (line.includes("design-lint-ignore")) return;
+      for (const rule of RULES) {
+        for (const m of line.matchAll(rule.re)) {
+          counts[rule.id]++;
+          if (!quiet) console.log(`${rel}:${i + 1}  ${rule.id}  ${m[0]}  (${rule.hint})`);
+        }
+      }
+    });
+  }
+}
+const total = Object.values(counts).reduce((a, b) => a + b, 0);
+console.log(Object.entries(counts).map(([k, v]) => `${k}: ${v}`).join("  ·  "));
+process.exit(total ? 1 : 0);
