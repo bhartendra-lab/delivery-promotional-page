@@ -5,6 +5,7 @@ import { linkQr, getAllBookings } from "@/lib/api";
 import type { AssignedEventSummary, Booking, QrCode } from "@/lib/types";
 import { IconX, IconSearch } from "@/components/ui/icons";
 import { Button } from "@/components/ui/Button";
+import { useDialogLayer } from "@/components/ui/useDialogLayer";
 
 const PAGE_SIZE = 12;
 
@@ -59,20 +60,17 @@ export function LinkEventModal({
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  // Body scroll lock + Esc-to-close (gated on submitting), mirroring AddEventModal.
-  useEffect(() => {
-    document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || submitting) return;
-      if (pending) setPending(null);
-      else onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = "";
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [submitting, pending, onClose]);
+  // Shared dialog engine: scroll lock, Tab trap, focus in and back out.
+  // Escape (not while submitting) first backs out of a pending relink confirm,
+  // then closes.
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogLayer({
+    open: true,
+    panelRef,
+    onEscape: () => (pending ? setPending(null) : onClose()),
+    closable: !submitting,
+    initialFocus: "keep-or-panel",
+  });
 
   useEffect(() => {
     if (debounceTimer.current) clearTimeout(debounceTimer.current);
@@ -188,7 +186,7 @@ export function LinkEventModal({
         onClick={submitting ? undefined : onClose}
         className="drawer-fade absolute inset-0 bg-[var(--color-brand-ink)]/40 backdrop-blur-[1px]"
       />
-      <div className="dash-rise relative flex h-[90vh] w-full flex-col overflow-hidden rounded-t-card border border-[var(--color-brand-border)] bg-white shadow-menu sm:h-auto sm:max-h-[85vh] sm:max-w-[640px] sm:rounded-card">
+      <div ref={panelRef} tabIndex={-1} className="dash-rise relative flex h-[90vh] w-full flex-col overflow-hidden rounded-t-card outline-none border border-[var(--color-brand-border)] bg-white shadow-menu sm:h-auto sm:max-h-[85vh] sm:max-w-[640px] sm:rounded-card">
         {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-[var(--color-brand-border)] px-5 py-4">
           <div className="min-w-0">
