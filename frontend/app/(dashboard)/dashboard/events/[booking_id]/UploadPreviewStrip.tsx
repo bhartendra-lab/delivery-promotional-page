@@ -6,6 +6,7 @@ import { compressWithExif, type UploadVariant } from "@/lib/r2-upload/compressor
 import { WatermarkRenderer } from "@/lib/r2-upload/watermark";
 import { firstPreviewFiles, PREVIEW_COUNT, previewKeyOf } from "@/lib/upload-preview";
 import { IconX } from "./icons";
+import { useDialogLayer } from "@/components/ui/useDialogLayer";
 
 type Preview = { key: string; name: string; url: string | null; failed: boolean };
 
@@ -132,14 +133,10 @@ export function UploadPreviewStrip({
     };
   }, [filesKey, variant, watermark, presetKey]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  // Shared dialog engine: this preview sits over the upload dialog, and only
+  // the top dialog answers Escape, so Escape closes the preview, not both.
+  const previewRef = useRef<HTMLDivElement>(null);
+  useDialogLayer({ open: !!open?.url, panelRef: previewRef, onEscape: () => setOpen(null), initialFocus: "keep-or-panel" });
 
   if (first.length === 0) return null;
 
@@ -191,10 +188,12 @@ export function UploadPreviewStrip({
 
       {open?.url && (
         <div
+          ref={previewRef}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-label={`Preview of ${open.name}`}
-          className="fixed inset-0 z-[300] flex items-center justify-center bg-black/80 p-4"
+          className="fixed inset-0 z-[300] flex items-center justify-center bg-black/80 p-4 outline-none"
           onClick={() => setOpen(null)}
         >
           <button

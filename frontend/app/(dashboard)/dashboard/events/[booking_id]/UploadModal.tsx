@@ -43,6 +43,7 @@ import {
   IconFolderTree,
 } from "./icons";
 import { Button } from "@/components/ui/Button";
+import { useDialogLayer } from "@/components/ui/useDialogLayer";
 
 /** What the modal hands back once the user commits a selection. */
 export type UploadPlan = (
@@ -401,7 +402,7 @@ export function UploadModal({
     [draftPrefs, preferences, bookingArchiveTiers, panelArchiveTiers, archiveAccessTouched],
   );
 
-  // Reset + lock scroll whenever the modal opens.
+  // Reset whenever the modal opens.
   useEffect(() => {
     if (!open) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- resets all modal state on open transition, not a render loop
@@ -431,10 +432,9 @@ export function UploadModal({
     setEstimateGB(null);
     setEstimating(false);
     setSelectedVariant("2560");
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = "";
-    };
+    // The page's scroll lock comes from useDialogLayer below, shared with any
+    // dialog opened on top (the photo-limit terms), so closing that one no
+    // longer unlocks the page under this one.
     // Re-running on every `initialTarget` identity change would wipe a live
     // selection; the open transition is the only moment these should apply.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -626,17 +626,26 @@ export function UploadModal({
     files.length > 0 &&
     (dlpLoading || estimating || estimateGB === null);
 
-  // Escape unwinds one layer at a time: mixed popup → naming popup → close.
+  // Escape unwinds one layer at a time: quality confirm → mixed popup → naming popup → close.
   // Stepping back — to the destination picker OR from Preferences to Select —
   // is an explicit footer action, so Escape stays predictable and always means
   // "close this dialog". From the Preferences step it closes the whole dialog
   // and persists nothing, exactly like Cancel.
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      // The terms dialog is on top and closes itself.
+  //
+  // Runs through the shared dialog engine: only the top dialog hears Escape,
+  // so the terms dialog opened over this one closes itself first; Tab stays
+  // inside; focus returns to the Upload button on close.
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogLayer({
+    open,
+    panelRef,
+    initialFocus: "keep-or-panel",
+    onEscape: () => {
       if (termsOpen) return;
+      if (pendingTierChange) {
+        setPendingTierChange(null);
+        return;
+      }
       if (mixedOpen) {
         setMixedOpen(false);
         return;
@@ -648,10 +657,8 @@ export function UploadModal({
         return;
       }
       onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open, mixedOpen, naming, termsOpen, onClose]);
+    },
+  });
 
   const analysis = useMemo<Analysis>(() => analyze(files, firstRoot), [files, firstRoot]);
 
@@ -893,7 +900,9 @@ export function UploadModal({
         className="drawer-fade absolute inset-0 bg-[var(--color-brand-ink)]/40 backdrop-blur-[1px]"
       />
       <div
-        className={`dash-rise relative flex max-h-full w-full flex-col overflow-hidden rounded-card border border-[var(--color-brand-border)] bg-white shadow-menu ${
+        ref={panelRef}
+        tabIndex={-1}
+        className={`dash-rise relative flex max-h-full w-full flex-col overflow-hidden rounded-card border border-[var(--color-brand-border)] bg-white shadow-menu outline-none ${
           step === "picker"
             ? "max-w-[480px]"
             : step === "preferences"
