@@ -16,7 +16,7 @@ const SIZES: Record<ButtonSize, string> = {
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    "bg-[var(--color-brand-navy)] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)]",
+    "bg-[var(--color-brand-terracotta)] font-semibold text-white hover:bg-[var(--color-brand-terracotta-deep)]",
   secondary:
     "border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]",
   danger: "bg-[var(--color-brand-danger)] font-semibold text-white hover:opacity-90",

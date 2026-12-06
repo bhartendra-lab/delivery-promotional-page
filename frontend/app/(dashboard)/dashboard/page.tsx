@@ -96,7 +96,7 @@ export default function DashboardHomePage() {
           </div>
           <a
             href="/dashboard/settings/google"
-            className="brand-focus shrink-0 text-sm font-semibold text-[var(--color-brand-navy-deep)] underline-offset-2 hover:underline"
+            className="brand-focus shrink-0 text-sm font-semibold text-[var(--color-brand-terracotta-deep)] underline-offset-2 hover:underline"
           >
             Add it now
           </a>

@@ -85,7 +85,7 @@ export function NeedsAttention({ onChanged }: { onChanged?: () => void }) {
             type="button"
             aria-expanded={expanded}
             onClick={() => setExpanded((v) => !v)}
-            className="brand-focus text-sm font-semibold text-[var(--color-brand-navy-deep)] underline-offset-2 hover:underline"
+            className="brand-focus text-sm font-semibold text-[var(--color-brand-terracotta-deep)] underline-offset-2 hover:underline"
           >
             {expanded ? "Show less" : `View all (${merged.hidden} more)`}
           </button>

@@ -43,7 +43,7 @@ export default function StudioAuthCallbackPage() {
   return (
     <main className="flex min-h-screen flex-1 items-center justify-center bg-[var(--color-brand-bg)]">
       <div className="flex flex-col items-center gap-3">
-        <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-[var(--color-brand-border)] border-t-[var(--color-brand-navy)]" />
+        <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
         <p className="text-sm text-[var(--color-brand-muted)]">Signing you in…</p>
       </div>
     </main>

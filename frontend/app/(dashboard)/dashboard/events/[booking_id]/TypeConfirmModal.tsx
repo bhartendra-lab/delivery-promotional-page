@@ -49,7 +49,7 @@ export function TypeConfirmModal({
 
 
   const isDestructive = action === "deactivate" || action === "archive" || action === "delete";
-  const confirmBg = isDestructive ? "var(--color-brand-danger)" : "var(--color-brand-navy)";
+  const confirmBg = isDestructive ? "var(--color-brand-danger)" : "var(--color-brand-terracotta)";
 
   return (
     <div
@@ -85,7 +85,7 @@ export function TypeConfirmModal({
           <>
             <div className="mb-2 text-[12.5px] font-semibold text-[var(--color-brand-ink)]">
               Type{" "}
-              <code className="rounded-md border border-[var(--color-brand-border)] bg-[var(--color-brand-hover)] px-1.5 py-0.5 font-mono text-[12.5px] text-[var(--color-brand-navy-deep)]">
+              <code className="rounded-md border border-[var(--color-brand-border)] bg-[var(--color-brand-hover)] px-1.5 py-0.5 font-mono text-[12.5px] text-[var(--color-brand-terracotta-deep)]">
                 {action}
               </code>{" "}
               to confirm

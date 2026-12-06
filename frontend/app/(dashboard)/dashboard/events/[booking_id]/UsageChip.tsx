@@ -78,7 +78,7 @@ export function UsageChip({ cap, onAddCapacity }: { cap: PhotoCap; onAddCapacity
         <span className="relative h-1.5 w-10 overflow-hidden rounded-full bg-[var(--color-brand-border)]" aria-hidden>
           <span
             className="absolute inset-y-0 left-0 rounded-full"
-            style={{ width: `${usedShare}%`, background: nearlyFull ? "var(--color-brand-warning)" : "var(--color-brand-navy)" }}
+            style={{ width: `${usedShare}%`, background: nearlyFull ? "var(--color-brand-warning)" : "var(--color-brand-terracotta)" }}
           />
         </span>
         {fmt(left)} uploads left
@@ -98,7 +98,7 @@ export function UsageChip({ cap, onAddCapacity }: { cap: PhotoCap; onAddCapacity
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-[var(--color-brand-border)]" aria-hidden>
             <div
               className="h-full rounded-full"
-              style={{ width: `${usedShare}%`, background: nearlyFull ? "var(--color-brand-warning)" : "var(--color-brand-navy)" }}
+              style={{ width: `${usedShare}%`, background: nearlyFull ? "var(--color-brand-warning)" : "var(--color-brand-terracotta)" }}
             />
           </div>
 

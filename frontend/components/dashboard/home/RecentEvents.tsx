@@ -19,7 +19,7 @@ export function RecentEvents() {
     <BlockShell
       title="Recent events"
       action={
-        <Link href="/dashboard/events" className="brand-focus text-sm font-semibold text-[var(--color-brand-navy-deep)] underline-offset-2 hover:underline">
+        <Link href="/dashboard/events" className="brand-focus text-sm font-semibold text-[var(--color-brand-terracotta-deep)] underline-offset-2 hover:underline">
           All events
         </Link>
       }

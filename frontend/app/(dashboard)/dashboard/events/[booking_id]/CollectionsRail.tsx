@@ -62,11 +62,11 @@ export function CollectionsRail(p: Props) {
                 onClick={() => p.onCollection(c._id)}
                 aria-current={active ? "page" : undefined}
                 className={`brand-focus w-full rounded-field px-2.5 py-2 text-left transition-colors ${
-                  active ? "bg-[var(--color-brand-navy-soft)]" : "hover:bg-[var(--color-brand-hover)]"
+                  active ? "bg-[var(--color-brand-terracotta-soft)]" : "hover:bg-[var(--color-brand-hover)]"
                 }`}
               >
                 <span className="flex items-center gap-2">
-                  <span className={`min-w-0 flex-1 truncate text-[13px] font-semibold ${active ? "text-[var(--color-brand-navy-deep)]" : "text-[var(--color-brand-ink)]"}`}>
+                  <span className={`min-w-0 flex-1 truncate text-[13px] font-semibold ${active ? "text-[var(--color-brand-terracotta-deep)]" : "text-[var(--color-brand-ink)]"}`}>
                     {c.name}
                   </span>
                   <span className="shrink-0 text-[12px] font-semibold tabular-nums text-[var(--color-brand-muted)]">{fmt(c.count)}</span>
@@ -77,7 +77,7 @@ export function CollectionsRail(p: Props) {
                 </span>
                 {c.target_count ? (
                   <span className="mt-1.5 block h-[3px] overflow-hidden rounded-full bg-[var(--color-brand-track)]">
-                    <span className="block h-full bg-[var(--color-brand-navy)]" style={{ width: `${Math.min(100, Math.round((c.count / c.target_count) * 100))}%` }} />
+                    <span className="block h-full bg-[var(--color-brand-terracotta)]" style={{ width: `${Math.min(100, Math.round((c.count / c.target_count) * 100))}%` }} />
                   </span>
                 ) : null}
               </button>
@@ -87,7 +87,7 @@ export function CollectionsRail(p: Props) {
             <button
               type="button"
               onClick={p.onNew}
-              className="brand-focus mt-1 flex w-full items-center gap-2 rounded-field px-2.5 py-2 text-left text-[13px] font-semibold text-[var(--color-brand-navy-deep)] hover:bg-[var(--color-brand-hover)]"
+              className="brand-focus mt-1 flex w-full items-center gap-2 rounded-field px-2.5 py-2 text-left text-[13px] font-semibold text-[var(--color-brand-terracotta-deep)] hover:bg-[var(--color-brand-hover)]"
             >
               <IconPlus size={14} />
               New collection
@@ -120,7 +120,7 @@ export function CollectionsPills(p: Props) {
         <button
           type="button"
           onClick={p.onNew}
-          className="brand-focus inline-flex shrink-0 items-center gap-1.5 rounded-full border border-dashed border-[var(--color-brand-outline)] px-3.5 py-1.5 text-[12.5px] font-semibold text-[var(--color-brand-navy-deep)]"
+          className="brand-focus inline-flex shrink-0 items-center gap-1.5 rounded-full border border-dashed border-[var(--color-brand-outline)] px-3.5 py-1.5 text-[12.5px] font-semibold text-[var(--color-brand-terracotta-deep)]"
         >
           <IconPlus size={13} />
           New
@@ -137,7 +137,7 @@ export function StatusChip({ c }: { c: Pick<GuestCollection, "status" | "finaliz
     <span
       className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-px text-[11px] font-semibold ${
         sent
-          ? "border border-[var(--color-brand-navy)] text-[var(--color-brand-navy-deep)]"
+          ? "border border-[var(--color-brand-terracotta)] text-[var(--color-brand-terracotta-deep)]"
           : "bg-[var(--color-brand-track)] text-[var(--color-brand-muted)]"
       }`}
     >
@@ -155,7 +155,7 @@ function RailItem({ active, onClick, icon, label, count }: { active: boolean; on
       aria-current={active ? "page" : undefined}
       className={`brand-focus flex w-full items-center gap-2 rounded-field px-2.5 py-2 text-left text-[13px] font-semibold transition-colors ${
         active
-          ? "bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy-deep)]"
+          ? "bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta-deep)]"
           : "text-[var(--color-brand-ink)] hover:bg-[var(--color-brand-hover)]"
       }`}
     >
@@ -174,7 +174,7 @@ function Pill({ active, onClick, label, count, locked }: { active: boolean; onCl
       onClick={onClick}
       className={`brand-focus inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors ${
         active
-          ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-navy)] text-white"
+          ? "border-[var(--color-brand-terracotta)] bg-[var(--color-brand-terracotta)] text-white"
           : "border-[var(--color-brand-border)] bg-white text-[var(--color-brand-ink)]"
       }`}
     >

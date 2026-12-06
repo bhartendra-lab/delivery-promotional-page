@@ -152,7 +152,7 @@ export function CoverBanner({
                 <button
                   type="button"
                   onClick={onRequestChange}
-                  className="brand-focus inline-flex items-center rounded-md border border-[var(--color-brand-border)] bg-white/90 px-2 py-1 text-[12px] font-semibold text-[var(--color-brand-navy-deep)] shadow-raised backdrop-blur-sm hover:bg-white"
+                  className="brand-focus inline-flex items-center rounded-md border border-[var(--color-brand-border)] bg-white/90 px-2 py-1 text-[12px] font-semibold text-[var(--color-brand-terracotta-deep)] shadow-raised backdrop-blur-sm hover:bg-white"
                 >
                   Request change
                 </button>
@@ -160,7 +160,7 @@ export function CoverBanner({
               {requestChip?.kind === "waiting" && (
                 <span
                   title={requestChip.title}
-                  className="inline-flex items-center rounded-md border border-[var(--color-brand-border)] bg-[var(--color-brand-navy-soft)]/95 px-2 py-1 text-[12px] font-semibold text-[var(--color-brand-navy-deep)] backdrop-blur-sm"
+                  className="inline-flex items-center rounded-md border border-[var(--color-brand-border)] bg-[var(--color-brand-terracotta-soft)]/95 px-2 py-1 text-[12px] font-semibold text-[var(--color-brand-terracotta-deep)] backdrop-blur-sm"
                 >
                   {requestChip.label}
                 </span>
@@ -214,7 +214,7 @@ export function CoverBanner({
               className="brand-focus inline-flex items-center gap-1.5 rounded-md border border-[var(--color-brand-border)] bg-white/90 px-3 py-1.5 text-[12.5px] font-semibold text-[var(--color-brand-ink)] backdrop-blur-sm hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
             >
               {busy ? (
-                <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-navy)]" />
+                <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
               ) : (
                 <IconUpload size={14} className="text-[var(--color-brand-muted)]" />
               )}
@@ -295,7 +295,7 @@ function CoverActionButton({
       className="brand-focus flex h-8 w-8 items-center justify-center text-[var(--color-brand-muted)] transition-colors hover:bg-[var(--color-brand-bg)] hover:text-[var(--color-brand-ink)] disabled:cursor-not-allowed disabled:opacity-50"
     >
       {busy ? (
-        <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-navy)]" />
+        <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
       ) : (
         icon
       )}

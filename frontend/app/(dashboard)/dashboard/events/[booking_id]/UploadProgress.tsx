@@ -71,7 +71,7 @@ export function UploadProgress({
                   cy={RING_SIZE / 2}
                   r={RING_R}
                   fill="none"
-                  stroke="var(--color-brand-navy)"
+                  stroke="var(--color-brand-terracotta)"
                   strokeWidth={RING_STROKE}
                   strokeLinecap="round"
                   strokeDasharray={RING_CIRC}
@@ -98,7 +98,7 @@ export function UploadProgress({
               </div>
               <div
                 className="absolute -bottom-2.5 -right-2.5 inline-flex h-14 w-14 items-center justify-center rounded-full border border-[var(--color-brand-border)] bg-white text-[17px] font-bold tabular-nums shadow-raised"
-                style={{ color: paused ? "var(--color-brand-muted)" : "var(--color-brand-navy)" }}
+                style={{ color: paused ? "var(--color-brand-muted)" : "var(--color-brand-terracotta)" }}
               >
                 {progress.percent}%
               </div>
@@ -213,7 +213,7 @@ export function UploadProgress({
                 type="button"
                 onClick={onAddCapacity}
                 disabled={cancelling}
-                className="brand-focus inline-flex shrink-0 items-center rounded-md bg-[var(--color-brand-navy)] px-3.5 py-2 text-[12.5px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
+                className="brand-focus inline-flex shrink-0 items-center rounded-md bg-[var(--color-brand-terracotta)] px-3.5 py-2 text-[12.5px] font-semibold text-white hover:bg-[var(--color-brand-terracotta-deep)] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 Add capacity
               </button>
@@ -227,8 +227,8 @@ export function UploadProgress({
             would ever mention it — a skipped photo just quietly counts as
             done. So the number is stated plainly while the run is on screen. */}
         {progress.probableDuplicatesSkipped > 0 && (
-          <div className="flex items-start gap-2.5 border-b border-[var(--color-brand-border)] bg-[var(--color-brand-navy-soft)] px-8 py-3.5">
-            <IconCheck size={15} className="mt-0.5 shrink-0 text-[var(--color-brand-navy)]" />
+          <div className="flex items-start gap-2.5 border-b border-[var(--color-brand-border)] bg-[var(--color-brand-terracotta-soft)] px-8 py-3.5">
+            <IconCheck size={15} className="mt-0.5 shrink-0 text-[var(--color-brand-terracotta)]" />
             <p className="text-[12.5px] leading-relaxed text-[var(--color-brand-ink)]">
               <strong className="tabular-nums">
                 {progress.probableDuplicatesSkipped.toLocaleString("en-IN")} photo
@@ -267,14 +267,14 @@ export function UploadProgress({
                       className="brand-row-spin inline-block h-[22px] w-[22px] shrink-0 rounded-full"
                       style={{
                         border: "2px solid var(--color-brand-border)",
-                        borderTopColor: "var(--color-brand-navy)",
+                        borderTopColor: "var(--color-brand-terracotta)",
                         animationPlayState: playState,
                       }}
                     />
                   )}
                   <IconFolder
                     size={16}
-                    className={done ? "text-[var(--color-brand-muted)]" : "text-[var(--color-brand-navy)]"}
+                    className={done ? "text-[var(--color-brand-muted)]" : "text-[var(--color-brand-terracotta)]"}
                   />
                   <span className="flex-1 text-[14px] font-semibold text-[var(--color-brand-ink)]">{f.name}</span>
                   <span className="text-[12.5px] tabular-nums text-[var(--color-brand-muted)]">
@@ -287,7 +287,7 @@ export function UploadProgress({
                     className="h-full rounded-full"
                     style={{
                       width: `${pct}%`,
-                      background: done ? "var(--color-brand-success)" : "var(--color-brand-navy)",
+                      background: done ? "var(--color-brand-success)" : "var(--color-brand-terracotta)",
                       transition: "width 600ms ease",
                     }}
                   />
@@ -326,7 +326,7 @@ export function UploadProgress({
               className="brand-focus inline-flex items-center gap-1.5 rounded-md border px-4 py-2 text-[12.5px] font-semibold disabled:cursor-not-allowed disabled:opacity-60"
               style={
                 paused
-                  ? { background: "var(--color-brand-navy)", color: "#FFFFFF", borderColor: "var(--color-brand-navy)" }
+                  ? { background: "var(--color-brand-terracotta)", color: "#FFFFFF", borderColor: "var(--color-brand-terracotta)" }
                   : { background: "#FFFFFF", color: "var(--color-brand-ink)", borderColor: "var(--color-brand-border)" }
               }
             >

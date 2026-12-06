@@ -187,10 +187,10 @@ export function CollectionView({
           <div className="mt-2 max-w-[360px]">
             <div className="flex justify-between text-[12px] font-semibold text-[var(--color-brand-muted)]">
               <span>{target.label}</span>
-              {target.note && <span className="text-[var(--color-brand-navy)]">{target.note}</span>}
+              {target.note && <span className="text-[var(--color-brand-terracotta)]">{target.note}</span>}
             </div>
             <div className="mt-1 h-1 overflow-hidden rounded-full bg-[var(--color-brand-track)]">
-              <div className="h-full bg-[var(--color-brand-navy)]" style={{ width: `${Math.round(target.progress * 100)}%` }} />
+              <div className="h-full bg-[var(--color-brand-terracotta)]" style={{ width: `${Math.round(target.progress * 100)}%` }} />
             </div>
           </div>
         )}
@@ -265,7 +265,7 @@ export function CollectionView({
                   type="button"
                   onClick={() => void removeFromHere(ids, clear)}
                   disabled={working === "remove"}
-                  className="brand-focus inline-flex items-center gap-1.5 rounded-md bg-[var(--color-brand-navy)] px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:opacity-60"
+                  className="brand-focus inline-flex items-center gap-1.5 rounded-md bg-[var(--color-brand-terracotta)] px-3 py-1.5 text-[12.5px] font-semibold text-white hover:bg-[var(--color-brand-terracotta-deep)] disabled:opacity-60"
                 >
                   <IconMinus size={14} /> Remove from {collection.name}
                 </button>

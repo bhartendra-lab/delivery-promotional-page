@@ -5,7 +5,7 @@ import { isStorageSnapshot } from "@/lib/billing-types";
 import type { SubscriptionSnapshot } from "@/lib/billing-types";
 
 const SEVERITY_COLOR: Record<"ok" | "warning" | "danger", string> = {
-  ok: "var(--color-brand-navy)",
+  ok: "var(--color-brand-terracotta)",
   warning: "var(--color-brand-warning)",
   danger: "var(--color-brand-danger)",
 };

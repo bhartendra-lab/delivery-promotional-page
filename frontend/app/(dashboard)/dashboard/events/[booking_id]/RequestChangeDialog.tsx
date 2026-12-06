@@ -147,7 +147,7 @@ export function RequestChangeDialog({
                 <label
                   key={t.value}
                   className={`flex cursor-pointer flex-col gap-0.5 rounded-field border px-3 py-2.5 ${
-                    selected ? "border-[var(--color-brand-navy-deep)] bg-[var(--color-brand-navy-soft)]" : "border-[var(--color-brand-border)] bg-white"
+                    selected ? "border-[var(--color-brand-terracotta-deep)] bg-[var(--color-brand-terracotta-soft)]" : "border-[var(--color-brand-border)] bg-white"
                   } ${waiting ? "cursor-not-allowed opacity-60" : ""}`}
                 >
                   <span className="flex items-center gap-2 text-[13px] font-semibold text-[var(--color-brand-ink)]">
@@ -157,7 +157,7 @@ export function RequestChangeDialog({
                       checked={selected}
                       disabled={waiting}
                       onChange={() => setType(t.value)}
-                      className="h-3.5 w-3.5 accent-[var(--color-brand-navy-deep)]"
+                      className="h-3.5 w-3.5 accent-[var(--color-brand-terracotta-deep)]"
                     />
                     {t.label}
                   </span>
@@ -200,12 +200,12 @@ export function RequestChangeDialog({
                           setUploadedUrl(null);
                           setUploadedPreview(null);
                         }}
-                        className={`brand-focus relative block aspect-square w-full overflow-hidden rounded-md border-2 ${selected ? "border-[var(--color-brand-navy)]" : "border-transparent"}`}
+                        className={`brand-focus relative block aspect-square w-full overflow-hidden rounded-md border-2 ${selected ? "border-[var(--color-brand-terracotta)]" : "border-transparent"}`}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={p.thumbnail_url || p.url} alt="" className="h-full w-full object-cover" />
                         {selected && (
-                          <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--color-brand-navy)] text-white">
+                          <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--color-brand-terracotta)] text-white">
                             <IconCheck size={12} />
                           </span>
                         )}

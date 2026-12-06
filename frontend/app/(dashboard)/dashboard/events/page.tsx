@@ -199,7 +199,7 @@ function EventsList() {
               title="One file with every guest and Client from all your events"
             >
               {exportingLeads ? (
-                <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-navy)]" />
+                <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
               ) : (
                 <IconDownload size={15} />
               )}
@@ -284,7 +284,7 @@ function EventsList() {
                 aria-pressed={on}
                 className={`brand-focus inline-flex h-8 items-center gap-1.5 rounded-full border px-3.5 text-[12.5px] font-semibold transition-colors ${
  on
- ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy-deep)]"
+ ? "border-[var(--color-brand-terracotta)] bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta-deep)]"
  : "border-[var(--color-brand-border)] text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)]"
  }`}
               >

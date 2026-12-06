@@ -285,7 +285,7 @@ export function LinkEventModal({
                   >
                     {loadingMore ? (
                       <>
-                        <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-navy)]" />
+                        <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
                         Loading…
                       </>
                     ) : (
@@ -379,8 +379,8 @@ function EventOption({
       aria-pressed={highlighted}
       className="brand-focus group relative flex flex-col overflow-hidden rounded-field border bg-[var(--color-brand-surface-raised)] text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60"
       style={{
-        borderColor: highlighted ? "var(--color-brand-navy)" : "var(--color-brand-border)",
-        boxShadow: highlighted ? "0 0 0 1px var(--color-brand-navy)" : undefined,
+        borderColor: highlighted ? "var(--color-brand-terracotta)" : "var(--color-brand-border)",
+        boxShadow: highlighted ? "0 0 0 1px var(--color-brand-terracotta)" : undefined,
       }}
     >
       <div
@@ -392,12 +392,12 @@ function EventOption({
         }
       >
         {isCurrent ? (
-          <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-[var(--color-brand-navy)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+          <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-[var(--color-brand-terracotta)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
             Current
           </span>
         ) : (
           isSelected && (
-            <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-[var(--color-brand-navy)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+            <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-[var(--color-brand-terracotta)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
               Selected
             </span>
           )
@@ -418,7 +418,7 @@ function EventOption({
           {row.name}
         </span>
         {!highlighted && (
-          <span className="shrink-0 text-[12px] font-semibold text-[var(--color-brand-navy-deep)] opacity-0 transition-opacity group-hover:opacity-100">
+          <span className="shrink-0 text-[12px] font-semibold text-[var(--color-brand-terracotta-deep)] opacity-0 transition-opacity group-hover:opacity-100">
             Select
           </span>
         )}

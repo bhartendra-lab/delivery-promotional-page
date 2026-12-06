@@ -59,8 +59,8 @@ export function DesktopUploadHint() {
   }
 
   return (
-    <div className="flex shrink-0 items-start gap-2.5 border-b border-[var(--color-brand-border)] bg-[var(--color-brand-navy-soft)] px-4 py-3 sm:hidden">
-      <IconMonitor size={18} className="mt-0.5 shrink-0 text-[var(--color-brand-navy)]" />
+    <div className="flex shrink-0 items-start gap-2.5 border-b border-[var(--color-brand-border)] bg-[var(--color-brand-terracotta-soft)] px-4 py-3 sm:hidden">
+      <IconMonitor size={18} className="mt-0.5 shrink-0 text-[var(--color-brand-terracotta)]" />
       <div className="min-w-0 flex-1">
         <p className="text-[13px] font-semibold leading-snug text-[var(--color-brand-ink)]">
           Uploading works on your phone too, but a computer is smoother and faster for a full event.
@@ -68,7 +68,7 @@ export function DesktopUploadHint() {
         <button
           type="button"
           onClick={sendToSelf}
-          className="brand-focus mt-1.5 inline-flex items-center gap-1.5 rounded text-[12.5px] font-semibold text-[var(--color-brand-navy-deep)] underline-offset-2 hover:underline"
+          className="brand-focus mt-1.5 inline-flex items-center gap-1.5 rounded text-[12.5px] font-semibold text-[var(--color-brand-terracotta-deep)] underline-offset-2 hover:underline"
         >
           <IconShare size={13} />
           {copied ? "Link copied" : "Send this link to yourself"}

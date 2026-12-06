@@ -94,7 +94,7 @@ export function CheckoutSummary({
       {(title || subtitle) && (
         <div>
           {title && (
-            <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-navy-deep)]">{title}</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-terracotta-deep)]">{title}</p>
           )}
           {subtitle && <p className="mt-0.5 text-sm text-[var(--color-brand-muted)]">{subtitle}</p>}
         </div>
@@ -111,7 +111,7 @@ export function CheckoutSummary({
           <Row label={couponBonusRowLabel(couponCode, bonusEvents)} value={formatInr(0)} good />
         )}
         {nudge && (
-          <p className="-mt-1 text-xs font-medium text-[var(--color-brand-navy-deep)]" aria-live="polite">
+          <p className="-mt-1 text-xs font-medium text-[var(--color-brand-terracotta-deep)]" aria-live="polite">
             {nudge}
           </p>
         )}
@@ -172,7 +172,7 @@ export function CheckoutSummary({
             <span className="flex flex-col">
               <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-brand-ink)]">
                 Total
-                <span className="inline-flex items-center gap-0.5 text-xs font-medium text-[var(--color-brand-navy-deep)]">
+                <span className="inline-flex items-center gap-0.5 text-xs font-medium text-[var(--color-brand-terracotta-deep)]">
                   {detailsOpen ? "Hide details" : "Details"}
                   <IconCaretDown size={11} className={`transition-transform duration-200 ${detailsOpen ? "rotate-180" : ""}`} />
                 </span>
@@ -232,7 +232,7 @@ function Row({
       <span
         className={`text-right tabular-nums ${
           good
-            ? "font-medium text-[var(--color-brand-navy-deep)]"
+            ? "font-medium text-[var(--color-brand-terracotta-deep)]"
             : muted
               ? "text-[var(--color-brand-muted)]"
               : "text-[var(--color-brand-ink)]"

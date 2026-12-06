@@ -152,7 +152,7 @@ export function ConfirmingPayment({
   if (phase === "timeout") {
     return (
       <div className="flex min-h-[420px] flex-col items-center justify-center gap-4 px-6 text-center">
-        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
+        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta)]">
           <CheckGlyph />
         </div>
         <h2 className="text-xl font-bold text-[var(--color-brand-ink)]">Payment received.</h2>
@@ -187,8 +187,8 @@ export function ConfirmingPayment({
   return (
     <div className="flex min-h-[420px] flex-col items-center justify-center gap-5 px-6 text-center">
       <div className="relative flex h-16 w-16 items-center justify-center">
-        <div className="fx-glow-pulse absolute inset-0 rounded-full bg-[var(--color-brand-navy-soft)]" />
-        <div className="relative h-9 w-9 animate-spin rounded-full border-[3px] border-[var(--color-brand-border)] border-t-[var(--color-brand-navy)]" />
+        <div className="fx-glow-pulse absolute inset-0 rounded-full bg-[var(--color-brand-terracotta-soft)]" />
+        <div className="relative h-9 w-9 animate-spin rounded-full border-[3px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
       </div>
       <h2 className="text-xl font-bold text-[var(--color-brand-ink)]">Confirming your payment…</h2>
       <p className="text-sm text-[var(--color-brand-muted)]">

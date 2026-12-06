@@ -165,9 +165,9 @@ export function CouponField({
   if (applied) {
     const bonusLabel = appliedBonusLabel(applied.bonusEvents);
     return (
-      <div className="flex items-center gap-2 rounded-field border border-dashed border-[var(--color-brand-navy)]/50 bg-[var(--color-brand-navy-soft)] px-3 py-2.5 text-sm">
-        <IconCheck size={14} className="shrink-0 text-[var(--color-brand-navy)]" />
-        <span className="font-bold tracking-wide text-[var(--color-brand-navy-deep)]">{applied.code}</span>
+      <div className="flex items-center gap-2 rounded-field border border-dashed border-[var(--color-brand-terracotta)]/50 bg-[var(--color-brand-terracotta-soft)] px-3 py-2.5 text-sm">
+        <IconCheck size={14} className="shrink-0 text-[var(--color-brand-terracotta)]" />
+        <span className="font-bold tracking-wide text-[var(--color-brand-terracotta-deep)]">{applied.code}</span>
         <span className="text-[var(--color-brand-ink)]">
           applied · {bonusLabel ?? `−${formatInr(applied.discountAmount, { paise: true })}`}
         </span>
@@ -212,7 +212,7 @@ export function CouponField({
         <button
           type="submit"
           disabled={!input.trim() || validating}
-          className="brand-focus h-10 shrink-0 rounded-field border border-[var(--color-brand-navy)] px-4 text-sm font-semibold text-[var(--color-brand-navy-deep)] transition-colors hover:bg-[var(--color-brand-navy-soft)] disabled:cursor-not-allowed disabled:opacity-50"
+          className="brand-focus h-10 shrink-0 rounded-field border border-[var(--color-brand-terracotta)] px-4 text-sm font-semibold text-[var(--color-brand-terracotta-deep)] transition-colors hover:bg-[var(--color-brand-terracotta-soft)] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {validating ? "Checking…" : "Apply"}
         </button>
@@ -231,7 +231,7 @@ export function CouponField({
               type="button"
               disabled={validating}
               onClick={() => runValidate(offer.code)}
-              className="brand-focus inline-flex items-center rounded-full border border-dashed border-[var(--color-brand-navy)]/40 bg-[var(--color-brand-navy-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--color-brand-navy-deep)] transition-colors hover:border-[var(--color-brand-navy)] disabled:opacity-60"
+              className="brand-focus inline-flex items-center rounded-full border border-dashed border-[var(--color-brand-terracotta)]/40 bg-[var(--color-brand-terracotta-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--color-brand-terracotta-deep)] transition-colors hover:border-[var(--color-brand-terracotta)] disabled:opacity-60"
             >
               {couponChipLabel(offer)}
             </button>

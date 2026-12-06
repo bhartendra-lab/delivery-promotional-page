@@ -203,11 +203,11 @@ export function SettingsNav() {
                     aria-current={active ? "page" : undefined}
                     className={`flex items-center gap-2.5 rounded-field px-3 py-2 text-sm font-medium transition-colors ${
                       active
-                        ? "bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy-deep)]"
+                        ? "bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta-deep)]"
                         : "text-[var(--color-brand-ink)] hover:bg-[var(--color-brand-hover)]"
                     }`}
                   >
-                    <Icon size={19} className={active ? "text-[var(--color-brand-navy)]" : "text-[var(--color-brand-muted)]"} />
+                    <Icon size={19} className={active ? "text-[var(--color-brand-terracotta)]" : "text-[var(--color-brand-muted)]"} />
                     <span className="flex-1">{item.label}</span>
                     <SetupMark step={item.setup} done={done} />
                   </Link>
@@ -272,7 +272,7 @@ export function SettingsMobileNav() {
         onClick={() => setOpen((v) => !v)}
         className="brand-focus flex w-full items-center gap-2.5 rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] px-3.5 py-3"
       >
-        {CurrentIcon && <CurrentIcon size={19} className="shrink-0 text-[var(--color-brand-navy)]" />}
+        {CurrentIcon && <CurrentIcon size={19} className="shrink-0 text-[var(--color-brand-terracotta)]" />}
         <span className="flex-1 truncate text-left text-sm font-semibold text-[var(--color-brand-ink)]">
           {current?.label ?? "Settings"}
         </span>
@@ -308,13 +308,13 @@ export function SettingsMobileNav() {
                         aria-current={active ? "page" : undefined}
                         className={`flex items-center gap-2.5 rounded-field px-2.5 py-2.5 text-sm font-medium transition-colors ${
                           active
-                            ? "bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy-deep)]"
+                            ? "bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta-deep)]"
                             : "text-[var(--color-brand-ink)] hover:bg-[var(--color-brand-hover)]"
                         }`}
                       >
                         <Icon
                           size={19}
-                          className={active ? "text-[var(--color-brand-navy)]" : "text-[var(--color-brand-muted)]"}
+                          className={active ? "text-[var(--color-brand-terracotta)]" : "text-[var(--color-brand-muted)]"}
                         />
                         <span className="flex-1">{item.label}</span>
                         <SetupMark step={item.setup} done={done} />
@@ -353,7 +353,7 @@ function SetupMark({ step, done }: { step?: SetupStep; done: Record<SetupStep, b
       <span className="sr-only">Done</span>
     </span>
   ) : (
-    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-brand-navy)]" title="Not set up yet">
+    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-brand-terracotta)]" title="Not set up yet">
       <span className="sr-only">Not set up yet</span>
     </span>
   );

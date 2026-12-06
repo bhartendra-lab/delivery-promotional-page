@@ -32,7 +32,7 @@ export function StorageClearConfirm({
           type="checkbox"
           checked={checked}
           onChange={(e) => onChange(e.target.checked)}
-          className="brand-focus mt-1 h-4 w-4 shrink-0 accent-[var(--color-brand-navy)]"
+          className="brand-focus mt-1 h-4 w-4 shrink-0 accent-[var(--color-brand-terracotta)]"
         />
         <span>
           I understand that {warning.galleries === 1 ? "this gallery" : `these ${warning.galleries} galleries`} and

@@ -386,7 +386,7 @@ function LocateModal({
       <div ref={panelRef} tabIndex={-1} className="dash-rise flex h-full w-full flex-col overflow-hidden bg-white shadow-modal outline-none sm:h-auto sm:max-h-[88vh] sm:w-full sm:max-w-[560px] sm:rounded-card sm:border sm:border-[var(--color-brand-border)]">
         <header className="flex items-center justify-between gap-4 border-b border-[var(--color-brand-border)] px-6 py-4">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-field bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-field bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta)]">
               <IconTarget size={18} />
             </span>
             <div>
@@ -544,7 +544,7 @@ function LocateModal({
 function ChromeRequiredPanel() {
   return (
     <div className="flex flex-col items-center gap-3 py-10 text-center">
-      <span className="inline-flex h-14 w-14 items-center justify-center rounded-card bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
+      <span className="inline-flex h-14 w-14 items-center justify-center rounded-card bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta)]">
         <IconMonitor size={26} />
       </span>
       <h3 className="text-[16px] font-bold text-[var(--color-brand-ink)]">
@@ -574,7 +574,7 @@ function StepsGraphic() {
         key={`step-${i}`}
         className="flex items-center gap-3 sm:min-w-0 sm:flex-1 sm:flex-col sm:gap-2 sm:text-center"
       >
-        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[var(--color-brand-navy)] shadow-card">
+        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[var(--color-brand-terracotta)] shadow-card">
           {step.icon}
         </span>
         <span className="text-[12px] font-medium leading-snug text-[var(--color-brand-ink)]">
@@ -620,7 +620,7 @@ function WhatPanel({
       <label
         className={`flex min-h-[48px] cursor-pointer items-center gap-3 rounded-field px-2 py-1.5 hover:bg-[var(--color-brand-hover)] ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
       >
-        <input type="checkbox" checked={on} disabled={disabled} onChange={onToggle} className="h-4 w-4 accent-[var(--color-brand-navy)]" />
+        <input type="checkbox" checked={on} disabled={disabled} onChange={onToggle} className="h-4 w-4 accent-[var(--color-brand-terracotta)]" />
         <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-[var(--color-brand-ink)]">{label}</span>
         {chip}
         <span className="shrink-0 text-[12px] font-semibold tabular-nums text-[var(--color-brand-muted)]">{fmt(count)}</span>
@@ -680,7 +680,7 @@ function PickerPanel({
         </p>
       ) : loading ? (
         <p className="mb-4 flex items-center gap-2 text-[13px] text-[var(--color-brand-muted)]">
-          <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-navy)]" />
+          <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
           Loading the photos to locate…
         </p>
       ) : (
@@ -697,9 +697,9 @@ function PickerPanel({
             type="button"
             onClick={onUseSaved}
             disabled={loading || !!loadError}
-            className="brand-focus flex items-center gap-3 rounded-field border border-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)] px-4 py-3 text-left hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+            className="brand-focus flex items-center gap-3 rounded-field border border-[var(--color-brand-terracotta)] bg-[var(--color-brand-terracotta-soft)] px-4 py-3 text-left hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <IconFolder size={18} className="shrink-0 text-[var(--color-brand-navy)]" />
+            <IconFolder size={18} className="shrink-0 text-[var(--color-brand-terracotta)]" />
             <span className="min-w-0">
               <span className="block truncate text-[14px] font-semibold text-[var(--color-brand-ink)]">
                 Use “{savedHandle.name}”
@@ -734,7 +734,7 @@ function PickerPanel({
 function ScanningPanel({ scanned }: { scanned: number }) {
   return (
     <div className="flex flex-col items-center gap-3 py-10 text-center">
-      <span className="h-9 w-9 animate-spin rounded-full border-[3px] border-[var(--color-brand-border)] border-t-[var(--color-brand-navy)]" />
+      <span className="h-9 w-9 animate-spin rounded-full border-[3px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
       <p className="text-[14px] font-semibold text-[var(--color-brand-ink)]">Scanning your folder…</p>
       <p className="text-[12.5px] text-[var(--color-brand-muted)]">
         {fmt(scanned)} file{scanned === 1 ? "" : "s"} checked
@@ -815,7 +815,7 @@ function ReviewPanel({
                   type="checkbox"
                   checked={include[m.target._id] ?? true}
                   onChange={() => onToggleInclude(m.target._id)}
-                  className="h-4 w-4 accent-[var(--color-brand-navy)]"
+                  className="h-4 w-4 accent-[var(--color-brand-terracotta)]"
                 />
                 <IconImage size={13} className="shrink-0 text-[var(--color-brand-muted)]" />
                 <span className="truncate text-[var(--color-brand-ink)]" title={m.target.filename}>
@@ -852,7 +852,7 @@ function ReviewPanel({
                         name={`conflict-${m.target._id}`}
                         checked={(chosenFile[m.target._id] ?? 0) === i}
                         onChange={() => onChooseFile(m.target._id, i)}
-                        className="h-3.5 w-3.5 accent-[var(--color-brand-navy)]"
+                        className="h-3.5 w-3.5 accent-[var(--color-brand-terracotta)]"
                       />
                       <span className="truncate text-[var(--color-brand-muted)]" title={s.path}>
                         {s.path} · {formatBytes(s.file.size)}
@@ -955,7 +955,7 @@ function CopyingPanel({ prog }: { prog: CopyProgress }) {
   const pct = prog.total === 0 ? 0 : Math.round((prog.copied / prog.total) * 100);
   return (
     <div className="flex flex-col items-center gap-3 py-10 text-center">
-      <span className="h-9 w-9 animate-spin rounded-full border-[3px] border-[var(--color-brand-border)] border-t-[var(--color-brand-navy)]" />
+      <span className="h-9 w-9 animate-spin rounded-full border-[3px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
       <p className="text-[14px] font-semibold text-[var(--color-brand-ink)]">Copying originals…</p>
       <p className="text-[12.5px] text-[var(--color-brand-muted)]">
         {fmt(prog.copied)} of {fmt(prog.total)}
@@ -963,7 +963,7 @@ function CopyingPanel({ prog }: { prog: CopyProgress }) {
       </p>
       <div className="h-1.5 w-full max-w-[280px] overflow-hidden rounded-full bg-[var(--color-brand-track)]">
         <div
-          className="h-full rounded-full bg-[var(--color-brand-navy)] transition-[width] duration-300"
+          className="h-full rounded-full bg-[var(--color-brand-terracotta)] transition-[width] duration-300"
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -1029,7 +1029,7 @@ function DonePanel({
             className="brand-focus inline-flex items-center gap-1.5 rounded-field border border-[var(--color-brand-border)] bg-white px-3.5 py-1.5 text-[12px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {zipping ? (
-              <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-navy)]" />
+              <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
             ) : (
               <IconDownload size={13} />
             )}

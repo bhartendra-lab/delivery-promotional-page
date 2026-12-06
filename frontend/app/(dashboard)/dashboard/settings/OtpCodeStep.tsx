@@ -161,7 +161,7 @@ export function OtpCodeStep({
             type="button"
             onClick={resend}
             disabled={resending}
-            className="brand-focus font-semibold text-[var(--color-brand-navy-deep)] underline-offset-2 hover:underline disabled:opacity-60"
+            className="brand-focus font-semibold text-[var(--color-brand-terracotta-deep)] underline-offset-2 hover:underline disabled:opacity-60"
           >
             {resending ? "Resending…" : "Resend OTP"}
           </button>

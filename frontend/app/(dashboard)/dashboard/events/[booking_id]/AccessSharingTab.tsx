@@ -262,7 +262,7 @@ function ViewSwitch({ view, onChange, idBase }: { view: View; onChange: (view: V
             }}
             className={`brand-focus h-9 flex-1 rounded-field text-[13px] font-semibold transition-colors ${
               view === v.value
-                ? "bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy-deep)]"
+                ? "bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta-deep)]"
                 : "text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)]"
             }`}
           >
@@ -431,7 +431,7 @@ function GuestsPanel({
               onClick={() => setFilter(active ? "all" : l.value)}
               className={`brand-focus flex items-center justify-between gap-2 rounded-field border px-3 py-2 text-left transition-colors @lg:block ${
                 active
-                  ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)]"
+                  ? "border-[var(--color-brand-terracotta)] bg-[var(--color-brand-terracotta-soft)]"
                   : "border-[var(--color-brand-border)] bg-white hover:border-[var(--color-brand-outline)]"
               }`}
             >
@@ -485,7 +485,7 @@ function GuestsPanel({
       <div className="border-t border-[var(--color-brand-divider)]">
         {loading && (
           <div className="flex items-center justify-center gap-2 px-4 py-10 text-[12.5px] text-[var(--color-brand-muted)]">
-            <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-navy)]" />
+            <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
             Loading guests…
           </div>
         )}
@@ -495,7 +495,7 @@ function GuestsPanel({
             <button
               type="button"
               onClick={() => void load()}
-              className="brand-focus mt-1 block w-full font-semibold text-[var(--color-brand-navy-deep)] hover:underline"
+              className="brand-focus mt-1 block w-full font-semibold text-[var(--color-brand-terracotta-deep)] hover:underline"
             >
               Try again
             </button>
@@ -510,7 +510,7 @@ function GuestsPanel({
             <button
               type="button"
               onClick={() => setSearch("")}
-              className="brand-focus mt-1 block w-full font-semibold text-[var(--color-brand-navy-deep)] hover:underline"
+              className="brand-focus mt-1 block w-full font-semibold text-[var(--color-brand-terracotta-deep)] hover:underline"
             >
               Clear search
             </button>
@@ -1009,7 +1009,7 @@ function RoleBadge({ level }: { level: GuestAccessLevel }) {
   // the old heavy uppercase badge shouted louder than the guest's name.
   const tone =
     level === "client"
-      ? "bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy-deep)]"
+      ? "bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta-deep)]"
       : level === "host"
         ? "bg-[var(--color-brand-divider)] text-[var(--color-brand-body)]"
         : "bg-[var(--color-brand-hover)] text-[var(--color-brand-muted)]";
@@ -1043,7 +1043,7 @@ function Avatar({ name, photoUrl }: { name: string; photoUrl: string | null }) {
   return (
     <span
       className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[13px] font-bold"
-      style={{ background: "var(--color-brand-navy-soft)", color: "var(--color-brand-navy)" }}
+      style={{ background: "var(--color-brand-terracotta-soft)", color: "var(--color-brand-terracotta)" }}
     >
       {initial}
     </span>

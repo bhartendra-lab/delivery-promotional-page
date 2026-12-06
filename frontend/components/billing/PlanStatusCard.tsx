@@ -23,7 +23,7 @@ export function PlanStatusCard({ snapshot, loading }: { snapshot: SubscriptionSn
 
   return (
     <div className="rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] p-5">
-      <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-navy-deep)]">
+      <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-terracotta-deep)]">
         {service.service_type}
       </p>
       <h3 className="mt-1 text-xl font-bold text-[var(--color-brand-ink)]">{planName}</h3>

@@ -31,7 +31,7 @@ export function Topbar({ breadcrumb }: { breadcrumb: Breadcrumb }) {
           aria-current={dashActive ? "page" : undefined}
           className={`rounded-md px-2 py-1 text-[12px] font-semibold ${
             dashActive
-              ? "bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy-deep)]"
+              ? "bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta-deep)]"
               : "text-[var(--color-brand-muted)]"
           }`}
         >
@@ -42,7 +42,7 @@ export function Topbar({ breadcrumb }: { breadcrumb: Breadcrumb }) {
           aria-current={eventsActive ? "page" : undefined}
           className={`rounded-md px-2 py-1 text-[12px] font-semibold ${
             eventsActive
-              ? "bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy-deep)]"
+              ? "bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta-deep)]"
               : "text-[var(--color-brand-muted)]"
           }`}
         >

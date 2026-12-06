@@ -52,7 +52,7 @@ export default function GoogleReviewLinkGuide() {
               className="rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] p-5 sm:p-6"
             >
               <div className="flex items-start gap-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-navy)] text-[13px] font-semibold text-white">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-terracotta)] text-[13px] font-semibold text-white">
                   {i + 1}
                 </span>
                 <div className="min-w-0">

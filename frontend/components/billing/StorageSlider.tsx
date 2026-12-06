@@ -38,7 +38,7 @@ export function StorageSlider({
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute left-0 h-1 rounded-full bg-[var(--color-brand-navy)]"
+            className="pointer-events-none absolute left-0 h-1 rounded-full bg-[var(--color-brand-terracotta)]"
             style={{ width: `${pct}%` }}
           />
           <input
@@ -95,7 +95,7 @@ export function StorageSlider({
               onClick={() => onChange(i)}
               className={`brand-focus min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors ${
                 selected
-                  ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-navy)] text-white"
+                  ? "border-[var(--color-brand-terracotta)] bg-[var(--color-brand-terracotta)] text-white"
                   : available
                     ? "border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] text-[var(--color-brand-ink)]"
                     : "border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] text-[var(--color-brand-muted)]/60 line-through"

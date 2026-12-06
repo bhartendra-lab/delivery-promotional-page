@@ -259,7 +259,7 @@ export function useOwnPreviewPhoto() {
 const CHOICE_CLASS = (active: boolean) =>
   `brand-focus rounded-full border px-3 py-1 text-[12px] font-semibold transition-colors ${
     active
-      ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy-deep)]"
+      ? "border-[var(--color-brand-terracotta)] bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta-deep)]"
       : "border-[var(--color-brand-border)] bg-white text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
   }`;
 
@@ -306,7 +306,7 @@ export function SampleToneSwitcher({
             <button
               type="button"
               onClick={() => fileInput.current?.click()}
-              className="brand-focus rounded text-[12px] font-semibold text-[var(--color-brand-navy-deep)] hover:underline"
+              className="brand-focus rounded text-[12px] font-semibold text-[var(--color-brand-terracotta-deep)] hover:underline"
             >
               Change
             </button>
@@ -348,13 +348,13 @@ function AnchorGrid({
             onClick={() => onChange(p)}
             className={`flex h-9 items-center justify-center rounded-field border transition-colors ${
               active
-                ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)]"
-                : "border-[var(--color-brand-border)] hover:border-[var(--color-brand-navy)]"
+                ? "border-[var(--color-brand-terracotta)] bg-[var(--color-brand-terracotta-soft)]"
+                : "border-[var(--color-brand-border)] hover:border-[var(--color-brand-terracotta)]"
             }`}
           >
             <span
               className={`h-2 w-2 rounded-sm ${
-                active ? "bg-[var(--color-brand-navy)]" : "bg-[var(--color-brand-muted)]/50"
+                active ? "bg-[var(--color-brand-terracotta)]" : "bg-[var(--color-brand-muted)]/50"
               }`}
             />
           </button>
@@ -389,7 +389,7 @@ function Slider({
         max={max}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full accent-[var(--color-brand-navy)]"
+        className="w-full accent-[var(--color-brand-terracotta)]"
       />
     </label>
   );

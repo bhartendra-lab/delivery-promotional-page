@@ -135,14 +135,14 @@ export function NotificationBell() {
         {badge.dot &&
           (badge.label ? (
             <span
-              className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--color-brand-navy)] px-1 text-[10px] font-bold text-white ring-[1.5px] ring-white"
+              className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--color-brand-terracotta)] px-1 text-[10px] font-bold text-white ring-[1.5px] ring-white"
               aria-hidden
             >
               {badge.label}
             </span>
           ) : (
             <span
-              className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[var(--color-brand-navy)] ring-[1.5px] ring-white"
+              className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[var(--color-brand-terracotta)] ring-[1.5px] ring-white"
               aria-hidden
             />
           ))}
@@ -161,7 +161,7 @@ export function NotificationBell() {
                 <button
                   type="button"
                   onClick={() => markRead("all")}
-                  className="brand-focus rounded px-1.5 py-1 text-[12px] font-semibold text-[var(--color-brand-navy-deep)] hover:underline"
+                  className="brand-focus rounded px-1.5 py-1 text-[12px] font-semibold text-[var(--color-brand-terracotta-deep)] hover:underline"
                 >
                   Mark all as read
                 </button>
@@ -188,12 +188,12 @@ export function NotificationBell() {
                     type="button"
                     onClick={() => openNotice(n)}
                     className={`brand-focus flex w-full items-start gap-2.5 px-4 py-3 text-left hover:bg-[var(--color-brand-hover)] ${
-                      n.read ? "" : "bg-[var(--color-brand-navy-soft)]"
+                      n.read ? "" : "bg-[var(--color-brand-terracotta-soft)]"
                     }`}
                   >
                     <span
                       aria-label={n.read ? undefined : "Unread"}
-                      className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${n.read ? "bg-transparent" : "bg-[var(--color-brand-navy)]"}`}
+                      className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${n.read ? "bg-transparent" : "bg-[var(--color-brand-terracotta)]"}`}
                     />
                     <span className="min-w-0 flex-1">
                       <span className={`block text-[13px] leading-snug text-[var(--color-brand-ink)] ${n.read ? "font-medium" : "font-semibold"}`}>

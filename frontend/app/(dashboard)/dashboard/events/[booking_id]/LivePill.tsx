@@ -252,7 +252,7 @@ function ExtendRow({
     >
       <IconClock
         size={15}
-        className={`mt-px shrink-0 ${canExtend ? "text-[var(--color-brand-navy)]" : "text-[var(--color-brand-muted)]"}`}
+        className={`mt-px shrink-0 ${canExtend ? "text-[var(--color-brand-terracotta)]" : "text-[var(--color-brand-muted)]"}`}
       />
       <span className="flex-1">
         <span

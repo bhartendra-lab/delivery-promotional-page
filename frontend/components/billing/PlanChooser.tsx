@@ -270,7 +270,7 @@ export function PlanChooser({
               aria-selected={mode === m}
               onClick={() => setMode(m)}
               className={`brand-focus rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-                mode === m ? "bg-[var(--color-brand-navy)] text-white" : "text-[var(--color-brand-muted)]"
+                mode === m ? "bg-[var(--color-brand-terracotta)] text-white" : "text-[var(--color-brand-muted)]"
               }`}
             >
               {m === "event" ? "Pay per event" : "Storage plan"}
@@ -356,12 +356,12 @@ export function PlanChooser({
                   aria-selected={interval === iv}
                   onClick={() => handleIntervalChange(iv)}
                   className={`brand-focus flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors ${
-                    interval === iv ? "bg-[var(--color-brand-navy)] text-white" : "text-[var(--color-brand-muted)]"
+                    interval === iv ? "bg-[var(--color-brand-terracotta)] text-white" : "text-[var(--color-brand-muted)]"
                   }`}
                 >
                   {iv === "monthly" ? "Monthly" : "Yearly"}
                   {iv === "yearly" && maxSavings > 0 && (
-                    <span className="rounded-full bg-[var(--color-brand-navy-soft)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--color-brand-navy-deep)]">
+                    <span className="rounded-full bg-[var(--color-brand-terracotta-soft)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--color-brand-terracotta-deep)]">
                       Save {maxSavings}%
                     </span>
                   )}
@@ -403,7 +403,7 @@ export function PlanChooser({
                 </span>
               </div>
               {lockedAsCurrent ? (
-                <span className="text-xs font-semibold text-[var(--color-brand-navy-deep)]">Current plan</span>
+                <span className="text-xs font-semibold text-[var(--color-brand-terracotta-deep)]">Current plan</span>
               ) : lapsed && isCurrentStoragePlan ? (
                 <span className="text-xs text-[var(--color-brand-muted)]">Your plan ended — renewing starts a new period.</span>
               ) : downgrade ? (
@@ -473,7 +473,7 @@ function PricingModelCards({
 
   const cardBase = `brand-focus relative flex flex-col rounded-field border text-left transition-[border-color,background-color,box-shadow] duration-200 ${compact ? "p-4" : "p-5"}`;
   const cardIdle = "border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] hover:border-[var(--color-brand-outline)]";
-  const cardSelected = "border-[var(--color-brand-navy)] ring-1 ring-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)]";
+  const cardSelected = "border-[var(--color-brand-terracotta)] ring-1 ring-[var(--color-brand-terracotta)] bg-[var(--color-brand-terracotta-soft)]";
 
   return (
     <div className="flex flex-col gap-3">
@@ -486,7 +486,7 @@ function PricingModelCards({
         onKeyDown={onKeyDown}
         className={`${cardBase} ${selectedMode === "event" ? cardSelected : cardIdle}`}
       >
-        <IconCalendar className="text-[var(--color-brand-navy)]" />
+        <IconCalendar className="text-[var(--color-brand-terracotta)]" />
         <p className="mt-3 text-base font-bold text-[var(--color-brand-ink)]">Pay per event</p>
         <p className="mt-1 text-2xl font-bold tabular-nums text-[var(--color-brand-ink)]">
           {formatInr(eventPlan.event_unit_price ?? 0)}
@@ -497,15 +497,15 @@ function PricingModelCards({
         </p>
         <ul className="mt-3 space-y-1.5 text-xs text-[var(--color-brand-muted)]">
           <li className="flex items-center gap-1.5">
-            <IconCheck size={11} className="shrink-0 text-[var(--color-brand-navy)]" />
+            <IconCheck size={11} className="shrink-0 text-[var(--color-brand-terracotta)]" />
             {uploadLimitHeadline(eventPlan)}*
           </li>
           <li className="flex items-center gap-1.5">
-            <IconCheck size={11} className="shrink-0 text-[var(--color-brand-navy)]" />
+            <IconCheck size={11} className="shrink-0 text-[var(--color-brand-terracotta)]" />
             Each event stays live for 3 months
           </li>
           <li className="flex items-center gap-1.5">
-            <IconCheck size={11} className="shrink-0 text-[var(--color-brand-navy)]" />
+            <IconCheck size={11} className="shrink-0 text-[var(--color-brand-terracotta)]" />
             No monthly commitment
           </li>
         </ul>
@@ -520,7 +520,7 @@ function PricingModelCards({
         className={`${cardBase} ${selectedMode === "storage" ? cardSelected : cardIdle}`}
       >
         {maxSavings > 0 && (
-          <span className="absolute right-3 top-3 rounded-full bg-[var(--color-brand-navy-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--color-brand-navy-deep)]">
+          <span className="absolute right-3 top-3 rounded-full bg-[var(--color-brand-terracotta-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--color-brand-terracotta-deep)]">
             Save up to {maxSavings}% yearly
           </span>
         )}
@@ -535,15 +535,15 @@ function PricingModelCards({
         </p>
         <ul className="mt-3 space-y-1.5 text-xs text-[var(--color-brand-muted)]">
           <li className="flex items-center gap-1.5">
-            <IconCheck size={11} className="shrink-0 text-[var(--color-brand-navy)]" />
+            <IconCheck size={11} className="shrink-0 text-[var(--color-brand-terracotta)]" />
             Unlimited events
           </li>
           <li className="flex items-center gap-1.5">
-            <IconCheck size={11} className="shrink-0 text-[var(--color-brand-navy)]" />
+            <IconCheck size={11} className="shrink-0 text-[var(--color-brand-terracotta)]" />
             Upto {formatStorage(largestTier.storage_limit)} of storage
           </li>
           <li className="flex items-center gap-1.5">
-            <IconCheck size={11} className="shrink-0 text-[var(--color-brand-navy)]" />
+            <IconCheck size={11} className="shrink-0 text-[var(--color-brand-terracotta)]" />
             Cancel any time
           </li>
         </ul>

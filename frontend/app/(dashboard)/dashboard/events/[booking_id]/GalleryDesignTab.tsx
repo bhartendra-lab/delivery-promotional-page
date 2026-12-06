@@ -198,7 +198,7 @@ export function GalleryDesignTab({
                 return next;
               });
             }}
-            className="brand-focus mt-3 text-[12px] font-semibold text-[var(--color-brand-navy-deep)] hover:underline"
+            className="brand-focus mt-3 text-[12px] font-semibold text-[var(--color-brand-terracotta-deep)] hover:underline"
           >
             {showAllThemes ? "Show current collection only" : "Show all themes"}
           </button>
@@ -815,7 +815,7 @@ function Select({ value, options, onChange }: { value: string; options: string[]
               style={{
                 background: o === value ? "var(--color-brand-bg)" : "transparent",
                 fontWeight: o === value ? 600 : 500,
-                color: o === value ? "var(--color-brand-navy)" : "var(--color-brand-ink)",
+                color: o === value ? "var(--color-brand-terracotta)" : "var(--color-brand-ink)",
               }}
             >
               {o}
@@ -860,7 +860,7 @@ function Segmented({
               boxShadow: active ? "0 1px 2px rgba(42,34,24,0.06)" : "none",
             }}
           >
-            {o.Icon && <o.Icon size={14} style={{ color: active ? "var(--color-brand-navy)" : "var(--color-brand-muted)" }} />}
+            {o.Icon && <o.Icon size={14} style={{ color: active ? "var(--color-brand-terracotta)" : "var(--color-brand-muted)" }} />}
             {o.label}
           </button>
         );

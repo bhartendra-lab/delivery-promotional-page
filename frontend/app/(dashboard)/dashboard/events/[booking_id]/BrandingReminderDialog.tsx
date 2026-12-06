@@ -90,7 +90,7 @@ export function BrandingReminderDialog() {
   return (
     <Modal open={open} onClose={handleSkip} title="Complete your branding before you share this gallery" size="sm" dismissOnBackdrop={false}>
       <div className="flex flex-col items-center gap-4 text-center">
-        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
+        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta)]">
           <IconShieldCheck size={26} />
         </span>
         <p className="text-sm text-[var(--color-brand-muted)]">
@@ -126,7 +126,7 @@ export function BrandingReminderDialog() {
             type="checkbox"
             checked={dontShowAgain}
             onChange={(e) => setDontShowAgain(e.target.checked)}
-            className="h-3.5 w-3.5 rounded border-[var(--color-brand-border)] text-[var(--color-brand-navy)] accent-[var(--color-brand-navy)]"
+            className="h-3.5 w-3.5 rounded border-[var(--color-brand-border)] text-[var(--color-brand-terracotta)] accent-[var(--color-brand-terracotta)]"
           />
           Don&apos;t show this again
         </label>

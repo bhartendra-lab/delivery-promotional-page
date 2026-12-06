@@ -273,7 +273,7 @@ function OfferPanel({ offers }: { offers: LoginOffers }) {
   const go = (step: number) => setIndex((i) => (Math.min(i, slides.length - 1) + step + slides.length) % slides.length);
 
   return (
-    <aside className="group relative hidden flex-col overflow-clip bg-[linear-gradient(150deg,#CF6646_0%,var(--color-brand-navy)_45%,var(--color-brand-navy-deep)_100%)] px-5 py-5 text-white sm:px-10 sm:py-9 lg:flex">
+    <aside className="group relative hidden flex-col overflow-clip bg-[linear-gradient(150deg,#CF6646_0%,var(--color-brand-terracotta)_45%,var(--color-brand-terracotta-deep)_100%)] px-5 py-5 text-white sm:px-10 sm:py-9 lg:flex">
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(255,236,224,0.35),transparent)]" />
         {/* A warm gold light while the exclusive offer is on screen. */}
@@ -447,13 +447,13 @@ function CopyCode({ code, gold = false }: { code: string; gold?: boolean }) {
       type="button"
       onClick={copy}
       aria-label={copied ? `Copied ${code}` : `Copy code ${code}`}
-      className={`brand-focus inline-flex items-center gap-2.5 rounded-full px-3.5 py-2 text-[var(--color-brand-navy-deep)] transition-transform hover:-translate-y-px active:translate-y-0 ${gold
+      className={`brand-focus inline-flex items-center gap-2.5 rounded-full px-3.5 py-2 text-[var(--color-brand-terracotta-deep)] transition-transform hover:-translate-y-px active:translate-y-0 ${gold
         ? "bg-[linear-gradient(180deg,#FFF3D6,#F6C66A)] shadow-[0_8px_24px_-6px_rgba(246,198,106,0.7)] ring-1 ring-white/60"
         : "bg-white shadow-[0_6px_16px_-6px_rgba(0,0,0,0.35)]"
         }`}
     >
       <span className="font-mono text-[13px] font-bold tracking-[0.12em]">{code}</span>
-      <span className="h-3.5 w-px bg-[var(--color-brand-navy)]/25" />
+      <span className="h-3.5 w-px bg-[var(--color-brand-terracotta)]/25" />
       <span className="flex items-center gap-1 text-xs font-semibold" aria-live="polite">
         {copied ? <IconCheck size={13} /> : <IconCopy size={13} />}
         {copied ? "Copied" : "Copy"}
@@ -584,7 +584,7 @@ function LoginForm() {
           <>
             {invitedBy && (
               <p className="mb-5 inline-flex max-w-full items-center gap-2 rounded-full bg-[var(--color-brand-hover)] px-3 py-1.5 text-xs font-semibold text-[var(--color-brand-ink)] ring-1 ring-[var(--color-brand-border)]">
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-brand-navy)]" aria-hidden="true" />
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-brand-terracotta)]" aria-hidden="true" />
                 <span className="truncate">Invited by {invitedBy}</span>
               </p>
             )}
@@ -641,7 +641,7 @@ function LoginForm() {
               <button
                 type="submit"
                 disabled={!phoneReady || submitting !== null}
-                className="brand-focus flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[var(--color-brand-navy)] text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
+                className="brand-focus flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[var(--color-brand-terracotta)] text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-terracotta-deep)] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {submitting === "phone" ? (
                   <><Spinner />Sending code…</>
@@ -679,7 +679,7 @@ function LoginForm() {
                     <button
                       type="submit"
                       disabled={submitting !== null || !email.trim()}
-                      className="brand-focus flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-[var(--color-brand-navy)] text-sm font-semibold text-[var(--color-brand-navy)] transition-colors hover:bg-[var(--color-brand-navy-soft)] disabled:cursor-not-allowed disabled:opacity-60"
+                      className="brand-focus flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-[var(--color-brand-terracotta)] text-sm font-semibold text-[var(--color-brand-terracotta)] transition-colors hover:bg-[var(--color-brand-terracotta-soft)] disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {submitting === "email" ? <><Spinner />Sending code…</> : <>Email me a code</>}
                     </button>
@@ -719,7 +719,7 @@ function LoginForm() {
               <button
                 type="button"
                 onClick={() => backToStart(true)}
-                className="brand-focus rounded font-semibold text-[var(--color-brand-navy)] underline-offset-2 hover:underline"
+                className="brand-focus rounded font-semibold text-[var(--color-brand-terracotta)] underline-offset-2 hover:underline"
               >
                 Sign in with email instead
               </button>

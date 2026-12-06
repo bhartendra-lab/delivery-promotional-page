@@ -62,7 +62,7 @@ export function EventTabStrip({
                 color: locked
                   ? "var(--color-brand-muted)"
                   : isActive
-                  ? "var(--color-brand-navy)"
+                  ? "var(--color-brand-terracotta)"
                   : "var(--color-brand-muted)",
                 opacity: locked ? 0.75 : 1,
               }}
@@ -73,15 +73,15 @@ export function EventTabStrip({
                 <span
                   className="rounded-full px-2 py-0.5 text-[12px] font-semibold tabular-nums"
                   style={{
-                    color: isActive ? "var(--color-brand-navy)" : "var(--color-brand-muted)",
-                    background: isActive ? "var(--color-brand-navy-soft)" : "var(--color-brand-hover)",
+                    color: isActive ? "var(--color-brand-terracotta)" : "var(--color-brand-muted)",
+                    background: isActive ? "var(--color-brand-terracotta-soft)" : "var(--color-brand-hover)",
                   }}
                 >
                   {t.count.toLocaleString("en-IN")}
                 </span>
               )}
               {isActive && (
-                <span className="absolute inset-x-3.5 -bottom-px h-0.5 rounded-sm bg-[var(--color-brand-navy)]" />
+                <span className="absolute inset-x-3.5 -bottom-px h-0.5 rounded-sm bg-[var(--color-brand-terracotta)]" />
               )}
             </button>
             {locked && hovered === t.id && t.tooltip && (

@@ -196,7 +196,7 @@ function ProgressRing({ percent, paused }: { percent: number; paused: boolean })
           cy="17"
           r={RING_R}
           fill="none"
-          stroke={paused ? "var(--color-brand-muted)" : "var(--color-brand-navy)"}
+          stroke={paused ? "var(--color-brand-muted)" : "var(--color-brand-terracotta)"}
           strokeWidth="3"
           strokeLinecap="round"
           strokeDasharray={RING_CIRC}
@@ -206,7 +206,7 @@ function ProgressRing({ percent, paused }: { percent: number; paused: boolean })
       </svg>
       <span
         className="absolute text-[10px] font-bold tabular-nums"
-        style={{ color: paused ? "var(--color-brand-muted)" : "var(--color-brand-navy)" }}
+        style={{ color: paused ? "var(--color-brand-muted)" : "var(--color-brand-terracotta)" }}
       >
         {percent}
       </span>

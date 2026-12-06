@@ -33,14 +33,14 @@ const RULES = [
     hint: "the scale has whole pixels plus 12.5px; round to the nearest step" },
   { id: "raw-hex", re: /\b(?:bg|text|border|fill|stroke|ring|outline|divide|from|to|via)-\[#[0-9a-fA-F]{3,8}\]/g,
     hint: "use a --color-brand-* token" },
-  { id: "small-terracotta-text", re: /(?<![\w:-])text-\[var\(--color-brand-navy\)\](?=[^"`]*\b(?:font-(?:medium|semibold|bold)|text-(?:xs|sm|\[\d)))/g,
-    hint: "terracotta text is 4.36:1; use --color-brand-navy-deep for words, keep --color-brand-navy for icons and fills" },
+  { id: "small-terracotta-text", re: /(?<![\w:-])text-\[var\(--color-brand-terracotta\)\](?=[^"`]*\b(?:font-(?:medium|semibold|bold)|text-(?:xs|sm|\[\d)))/g,
+    hint: "terracotta text is 4.36:1; use --color-brand-terracotta-deep for words, keep --color-brand-terracotta for icons and fills" },
   { id: "extrabold", re: /(?<![\w:-])font-extrabold\b/g,
     hint: "Plus Jakarta Sans is loaded at 400-700; use font-bold" },
-  { id: "hand-made-button", re: /brand-focus inline-flex h-(?:8|9|10|11|12)\b[^"`]*bg-\[var\(--color-brand-(?:navy|danger)\)\]/g,
+  { id: "hand-made-button", re: /brand-focus inline-flex h-(?:8|9|10|11|12)\b[^"`]*bg-\[var\(--color-brand-(?:terracotta|danger)\)\]/g,
     hint: "use <Button> (or buttonClass for a Link) from components/ui/Button" },
-  { id: "deleted-token", re: /var\(--color-brand-surface\)|var\(--color-(?:primary|secondary|accent|text-on-primary)\)/g,
-    hint: "this token no longer exists" },
+  { id: "deleted-token", re: /var\(--color-brand-navy(?:-deep|-soft)?\)|var\(--color-brand-surface\)|var\(--color-(?:primary|secondary|accent|text-on-primary)\)/g,
+    hint: "this token no longer exists (navy is now terracotta)" },
 ];
 
 function walk(dir, out = []) {

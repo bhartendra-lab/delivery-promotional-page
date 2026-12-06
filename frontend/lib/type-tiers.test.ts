@@ -40,7 +40,7 @@ test("body is darker than muted, and ink is darker than body (a real hierarchy)"
 });
 
 test("the existing token values were not changed", () => {
-  assert.equal(token("color-brand-navy"), "#C25A3A");
+  assert.equal(token("color-brand-terracotta"), "#C25A3A");
   assert.equal(token("color-brand-ink"), "#2A2218");
   assert.equal(token("color-brand-muted"), "#7A6F63");
 });
@@ -52,5 +52,5 @@ test("the tier classes exist with the sizes the spec gives", () => {
 });
 
 test("chip text (Client badge, On chip) clears AA on its tint", () => {
-  assert.ok(ratio(token("color-brand-navy-deep"), token("color-brand-navy-soft")) >= 4.5, "navy-deep on navy-soft");
+  assert.ok(ratio(token("color-brand-terracotta-deep"), token("color-brand-terracotta-soft")) >= 4.5, "terracotta-deep on terracotta-soft");
 });

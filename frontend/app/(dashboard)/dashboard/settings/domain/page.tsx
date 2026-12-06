@@ -590,7 +590,7 @@ function RecheckRow({
               two, and a button whose only feedback is three extra characters
               reads as "nothing happened". */}
           {rechecking && (
-            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[var(--color-brand-border)] border-t-[var(--color-brand-navy)]" />
+            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
           )}
           {rechecking
             ? "Checking…"

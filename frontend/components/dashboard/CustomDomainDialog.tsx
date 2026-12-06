@@ -81,7 +81,7 @@ export function CustomDomainDialog() {
     >
       <div className="space-y-5">
         <div className="flex gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-field bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-field bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta)]">
             <IconGlobe size={19} />
           </span>
           <p className="text-sm text-[var(--color-brand-muted)]">

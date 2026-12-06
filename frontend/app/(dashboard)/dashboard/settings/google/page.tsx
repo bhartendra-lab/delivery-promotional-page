@@ -177,7 +177,7 @@ export default function GoogleReviewsPage() {
                 href="/guides/google-review-link"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="brand-focus inline-flex items-center gap-1.5 rounded-md text-xs font-semibold text-[var(--color-brand-navy-deep)] hover:underline"
+                className="brand-focus inline-flex items-center gap-1.5 rounded-md text-xs font-semibold text-[var(--color-brand-terracotta-deep)] hover:underline"
               >
                 <OpenIcon className="h-3.5 w-3.5" />
                 Show me how to get this link
@@ -187,7 +187,7 @@ export default function GoogleReviewsPage() {
                   href={reviewCheck.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="brand-focus inline-flex items-center gap-1.5 rounded-md text-xs font-semibold text-[var(--color-brand-navy-deep)] hover:underline"
+                  className="brand-focus inline-flex items-center gap-1.5 rounded-md text-xs font-semibold text-[var(--color-brand-terracotta-deep)] hover:underline"
                 >
                   <OpenIcon className="h-3.5 w-3.5" />
                   Test this link
@@ -212,7 +212,7 @@ export default function GoogleReviewsPage() {
                       href={`https://search.google.com/local/writereview?placeid=${encodeURIComponent(googlePlaceId)}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="brand-focus inline-flex items-center gap-1.5 rounded-md text-xs font-semibold text-[var(--color-brand-navy-deep)] hover:underline"
+                      className="brand-focus inline-flex items-center gap-1.5 rounded-md text-xs font-semibold text-[var(--color-brand-terracotta-deep)] hover:underline"
                     >
                       <OpenIcon className="h-3.5 w-3.5" />
                       See your Google Reviews page

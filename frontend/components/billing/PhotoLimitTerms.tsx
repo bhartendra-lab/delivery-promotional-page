@@ -70,7 +70,7 @@ export function PhotoLimitTermsLink({
           e.stopPropagation();
           set(true);
         }}
-        className={`brand-focus rounded-sm text-xs font-medium text-[var(--color-brand-navy-deep)] underline underline-offset-2 hover:text-[var(--color-brand-navy-deep)] ${className}`}
+        className={`brand-focus rounded-sm text-xs font-medium text-[var(--color-brand-terracotta-deep)] underline underline-offset-2 hover:text-[var(--color-brand-terracotta-deep)] ${className}`}
       >
         {label}
       </button>

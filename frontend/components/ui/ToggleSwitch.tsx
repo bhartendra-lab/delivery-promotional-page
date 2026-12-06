@@ -39,7 +39,7 @@ export function ToggleSwitch({
         disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
       }`}
       style={{
-        background: checked ? "var(--color-brand-navy)" : "var(--color-brand-control)",
+        background: checked ? "var(--color-brand-terracotta)" : "var(--color-brand-control)",
       }}
     >
       <span

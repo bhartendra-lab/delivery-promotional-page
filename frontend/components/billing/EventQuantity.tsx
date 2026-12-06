@@ -42,7 +42,7 @@ export function EventQuantity({
               }}
               className={`brand-focus min-h-11 rounded-full px-0 text-sm font-semibold sm:px-4 transition-colors ${
                 selected
-                  ? "bg-[var(--color-brand-navy)] text-white"
+                  ? "bg-[var(--color-brand-terracotta)] text-white"
                   : "border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] text-[var(--color-brand-ink)]"
               }`}
             >

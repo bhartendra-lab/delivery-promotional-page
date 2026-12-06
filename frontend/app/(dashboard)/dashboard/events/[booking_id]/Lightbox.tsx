@@ -215,7 +215,7 @@ export function Lightbox({
               <IconHeart
                 size={13}
                 filled={!!item.host_liked}
-                style={item.host_liked ? { color: "var(--color-brand-navy)" } : undefined}
+                style={item.host_liked ? { color: "var(--color-brand-terracotta)" } : undefined}
               />
               {(item.likes_count ?? 0).toLocaleString("en-IN")}
             </span>

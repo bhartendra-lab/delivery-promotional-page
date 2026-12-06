@@ -180,7 +180,7 @@ export function PhotoCapPanel({
           </>
         ) : (
           <div className="flex items-center gap-3">
-            <span className="inline-block h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-[var(--color-brand-border)] border-t-[var(--color-brand-navy)]" />
+            <span className="inline-block h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
             <p className="text-[14px] font-semibold text-[var(--color-brand-ink)]">Confirming your payment</p>
           </div>
         )}

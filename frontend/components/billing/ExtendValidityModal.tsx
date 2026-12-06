@@ -254,7 +254,7 @@ export function ExtendValidityModal({
           </>
         ) : (
           <div className="flex items-center gap-3">
-            <span className="inline-block h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-[var(--color-brand-border)] border-t-[var(--color-brand-navy)]" />
+            <span className="inline-block h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
             <p className="text-[14px] font-semibold text-[var(--color-brand-ink)]">Confirming your payment</p>
           </div>
         )}
@@ -317,7 +317,7 @@ export function ExtendValidityModal({
                 key={option.months}
                 className={`flex cursor-pointer items-center gap-3 rounded-field border px-3.5 py-3 transition-colors ${
                   selected
-                    ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-surface-raised)]"
+                    ? "border-[var(--color-brand-terracotta)] bg-[var(--color-brand-surface-raised)]"
                     : "border-[var(--color-brand-border)] bg-white hover:border-[var(--color-brand-outline)]"
                 }`}
               >
@@ -331,7 +331,7 @@ export function ExtendValidityModal({
                     reset();
                     setMonths(option.months);
                   }}
-                  className="brand-focus h-4 w-4 shrink-0 rounded-full accent-[var(--color-brand-navy)]"
+                  className="brand-focus h-4 w-4 shrink-0 rounded-full accent-[var(--color-brand-terracotta)]"
                 />
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-2">
@@ -406,7 +406,7 @@ export function ExtendValidityModal({
                   type="checkbox"
                   checked={extendAgain}
                   onChange={(e) => setExtendAgain(e.target.checked)}
-                  className="brand-focus mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-brand-navy)]"
+                  className="brand-focus mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-brand-terracotta)]"
                 />
                 <span className="text-[13px] font-semibold text-[var(--color-brand-ink)]">Yes, extend it again</span>
               </label>

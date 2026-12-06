@@ -223,7 +223,7 @@ export function CheckoutPanel({
           celebrate
             ? "exclusive-seal cta-shine brand-focus inline-flex h-14 w-full items-center justify-center gap-2 rounded-field px-4 text-base font-bold tracking-wide text-[var(--color-brand-ink)] transition-transform hover:-translate-y-px active:translate-y-0 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
             : // design-lint-ignore-next-line (the checkout button animates its own transform)
-              "brand-focus inline-flex h-12 w-full items-center justify-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white shadow-tooltip transition-[background-color,transform] hover:bg-[var(--color-brand-navy-deep)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none"
+              "brand-focus inline-flex h-12 w-full items-center justify-center gap-2 rounded-field bg-[var(--color-brand-terracotta)] px-4 text-[14px] font-semibold text-white shadow-tooltip transition-[background-color,transform] hover:bg-[var(--color-brand-terracotta-deep)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none"
         }
       >
         {celebrate ? (
@@ -273,7 +273,7 @@ export function CheckoutPanel({
           <button
             type="button"
             onClick={() => setChooserOpen(false)}
-            className="brand-focus mt-5 inline-flex h-11 w-full items-center justify-center rounded-field border border-[var(--color-brand-navy)] text-[14px] font-semibold text-[var(--color-brand-navy-deep)] transition-colors hover:bg-[var(--color-brand-navy-soft)] lg:hidden"
+            className="brand-focus mt-5 inline-flex h-11 w-full items-center justify-center rounded-field border border-[var(--color-brand-terracotta)] text-[14px] font-semibold text-[var(--color-brand-terracotta-deep)] transition-colors hover:bg-[var(--color-brand-terracotta-soft)] lg:hidden"
           >
             Done
           </button>
@@ -287,7 +287,7 @@ export function CheckoutPanel({
         <div className="hidden items-baseline justify-between gap-3 lg:flex">
           <h2 className="text-base font-bold text-[var(--color-brand-ink)]">Your order</h2>
           {selection && (
-            <span className="truncate text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-navy-deep)]">
+            <span className="truncate text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-terracotta-deep)]">
               {planLabel(selection.plan)}
             </span>
           )}
@@ -441,7 +441,7 @@ function SelectionBar({
       aria-controls="checkout-plan-chooser"
       className="brand-focus flex w-full items-center gap-3 rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] px-4 py-3.5 text-left transition-colors hover:border-[var(--color-brand-outline)] disabled:cursor-default lg:hidden"
     >
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-field bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-field bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta)]">
         {icon}
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
@@ -449,7 +449,7 @@ function SelectionBar({
         <span className="truncate text-xs text-[var(--color-brand-muted)]">{detail}</span>
       </span>
       {canClose && (
-        <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-[var(--color-brand-navy-deep)]">
+        <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-[var(--color-brand-terracotta-deep)]">
           {open ? "Close" : "Change"}
           <IconCaretDown size={12} className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
         </span>

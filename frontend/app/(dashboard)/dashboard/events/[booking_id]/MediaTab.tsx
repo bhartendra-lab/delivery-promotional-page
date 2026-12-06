@@ -545,7 +545,7 @@ export function MediaTab({ loading }: { loading: boolean }) {
               <button
                 type="button"
                 onClick={() => setCapDialog("paused")}
-                className="brand-focus inline-flex items-center rounded-md bg-[var(--color-brand-navy)] px-3.5 py-2 text-[12.5px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)]"
+                className="brand-focus inline-flex items-center rounded-md bg-[var(--color-brand-terracotta)] px-3.5 py-2 text-[12.5px] font-semibold text-white hover:bg-[var(--color-brand-terracotta-deep)]"
               >
                 Add capacity
               </button>
@@ -884,13 +884,13 @@ export function EventHeader({
             <span
               className="ml-1 inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-[2px] text-[11px] font-semibold"
               style={{
-                background: paused ? "var(--color-brand-hover)" : "var(--color-brand-navy-soft)",
-                color: paused ? "var(--color-brand-muted)" : "var(--color-brand-navy)",
+                background: paused ? "var(--color-brand-hover)" : "var(--color-brand-terracotta-soft)",
+                color: paused ? "var(--color-brand-muted)" : "var(--color-brand-terracotta)",
               }}
             >
               <span
                 className={`h-1.5 w-1.5 rounded-full ${paused ? "" : "brand-blink"}`}
-                style={{ background: paused ? "var(--color-brand-muted)" : "var(--color-brand-navy)" }}
+                style={{ background: paused ? "var(--color-brand-muted)" : "var(--color-brand-terracotta)" }}
               />
               {paused ? "Paused" : "Uploading"}
             </span>
@@ -906,7 +906,7 @@ export function EventHeader({
             type="button"
             onClick={onUploadMore}
             title={activeIsSystem ? "You'll choose a folder to upload into" : undefined}
-            className={`brand-focus h-9 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-3.5 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] ${MOBILE_UPLOAD_ENABLED ? "inline-flex" : "hidden md:inline-flex"}`}
+            className={`brand-focus h-9 items-center gap-2 rounded-field bg-[var(--color-brand-terracotta)] px-3.5 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-terracotta-deep)] ${MOBILE_UPLOAD_ENABLED ? "inline-flex" : "hidden md:inline-flex"}`}
           >
             <IconUpload size={14} />
             Upload
@@ -934,7 +934,7 @@ function EmptyUploadCTA({
   const [first, second, third] = exampleFoldersFor(eventType);
   return (
     <div className="mx-6 my-8 flex flex-col items-center gap-3.5 rounded-card border-2 border-dashed border-[var(--color-brand-outline)] bg-white px-8 py-12 text-center sm:mx-10">
-      <div className="inline-flex h-16 w-16 items-center justify-center rounded-card bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
+      <div className="inline-flex h-16 w-16 items-center justify-center rounded-card bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta)]">
         <IconUpload size={30} />
       </div>
       <h3 className="text-[20px] font-bold tracking-tight text-[var(--color-brand-ink)]">Upload media to get started</h3>
@@ -954,7 +954,7 @@ function EmptyUploadCTA({
       <button
         type="button"
         onClick={onUpload}
-        className={`brand-focus mt-1.5 h-11 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-5 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] ${MOBILE_UPLOAD_ENABLED ? "inline-flex" : "hidden md:inline-flex"}`}
+        className={`brand-focus mt-1.5 h-11 items-center gap-2 rounded-field bg-[var(--color-brand-terracotta)] px-5 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-terracotta-deep)] ${MOBILE_UPLOAD_ENABLED ? "inline-flex" : "hidden md:inline-flex"}`}
       >
         <IconUpload size={16} />
         {dirSupported ? "Upload media" : "Add photos"}
@@ -1002,7 +1002,7 @@ function MobileFolderStrip({
             return (
               <div
                 key={f.id}
-                className="flex h-8 shrink-0 items-center rounded-full border border-[var(--color-brand-navy)] bg-white px-2"
+                className="flex h-8 shrink-0 items-center rounded-full border border-[var(--color-brand-terracotta)] bg-white px-2"
               >
                 <InlineFolderInput
                   initial={f.label}
@@ -1030,7 +1030,7 @@ function MobileFolderStrip({
               aria-pressed={selected}
               className={`brand-focus flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-semibold transition-colors ${
                 selected
-                  ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy-deep)]"
+                  ? "border-[var(--color-brand-terracotta)] bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta-deep)]"
                   : "border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] text-[var(--color-brand-muted)] hover:border-[var(--color-brand-outline)]"
               }`}
             >
@@ -1042,7 +1042,7 @@ function MobileFolderStrip({
         })}
 
         {adding ? (
-          <div className="flex h-8 shrink-0 items-center rounded-full border border-[var(--color-brand-navy)] bg-white px-2">
+          <div className="flex h-8 shrink-0 items-center rounded-full border border-[var(--color-brand-terracotta)] bg-white px-2">
             <InlineFolderInput
               placeholder="New folder name"
               onCommit={async (name) => {
@@ -1384,7 +1384,7 @@ function EditMetaSheet({
             <button
               type="button"
               onClick={onRequestChange}
-              className="brand-focus rounded-sm px-1 text-[12px] font-semibold text-[var(--color-brand-navy-deep)] hover:underline"
+              className="brand-focus rounded-sm px-1 text-[12px] font-semibold text-[var(--color-brand-terracotta-deep)] hover:underline"
             >
               Request change
             </button>
@@ -1392,7 +1392,7 @@ function EditMetaSheet({
           {nameLocked && chip?.kind === "waiting" && (
             <span
               title={chip.title}
-              className="inline-flex items-center rounded-sm bg-[var(--color-brand-navy-soft)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--color-brand-navy-deep)]"
+              className="inline-flex items-center rounded-sm bg-[var(--color-brand-terracotta-soft)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--color-brand-terracotta-deep)]"
             >
               {chip.label}
             </span>
@@ -1432,7 +1432,7 @@ function EditMetaSheet({
                 disabled={saving}
                 className={`brand-focus inline-flex items-center justify-center gap-1.5 rounded-field px-3 py-2.5 text-[13px] transition-colors ${
                   active
-                    ? "border border-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)] font-semibold text-[var(--color-brand-navy-deep)]"
+                    ? "border border-[var(--color-brand-terracotta)] bg-[var(--color-brand-terracotta-soft)] font-semibold text-[var(--color-brand-terracotta-deep)]"
                     : "border border-[var(--color-brand-border)] bg-white font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
                 }`}
               >
@@ -1580,7 +1580,7 @@ function CancelSummaryCard({ saved, onClose }: { saved: number; onClose: () => v
             <>Nothing was added to the gallery — the upload stopped before any photos landed.</>
           )}
         </p>
-        <p className="mt-3 rounded-md bg-[var(--color-brand-navy-soft)] px-3 py-2.5 text-[12.5px] leading-relaxed text-[var(--color-brand-navy-deep)]">
+        <p className="mt-3 rounded-md bg-[var(--color-brand-terracotta-soft)] px-3 py-2.5 text-[12.5px] leading-relaxed text-[var(--color-brand-terracotta-deep)]">
           Pick the same folder again whenever you&apos;re ready — we recognise what&apos;s already
           here and upload only what&apos;s missing. No duplicates.
         </p>

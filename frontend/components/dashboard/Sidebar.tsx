@@ -128,14 +128,14 @@ export function Sidebar({
                 aria-current={active ? "page" : undefined}
                 className={`my-1 flex flex-col items-center justify-center gap-1.5 rounded-field px-1 py-3.5 no-underline transition-colors ${
                   active
-                    ? "bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy-deep)] font-medium"
+                    ? "bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta-deep)] font-medium"
                     : "text-[var(--color-brand-ink)] hover:bg-[var(--color-brand-hover)] font-normal"
                 }`}
               >
                 {/* YouTube keeps icons at 24px in collapsed mode */}
                 <Icon 
                   size={24} 
-                  className={active ? "text-[var(--color-brand-navy)]" : "text-[var(--color-brand-muted)]"} 
+                  className={active ? "text-[var(--color-brand-terracotta)]" : "text-[var(--color-brand-muted)]"} 
                 />
                 <span className="max-w-[64px] truncate text-center text-[10px] leading-tight">
                   {item.label}
@@ -151,14 +151,14 @@ export function Sidebar({
               aria-current={active ? "page" : undefined}
               className={`my-0.5 flex h-10 items-center gap-6 rounded-field px-3 no-underline transition-colors ${
                 active
-                  ? "bg-[var(--color-brand-navy-soft)] font-medium text-[var(--color-brand-navy-deep)]"
+                  ? "bg-[var(--color-brand-terracotta-soft)] font-medium text-[var(--color-brand-terracotta-deep)]"
                   : "font-normal text-[var(--color-brand-ink)] hover:bg-[var(--color-brand-hover)]"
               }`}
             >
               {/* YouTube uses 24px icons and a 24px (gap-6) spacing to the label */}
               <Icon 
                 size={24} 
-                className={active ? "text-[var(--color-brand-navy)]" : "text-[var(--color-brand-muted)]"} 
+                className={active ? "text-[var(--color-brand-terracotta)]" : "text-[var(--color-brand-muted)]"} 
               />
               <span className="truncate text-[14px] leading-none">{item.label}</span>
             </Link>
@@ -195,7 +195,7 @@ function ReferEntry({ collapsed, active }: { collapsed: boolean; active: boolean
         aria-current={active ? "page" : undefined}
         className="brand-focus mb-1.5 flex h-9 items-center justify-center rounded-field text-[var(--color-brand-muted)] no-underline transition-colors hover:bg-[var(--color-brand-hover)] hover:text-[var(--color-brand-ink)]"
       >
-        <IconGift size={18} className={active ? "text-[var(--color-brand-navy)]" : ""} />
+        <IconGift size={18} className={active ? "text-[var(--color-brand-terracotta)]" : ""} />
       </Link>
     );
   }
@@ -204,10 +204,10 @@ function ReferEntry({ collapsed, active }: { collapsed: boolean; active: boolean
       href={REFER_HREF}
       aria-current={active ? "page" : undefined}
       className={`brand-focus mb-1.5 flex h-8 items-center gap-2 rounded-field px-2.5 text-[12.5px] no-underline transition-colors hover:bg-[var(--color-brand-hover)] ${
-        active ? "font-medium text-[var(--color-brand-navy-deep)]" : "text-[var(--color-brand-body)] hover:text-[var(--color-brand-ink)]"
+        active ? "font-medium text-[var(--color-brand-terracotta-deep)]" : "text-[var(--color-brand-body)] hover:text-[var(--color-brand-ink)]"
       }`}
     >
-      <IconGift size={16} className={active ? "text-[var(--color-brand-navy)]" : "text-[var(--color-brand-muted)]"} />
+      <IconGift size={16} className={active ? "text-[var(--color-brand-terracotta)]" : "text-[var(--color-brand-muted)]"} />
       <span className="truncate">Refer a Studio</span>
     </Link>
   );
@@ -294,7 +294,7 @@ function EventsMeter({
             className="h-full rounded-full"
             style={{
               width: `${pct}%`,
-              background: low ? "var(--color-brand-danger)" : "var(--color-brand-navy)",
+              background: low ? "var(--color-brand-danger)" : "var(--color-brand-terracotta)",
             }}
           />
         </div>
@@ -333,7 +333,7 @@ function EventsMeter({
           <span>{remaining.toFixed(1)} GB left</span>
           {syncing && (
             <span className="inline-flex items-center gap-1 text-[var(--color-brand-muted)]">
-              <span className="h-2.5 w-2.5 shrink-0 animate-spin rounded-full border border-[var(--color-brand-border)] border-t-[var(--color-brand-navy)]" />
+              <span className="h-2.5 w-2.5 shrink-0 animate-spin rounded-full border border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
               updating…
             </span>
           )}
@@ -378,14 +378,14 @@ function CollapsedUsageMeter({
   const CIRC = 2 * Math.PI * R;
 
   let pct = 0;
-  let ringColor = "var(--color-brand-navy)";
+  let ringColor = "var(--color-brand-terracotta)";
   let valueLabel = `${used}`;
 
   if (isCountBasedPlan(usage.service_type) && typeof usage.limit === "number") {
     const limit = usage.limit;
     const remaining = usage.remaining ?? Math.max(limit - used, 0);
     pct = limit > 0 ? Math.min((used / limit) * 100, 100) : 0;
-    ringColor = remaining <= 2 ? "var(--color-brand-danger)" : "var(--color-brand-navy)";
+    ringColor = remaining <= 2 ? "var(--color-brand-danger)" : "var(--color-brand-terracotta)";
     valueLabel = `${used}/${limit}`;
   } else if (isStorageBasedPlan(usage.service_type) && typeof usage.limit === "number") {
     const limit = usage.limit;

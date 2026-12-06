@@ -80,7 +80,7 @@ export function SortDropdown<T extends string>({
               <span
                 className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded border transition-colors ${
                   value === opt.value
-                    ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-navy)] text-white"
+                    ? "border-[var(--color-brand-terracotta)] bg-[var(--color-brand-terracotta)] text-white"
                     : "border-[var(--color-brand-outline)] bg-white text-transparent"
                 }`}
               >

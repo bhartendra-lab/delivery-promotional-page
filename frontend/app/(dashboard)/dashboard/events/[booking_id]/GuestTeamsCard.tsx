@@ -95,7 +95,7 @@ export function GuestTeamsEditor({ saved, eventType }: { saved: string[]; eventT
               type="button"
               onClick={() => setTeams((prev) => [...prev, ""])}
               disabled={busy}
-              className="brand-focus inline-flex h-9 items-center gap-1.5 rounded-field border border-dashed border-[var(--color-brand-outline)] px-3 text-[13px] font-semibold text-[var(--color-brand-navy-deep)] hover:bg-[var(--color-brand-navy-soft)] disabled:opacity-50"
+              className="brand-focus inline-flex h-9 items-center gap-1.5 rounded-field border border-dashed border-[var(--color-brand-outline)] px-3 text-[13px] font-semibold text-[var(--color-brand-terracotta-deep)] hover:bg-[var(--color-brand-terracotta-soft)] disabled:opacity-50"
             >
               <IconPlus size={14} /> {suggestions.length > 0 ? "Custom team" : "Add team"}
             </button>

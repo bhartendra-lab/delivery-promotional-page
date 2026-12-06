@@ -144,7 +144,7 @@ export function UpgradeModal({
       ) : !loaded ? (
         // Never mount the chooser against an empty catalog — see the `loaded` prop doc above.
         <div className="flex flex-col items-center justify-center gap-3 py-16">
-          <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-[var(--color-brand-border)] border-t-[var(--color-brand-navy)]" />
+          <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
           <p className="text-sm text-[var(--color-brand-muted)]">Loading plans…</p>
         </div>
       ) : (

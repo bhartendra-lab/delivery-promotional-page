@@ -171,7 +171,7 @@ function AllLikedReset({
       title={active ? "Clear Host picks, Team and Guest filters" : "Showing every liked photo"}
       className={`brand-focus inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-semibold transition-colors ${
         active
-          ? "text-[var(--color-brand-navy-deep)] hover:bg-[var(--color-brand-navy-soft)]"
+          ? "text-[var(--color-brand-terracotta-deep)] hover:bg-[var(--color-brand-terracotta-soft)]"
           : "cursor-default text-[var(--color-brand-muted)]"
       }`}
     >
@@ -180,7 +180,7 @@ function AllLikedReset({
       {count > 0 && (
         <span
           className={`inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold ${
-            active ? "bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy-deep)]" : "bg-[var(--color-brand-hover)] text-[var(--color-brand-muted)]"
+            active ? "bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta-deep)]" : "bg-[var(--color-brand-hover)] text-[var(--color-brand-muted)]"
           }`}
         >
           {count.toLocaleString("en-IN")}
@@ -214,7 +214,7 @@ function QuickPill({
       title={title}
       className={`brand-focus inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors ${
         active
-          ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-navy)] text-white"
+          ? "border-[var(--color-brand-terracotta)] bg-[var(--color-brand-terracotta)] text-white"
           : "border-[var(--color-brand-border)] bg-white text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
       }`}
     >
@@ -284,14 +284,14 @@ export function FilterDropdown({
         }}
         className={`brand-focus inline-flex max-w-[190px] items-center gap-1.5 rounded-field border px-3 py-1.5 text-[12.5px] font-medium transition-colors ${
           on
-            ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy-deep)]"
+            ? "border-[var(--color-brand-terracotta)] bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta-deep)]"
             : "border-[var(--color-brand-border)] bg-white text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
         }`}
       >
         {icon}
         <span className="truncate">{label}</span>
         {on && (
-          <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--color-brand-navy)] px-1 text-[10px] font-bold text-white">
+          <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--color-brand-terracotta)] px-1 text-[10px] font-bold text-white">
             {count}
           </span>
         )}
@@ -333,7 +333,7 @@ function CheckRow({
       <span
         className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded border transition-colors ${
           checked
-            ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-navy)] text-white"
+            ? "border-[var(--color-brand-terracotta)] bg-[var(--color-brand-terracotta)] text-white"
             : "border-[var(--color-brand-outline)] bg-white text-transparent"
         }`}
       >
@@ -394,7 +394,7 @@ export function GuestPicker({
       <div className="max-h-[260px] overflow-y-auto py-1">
         {loading && (
           <div className="flex items-center justify-center gap-2 px-3 py-6 text-[12.5px] text-[var(--color-brand-muted)]">
-            <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-navy)]" />
+            <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
             Loading guests…
           </div>
         )}
@@ -404,7 +404,7 @@ export function GuestPicker({
             <button
               type="button"
               onClick={onRetry}
-              className="brand-focus mt-1 block w-full font-semibold text-[var(--color-brand-navy-deep)] hover:underline"
+              className="brand-focus mt-1 block w-full font-semibold text-[var(--color-brand-terracotta-deep)] hover:underline"
             >
               Try again
             </button>
@@ -431,13 +431,13 @@ export function GuestPicker({
                 metric === "downloads" ? (
                   (g.downloads_count ?? 0) > 0 ? (
                     <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[var(--color-brand-muted)]">
-                      <IconDownload size={11} className="text-[var(--color-brand-navy)]" />
+                      <IconDownload size={11} className="text-[var(--color-brand-terracotta)]" />
                       {g.downloads_count}
                     </span>
                   ) : null
                 ) : (g.likes_count ?? 0) > 0 ? (
                   <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[var(--color-brand-muted)]">
-                    <IconHeart size={11} filled className="text-[var(--color-brand-navy)]" />
+                    <IconHeart size={11} filled className="text-[var(--color-brand-terracotta)]" />
                     {g.likes_count}
                   </span>
                 ) : null

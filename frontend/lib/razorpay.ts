@@ -108,7 +108,7 @@ export async function openCheckout(a: OpenCheckoutArgs): Promise<void> {
     image: "/vyavasth-icon.svg",
     prefill: a.prefill,
     // Razorpay Checkout can't read CSS custom properties, so the accent is
-    // hardcoded here — it must stay in sync with --color-brand-navy.
+    // hardcoded here — it must stay in sync with --color-brand-terracotta.
     theme: { color: "#C25A3A" },
     ...(a.timeoutSeconds && a.timeoutSeconds > 0 ? { timeout: Math.floor(a.timeoutSeconds) } : {}),
     handler: (response) => a.onSuccess(response),

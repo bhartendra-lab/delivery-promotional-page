@@ -94,7 +94,7 @@ export function CoupleContactsCard({ slots, onAdded }: { slots: CoupleSlot[]; on
       <div className="flex items-center gap-3 border-b border-[var(--color-brand-divider)] px-4 py-4">
         <span
           className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-field"
-          style={{ background: "var(--color-brand-navy-soft)", color: "var(--color-brand-navy)" }}
+          style={{ background: "var(--color-brand-terracotta-soft)", color: "var(--color-brand-terracotta)" }}
         >
           <IconHeart size={17} />
         </span>
@@ -142,7 +142,7 @@ export function CoupleContactsCard({ slots, onAdded }: { slots: CoupleSlot[]; on
                 checked={notify}
                 onChange={(e) => setNotify(e.target.checked)}
                 disabled={busy}
-                className="brand-focus h-[18px] w-[18px] shrink-0 cursor-pointer rounded accent-[var(--color-brand-navy)]"
+                className="brand-focus h-[18px] w-[18px] shrink-0 cursor-pointer rounded accent-[var(--color-brand-terracotta)]"
               />
               Send {both ? "them" : `the ${slots[0].role}`} the gallery link on WhatsApp
             </label>

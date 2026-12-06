@@ -53,7 +53,7 @@ export function EventExpiryField({
     <div>
       <span id={labelId} className="mb-2 block text-[12.5px] font-semibold text-[var(--color-brand-ink)]">
         Event expiry
-        {required && <span className="ml-0.5 text-[var(--color-brand-navy)]">*</span>}
+        {required && <span className="ml-0.5 text-[var(--color-brand-terracotta)]">*</span>}
       </span>
       <ChipRadioGroup
         id={eventField.expiry}

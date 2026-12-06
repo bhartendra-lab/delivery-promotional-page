@@ -30,7 +30,7 @@ const DASHBOARD_MODAL_THEME: DownloadModalTheme = {
   border: "var(--color-brand-border)",
   text: "var(--color-brand-ink)",
   muted: "var(--color-brand-muted)",
-  brand: "var(--color-brand-navy-deep)",
+  brand: "var(--color-brand-terracotta-deep)",
   onBrand: "#fff",
   error: "var(--color-brand-danger, var(--color-brand-danger))",
   errorSoft: "var(--color-brand-danger-soft, var(--color-brand-danger-soft))",
@@ -465,12 +465,12 @@ export function MediaGrid({
             type="button"
             onClick={() => void selectAll()}
             disabled={allSelected || selectingAll}
-            className="brand-focus inline-flex items-center gap-1.5 rounded text-[12.5px] font-semibold text-[var(--color-brand-navy-deep)] hover:underline disabled:opacity-40 disabled:no-underline"
+            className="brand-focus inline-flex items-center gap-1.5 rounded text-[12.5px] font-semibold text-[var(--color-brand-terracotta-deep)] hover:underline disabled:opacity-40 disabled:no-underline"
           >
             {selectingAll && (
               <span
                 aria-hidden
-                className="h-3 w-3 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-navy)]"
+                className="h-3 w-3 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]"
               />
             )}
             Select all ({selectAllCount.toLocaleString("en-IN")})
@@ -490,7 +490,7 @@ export function MediaGrid({
               className="brand-focus inline-flex items-center gap-1.5 rounded-md border border-[var(--color-brand-border)] bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {downloading ? (
-                <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-navy)]" />
+                <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
               ) : (
                 <IconDownload size={14} />
               )}
@@ -529,7 +529,7 @@ export function MediaGrid({
             )}
             <div
               className={`group relative aspect-square rounded ${
-                isSel ? "ring-2 ring-[var(--color-brand-navy)] ring-offset-1" : ""
+                isSel ? "ring-2 ring-[var(--color-brand-terracotta)] ring-offset-1" : ""
               }`}
             >
               {/* Clips the image + its hover zoom; kept separate from the tile
@@ -557,7 +557,7 @@ export function MediaGrid({
                   aria-pressed={isSel}
                   className={`absolute left-2 top-2 flex h-5 w-5 items-center justify-center rounded border transition-opacity ${
                     isSel
-                      ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-navy)] text-white opacity-100"
+                      ? "border-[var(--color-brand-terracotta)] bg-[var(--color-brand-terracotta)] text-white opacity-100"
                       : "border-white/80 bg-black/30 text-transparent opacity-0 group-hover:opacity-100"
                   }`}
                 >
@@ -602,7 +602,7 @@ export function MediaGrid({
                 </button>
               )}
 
-              {/* Persistent like signal (bottom-left). Heart fills brand-navy when
+              {/* Persistent like signal (bottom-left). Heart fills brand-terracotta when
                   a host liked the photo; outline when it's guests-only. */}
               {showLikes && (m.likes_count ?? 0) > 0 && (
                 <span
@@ -612,7 +612,7 @@ export function MediaGrid({
                   <IconHeart
                     size={11}
                     filled={!!m.host_liked}
-                    className={m.host_liked ? "text-[var(--color-brand-navy)]" : undefined}
+                    className={m.host_liked ? "text-[var(--color-brand-terracotta)]" : undefined}
                   />
                   {(m.likes_count ?? 0).toLocaleString("en-IN")}
                 </span>
@@ -626,7 +626,7 @@ export function MediaGrid({
       {hasMore && (
         <div ref={sentinelRef} className="flex items-center justify-center py-8" aria-hidden>
           <span className="inline-flex items-center gap-2 text-[12.5px] text-[var(--color-brand-muted)]">
-            <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-navy)]" />
+            <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
             {loadingMore ? "Loading more photos…" : "Scroll to load more"}
           </span>
         </div>
@@ -690,7 +690,7 @@ function DeletingNotice() {
     <span className="inline-flex items-center gap-2">
       <span
         aria-hidden
-        className="h-4 w-4 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-navy)]"
+        className="h-4 w-4 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]"
       />
       Deleting photos…
     </span>

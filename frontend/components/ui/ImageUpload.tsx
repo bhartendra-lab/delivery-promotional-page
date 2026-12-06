@@ -88,8 +88,8 @@ export function ImageUpload({
         onClick={() => inputRef.current?.click()}
         className={`relative flex h-44 cursor-pointer items-center justify-center overflow-hidden rounded-card border-2 border-dashed transition-all duration-200 ${
           isDragging
-            ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)]"
-            : "border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] hover:border-[var(--color-brand-navy)]"
+            ? "border-[var(--color-brand-terracotta)] bg-[var(--color-brand-terracotta-soft)]"
+            : "border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] hover:border-[var(--color-brand-terracotta)]"
         }`}
       >
         {preview ? (
@@ -108,7 +108,7 @@ export function ImageUpload({
           </>
         ) : (
           <div className="flex flex-col items-center gap-2 text-center text-[var(--color-brand-muted)]">
-            <span className="flex h-11 w-11 items-center justify-center rounded-field bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
+            <span className="flex h-11 w-11 items-center justify-center rounded-field bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta)]">
               <IconUpload size={20} />
             </span>
             <p className="text-sm font-medium text-[var(--color-brand-ink)]">

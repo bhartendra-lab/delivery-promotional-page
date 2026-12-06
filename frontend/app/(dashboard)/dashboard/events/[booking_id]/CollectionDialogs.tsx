@@ -87,7 +87,7 @@ export const btnSecondary = buttonClass({ variant: "secondary", className: "gap-
 export const btnPrimary = buttonClass({ className: "gap-1.5" });
 const btnDanger = buttonClass({ variant: "danger", className: "gap-1.5" });
 const inputCls =
-  "brand-focus h-11 w-full rounded-field border border-[var(--color-brand-border)] bg-white px-3.5 text-[14px] text-[var(--color-brand-ink)] outline-none focus:border-[var(--color-brand-navy)]";
+  "brand-focus h-11 w-full rounded-field border border-[var(--color-brand-border)] bg-white px-3.5 text-[14px] text-[var(--color-brand-ink)] outline-none focus:border-[var(--color-brand-terracotta)]";
 
 const messageOf = (err: unknown, fallback: string) =>
   err instanceof ApiError && err.message ? err.message : err instanceof Error && err.message ? err.message : fallback;
@@ -447,7 +447,7 @@ export function StudioCollectionSheet({
                 <button
                   type="button"
                   onClick={() => setNaming(true)}
-                  className="brand-focus flex min-h-[44px] w-full items-center gap-3 rounded-field px-2 text-left text-[14px] font-semibold text-[var(--color-brand-navy-deep)] hover:bg-[var(--color-brand-hover)]"
+                  className="brand-focus flex min-h-[44px] w-full items-center gap-3 rounded-field px-2 text-left text-[14px] font-semibold text-[var(--color-brand-terracotta-deep)] hover:bg-[var(--color-brand-hover)]"
                 >
                   <span className="flex h-[18px] w-[18px] items-center justify-center">
                     <IconPlus size={16} />
@@ -469,7 +469,7 @@ function DashCheck({ state }: { state: "checked" | "unchecked" | "indeterminate"
     <span
       aria-hidden
       className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-md text-white ${
-        on ? "bg-[var(--color-brand-navy)]" : "border-[1.5px] border-[var(--color-brand-outline)] bg-white"
+        on ? "bg-[var(--color-brand-terracotta)]" : "border-[1.5px] border-[var(--color-brand-outline)] bg-white"
       }`}
     >
       {state === "checked" && (

@@ -472,7 +472,7 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
         checked={notify}
         onChange={(e) => setNotify(e.target.checked)}
         disabled={busy}
-        className="brand-focus h-[18px] w-[18px] shrink-0 cursor-pointer rounded accent-[var(--color-brand-navy)]"
+        className="brand-focus h-[18px] w-[18px] shrink-0 cursor-pointer rounded accent-[var(--color-brand-terracotta)]"
       />
       Send them the gallery link on WhatsApp
     </label>
@@ -620,7 +620,7 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
         {/* 1 · Event type. Chosen first; nothing else shows until it is. */}
         <div>
           <span id={typeLabelId} className={LABEL_CLASS}>
-            Event type <span className="ml-0.5 text-[var(--color-brand-navy)]">*</span>
+            Event type <span className="ml-0.5 text-[var(--color-brand-terracotta)]">*</span>
           </span>
           <ChipRadioGroup
             labelledBy={typeLabelId}
@@ -683,7 +683,7 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
               <>
                 <div>
                   <label htmlFor={eventField.eventName} className={LABEL_CLASS}>
-                    Event name <span className="ml-0.5 text-[var(--color-brand-navy)]">*</span>
+                    Event name <span className="ml-0.5 text-[var(--color-brand-terracotta)]">*</span>
                   </label>
                   <input
                     id={eventField.eventName}
@@ -779,7 +779,7 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
                   upload (not today) is what lets a studio set an event up early,
                   so it is said plainly before the event is created. */
               <div className="flex gap-2.5 rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3.5 py-3">
-                <IconClock size={15} className="mt-0.5 shrink-0 text-[var(--color-brand-navy)]" />
+                <IconClock size={15} className="mt-0.5 shrink-0 text-[var(--color-brand-terracotta)]" />
                 <div className="text-[12.5px] leading-relaxed">
                   <p className="font-semibold text-[var(--color-brand-ink)]">{FIRST_UPLOAD_VALIDITY.title}</p>
                   <p className="mt-0.5 text-[var(--color-brand-muted)]">
@@ -885,8 +885,8 @@ function PaidStatus({ title, body, spinner, actions }: { title: string; body: st
     <div role="status" className="flex min-h-[300px] flex-col items-center justify-center gap-4 px-6 text-center">
       {spinner ? (
         <div className="relative flex h-16 w-16 items-center justify-center">
-          <div className="fx-glow-pulse absolute inset-0 rounded-full bg-[var(--color-brand-navy-soft)]" />
-          <div className="relative h-9 w-9 animate-spin rounded-full border-[3px] border-[var(--color-brand-border)] border-t-[var(--color-brand-navy)]" />
+          <div className="fx-glow-pulse absolute inset-0 rounded-full bg-[var(--color-brand-terracotta-soft)]" />
+          <div className="relative h-9 w-9 animate-spin rounded-full border-[3px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
         </div>
       ) : (
         <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-brand-success-soft)] text-[var(--color-brand-success)]">
@@ -935,7 +935,7 @@ function PersonRow({
       {label && (
         <span className={LABEL_CLASS}>
           {label}
-          {required && <span className="ml-0.5 text-[var(--color-brand-navy)]">*</span>}
+          {required && <span className="ml-0.5 text-[var(--color-brand-terracotta)]">*</span>}
         </span>
       )}
       <div className="flex items-start gap-2">
@@ -1017,7 +1017,7 @@ function AddPersonButton({
         {...anchorProps}
         onClick={onClick}
         disabled={disabled}
-        className="brand-focus inline-flex min-h-10 items-center gap-1.5 self-start rounded-field px-1 text-[13px] font-semibold text-[var(--color-brand-navy-deep)] hover:underline disabled:opacity-50"
+        className="brand-focus inline-flex min-h-10 items-center gap-1.5 self-start rounded-field px-1 text-[13px] font-semibold text-[var(--color-brand-terracotta-deep)] hover:underline disabled:opacity-50"
       >
         <IconPlus size={14} weight="bold" />
         {label}

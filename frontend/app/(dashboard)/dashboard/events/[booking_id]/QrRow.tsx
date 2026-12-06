@@ -207,7 +207,7 @@ export function QrRow({
             type="button"
             disabled={unlinking}
             onClick={() => void unlink()}
-            className="brand-focus rounded-md bg-[var(--color-brand-navy)] px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:opacity-60"
+            className="brand-focus rounded-md bg-[var(--color-brand-terracotta)] px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-[var(--color-brand-terracotta-deep)] disabled:opacity-60"
           >
             {unlinking ? "Unlinking…" : "Unlink"}
           </button>
@@ -361,7 +361,7 @@ function QrPicker({
       {qrs && qrs.length === 0 && (
         <div className="flex flex-col items-start gap-2 text-[13px] text-[var(--color-brand-body)]">
           <p>{currentQrId ? "You have no other QR codes." : "You don't have a QR code yet."}</p>
-          <Link href="/dashboard/reusable-qr" className="brand-focus font-semibold text-[var(--color-brand-navy-deep)] hover:underline">
+          <Link href="/dashboard/reusable-qr" className="brand-focus font-semibold text-[var(--color-brand-terracotta-deep)] hover:underline">
             Create a QR
           </Link>
         </div>
@@ -385,7 +385,7 @@ function QrPicker({
                     else void link(qr);
                   }}
                   className={`brand-focus flex w-full items-center gap-3 px-3 py-2.5 text-left disabled:opacity-60 ${
-                    selected ? "bg-[var(--color-brand-navy-soft)]" : "hover:bg-[var(--color-brand-hover)]"
+                    selected ? "bg-[var(--color-brand-terracotta-soft)]" : "hover:bg-[var(--color-brand-hover)]"
                   }`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -398,7 +398,7 @@ function QrPicker({
                       {ev ? (isLive(qr) ? "Live event · picking it moves the QR" : "Event not live · picking it moves the QR") : "Free to use"}
                     </span>
                   </span>
-                  <span className="shrink-0 text-[12.5px] font-semibold text-[var(--color-brand-navy-deep)]">{ev ? "Move here" : "Link"}</span>
+                  <span className="shrink-0 text-[12.5px] font-semibold text-[var(--color-brand-terracotta-deep)]">{ev ? "Move here" : "Link"}</span>
                 </button>
               </li>
             );

@@ -49,8 +49,8 @@ export function DeleteStudioAccountForm() {
     }
   }
 
-  const field = "h-12 w-full rounded-card border border-[var(--color-brand-border)] bg-white px-4 text-[16px] font-semibold text-[var(--color-brand-ink)] outline-none focus:border-[var(--color-brand-navy)]";
-  const button = "h-12 w-full rounded-full bg-[var(--color-brand-navy)] text-[15px] font-bold text-white disabled:opacity-50";
+  const field = "h-12 w-full rounded-card border border-[var(--color-brand-border)] bg-white px-4 text-[16px] font-semibold text-[var(--color-brand-ink)] outline-none focus:border-[var(--color-brand-terracotta)]";
+  const button = "h-12 w-full rounded-full bg-[var(--color-brand-terracotta)] text-[15px] font-bold text-white disabled:opacity-50";
   const doneCopy = done ? deletionDoneMessage(done.scope, done.purge_at) : null;
   return (
     <main className="mx-auto flex min-h-[100dvh] max-w-[460px] flex-col gap-5 bg-[var(--color-brand-bg)] px-5 py-12 text-[var(--color-brand-ink)]">

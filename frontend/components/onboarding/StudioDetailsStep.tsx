@@ -334,7 +334,7 @@ export function StudioDetailsStep({
               setReferralOpen(true);
               setTimeout(() => referralInputRef.current?.focus(), 0);
             }}
-            className="brand-focus rounded-sm text-xs font-semibold text-[var(--color-brand-navy-deep)] underline-offset-2 hover:underline"
+            className="brand-focus rounded-sm text-xs font-semibold text-[var(--color-brand-terracotta-deep)] underline-offset-2 hover:underline"
           >
             Have a referral code?
           </button>
@@ -346,14 +346,14 @@ export function StudioDetailsStep({
               Referral code <span className="normal-case tracking-normal">(optional)</span>
             </span>
             {referral.invitedBy ? (
-              <div className="flex h-11 items-center justify-between gap-3 rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-navy-soft)] px-3">
+              <div className="flex h-11 items-center justify-between gap-3 rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-terracotta-soft)] px-3">
                 <span className="truncate text-sm font-semibold text-[var(--color-brand-ink)]">
                   Referred by {referral.invitedBy}
                 </span>
                 <button
                   type="button"
                   onClick={() => setReferral((r) => ({ ...r, invitedBy: null, source: "manual" }))}
-                  className="brand-focus shrink-0 rounded-sm text-xs font-semibold text-[var(--color-brand-navy-deep)] underline underline-offset-2 hover:text-[var(--color-brand-navy-deep)]"
+                  className="brand-focus shrink-0 rounded-sm text-xs font-semibold text-[var(--color-brand-terracotta-deep)] underline underline-offset-2 hover:text-[var(--color-brand-terracotta-deep)]"
                 >
                   Change
                 </button>

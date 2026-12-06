@@ -76,7 +76,7 @@ export function OriginFilterButton({
         onClick={() => setOpen((v) => !v)}
         className={`brand-focus inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-[12px] font-semibold hover:border-[var(--color-brand-outline)] ${
           value
-            ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy-deep)]"
+            ? "border-[var(--color-brand-terracotta)] bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta-deep)]"
             : "border-[var(--color-brand-border)] bg-white text-[var(--color-brand-ink)]"
         }`}
       >
@@ -149,7 +149,7 @@ export function OriginFilterButton({
                   <button
                     type="submit"
                     aria-label="Save name"
-                    className="brand-focus inline-flex h-7 w-7 items-center justify-center rounded-md bg-[var(--color-brand-navy)] text-white"
+                    className="brand-focus inline-flex h-7 w-7 items-center justify-center rounded-md bg-[var(--color-brand-terracotta)] text-white"
                   >
                     <IconCheck size={13} />
                   </button>
@@ -207,7 +207,7 @@ function Tick({ on, muted = false }: { on: boolean; muted?: boolean }) {
     <span
       className={`mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded border transition-colors ${
         on
-          ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-navy)] text-white"
+          ? "border-[var(--color-brand-terracotta)] bg-[var(--color-brand-terracotta)] text-white"
           : muted
           ? "border-[var(--color-brand-border)] bg-[var(--color-brand-hover)] text-transparent"
           : "border-[var(--color-brand-outline)] bg-white text-transparent"
@@ -249,14 +249,14 @@ export function OriginFilterBar({
   const what = `${photoCountLabel(count)} from ${filter.label}${folderLabel ? ` in ${folderLabel}` : ""}`;
 
   return (
-    <div className="dash-rise mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-navy-soft)] px-3.5 py-2.5">
+    <div className="dash-rise mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-terracotta-soft)] px-3.5 py-2.5">
       <span className="min-w-0 flex-1 text-[13px] text-[var(--color-brand-ink)]">
         Showing <span className="font-semibold">{what}</span>
       </span>
       <button
         type="button"
         onClick={onClear}
-        className="brand-focus inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-[12.5px] font-semibold text-[var(--color-brand-navy-deep)] hover:bg-white"
+        className="brand-focus inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-[12.5px] font-semibold text-[var(--color-brand-terracotta-deep)] hover:bg-white"
       >
         <IconX size={13} /> Clear filter
       </button>

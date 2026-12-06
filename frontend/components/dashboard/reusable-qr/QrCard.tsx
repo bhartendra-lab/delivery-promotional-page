@@ -162,7 +162,7 @@ export function QrCard({
                       type="button"
                       disabled={unlinking}
                       onClick={() => void confirmUnlink()}
-                      className="brand-focus rounded-md bg-[var(--color-brand-navy)] px-2 py-0.5 text-[11px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:opacity-60"
+                      className="brand-focus rounded-md bg-[var(--color-brand-terracotta)] px-2 py-0.5 text-[11px] font-semibold text-white hover:bg-[var(--color-brand-terracotta-deep)] disabled:opacity-60"
                     >
                       {unlinking ? "Working…" : "Confirm"}
                     </button>
@@ -206,7 +206,7 @@ export function QrCard({
             className="w-full gap-1.5 px-3"
           >
             {downloading ? (
-              <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-navy)]" />
+              <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-terracotta)]" />
             ) : (
               <IconDownload size={14} />
             )}

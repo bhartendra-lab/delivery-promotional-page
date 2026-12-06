@@ -53,7 +53,7 @@ export function ConsentBanner() {
           href="https://vyavasth.in/cookie-policy"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-[var(--color-brand-navy-deep)] underline underline-offset-2"
+          className="text-[var(--color-brand-terracotta-deep)] underline underline-offset-2"
         >
           Cookie Policy
         </a>
@@ -69,7 +69,7 @@ export function ConsentBanner() {
         <button
           type="button"
           onClick={() => choose("granted")}
-          className={`${btn} border-[var(--color-brand-navy)] bg-[var(--color-brand-navy)] text-white hover:bg-[var(--color-brand-navy-deep)]`}
+          className={`${btn} border-[var(--color-brand-terracotta)] bg-[var(--color-brand-terracotta)] text-white hover:bg-[var(--color-brand-terracotta-deep)]`}
         >
           OK
         </button>

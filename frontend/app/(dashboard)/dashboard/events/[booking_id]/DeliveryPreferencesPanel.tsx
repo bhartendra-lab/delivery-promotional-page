@@ -105,7 +105,7 @@ function DownloadChoiceRow({
               key={option.value}
               className={`flex cursor-pointer gap-2.5 rounded-field border px-3 py-2.5 transition-colors ${
                 selected
-                  ? "border-[var(--color-brand-navy-deep)] bg-[var(--color-brand-navy-soft)]"
+                  ? "border-[var(--color-brand-terracotta-deep)] bg-[var(--color-brand-terracotta-soft)]"
                   : "border-[var(--color-brand-border)] bg-white"
               } ${disabled ? "cursor-not-allowed opacity-60" : ""}`}
             >
@@ -116,7 +116,7 @@ function DownloadChoiceRow({
                 checked={selected}
                 disabled={disabled}
                 onChange={() => onChange({ ...value, ...option.patch })}
-                className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-[var(--color-brand-navy-deep)]"
+                className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-[var(--color-brand-terracotta-deep)]"
               />
               <span className="min-w-0 text-[12.5px] font-semibold leading-snug text-[var(--color-brand-ink)]">
                 {option.label}
@@ -186,7 +186,7 @@ function PreferenceRow({
                 key={option.value}
                 className={`flex cursor-pointer gap-2.5 rounded-field border px-3 py-2.5 transition-colors ${
                   selected
-                    ? "border-[var(--color-brand-navy-deep)] bg-[var(--color-brand-navy-soft)]"
+                    ? "border-[var(--color-brand-terracotta-deep)] bg-[var(--color-brand-terracotta-soft)]"
                     : "border-[var(--color-brand-border)] bg-white"
                 } ${rowDisabled ? "cursor-not-allowed opacity-60" : ""}`}
               >
@@ -197,7 +197,7 @@ function PreferenceRow({
                   checked={selected}
                   disabled={rowDisabled}
                   onChange={() => onChange({ ...value, [field.key]: option.value } as DeliveryPreferences)}
-                  className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-[var(--color-brand-navy-deep)]"
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-[var(--color-brand-terracotta-deep)]"
                 />
                 <span className="min-w-0 text-[12.5px] font-semibold leading-snug text-[var(--color-brand-ink)]">
                   {option.label}
@@ -249,13 +249,13 @@ function PreferenceRow({
           what it just opted in to, at the moment it opts in. A locked row says
           why it is locked instead. */}
       {locked ? (
-        <div className="rounded-md bg-[var(--color-brand-navy-soft)] px-3 py-2.5 text-[12px] leading-relaxed text-[var(--color-brand-navy-deep)]">
+        <div className="rounded-md bg-[var(--color-brand-terracotta-soft)] px-3 py-2.5 text-[12px] leading-relaxed text-[var(--color-brand-terracotta-deep)]">
           {locked.note}
         </div>
       ) : (
         field.consequence &&
         !isDefault && (
-          <div className="rounded-md bg-[var(--color-brand-navy-soft)] px-3 py-2.5 text-[12px] leading-relaxed text-[var(--color-brand-navy-deep)]">
+          <div className="rounded-md bg-[var(--color-brand-terracotta-soft)] px-3 py-2.5 text-[12px] leading-relaxed text-[var(--color-brand-terracotta-deep)]">
             {field.consequence}
           </div>
         )

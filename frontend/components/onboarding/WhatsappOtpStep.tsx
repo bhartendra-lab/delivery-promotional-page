@@ -150,7 +150,7 @@ export function WhatsappOtpStep({
           type="button"
           onClick={signInWithWhatsapp}
           disabled={leaving}
-          className="brand-focus mt-3 flex h-11 w-full items-center justify-center rounded-field border border-[var(--color-brand-navy)] text-sm font-semibold text-[var(--color-brand-navy-deep)] hover:bg-[var(--color-brand-navy-soft)] disabled:opacity-60"
+          className="brand-focus mt-3 flex h-11 w-full items-center justify-center rounded-field border border-[var(--color-brand-terracotta)] text-sm font-semibold text-[var(--color-brand-terracotta-deep)] hover:bg-[var(--color-brand-terracotta-soft)] disabled:opacity-60"
         >
           {leaving ? "Signing out…" : "Sign in with this WhatsApp number instead"}
         </button>
@@ -173,7 +173,7 @@ export function WhatsappOtpStep({
             type="button"
             onClick={resend}
             disabled={resending}
-            className="brand-focus font-semibold text-[var(--color-brand-navy-deep)] underline-offset-2 hover:underline disabled:opacity-60"
+            className="brand-focus font-semibold text-[var(--color-brand-terracotta-deep)] underline-offset-2 hover:underline disabled:opacity-60"
           >
             {resending ? "Resending…" : "Resend OTP"}
           </button>

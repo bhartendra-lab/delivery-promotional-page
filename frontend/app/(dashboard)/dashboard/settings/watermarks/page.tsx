@@ -156,7 +156,7 @@ function WatermarkPresetsPageInner() {
                     {p.name || "Untitled"}
                   </span>
                   {p.is_default && (
-                    <span className="inline-flex shrink-0 items-center rounded-full bg-[var(--color-brand-navy-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-brand-navy-deep)]">
+                    <span className="inline-flex shrink-0 items-center rounded-full bg-[var(--color-brand-terracotta-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-brand-terracotta-deep)]">
                       Default
                     </span>
                   )}

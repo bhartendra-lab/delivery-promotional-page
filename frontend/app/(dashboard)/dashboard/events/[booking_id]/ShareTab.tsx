@@ -176,7 +176,7 @@ function SignupQuestionRow() {
           aria-expanded={editing}
           aria-controls={editorId}
           onClick={() => setEditing((v) => !v)}
-          className="brand-focus h-9 rounded text-[12.5px] font-semibold text-[var(--color-brand-navy-deep)] hover:underline"
+          className="brand-focus h-9 rounded text-[12.5px] font-semibold text-[var(--color-brand-terracotta-deep)] hover:underline"
         >
           {editing ? "Done" : saved.length > 0 ? "Edit teams" : "Add teams"}
         </button>
@@ -193,7 +193,7 @@ function SignupQuestionRow() {
 function CardHeading({ icon, title, tip, line }: { icon: React.ReactNode; title: string; tip: string; line: string }) {
   return (
     <div className="flex items-start gap-3">
-      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-field bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]">
+      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-field bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta)]">
         {icon}
       </span>
       <div className="min-w-0">
@@ -219,7 +219,7 @@ function MessageLine({ lang, onPreview, audience }: { lang: ShareLang; onPreview
         type="button"
         onClick={onPreview}
         aria-label={`Preview the message to ${audience}`}
-        className="brand-focus rounded font-semibold text-[var(--color-brand-navy-deep)] hover:underline"
+        className="brand-focus rounded font-semibold text-[var(--color-brand-terracotta-deep)] hover:underline"
       >
         Preview
       </button>
@@ -406,7 +406,7 @@ function Audiences({
                   <button
                     type="button"
                     onClick={() => setEditing(true)}
-                    className="brand-focus h-8 rounded text-[12.5px] font-semibold text-[var(--color-brand-navy-deep)] hover:underline"
+                    className="brand-focus h-8 rounded text-[12.5px] font-semibold text-[var(--color-brand-terracotta-deep)] hover:underline"
                   >
                     Edit guest message
                   </button>
@@ -465,7 +465,7 @@ function FamilyCard({
 
       <div className="flex items-stretch overflow-hidden rounded-field border border-[var(--color-brand-border)] bg-white">
         <div className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2">
-          <IconLock size={14} className="shrink-0 text-[var(--color-brand-navy)]" />
+          <IconLock size={14} className="shrink-0 text-[var(--color-brand-terracotta)]" />
           <span className="sr-only">Family passcode</span>
           <span className="font-mono text-[15px] font-bold tabular-nums tracking-[0.2em] text-[var(--color-brand-ink)]">
             {passcode || "······"}
@@ -518,7 +518,7 @@ function FamilyCard({
                 type="button"
                 disabled={busy}
                 onClick={regenerate}
-                className="brand-focus rounded-md bg-[var(--color-brand-navy)] px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:opacity-60"
+                className="brand-focus rounded-md bg-[var(--color-brand-terracotta)] px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-[var(--color-brand-terracotta-deep)] disabled:opacity-60"
               >
                 {busy ? "Working…" : "Confirm"}
               </button>
@@ -543,7 +543,7 @@ function UrlField({ url }: { url: string }) {
   return (
     <div className="flex items-stretch overflow-hidden rounded-field border border-[var(--color-brand-border)] bg-white">
       <div className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2.5">
-        <IconLink size={14} className="shrink-0 text-[var(--color-brand-navy)]" />
+        <IconLink size={14} className="shrink-0 text-[var(--color-brand-terracotta)]" />
         <span className="truncate font-mono text-[12.5px] text-[var(--color-brand-ink)]">{url}</span>
       </div>
       <button

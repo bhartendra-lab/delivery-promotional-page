@@ -366,7 +366,7 @@ function FolderRowComponent({
       onClick={isRenaming ? undefined : onSelect}
       role={isRenaming ? undefined : "button"}
       className={`group relative my-px flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-2 ${
-        isActive ? "bg-[var(--color-brand-navy-soft)]" : "hover:bg-white"
+        isActive ? "bg-[var(--color-brand-terracotta-soft)]" : "hover:bg-white"
       }`}
     >
       {showRowActions && (
@@ -388,7 +388,7 @@ function FolderRowComponent({
       )}
       <Icon
         size={15}
-        className={`shrink-0 ${isActive ? "text-[var(--color-brand-navy)]" : "text-[var(--color-brand-muted)]"}`}
+        className={`shrink-0 ${isActive ? "text-[var(--color-brand-terracotta)]" : "text-[var(--color-brand-muted)]"}`}
       />
       {isRenaming ? (
         <InlineFolderInput
@@ -400,7 +400,7 @@ function FolderRowComponent({
         <span
           className={`min-w-0 flex-1 truncate text-[13px] ${
             isActive
-              ? "font-semibold text-[var(--color-brand-navy-deep)]"
+              ? "font-semibold text-[var(--color-brand-terracotta-deep)]"
               : "font-medium text-[var(--color-brand-ink)]"
           }`}
         >
@@ -463,7 +463,7 @@ function FolderMenu({
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         disabled={disabled}
-        className={`brand-focus -mr-0.5 flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded text-[var(--color-brand-navy)] opacity-0 transition-opacity hover:bg-white group-hover:opacity-100 focus-visible:opacity-100 ${
+        className={`brand-focus -mr-0.5 flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded text-[var(--color-brand-terracotta)] opacity-0 transition-opacity hover:bg-white group-hover:opacity-100 focus-visible:opacity-100 ${
           isActive || open ? "opacity-100" : ""
         }`}
       >
@@ -535,7 +535,7 @@ export function InlineFolderInput({
         }
       }}
       onClick={(e) => e.stopPropagation()}
-      className="min-w-0 flex-1 rounded border border-[var(--color-brand-navy)] bg-white px-1.5 py-0.5 text-[13px] font-semibold text-[var(--color-brand-ink)] outline-none"
+      className="min-w-0 flex-1 rounded border border-[var(--color-brand-terracotta)] bg-white px-1.5 py-0.5 text-[13px] font-semibold text-[var(--color-brand-ink)] outline-none"
     />
   );
 }
@@ -578,7 +578,7 @@ function CheckboxIcon({ size = 14, checked }: { size?: number; checked?: boolean
   if (checked) {
     return (
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-        <rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="var(--color-brand-navy)" />
+        <rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="var(--color-brand-terracotta)" />
         <path d="M7.5 12.5l3 3 6-6.5" stroke="white" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     );

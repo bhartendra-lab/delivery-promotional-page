@@ -74,7 +74,7 @@ export function ReferralAdCard({ offer, onNavigate }: { offer: ReferralOffer; on
   return (
     <aside
       aria-label="Refer a studio"
-      className="fx-rise relative overflow-hidden rounded-card border border-[var(--color-brand-warning)]/30 bg-gradient-to-br from-[var(--color-brand-warning-soft)] via-white to-[var(--color-brand-navy-soft)] p-4"
+      className="fx-rise relative overflow-hidden rounded-card border border-[var(--color-brand-warning)]/30 bg-gradient-to-br from-[var(--color-brand-warning-soft)] via-white to-[var(--color-brand-terracotta-soft)] p-4"
     >
       <span
         aria-hidden

@@ -70,7 +70,7 @@ export function DownloadedFilters({
         title={narrowed ? "Clear the guest filter" : "Showing every downloaded photo"}
         className={`brand-focus inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-semibold transition-colors ${
           narrowed
-            ? "text-[var(--color-brand-navy-deep)] hover:bg-[var(--color-brand-navy-soft)]"
+            ? "text-[var(--color-brand-terracotta-deep)] hover:bg-[var(--color-brand-terracotta-soft)]"
             : "cursor-default text-[var(--color-brand-muted)]"
         }`}
       >
@@ -79,7 +79,7 @@ export function DownloadedFilters({
         {downloadedCount > 0 && (
           <span
             className={`inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold ${
-              narrowed ? "bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy-deep)]" : "bg-[var(--color-brand-hover)] text-[var(--color-brand-muted)]"
+              narrowed ? "bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta-deep)]" : "bg-[var(--color-brand-hover)] text-[var(--color-brand-muted)]"
             }`}
           >
             {downloadedCount.toLocaleString("en-IN")}

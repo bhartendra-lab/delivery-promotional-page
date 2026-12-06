@@ -114,7 +114,7 @@ export function GuestMessageEditor({
       />
       <p className="text-[12.5px] text-[var(--color-brand-muted)]">
         <code>{NAME_TOKEN}</code> becomes each event&rsquo;s name and <code>{LINK_TOKEN}</code> its gallery link.{" "}
-        <button type="button" onClick={insertName} className="brand-focus rounded font-semibold text-[var(--color-brand-navy-deep)] hover:underline">
+        <button type="button" onClick={insertName} className="brand-focus rounded font-semibold text-[var(--color-brand-terracotta-deep)] hover:underline">
           Insert event name
         </button>
       </p>

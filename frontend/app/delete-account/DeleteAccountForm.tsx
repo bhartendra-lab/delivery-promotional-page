@@ -50,8 +50,8 @@ export function DeleteAccountForm() {
     }
   }
 
-  const field = "h-12 w-full rounded-card border border-[var(--color-brand-border)] bg-white px-4 text-[16px] font-semibold text-[var(--color-brand-ink)] outline-none focus:border-[var(--color-brand-navy)]";
-  const button = "h-12 w-full rounded-full bg-[var(--color-brand-navy)] text-[15px] font-bold text-white disabled:opacity-50";
+  const field = "h-12 w-full rounded-card border border-[var(--color-brand-border)] bg-white px-4 text-[16px] font-semibold text-[var(--color-brand-ink)] outline-none focus:border-[var(--color-brand-terracotta)]";
+  const button = "h-12 w-full rounded-full bg-[var(--color-brand-terracotta)] text-[15px] font-bold text-white disabled:opacity-50";
   return (
     <main className="mx-auto flex min-h-[100dvh] max-w-[460px] flex-col gap-5 bg-[var(--color-brand-bg)] px-5 py-12 text-[var(--color-brand-ink)]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -73,7 +73,7 @@ export function DeleteAccountForm() {
               <div className="flex gap-2" role="radiogroup">
                 {(["phone", "email"] as const).map((m) => (
                   <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => { setMode(m); setValue(""); }}
-                    className={`h-10 flex-1 rounded-full border text-[14px] font-bold ${mode === m ? "border-[var(--color-brand-navy)] bg-[var(--color-brand-navy-soft)] text-[var(--color-brand-navy)]" : "border-[var(--color-brand-border)]"}`}>
+                    className={`h-10 flex-1 rounded-full border text-[14px] font-bold ${mode === m ? "border-[var(--color-brand-terracotta)] bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta)]" : "border-[var(--color-brand-border)]"}`}>
                     {m === "phone" ? "WhatsApp number" : "Google / Apple email"}
                   </button>
                 ))}
@@ -94,7 +94,7 @@ export function DeleteAccountForm() {
             <h2 className="text-[18px] font-bold text-[var(--color-brand-ink)]">Delete only some of your Vyavasth data</h2>
             <p>You don&rsquo;t have to delete your account to delete your face data.</p>
             <p><b className="text-[var(--color-brand-ink)]">In the app:</b> open Settings and tap <b>Delete my face data</b>. We delete your saved selfie and face template and everything made from it, including the list of which photos matched you, within 24 hours. The studio&rsquo;s photos themselves are never deleted. Your account, your events and your likes stay, and you can scan your face again later. We keep the record that you gave and withdrew consent (legal proof), which holds no photos or face data.</p>
-            <p><b className="text-[var(--color-brand-ink)]">Without the app:</b> email <a href="mailto:support@vyavasth.in" className="font-bold text-[var(--color-brand-navy)] underline">support@vyavasth.in</a> from the address on your account, or write from the WhatsApp number you signed in with, and ask us to delete your face data. We confirm it is you, then delete it as above.</p>
+            <p><b className="text-[var(--color-brand-ink)]">Without the app:</b> email <a href="mailto:support@vyavasth.in" className="font-bold text-[var(--color-brand-terracotta)] underline">support@vyavasth.in</a> from the address on your account, or write from the WhatsApp number you signed in with, and ask us to delete your face data. We confirm it is you, then delete it as above.</p>
             <p><b className="text-[var(--color-brand-ink)]">Leaving an event:</b> in the app, open the event&rsquo;s menu on My events and tap <b>Remove from my events</b>. That takes the event off your account only; it deletes no photos and no face data. To delete your face data, use one of the options above.</p>
           </section>
         </>

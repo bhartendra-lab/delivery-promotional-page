@@ -176,7 +176,7 @@ export default function BillingSettingsPage() {
               type="button"
               onClick={handleResume}
               disabled={autoRenewBusy}
-              className="brand-focus text-sm font-medium text-[var(--color-brand-navy-deep)] underline-offset-2 hover:underline disabled:opacity-60"
+              className="brand-focus text-sm font-medium text-[var(--color-brand-terracotta-deep)] underline-offset-2 hover:underline disabled:opacity-60"
             >
               {autoRenewBusy ? "Starting…" : resumeLabel}
             </button>

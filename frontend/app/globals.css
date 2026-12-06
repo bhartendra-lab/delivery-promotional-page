@@ -36,10 +36,15 @@ button:disabled {
 
   /* ── Vyavasth Design System palette ─────────────────────── */
 
-  /* Primary: terracotta */
-  --color-brand-navy: #C25A3A;
-  --color-brand-navy-deep: #A8442A;
-  --color-brand-navy-soft: #F7E8E3; /* terracotta tint — active/selected/default only */
+  /* Primary: terracotta. Words in it use -deep (5.96:1); -soft means
+     selected/active/default, never plain hover. */
+  --color-brand-terracotta: #C25A3A;
+  --color-brand-terracotta-deep: #A8442A;
+  --color-brand-terracotta-soft: #F7E8E3; /* terracotta tint — active/selected/default only */
+  /* Old names, kept as aliases until no branch uses them (lint:design flags them). */
+  --color-brand-navy: var(--color-brand-terracotta);
+  --color-brand-navy-deep: var(--color-brand-terracotta-deep);
+  --color-brand-navy-soft: var(--color-brand-terracotta-soft);
 
   /* Text */
   --color-brand-ink: #2A2218;
@@ -58,7 +63,7 @@ button:disabled {
 
   /* ── Interaction fills ───────────────────────────────────────────
      The only two tints allowed on top of the surfaces above. Neutral gray
-     is the hover/rest state; terracotta tint (--color-brand-navy-soft)
+     is the hover/rest state; terracotta tint (--color-brand-terracotta-soft)
      means selected, active or default and is never used for plain hover —
      that distinction is what makes the active nav pill legible. */
   --color-brand-hover: #F1F1EF;  /* neutral hover / pressed */
@@ -336,7 +341,7 @@ body {
      canvas and on a terracotta button alike. */
   box-shadow:
     0 0 0 2px var(--color-brand-surface-raised),
-    0 0 0 4px var(--color-brand-navy);
+    0 0 0 4px var(--color-brand-terracotta);
 }
 
 /* ---------------------------------------------------------------- */
@@ -750,7 +755,7 @@ body {
   height: 20px;
   margin-top: -8px;
   border-radius: 999px;
-  background: var(--color-brand-navy);
+  background: var(--color-brand-terracotta);
   border: 2px solid var(--color-brand-bg);
   box-shadow: 0 1px 3px rgba(42, 34, 24, 0.28);
 }
@@ -765,7 +770,7 @@ body {
   width: 20px;
   height: 20px;
   border-radius: 999px;
-  background: var(--color-brand-navy);
+  background: var(--color-brand-terracotta);
   border: 2px solid var(--color-brand-bg);
   box-shadow: 0 1px 3px rgba(42, 34, 24, 0.28);
 }

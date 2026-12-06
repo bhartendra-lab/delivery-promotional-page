@@ -30,9 +30,9 @@ export function FirstPurchaseNotice() {
   // Phones: the words get the full width on their own row, and the code and
   // the button share the row under them. From sm up, one row.
   return (
-    <div className="flex flex-col gap-3 rounded-card border border-[var(--color-brand-navy)]/20 bg-[var(--color-brand-navy-soft)] p-4 text-sm text-[var(--color-brand-ink)] sm:flex-row sm:items-center sm:gap-4 sm:px-4 sm:py-3">
+    <div className="flex flex-col gap-3 rounded-card border border-[var(--color-brand-terracotta)]/20 bg-[var(--color-brand-terracotta-soft)] p-4 text-sm text-[var(--color-brand-ink)] sm:flex-row sm:items-center sm:gap-4 sm:px-4 sm:py-3">
       <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/70 text-[var(--color-brand-navy)] ring-1 ring-[var(--color-brand-navy)]/15">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/70 text-[var(--color-brand-terracotta)] ring-1 ring-[var(--color-brand-terracotta)]/15">
           <IconSparkle size={16} />
         </span>
         <p className="min-w-0 leading-snug">
@@ -79,7 +79,7 @@ export function CopyCouponCode({ code }: { code: string }) {
       type="button"
       onClick={copy}
       aria-label={copied ? `Copied ${code}` : `Copy code ${code}`}
-      className="brand-focus inline-flex h-9 shrink-0 items-center gap-2 rounded-full bg-white px-3 text-[var(--color-brand-navy-deep)] ring-1 ring-[var(--color-brand-navy)]/20 transition-colors hover:bg-[var(--color-brand-hover)]"
+      className="brand-focus inline-flex h-9 shrink-0 items-center gap-2 rounded-full bg-white px-3 text-[var(--color-brand-terracotta-deep)] ring-1 ring-[var(--color-brand-terracotta)]/20 transition-colors hover:bg-[var(--color-brand-hover)]"
     >
       <span className="font-mono text-xs font-bold tracking-[0.12em]">{code}</span>
       <span className="flex items-center gap-1 text-xs font-semibold" aria-live="polite">
