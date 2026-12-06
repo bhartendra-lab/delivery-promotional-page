@@ -903,15 +903,16 @@ export function EventHeader({
       <div className="flex shrink-0 items-center gap-2">
         {photoCap && state !== "loading" && <UsageChip cap={photoCap} onAddCapacity={onAddCapacity} />}
         {state === "populated" && (
-          <button
-            type="button"
-            onClick={onUploadMore}
-            title={activeIsSystem ? "You'll choose a folder to upload into" : undefined}
-            className={`brand-focus h-9 items-center gap-2 rounded-field bg-[var(--color-brand-terracotta)] px-3.5 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-terracotta-deep)] ${MOBILE_UPLOAD_ENABLED ? "inline-flex" : "hidden md:inline-flex"}`}
-          >
-            <IconUpload size={14} />
-            Upload
-          </button>
+          <span className={MOBILE_UPLOAD_ENABLED ? "contents" : "hidden md:contents"}>
+            <Button
+              size="sm"
+              onClick={onUploadMore}
+              title={activeIsSystem ? "You'll choose a folder to upload into" : undefined}
+            >
+              <IconUpload size={14} />
+              Upload
+            </Button>
+          </span>
         )}
       </div>
       {state === "populated" && !MOBILE_UPLOAD_ENABLED && (
@@ -952,14 +953,12 @@ function EmptyUploadCTA({
           </>
         )}
       </p>
-      <button
-        type="button"
-        onClick={onUpload}
-        className={`brand-focus mt-1.5 h-11 items-center gap-2 rounded-field bg-[var(--color-brand-terracotta)] px-5 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-terracotta-deep)] ${MOBILE_UPLOAD_ENABLED ? "inline-flex" : "hidden md:inline-flex"}`}
-      >
-        <IconUpload size={16} />
-        {dirSupported ? "Upload media" : "Add photos"}
-      </button>
+      <span className={MOBILE_UPLOAD_ENABLED ? "contents" : "hidden md:contents"}>
+        <Button size="touch" onClick={onUpload} className="mt-1.5 px-5">
+          <IconUpload size={16} />
+          {dirSupported ? "Upload media" : "Add photos"}
+        </Button>
+      </span>
       {!MOBILE_UPLOAD_ENABLED && (
         <span className="mt-1.5 text-[14px] leading-relaxed text-[var(--color-brand-muted)] md:hidden">Upload works best on desktop. Open this page on your laptop to add photos.</span>
       )}
@@ -1406,7 +1405,7 @@ function EditMetaSheet({
           onChange={(e) => setName(e.target.value)}
           disabled={saving || nameLocked}
           title={nameLocked ? "The event name can't be changed on pay per event plans." : undefined}
-          className="brand-focus block w-full rounded-field border border-[var(--color-brand-border)] bg-white px-3.5 py-2.5 text-[14px] text-[var(--color-brand-ink)] outline-none disabled:cursor-not-allowed disabled:bg-[var(--color-brand-bg)] disabled:text-[var(--color-brand-muted)]"
+          className="brand-focus block w-full rounded-field border border-[var(--color-brand-control)] bg-white px-3.5 py-2.5 text-[14px] text-[var(--color-brand-ink)] outline-none disabled:cursor-not-allowed disabled:bg-[var(--color-brand-bg)] disabled:text-[var(--color-brand-muted)]"
         />
         {nameLocked && (
           <p className="mt-1.5 text-[12px] text-[var(--color-brand-muted)]">
@@ -1455,7 +1454,7 @@ function EditMetaSheet({
           max={dateBounds.max}
           onChange={(e) => setDate(e.target.value)}
           disabled={saving}
-          className="brand-focus block w-full rounded-field border border-[var(--color-brand-border)] bg-white px-3.5 py-2.5 text-[14px] text-[var(--color-brand-ink)] outline-none"
+          className="brand-focus block w-full rounded-field border border-[var(--color-brand-control)] bg-white px-3.5 py-2.5 text-[14px] text-[var(--color-brand-ink)] outline-none"
         />
         {dateInWords(date) && (
           <p aria-live="polite" className="mt-1.5 text-[12px] text-[var(--color-brand-muted)]">
