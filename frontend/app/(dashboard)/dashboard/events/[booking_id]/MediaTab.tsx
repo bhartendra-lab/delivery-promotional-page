@@ -19,6 +19,8 @@ import {
   istDateInputOf,
   resolveEventExpiry,
   eventDateBounds,
+  dateInWords,
+  UNFINISHED_DATE_MESSAGE,
   eventDateError,
 } from "@/lib/event-clients";
 import { EventExpiryField } from "@/components/dashboard/EventExpiryField";
@@ -1318,7 +1320,12 @@ function EditMetaSheet({
       // Only a CHANGED date is checked, so an event saved before the range
       // existed can still be renamed without first fixing its date.
       const initialDateInput = initialDate != null ? toDateInput(initialDate) : "";
-      const dateError = date !== initialDateInput ? eventDateError(date) : null;
+      const dateInput = document.getElementById("edit-event-date") as HTMLInputElement | null;
+      const dateError = dateInput?.validity.badInput
+        ? UNFINISHED_DATE_MESSAGE
+        : date !== initialDateInput
+          ? eventDateError(date)
+          : null;
       if (dateError) throw new Error(dateError);
       const epoch = date ? new Date(`${date}T00:00:00`).getTime() : NaN;
       await onSave({
@@ -1448,6 +1455,11 @@ function EditMetaSheet({
           disabled={saving}
           className="brand-focus block w-full rounded-field border border-[var(--color-brand-border)] bg-white px-3.5 py-2.5 text-[14px] text-[var(--color-brand-ink)] outline-none"
         />
+        {dateInWords(date) && (
+          <p aria-live="polite" className="mt-1.5 text-[12px] text-[var(--color-brand-muted)]">
+            {dateInWords(date)}
+          </p>
+        )}
 
         {expiry && (
           <div className="mt-4">

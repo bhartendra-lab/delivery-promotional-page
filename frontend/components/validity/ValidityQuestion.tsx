@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ApiError, confirmValidityPayment, getApiErrorCode, getApiFieldErrors, startValidityCheckout, validityReceiptUrl } from "@/lib/api";
 import { PLATFORM_SKIN, type ClientTheme } from "@/lib/client-theme";
-import { GST_STATE_CODES } from "@/lib/gst-state-codes";
+import { gstStateOptions } from "@/lib/gst-state-codes";
 import { formatPrice } from "@/lib/plans";
 import { openCheckout } from "@/lib/razorpay";
 import {
@@ -38,7 +38,7 @@ const priceOf = (option: ValidityOption) => formatPrice(option.price);
 const paidOf = (option: ValidityOption) => formatPrice(chargedOptionPrice(option));
 
 /** States A to Z, as a person looks for theirs. */
-const STATES = [...GST_STATE_CODES].sort((a, b) => a.name.localeCompare(b.name));
+const STATES = gstStateOptions();
 
 /**
  * The note at the end of the Client's memory lane: one quiet question, the

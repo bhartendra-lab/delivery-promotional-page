@@ -71,6 +71,7 @@ export function AddressField({
   placeholder,
   className = "",
   layout = "stacked",
+  businessesOnly = true,
 }: {
   label?: string;
   value: string;
@@ -83,6 +84,9 @@ export function AddressField({
    *  "stacked" so every existing call site (onboarding, billing) renders
    *  unchanged. */
   layout?: "stacked" | "row";
+  /** True: Google business listings only (the studio's own listing, for
+   *  reviews). False: any address, for a billing address that may be a home. */
+  businessesOnly?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const autocompleteRef = useRef<GoogleAutocompleteInstance | null>(null);
@@ -118,7 +122,9 @@ export function AddressField({
     if (!scriptReady || !inputRef.current || autocompleteRef.current || !window.google?.maps?.places) return;
     const autocomplete = new window.google.maps.places.Autocomplete(inputRef.current, {
       fields: ["place_id", "name", "formatted_address", "address_components"],
-      types: ["establishment"],
+      ...(businessesOnly ? { types: ["establishment"] } : {}),
+      // Studios and their billing addresses are in India.
+      componentRestrictions: { country: "in" },
     });
     autocomplete.addListener("place_changed", () => {
       const place = autocomplete.getPlace();
@@ -132,7 +138,7 @@ export function AddressField({
       }
     });
     autocompleteRef.current = autocomplete;
-  }, [scriptReady, onChange, onPlaceSelect]);
+  }, [scriptReady, onChange, onPlaceSelect, businessesOnly]);
 
   const isRow = layout === "row";
   return (

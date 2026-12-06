@@ -20,6 +20,8 @@ import {
   isCoupleEventType,
   validateEventDraft,
   type PersonDraft,
+  dateInWords,
+  UNFINISHED_DATE_MESSAGE,
   eventDateBounds,
   eventDateError,
 } from "@/lib/event-clients";
@@ -291,7 +293,8 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
       people,
       expiry: { required: showExpiry, choice: expiryChoice, date: expiryDate },
     });
-    const dateError = eventDateError(eventDate);
+    const dateInput = document.getElementById(EVENT_DATE_FIELD) as HTMLInputElement | null;
+    const dateError = dateInput?.validity.badInput ? UNFINISHED_DATE_MESSAGE : eventDateError(eventDate);
     setErrors(dateError ? { ...draft.errors, [EVENT_DATE_FIELD]: dateError } : draft.errors);
     if (draft.firstInvalid) {
       focusField(draft.firstInvalid);
@@ -741,15 +744,24 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
                   setEventDate(e.target.value);
                   clearError(EVENT_DATE_FIELD);
                 }}
+                onBlur={(e) => {
+                  if (e.currentTarget.validity.badInput) setErrors((x) => ({ ...x, [EVENT_DATE_FIELD]: UNFINISHED_DATE_MESSAGE }));
+                }}
                 disabled={busy}
                 aria-invalid={errors[EVENT_DATE_FIELD] ? true : undefined}
                 aria-describedby={errors[EVENT_DATE_FIELD] ? `${EVENT_DATE_FIELD}-error` : undefined}
                 className={`${INPUT_CLASS} ${borderFor(!!errors[EVENT_DATE_FIELD])} sm:max-w-[220px]`}
               />
-              {errors[EVENT_DATE_FIELD] && (
+              {errors[EVENT_DATE_FIELD] ? (
                 <p id={`${EVENT_DATE_FIELD}-error`} className={ERROR_CLASS}>
                   {errors[EVENT_DATE_FIELD]}
                 </p>
+              ) : (
+                dateInWords(eventDate) && (
+                  <p aria-live="polite" className={`mt-1.5 ${HINT_CLASS}`}>
+                    {dateInWords(eventDate)}
+                  </p>
+                )
               )}
             </div>
 

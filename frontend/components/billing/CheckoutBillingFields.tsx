@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { getBillingProfile, updateBillingProfile, getApiErrorCode } from "@/lib/billing";
-import { GST_STATE_CODES, GSTIN_REGEX, findGstStateInAddress, stateOfGstin } from "@/lib/gst-state-codes";
+import { gstStateOptions, GSTIN_REGEX, findGstStateInAddress, stateOfGstin } from "@/lib/gst-state-codes";
 import { stateForCity } from "@/lib/city-state";
 import { IconCaretDown } from "@/components/ui/icons";
 
@@ -192,7 +192,7 @@ export function CheckoutBillingFields({
               <option value="" disabled>
                 Choose your state
               </option>
-              {GST_STATE_CODES.map((s) => (
+              {gstStateOptions(stateCode).map((s) => (
                 <option key={s.code} value={s.code}>
                   {s.name}
                 </option>

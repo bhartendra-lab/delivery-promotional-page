@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { getBillingProfile, updateBillingProfile, getApiErrorCode } from "@/lib/billing";
 import type { BillingProfile } from "@/lib/billing-types";
-import { GST_STATE_CODES, findGstStateByName, findGstStateInAddress } from "@/lib/gst-state-codes";
+import { gstStateOptions, findGstStateByName, findGstStateInAddress } from "@/lib/gst-state-codes";
 import { AddressField } from "@/components/ui/AddressField";
 import {
   Field,
@@ -214,6 +214,7 @@ export function BillingDetailsForm({
             if (match) setStateCode(match.code);
           }}
           placeholder="Search for your billing address"
+          businessesOnly={false}
           layout={layout}
         />
       </div>
@@ -223,7 +224,7 @@ export function BillingDetailsForm({
           label="State (place of supply)"
           value={stateCode}
           onChange={editStateCode}
-          options={GST_STATE_CODES.map((s) => ({ value: s.code, label: s.name }))}
+          options={gstStateOptions(stateCode).map((s) => ({ value: s.code, label: s.name }))}
           required
           layout={layout}
         />

@@ -5,7 +5,7 @@ import { ApiError, apiErrorCode, attachReferral, requestWhatsappOtp, resolveRefe
 import type { StudioDetailsInput } from "@/lib/api";
 import type { Company } from "@/lib/types";
 import { stateForCity } from "@/lib/city-state";
-import { GST_STATE_CODES } from "@/lib/gst-state-codes";
+import { gstStateOptions } from "@/lib/gst-state-codes";
 import { normalizeReferralCode } from "@/lib/referral";
 import { clearStoredReferral, getStoredReferral } from "@/lib/referral-storage";
 import { IconWarningCircle, IconWhatsApp } from "@/components/ui/icons";
@@ -266,7 +266,7 @@ export function StudioDetailsStep({
               className="brand-focus h-11 w-full cursor-pointer rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 text-sm text-[var(--color-brand-ink)] outline-none"
             >
               <option value="">Choose your state</option>
-              {GST_STATE_CODES.map((st) => (
+              {gstStateOptions(stateCode).map((st) => (
                 <option key={st.code} value={st.code}>
                   {st.name}
                 </option>

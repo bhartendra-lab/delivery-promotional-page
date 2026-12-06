@@ -49,6 +49,17 @@ export const GST_STATE_CODES: { code: string; name: string }[] = [
  * against the GST state list, for pre-selecting (never silently committing)
  * the state dropdown from a freshly-searched address.
  */
+/**
+ * The states a Studio picks from: A to Z, without the two GST codes that are
+ * not places (97 Other Territory, 99 Centre Jurisdiction). `current` keeps a
+ * value already saved as one of those, so the field does not go blank.
+ */
+export function gstStateOptions(current?: string | null): { code: string; name: string }[] {
+  return GST_STATE_CODES.filter((s) => (s.code !== "97" && s.code !== "99") || s.code === current).sort((a, b) =>
+    a.name.localeCompare(b.name),
+  );
+}
+
 export function findGstStateByName(name: string | undefined): { code: string; name: string } | null {
   if (!name) return null;
   const normalized = name.trim().toLowerCase();

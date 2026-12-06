@@ -24,6 +24,7 @@ import {
   tomorrowIstDateInput,
   validateEventDraft,
   type PersonDraft,
+  dateInWords,
 } from "./event-clients.ts";
 
 /**
@@ -403,4 +404,20 @@ test("coupleEventNameField: nothing is sent when the field is empty, so the back
   assert.deepEqual(coupleEventNameField({ preview: null, edited: false, typed: "" }), { value: "", send: null });
   assert.equal(coupleEventNameField({ preview: "A & B", edited: true, typed: "   " }).send, null);
   assert.equal(coupleEventNameField({ preview: "A & B", edited: true, typed: "  Our   Day " }).send, "Our Day");
+});
+
+test("dateInWords: names the picked day the same way on every computer", () => {
+  assert.equal(dateInWords("2026-12-06"), "Sunday, 6 Dec 2026");
+  assert.equal(dateInWords("2028-02-29"), "Tuesday, 29 Feb 2028");
+  assert.equal(dateInWords(""), null);
+  assert.equal(dateInWords("2026-12"), null);
+});
+
+test("gstStateOptions: A to Z, without the two codes that are not places, unless already saved", async () => {
+  const { gstStateOptions } = await import("./gst-state-codes.ts");
+  const names = gstStateOptions().map((s) => s.name);
+  assert.equal(names[0], "Andaman and Nicobar Islands");
+  assert.deepEqual([...names].sort((a, b) => a.localeCompare(b)), names);
+  assert.ok(!names.includes("Other Territory") && !names.includes("Centre Jurisdiction"));
+  assert.ok(gstStateOptions("97").some((s) => s.code === "97"));
 });

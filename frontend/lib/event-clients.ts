@@ -289,6 +289,26 @@ export function formatExpiryDay(at: number): string {
   return `${day} ${MONTHS[month]} ${year}`;
 }
 
+/** A date input the Studio started typing but did not finish reads as empty,
+ *  which would save no date (or keep the old one) without a word. */
+export const UNFINISHED_DATE_MESSAGE = "Finish the date, or clear it";
+
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+/**
+ * A date input's value spelled out, "Saturday, 6 Dec 2026", for the line under
+ * the field. The browser draws the field in the computer's own order (MM/DD on
+ * a US-English machine, DD/MM on an Indian one), so this is what tells the
+ * Studio which date they actually picked. Null for an empty or unfinished date.
+ */
+export function dateInWords(value: string): string | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return null;
+  const [year, month, day] = match.slice(1).map(Number);
+  const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+  return `${WEEKDAYS[weekday]}, ${day} ${MONTHS[month - 1]} ${year}`;
+}
+
 /** "YYYY-MM-DD" for the IST day `ms` falls on: a date input's value. */
 export function istDateInputOf(ms: number): string {
   const { year, month, day } = istDayOf(ms);

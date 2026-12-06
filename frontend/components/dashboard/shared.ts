@@ -8,25 +8,26 @@ function toMillis(v: number): number {
   return v < 1e12 ? v * 1000 : v;
 }
 
+/** "6 Dec 2026" on every computer, on the India calendar day: the browser's
+ *  own locale gave "Dec 6, 2026" on a US-English machine. */
+const DASHBOARD_DATE: Intl.DateTimeFormatOptions = {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+  timeZone: "Asia/Kolkata",
+};
+
 export function formatEventDate(epochMs?: number): string {
   if (!epochMs) return "—";
   const date = new Date(toMillis(epochMs));
   if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
+  return date.toLocaleDateString("en-IN", DASHBOARD_DATE);
 }
 
 export function formatCreatedAt(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
+  return date.toLocaleDateString("en-IN", DASHBOARD_DATE);
 }
 
 export function toDateInputValue(epochMs?: number): string {
