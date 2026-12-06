@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { useDialogLayer } from "@/components/ui/useDialogLayer";
 import { IconWarning } from "./icons";
 import { Button } from "@/components/ui/Button";
 
@@ -10,7 +11,7 @@ export type ConfirmAction = "activate" | "deactivate" | "archive" | "delete";
  * Type-to-confirm safety gate (recreated from `event-tabs.jsx`). By default the
  * user must type the exact action word before the confirm button enables;
  * destructive actions (deactivate/archive/delete) use the red danger button,
- * activate uses navy. Esc cancels, Enter confirms once matched.
+ * activate uses navy. Esc cancels (via the shared useDialogLayer), Enter confirms once matched.
  *
  * Pass `requireTyping={false}` for a simple confirm (used by archive): the typed
  * input is hidden and Confirm is enabled immediately. Everything else — backdrop,
@@ -41,34 +42,11 @@ export function TypeConfirmModal({
   const inputRef = useRef<HTMLInputElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    inputRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        if (!busy) onCancel();
-        return;
-      }
-      if (e.key !== "Tab") return;
-      const card = cardRef.current;
-      if (!card) return;
-      const f = card.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), input, [tabindex]:not([tabindex="-1"])',
-      );
-      if (f.length === 0) return;
-      const first = f[0];
-      const last = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [busy, onCancel]);
+  // Shared dialog engine: Escape (not while busy), Tab trap, scroll lock,
+  // focus to the input (or the first button when no typing is asked) and back
+  // to the trigger on close. Only the top dialog answers Escape.
+  useDialogLayer({ open: true, panelRef: cardRef, onEscape: onCancel, closable: !busy, initialFocusRef: inputRef });
+
 
   const isDestructive = action === "deactivate" || action === "archive" || action === "delete";
   const confirmBg = isDestructive ? "var(--color-brand-danger)" : "var(--color-brand-navy)";
