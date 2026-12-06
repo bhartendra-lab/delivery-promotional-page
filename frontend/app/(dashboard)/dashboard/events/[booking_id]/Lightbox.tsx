@@ -9,6 +9,7 @@ import { useImageWindow, useWindowSize } from "@/lib/use-image-window";
 import { windowIndices, windowNeedsMore } from "@/lib/viewer-window";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { IconChevronLeft, IconChevronRight, IconDownload, IconHeart, IconTrash, IconX, IconZoomIn, IconZoomOut } from "./icons";
+import { useDialogLayer } from "@/components/ui/useDialogLayer";
 
 const MIN_SCALE = 1;
 const MAX_SCALE = 6;
@@ -123,13 +124,15 @@ export function Lightbox({
     onLoadMore();
   }, [index, count, hasMore, onLoadMore, win.ahead]);
 
-  // Keyboard: Esc close, arrows navigate, +/- zoom.
+  // Escape, Tab trap, scroll lock and focus come from the shared dialog
+  // engine, so a confirm opened over the viewer takes Escape first.
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogLayer({ open: !!item, panelRef, onEscape: onClose, initialFocus: "keep-or-panel" });
+
+  // Keyboard: arrows navigate, +/- zoom.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose();
-      } else if (e.key === "ArrowRight") {
+      if (e.key === "ArrowRight") {
         go(1);
       } else if (e.key === "ArrowLeft") {
         go(-1);
@@ -149,13 +152,8 @@ export function Lightbox({
       }
     };
     document.addEventListener("keydown", onKey);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [go, onClose, ready]);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [go, ready]);
 
   const onWheel = useCallback((e: React.WheelEvent) => {
     if (!ready) return;
@@ -192,10 +190,12 @@ export function Lightbox({
 
   return (
     <div
+      ref={panelRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-label="Image preview"
-      className="fixed inset-0 z-[210] flex flex-col"
+      className="fixed inset-0 z-[210] flex flex-col outline-none"
       style={{ background: "rgba(42,34,24,0.92)" }}
     >
       {/* Top toolbar. `relative z-10` is load-bearing: the stage below is also
