@@ -51,6 +51,7 @@ import {
   IconSearch,
   IconX,
 } from "./icons";
+import { Button } from "@/components/ui/Button";
 
 /**
  * Tab 3 · Access & Sharing — three views: Share (one shared link and one family
@@ -406,15 +407,15 @@ function GuestsPanel({
           )}
           <Tip text={`Everyone who opened the gallery link, plus Clients you added. ${note}`} />
         </h3>
-        <button
+        <Button variant="secondary" size="sm"
           type="button"
           onClick={handleExport}
           disabled={exporting || loading || total === 0}
-          className="brand-focus inline-flex h-9 shrink-0 items-center gap-1.5 rounded-field border border-[var(--color-brand-border)] bg-white px-3 text-[13px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:cursor-not-allowed disabled:opacity-50"
+          className="shrink-0 gap-1.5 px-3"
         >
           <IconDownload size={13} />
           {exporting ? "Exporting…" : filter === "all" ? "Export" : "Export these"}
-        </button>
+        </Button>
       </div>
 
       {/* The three levels, most access first, each with its count and what it
@@ -571,13 +572,13 @@ function CoupleReminder({ slots, onAdded }: { slots: CoupleSlot[]; onAdded: () =
         {who} missing.
         <span className="text-[var(--color-brand-body)]"> Add {slots.length === 2 ? "them" : "it"} to send the gallery and give full access.</span>
       </p>
-      <button
+      <Button variant="secondary" size="sm"
         type="button"
         onClick={() => setOpen(true)}
-        className="brand-focus inline-flex h-9 shrink-0 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-3 text-[13px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
+        className="shrink-0 px-3"
       >
         Add {slots.length === 2 ? "numbers" : "number"}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -864,7 +865,7 @@ function GuestAccessMenu({
 
   return (
     <>
-      <button
+      <Button variant="secondary" size="sm"
         ref={buttonRef}
         type="button"
         aria-label={`Access options for ${name}`}
@@ -873,11 +874,11 @@ function GuestAccessMenu({
         aria-controls={open ? menuId : undefined}
         disabled={disabled}
         onClick={() => setOpen((v) => !v)}
-        className="brand-focus inline-flex h-9 shrink-0 items-center gap-1 rounded-field border border-[var(--color-brand-border)] bg-white px-2.5 text-[13px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:opacity-50"
+        className="shrink-0 gap-1 px-2.5"
       >
         Change
         <IconCaretDown size={11} />
-      </button>
+      </Button>
       {open &&
         createPortal(
           <div
@@ -987,19 +988,15 @@ function ConfirmStep({
         >
           Back
         </button>
-        <button
+        <Button
           ref={confirmRef}
-          type="button"
+          variant={warning ? "danger" : "primary"}
+          size="sm"
           disabled={working}
           onClick={onConfirm}
-          className={`brand-focus inline-flex h-9 items-center rounded-field px-3.5 text-[13px] font-semibold text-white disabled:opacity-60 ${
- warning
- ? "bg-[var(--color-brand-danger)] hover:opacity-90"
- : "bg-[var(--color-brand-navy)] hover:bg-[var(--color-brand-navy-deep)]"
- }`}
         >
           {working ? "Saving…" : copy.confirmLabel}
-        </button>
+        </Button>
       </div>
     </div>
   );

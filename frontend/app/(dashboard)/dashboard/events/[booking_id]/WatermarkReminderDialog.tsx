@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useReminders } from "@/components/dashboard/RemindersProvider";
 import { Modal } from "@/components/ui/Modal";
 import { IconPalette } from "@/components/ui/icons";
+import { Button } from "@/components/ui/Button";
 
 /**
  * Shown before an upload on an event while the studio has no watermark
@@ -69,13 +70,13 @@ export function WatermarkReminderDialog({
           Don&apos;t show this again
         </label>
         <div className="mt-2 flex w-full flex-col gap-3 sm:flex-row-reverse">
-          <button
+          <Button size="touch"
             type="button"
             onClick={handleSetup}
-            className="brand-focus inline-flex h-11 items-center justify-center rounded-field bg-[var(--color-brand-navy)] text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] sm:flex-1"
+            className="sm:flex-1"
           >
             Set up watermark
-          </button>
+          </Button>
           <button
             type="button"
             onClick={handleSkip}

@@ -6,6 +6,7 @@ import { checkHostnameInput } from "@/lib/custom-domain";
 import type { CustomDomainStatus } from "@/lib/types";
 import { CopyableIdField } from "@/app/(dashboard)/dashboard/settings/SettingsUI";
 import { IconWarningCircle } from "@/components/ui/icons";
+import { Button } from "@/components/ui/Button";
 
 /**
  * The two-step setup experience — "type your domain" then "add this DNS
@@ -140,13 +141,13 @@ export function CustomDomainSetupPanel({
         </p>
       )}
 
-      <button
+      <Button size="touch"
         type="submit"
         disabled={submitting || value.trim() === ""}
-        className="brand-focus inline-flex h-11 w-full items-center justify-center rounded-field bg-[var(--color-brand-navy)] text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:px-5"
+        className="w-full sm:w-auto sm:px-5"
       >
         {submitting ? "Adding domain…" : "Add domain"}
-      </button>
+      </Button>
     </form>
   );
 }

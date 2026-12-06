@@ -76,6 +76,7 @@ import { MediaTab } from "./MediaTab";
 import { SmartSelectsTab } from "./SmartSelectsTab";
 import { GalleryDesignTab } from "./GalleryDesignTab";
 import { AccessSharingTab } from "./AccessSharingTab";
+import { Button } from "@/components/ui/Button";
 
 
 // Media grid loads one page on first paint and one more each scroll-to-end.
@@ -1376,17 +1377,17 @@ function TerminalOverlay({
 
         {archived && (
           <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
-            <button
+            <Button size="touch"
               type="button"
               onClick={onRestore}
               disabled={busy}
-              className="brand-focus inline-flex h-11 items-center justify-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-5 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
+              className="px-5"
             >
               {busy ? (
                 <span className="h-4 w-4 animate-spin rounded-full border-[2px] border-white/60 border-t-white" />
               ) : null}
               Restore
-            </button>
+            </Button>
             <button
               type="button"
               onClick={onClearData}

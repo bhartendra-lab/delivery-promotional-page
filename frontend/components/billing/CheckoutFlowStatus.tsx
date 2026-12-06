@@ -2,6 +2,7 @@
 
 import { ConfirmingPayment } from "./ConfirmingPayment";
 import type { CheckoutFlowState, RunCheckoutInput } from "./useCheckoutFlow";
+import { Button, buttonClass } from "@/components/ui/Button";
 
 /**
  * Renders whatever <UpgradeModal>/`/checkout` needs for the current
@@ -44,13 +45,13 @@ export function CheckoutFlowStatus({
       <div className="flex min-h-[320px] flex-col items-center justify-center gap-3 px-6 text-center">
         <h2 className="text-xl font-bold text-[var(--color-brand-ink)]">{state.message}</h2>
         <p className="text-sm text-[var(--color-brand-muted)]">Effective {effectiveDate}.</p>
-        <button
+        <Button size="touch"
           type="button"
           onClick={onGoToDashboard}
-          className="brand-focus mt-2 inline-flex h-11 items-center justify-center rounded-field bg-[var(--color-brand-navy)] px-6 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+          className="mt-2 px-6"
         >
           Back to billing
-        </button>
+        </Button>
       </div>
     );
   }
@@ -66,13 +67,13 @@ export function CheckoutFlowStatus({
           You&apos;re still on {state.planName}.
         </p>
         <div className="mt-2 flex items-center gap-3">
-          <button
+          <Button size="touch"
             type="button"
             onClick={onRetry}
-            className="brand-focus inline-flex h-11 items-center justify-center rounded-field bg-[var(--color-brand-navy)] px-5 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+            className="px-5"
           >
             Try again
-          </button>
+          </Button>
           <button
             type="button"
             onClick={onGoToDashboard}
@@ -95,7 +96,7 @@ export function CheckoutFlowStatus({
           href={state.shortUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="brand-focus inline-flex h-11 items-center justify-center rounded-field bg-[var(--color-brand-navy)] px-6 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+          className={buttonClass({ size: "touch", className: "px-6" })}
         >
           Open secure payment page →
         </a>

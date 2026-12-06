@@ -16,6 +16,7 @@ import {
 } from "@/lib/event-clients";
 import { useEvent } from "./EventContext";
 import { IconHeart } from "./icons";
+import { Button } from "@/components/ui/Button";
 
 const ROLE_LABEL: Record<CoupleRole, string> = COUPLE_ROLE_LABEL;
 const EMPTY: CoupleContactDraft = { name: "", phone: "" };
@@ -150,14 +151,14 @@ export function CoupleContactsCard({ slots, onAdded }: { slots: CoupleSlot[]; on
               {both ? "Add one or both numbers." : "They can sign in with this number."}
             </span>
           )}
-          <button
+          <Button
             type="submit"
             disabled={busy || !typedAnything}
-            className="brand-focus ml-auto inline-flex h-10 shrink-0 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="ml-auto shrink-0"
           >
             {busy && <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-white/60 border-t-white" />}
             {busy ? "Adding…" : "Add"}
-          </button>
+          </Button>
         </div>
       </form>
     </section>

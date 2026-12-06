@@ -13,6 +13,7 @@ import {
   type SaveState,
 } from "@/app/(dashboard)/dashboard/settings/SettingsUI";
 import { useReportDirty } from "@/app/(dashboard)/dashboard/settings/SettingsContext";
+import { Button } from "@/components/ui/Button";
 
 export type BillingDetailsFormProps = {
   /** Studio address offered as a one-tap prefill; omit/null to hide that option. */
@@ -247,13 +248,13 @@ export function BillingDetailsForm({
                 Back
               </button>
             )}
-            <button
+            <Button size="touch"
               type="submit"
               disabled={!canSave || saveState === "saving"}
-              className="brand-focus flex-1 inline-flex h-11 items-center justify-center rounded-field bg-[var(--color-brand-navy)] text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex-1"
             >
               {saveState === "saving" ? "Saving…" : submitLabel}
-            </button>
+            </Button>
           </div>
         </div>
       ) : (

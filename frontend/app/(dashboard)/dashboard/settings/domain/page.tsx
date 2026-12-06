@@ -23,6 +23,7 @@ import {
   CheckIcon,
   AlertIcon,
 } from "../SettingsUI";
+import { Button } from "@/components/ui/Button";
 
 /** How often to re-read our own status while a domain is mid-setup. Polls the
  *  backend's cached fields, never Cloudflare — the 30-minute reconciliation
@@ -308,14 +309,14 @@ export default function CustomDomainPage() {
             )}
           </p>
           <div className="flex flex-col gap-3 sm:flex-row-reverse">
-            <button
+            <Button variant="danger" size="touch"
               type="button"
               onClick={handleRemove}
               disabled={removing}
-              className="brand-focus inline-flex h-11 items-center justify-center rounded-field bg-[var(--color-brand-danger)] px-4 text-[14px] font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-1"
+              className="sm:flex-1"
             >
               {removing ? "Removing…" : status === "active" ? "Remove domain" : "Cancel setup"}
-            </button>
+            </Button>
             <button
               type="button"
               onClick={() => setConfirmRemove(false)}
@@ -391,13 +392,13 @@ function PausedState({
       </p>
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <button
+        <Button size="touch"
           type="button"
           onClick={onUpgrade}
-          className="brand-focus inline-flex h-11 items-center justify-center rounded-field bg-[var(--color-brand-navy)] px-5 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+          className="px-5"
         >
           Upgrade plan
-        </button>
+        </Button>
         <button
           type="button"
           onClick={onRemove}
@@ -422,13 +423,13 @@ function LockedCard({ onUpgrade }: { onUpgrade: () => void }) {
           instead of deliver.vyavasth.in — so the link a couple forwards to fifty relatives has your
           studio&apos;s name on it, not ours.
         </p>
-        <button
+        <Button size="touch"
           type="button"
           onClick={onUpgrade}
-          className="brand-focus inline-flex h-11 items-center justify-center rounded-field bg-[var(--color-brand-navy)] px-5 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+          className="px-5"
         >
           Upgrade plan
-        </button>
+        </Button>
       </div>
     </Card>
   );

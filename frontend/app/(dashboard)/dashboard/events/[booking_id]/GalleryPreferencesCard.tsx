@@ -8,6 +8,7 @@ import {
   type DeliveryPreferenceContext,
   type DeliveryPreferences,
 } from "@/lib/delivery-preferences";
+import { Button } from "@/components/ui/Button";
 
 /**
  * Settings view of Access & Sharing: every per-event Guest setting, shown and
@@ -102,14 +103,14 @@ export function GalleryPreferencesCard({
           >
             Cancel
           </button>
-          <button
+          <Button size="sm"
             type="button"
             onClick={() => void save()}
             disabled={saving}
-            className="brand-focus inline-flex h-9 items-center rounded-field bg-[var(--color-brand-navy)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:opacity-60"
+            className="px-4"
           >
             {saving ? "Saving…" : "Save changes"}
-          </button>
+          </Button>
         </div>
       )}
     </section>

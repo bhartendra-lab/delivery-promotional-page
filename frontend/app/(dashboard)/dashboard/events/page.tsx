@@ -36,6 +36,7 @@ import {
   IconZoomOut,
   IconCaretDown,
 } from "@/components/ui/icons";
+import { Button } from "@/components/ui/Button";
 
 const PAGE_SIZE = 20;
 
@@ -191,12 +192,11 @@ function EventsList() {
         <h1 className="text-2xl font-bold leading-tight text-[var(--color-brand-ink)]">Events</h1>
         <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
           <div className="flex flex-wrap items-center gap-2">
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={() => void exportLeads()}
               disabled={exportingLeads}
               title="One file with every guest and Client from all your events"
-              className="brand-focus inline-flex h-10 items-center gap-2 rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-semibold text-[var(--color-brand-ink)] transition-colors hover:border-[var(--color-brand-outline)] disabled:opacity-60"
             >
               {exportingLeads ? (
                 <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-navy)]" />
@@ -204,15 +204,14 @@ function EventsList() {
                 <IconDownload size={15} />
               )}
               Export all leads
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
             >
               <IconPlus />
               Add event
-            </button>
+            </Button>
           </div>
           {exportLeadsError && (
             <p role="alert" className="max-w-xs text-xs text-[var(--color-brand-danger)] sm:text-right">
@@ -359,14 +358,14 @@ function EmptyState({ onCreate }: { onCreate: () => void }) {
           Create your first event to start organising photos and sharing with clients.
         </p>
       </div>
-      <button
+      <Button
         type="button"
         onClick={onCreate}
-        className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-5 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)]"
+        className="px-5"
       >
         <IconPlus />
         Create your first event
-      </button>
+      </Button>
     </div>
   );
 }
@@ -396,13 +395,13 @@ function NoResults({ filter, hasSearch, onClear }: { filter: EventsFilter; hasSe
         <p className="text-xl font-bold text-[var(--color-brand-ink)]">{title}</p>
         <p className="max-w-sm text-sm text-[var(--color-brand-muted)]">{description}</p>
       </div>
-      <button
+      <Button variant="secondary"
         type="button"
         onClick={onClear}
-        className="brand-focus inline-flex h-10 items-center gap-2 rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] px-5 text-[14px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
+        className="px-5"
       >
         Clear filters
-      </button>
+      </Button>
     </div>
   );
 }

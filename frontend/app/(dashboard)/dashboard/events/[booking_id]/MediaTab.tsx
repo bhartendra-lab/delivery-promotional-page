@@ -44,6 +44,7 @@ import { Modal } from "@/components/ui/Modal";
 import { PhotoCapPanel } from "@/components/billing/PhotoCapPanel";
 import type { PhotoCap } from "@/lib/billing-types";
 import { UsageChip } from "./UsageChip";
+import { Button } from "@/components/ui/Button";
 
 /** An upload dialog opening awaiting confirmation, stashed while the watermark reminder is up. */
 type UploadIntent = { step: UploadModalStep; target: UploadFolderOption | null; folderOnly: boolean };
@@ -1497,18 +1498,16 @@ function EditMetaSheet({
         )}
 
         <div className="mt-5 flex justify-end gap-2.5">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="brand-focus inline-flex h-10 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:opacity-50"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             type="submit"
             disabled={!canSave}
-            className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving ? (
               <>
@@ -1518,7 +1517,7 @@ function EditMetaSheet({
             ) : (
               "Save"
             )}
-          </button>
+          </Button>
         </div>
       </form>
     </div>
@@ -1586,13 +1585,12 @@ function CancelSummaryCard({ saved, onClose }: { saved: number; onClose: () => v
           here and upload only what&apos;s missing. No duplicates.
         </p>
         <div className="mt-5 flex justify-end">
-          <button
+          <Button
             type="button"
             onClick={onClose}
-            className="brand-focus inline-flex h-10 items-center rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)]"
           >
             Done
-          </button>
+          </Button>
         </div>
       </div>
     </div>

@@ -13,6 +13,7 @@ import { CollectionsPills, CollectionsRail, type SmartView } from "./Collections
 import { CollectionView } from "./CollectionView";
 import { NameDialog, StudioCollectionSheet } from "./CollectionDialogs";
 import { useStudioCollections } from "./useStudioCollections";
+import { Button } from "@/components/ui/Button";
 
 /**
  * Smart Selects — a top-level section (sibling of Media / Gallery Design /
@@ -286,7 +287,7 @@ export function SmartSelectsTab({
               slow the upload down with it — so it waits, while everything else
               on this tab stays usable mid-upload. */}
           {collectionsOn && (
-            <button
+            <Button size="touch"
               type="button"
               onClick={() => setLocateOpen(true)}
               disabled={!canLocate || activeLocked}
@@ -297,11 +298,11 @@ export function SmartSelectsTab({
                     ? "Add photos to a collection first, or wait for the Client to."
                     : undefined
               }
-              className="brand-focus inline-flex h-11 shrink-0 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-5 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
+              className="shrink-0 px-5"
             >
               <IconTarget size={16} />
               Locate Originals
-            </button>
+            </Button>
           )}
         </div>
 

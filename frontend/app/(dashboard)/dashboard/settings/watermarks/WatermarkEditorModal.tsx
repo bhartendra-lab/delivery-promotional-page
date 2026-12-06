@@ -14,6 +14,7 @@ import { SAMPLE_TONES, samplePairOf, type OwnPhoto, type PreviewChoice } from ".
 import { trimmedPreviewUrl } from "@/lib/watermark-trim";
 import { Spinner } from "../SettingsUI";
 import { IconX } from "@/components/ui/icons";
+import { Button } from "@/components/ui/Button";
 
 export const WATERMARK_POSITIONS: WatermarkPosition[] = [
   "top-left",
@@ -573,11 +574,11 @@ export function WatermarkEditorModal({
           >
             Cancel
           </button>
-          <button
+          <Button
             type="button"
             onClick={handleSave}
             disabled={!canSave || saving}
-            className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-5 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
+            className="px-5"
           >
             {saving ? (
               <>
@@ -587,7 +588,7 @@ export function WatermarkEditorModal({
             ) : (
               "Save preset"
             )}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

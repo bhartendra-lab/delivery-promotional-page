@@ -7,6 +7,7 @@ import type { MyReferrals } from "@/lib/referral";
 import { REFERRALS_PATH } from "@/lib/notifications";
 import { referralInviteCopy, referralOfferOf, type ReferralOffer } from "@/lib/event-pay";
 import { IconGift } from "@/components/ui/icons";
+import { buttonClass } from "@/components/ui/Button";
 
 /**
  * The studio's referral standing for the Add event modal, fetched once per
@@ -90,7 +91,7 @@ export function ReferralAdCard({ offer, onNavigate }: { offer: ReferralOffer; on
           <Link
             href={REFERRALS_PATH}
             onClick={onNavigate}
-            className="brand-focus mt-3 inline-flex h-9 items-center gap-1.5 rounded-field bg-[var(--color-brand-navy)] px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+            className={buttonClass({ size: "sm", className: "mt-3 gap-1.5" })}
           >
             {copy.cta} <span aria-hidden>→</span>
           </Link>

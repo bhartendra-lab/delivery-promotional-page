@@ -20,6 +20,7 @@ import {
   IconMonitor,
   IconCaretDown,
 } from "./icons";
+import { Button } from "@/components/ui/Button";
 
 const OCCASION_TIP_LABEL: Record<Occasion, string> = {
   wedding: "wedding",
@@ -242,11 +243,10 @@ export function GalleryDesignTab({
 
 
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
-          <button
+          <Button
             type="button"
             onClick={save}
             disabled={!dirty || saving}
-            className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {saving ? (
               <>
@@ -260,7 +260,7 @@ export function GalleryDesignTab({
             ) : (
               "Save changes"
             )}
-          </button>
+          </Button>
           <span className="text-[12px] text-[var(--color-brand-muted)]">
             Design changes never require re-publishing — only new media does.
           </span>

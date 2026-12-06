@@ -24,6 +24,7 @@ import {
   IconShare,
   IconRestore,
 } from "@/components/ui/icons";
+import { Button } from "@/components/ui/Button";
 
 type Props = {
   row: Booking;
@@ -254,18 +255,18 @@ export function EventCard({ row, onOpen, locked = false, onArchive, onRestore, o
           (onRestore || onClearData) && (
             <div className="flex gap-2 p-4 pt-0">
               {onRestore && (
-                <button
+                <Button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     void doRestore();
                   }}
                   disabled={locked || busy}
-                  className="brand-focus inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-field bg-[var(--color-brand-navy)] px-3 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="flex-1 gap-1.5 px-3"
                 >
                   {acting === "restore" ? <Spinner /> : <IconRestore size={15} />}
                   Restore
-                </button>
+                </Button>
               )}
               {onClearData && (
                 <button

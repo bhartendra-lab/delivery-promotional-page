@@ -16,6 +16,7 @@ import {
   type StudioDeletionScope,
 } from "@/lib/studio-account-deletion";
 import { useSettings } from "../SettingsContext";
+import { buttonClass } from "@/components/ui/Button";
 
 /**
  * The bottom of Plan & Billing → Delete account (BE-02). Deliberately quiet
@@ -82,10 +83,8 @@ export function DeleteAccountSection({ hasBillingAccess }: { hasBillingAccess: b
   const sentTo = email || (profileLoad.status === "ready" ? "your WhatsApp number" : "your email or WhatsApp number");
   const doneCopy = done ? deletionDoneMessage(done.scope, done.purge_at) : null;
   const copy = scope ? STUDIO_DELETION_COPY[scope] : null;
-  const danger =
-    "brand-focus inline-flex h-10 items-center justify-center rounded-field bg-[var(--color-brand-danger)] px-4 text-[14px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50";
-  const plain =
-    "brand-focus inline-flex h-10 items-center justify-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-medium text-[var(--color-brand-ink)] disabled:opacity-50";
+  const danger = buttonClass({ variant: "danger" });
+  const plain = buttonClass({ variant: "secondary" });
 
   return (
     <section aria-labelledby="delete-account-heading" className="border-t border-[var(--color-brand-border)] px-1 pb-2 pt-5">

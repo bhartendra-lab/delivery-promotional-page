@@ -16,6 +16,7 @@ import { useEvent } from "./EventContext";
 import { Lightbox } from "./Lightbox";
 import { PhotoInfoTip } from "./PhotoInfoTip";
 import { IconCheck, IconDotsVertical, IconDownload, IconHeart, IconImage, IconTrash, IconX } from "./icons";
+import { Button } from "@/components/ui/Button";
 
 /**
  * The download pre-flight in dashboard clothing. The modal is shared with the
@@ -760,19 +761,17 @@ function DeleteConfirm({
           <p className="mt-2 text-[13px] leading-relaxed text-[var(--color-brand-muted)]">{capNote}</p>
         )}
         <div className="mt-6 flex justify-end gap-2.5">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="brand-focus inline-flex h-10 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:opacity-50"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button variant="danger"
             type="button"
             onClick={onConfirm}
             disabled={busy}
-            className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-danger)] px-4 text-[14px] font-semibold text-white hover:opacity-90 disabled:opacity-60"
           >
             {busy ? (
               <>
@@ -784,7 +783,7 @@ function DeleteConfirm({
                 <IconTrash size={14} /> Delete
               </>
             )}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

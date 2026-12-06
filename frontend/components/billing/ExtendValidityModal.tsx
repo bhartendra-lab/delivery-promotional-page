@@ -20,6 +20,7 @@ import { useSubscription } from "@/components/billing/SubscriptionProvider";
 import { useCheckoutFlow } from "@/components/billing/useCheckoutFlow";
 import { useEventPlan } from "@/components/billing/useEventPlan";
 import { BillingDetailsForm } from "@/components/billing/BillingDetailsForm";
+import { Button } from "@/components/ui/Button";
 
 /** Same cadence as the photo-limit panel: the extension is granted by webhook. */
 const POLL_INTERVAL_MS = 2000;
@@ -241,16 +242,15 @@ export function ExtendValidityModal({
             <p className="text-[14px] leading-relaxed text-[var(--color-brand-ink)]">
               Your payment went through and is taking a moment to show. This usually takes a minute.
             </p>
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={() => {
                 setTimedOut(false);
                 setPollRound((n) => n + 1);
               }}
-              className="brand-focus inline-flex h-10 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
             >
               Check again
-            </button>
+            </Button>
           </>
         ) : (
           <div className="flex items-center gap-3">
@@ -364,16 +364,15 @@ export function ExtendValidityModal({
             <p className="text-[13px] leading-relaxed text-[var(--color-brand-ink)]">
               A Client is paying for this right now. Check back in a few minutes.
             </p>
-            <button
+            <Button variant="secondary" size="sm"
               type="button"
               onClick={() => {
                 reset();
                 setPreviewRound((n) => n + 1);
               }}
-              className="brand-focus inline-flex h-9 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-3.5 text-[13px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
             >
               Check again
-            </button>
+            </Button>
           </div>
         )}
 
@@ -452,19 +451,17 @@ export function ExtendValidityModal({
       footer={
         showFooter ? (
           <div className="flex flex-wrap items-center justify-end gap-2.5">
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={onClose}
               disabled={processing}
-              className="brand-focus inline-flex h-10 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               Not now
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               onClick={pay}
               disabled={!canPay}
-              className="brand-focus inline-flex h-10 items-center rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {processing
                 ? "Opening payment…"
@@ -473,7 +470,7 @@ export function ExtendValidityModal({
                     // once it has answered, the option's own figure until then.
                     `Pay ${formatPrice(preview?.total ?? chargedOptionPrice(picked))}`
                   : "Choose a period"}
-            </button>
+            </Button>
           </div>
         ) : undefined
       }

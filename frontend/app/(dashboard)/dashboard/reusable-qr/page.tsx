@@ -7,6 +7,7 @@ import { QrColorPicker } from "@/components/dashboard/reusable-qr/QrColorPicker"
 import { QrCard } from "@/components/dashboard/reusable-qr/QrCard";
 import { QrCardSkeleton } from "@/components/dashboard/reusable-qr/QrCardSkeleton";
 import { IconQrCode, IconPlus } from "@/components/ui/icons";
+import { Button } from "@/components/ui/Button";
 
 /**
  * Reusable QR dashboard tab. Studios print one QR per stand and re-point it at
@@ -128,14 +129,14 @@ export default function ReusableQrPage() {
             reprinting between bookings.
           </p>
         </div>
-        <button
+        <Button
           type="button"
           onClick={() => setGenerateOpen(true)}
-          className="brand-focus inline-flex h-10 shrink-0 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+          className="shrink-0"
         >
           <IconPlus />
           Generate new QR
-        </button>
+        </Button>
       </section>
 
       {generateOpen && (
@@ -228,14 +229,14 @@ function EmptyState({ onGenerate }: { onGenerate: () => void }) {
           each live event.
         </p>
       </div>
-      <button
+      <Button
         type="button"
         onClick={onGenerate}
-        className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-5 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)]"
+        className="px-5"
       >
         <IconPlus />
         Generate new QR
-      </button>
+      </Button>
     </div>
   );
 }

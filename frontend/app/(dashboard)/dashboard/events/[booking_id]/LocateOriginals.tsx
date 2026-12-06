@@ -41,6 +41,7 @@ import {
   IconX,
 } from "./icons";
 import { StatusChip } from "./CollectionsRail";
+import { Button } from "@/components/ui/Button";
 
 const fmt = (n: number) => n.toLocaleString("en-IN");
 
@@ -484,53 +485,51 @@ function LocateModal({
             </div>
             <div className="flex items-center gap-2.5">
               {phase === "picker" && (
-                <button
+                <Button variant="secondary" size="sm"
                   type="button"
                   onClick={() => setPhase("what")}
-                  className="brand-focus inline-flex h-9 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-3.5 text-[13px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
                 >
                   Back
-                </button>
+                </Button>
               )}
               {phase === "what" && (
-                <button
+                <Button size="sm"
                   type="button"
                   onClick={() => setPhase("picker")}
                   disabled={items.length === 0}
-                  className="brand-focus inline-flex h-9 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="px-4"
                 >
                   <IconArrowRight size={15} />
                   {items.length ? `Locate ${fmt(items.length)} ${items.length === 1 ? "photo" : "photos"}` : "Choose what to locate"}
-                </button>
+                </Button>
               )}
               {(phase === "review" || phase === "done" || phase === "error") && (
-                <button
+                <Button variant="secondary" size="sm"
                   type="button"
                   onClick={phase === "review" ? close : tryAgain}
-                  className="brand-focus inline-flex h-9 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-3.5 text-[13px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
                 >
                   {phase === "review" ? "Cancel" : "Try Again"}
-                </button>
+                </Button>
               )}
               {phase === "review" && (
-                <button
+                <Button size="sm"
                   type="button"
                   onClick={() => void startCopy()}
                   disabled={includedMatches.length === 0}
-                  className="brand-focus inline-flex h-9 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="px-4"
                 >
                   <IconArrowRight size={15} />
                   {`Copy ${fmt(includedMatches.length)}`}
-                </button>
+                </Button>
               )}
               {phase === "done" && (
-                <button
+                <Button size="sm"
                   type="button"
                   onClick={close}
-                  className="brand-focus inline-flex h-9 items-center rounded-field bg-[var(--color-brand-navy)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)]"
+                  className="px-4"
                 >
                   Done
-                </button>
+                </Button>
               )}
             </div>
           </footer>

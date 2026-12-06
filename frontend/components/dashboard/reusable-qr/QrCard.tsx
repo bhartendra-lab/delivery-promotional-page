@@ -9,6 +9,7 @@ import { formatCreatedAt } from "@/components/dashboard/shared";
 import { TypeConfirmModal } from "@/app/(dashboard)/dashboard/events/[booking_id]/TypeConfirmModal";
 import { IconDownload, IconTrash } from "@/app/(dashboard)/dashboard/events/[booking_id]/icons";
 import { LinkEventModal } from "./LinkEventModal";
+import { Button } from "@/components/ui/Button";
 
 /**
  * F1b — one QR card, laid out as a three-zone horizontal row: QR thumbnail ·
@@ -191,18 +192,18 @@ export function QrCard({
 
         {/* Action rail — anchored to the right on wide cards, stacked below on mobile. */}
         <div className="flex shrink-0 flex-col gap-2 border-t border-[var(--color-brand-border)] pt-4 @md:w-40 @md:justify-center @md:border-l @md:border-t-0 @md:pl-5 @md:pt-0">
-          <button
+          <Button size="sm"
             type="button"
             onClick={() => setLinkOpen(true)}
-            className="brand-focus inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-field bg-[var(--color-brand-navy)] px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+            className="w-full gap-1.5"
           >
             {assigned ? "Change event" : "Link event"}
-          </button>
-          <button
+          </Button>
+          <Button variant="secondary" size="sm"
             type="button"
             onClick={() => void download()}
             disabled={downloading}
-            className="brand-focus inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-field border border-[var(--color-brand-border)] bg-white px-3 text-[13px] font-medium text-[var(--color-brand-ink)] transition-colors hover:border-[var(--color-brand-outline)] disabled:opacity-60"
+            className="w-full gap-1.5 px-3"
           >
             {downloading ? (
               <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-[var(--color-brand-border)] border-t-[var(--color-brand-navy)]" />
@@ -210,7 +211,7 @@ export function QrCard({
               <IconDownload size={14} />
             )}
             Download
-          </button>
+          </Button>
           <button
             type="button"
             onClick={() => setDeleteOpen(true)}

@@ -15,6 +15,7 @@ import { ClaimFreeEventCard } from "@/components/billing/ClaimFreeEventCard";
 import { useAwaitingFirstPayment, useShowcasedEventCoupon } from "@/components/billing/useFirstPurchase";
 import { isFreeFirstEventOffer } from "@/lib/checkout-summary";
 import { IconPlus, IconX, IconWarningCircle, IconGlobe } from "@/components/ui/icons";
+import { Button } from "@/components/ui/Button";
 
 /** Session flag: the free first event sheet already opened by itself this visit. */
 const FREE_EVENT_AUTO_OPENED_KEY = "vyv.freeEventAutoOpened";
@@ -148,14 +149,13 @@ export default function DashboardHomePage() {
       <section className="dash-rise flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold leading-tight text-[var(--color-brand-ink)]">Dashboard</h1>
         <div className="flex shrink-0 items-center gap-3">
-          <button
+          <Button
             type="button"
             onClick={openCreate}
-            className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
           >
             <IconPlus />
             Add event
-          </button>
+          </Button>
           {lowRemaining && <p className="type-meta order-first">{dlpUsage?.remaining} events left</p>}
         </div>
       </section>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { isCoupleEventType } from "@/lib/event-clients";
 import { useEvent } from "./EventContext";
 import { IconPlus, IconX } from "./icons";
+import { Button } from "@/components/ui/Button";
 
 /** What update-booking keeps (see the backend's sanitizeGuestTypes). The form
  *  says so up front rather than letting a save quietly trim. */
@@ -121,15 +122,15 @@ export function GuestTeamsEditor({ saved, eventType }: { saved: string[]; eventT
           >
             Cancel
           </button>
-          <button
+          <Button size="sm"
             type="button"
             onClick={() => void save()}
             disabled={busy}
-            className="brand-focus inline-flex h-9 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:opacity-60"
+            className="px-4"
           >
             {busy && <span className="h-3.5 w-3.5 animate-spin rounded-full border-[2px] border-white/60 border-t-white" />}
             {busy ? "Saving…" : "Save teams"}
-          </button>
+          </Button>
         </div>
       )}
     </div>

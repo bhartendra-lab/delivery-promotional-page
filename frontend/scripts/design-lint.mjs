@@ -8,7 +8,8 @@
  *
  * Guest-gallery screens (components/event, components/validity, app/(client))
  * are themed per event and are not checked. The login page is a marketing panel
- * with its own display type and is skipped too. Arbitrary radii above 24px
+ * with its own display type and is skipped too. `design-lint-ignore-next-line`
+ * in a comment exempts the line below it. Arbitrary radii above 24px
  * (device frames in previews) are allowed. Put `design-lint-ignore` in a
  * comment on a line to exempt it on purpose.
  */
@@ -36,6 +37,8 @@ const RULES = [
     hint: "terracotta text is 4.36:1; use --color-brand-navy-deep for words, keep --color-brand-navy for icons and fills" },
   { id: "extrabold", re: /(?<![\w:-])font-extrabold\b/g,
     hint: "Plus Jakarta Sans is loaded at 400-700; use font-bold" },
+  { id: "hand-made-button", re: /brand-focus inline-flex h-(?:8|9|10|11|12)\b[^"`]*bg-\[var\(--color-brand-(?:navy|danger)\)\]/g,
+    hint: "use <Button> (or buttonClass for a Link) from components/ui/Button" },
   { id: "deleted-token", re: /var\(--color-brand-surface\)|var\(--color-(?:primary|secondary|accent|text-on-primary)\)/g,
     hint: "this token no longer exists" },
 ];
@@ -57,8 +60,9 @@ for (const scope of SCOPE) {
   for (const file of files) {
     const rel = relative(ROOT, file);
     if (SKIP.some((s) => rel.startsWith(s))) continue;
-    readFileSync(file, "utf8").split("\n").forEach((line, i) => {
-      if (line.includes("design-lint-ignore")) return;
+    const lines = readFileSync(file, "utf8").split("\n");
+    lines.forEach((line, i) => {
+      if (line.includes("design-lint-ignore") || (i > 0 && lines[i - 1].includes("design-lint-ignore-next-line"))) return;
       for (const rule of RULES) {
         for (const m of line.matchAll(rule.re)) {
           counts[rule.id]++;

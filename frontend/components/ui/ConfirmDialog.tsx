@@ -1,6 +1,7 @@
 "use client";
 
 import { Modal } from "./Modal";
+import { Button } from "@/components/ui/Button";
 
 /**
  * A plain-language confirm for a deliberate, reversible change: a title that
@@ -36,20 +37,18 @@ export function ConfirmDialog({
       size="sm"
       footer={
         <div className="flex items-center justify-end gap-2.5">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={onCancel}
-            className="brand-focus inline-flex h-10 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={onConfirm}
-            className="brand-focus inline-flex h-10 items-center rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
           >
             {confirmLabel}
-          </button>
+          </Button>
         </div>
       }
     >

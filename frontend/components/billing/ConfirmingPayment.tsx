@@ -8,6 +8,7 @@ import { formatStorage } from "@/lib/plans";
 import { autoRenews } from "@/lib/subscription-status";
 import { useSubscription } from "@/components/billing/SubscriptionProvider";
 import { useChrome } from "@/components/dashboard/ChromeContext";
+import { Button } from "@/components/ui/Button";
 
 type Purpose = "event_topup" | "subscription" | "tier_upgrade" | "resume";
 
@@ -137,13 +138,13 @@ export function ConfirmingPayment({
           </>
         )}
         <p className="text-sm text-[var(--color-brand-muted)]">Your invoice is on its way to your inbox.</p>
-        <button
+        <Button size="touch"
           type="button"
           onClick={onGoToDashboard}
-          className="brand-focus mt-2 inline-flex h-11 items-center justify-center rounded-field bg-[var(--color-brand-navy)] px-6 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+          className="mt-2 px-6"
         >
           Go to dashboard
-        </button>
+        </Button>
       </div>
     );
   }
@@ -171,13 +172,13 @@ export function ConfirmingPayment({
           >
             Check again
           </button>
-          <button
+          <Button size="touch"
             type="button"
             onClick={onGoToDashboard}
-            className="brand-focus inline-flex h-11 items-center justify-center rounded-field bg-[var(--color-brand-navy)] px-5 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+            className="px-5"
           >
             Go to dashboard
-          </button>
+          </Button>
         </div>
       </div>
     );

@@ -25,6 +25,7 @@ import { EventQuantity } from "./EventQuantity";
 import { PhotoLimitTermsLink } from "./PhotoLimitTerms";
 import { StorageIcon } from "@/app/(dashboard)/dashboard/settings/SettingsUI";
 import { IconCalendar, IconCheck, IconArrowLeft } from "@/components/ui/icons";
+import { Button } from "@/components/ui/Button";
 
 export type Mode = "event" | "storage";
 export type Interval = "monthly" | "yearly";
@@ -327,13 +328,12 @@ export function PlanChooser({
           <p className="-mt-2 text-xs text-[var(--color-brand-muted)]">
             Final total with any discounts is shown at the next step.
           </p>
-          <button
+          <Button size="touch"
             type="button"
             onClick={() => onContinue?.({ mode: "event", plan: eventPlan, quantity: qty })}
-            className="brand-focus inline-flex h-11 items-center justify-center rounded-field bg-[var(--color-brand-navy)] text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
           >
             {continueLabel}
-          </button>
+          </Button>
           </>
           )}
         </div>
@@ -417,14 +417,13 @@ export function PlanChooser({
           )}
 
           {!isLive && (
-          <button
+          <Button size="touch"
             type="button"
             disabled={!activeStoragePlan || lockedAsCurrent}
             onClick={() =>
               activeStoragePlan &&
               onContinue?.({ mode: "storage", plan: activeStoragePlan, isDowngrade: downgrade })
             }
-            className="brand-focus inline-flex h-11 items-center justify-center rounded-field bg-[var(--color-brand-navy)] text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {lockedAsCurrent
               ? "Current plan"
@@ -433,7 +432,7 @@ export function PlanChooser({
                 : downgrade
                   ? "Schedule change"
                   : continueLabel}
-          </button>
+          </Button>
           )}
         </div>
       )}

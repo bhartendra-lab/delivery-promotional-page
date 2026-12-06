@@ -8,6 +8,7 @@ import { Modal } from "@/components/ui/Modal";
 import { IconWarningCircle } from "@/components/ui/icons";
 import { PhoneField, extractIndianNational } from "./SettingsUI";
 import { OtpCodeStep } from "./OtpCodeStep";
+import { Button } from "@/components/ui/Button";
 
 type Step = "number" | "otp";
 
@@ -97,13 +98,13 @@ export function ChangeWhatsappModal({
             </p>
           )}
 
-          <button
+          <Button size="touch"
             type="submit"
             disabled={!validPhone || sameAsCurrent || submitting}
-            className="brand-focus flex h-11 w-full items-center justify-center gap-2 rounded-field bg-[var(--color-brand-navy)] text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full"
           >
             {submitting ? "Sending code…" : "Send code"}
-          </button>
+          </Button>
         </form>
       ) : (
         <OtpCodeStep

@@ -13,6 +13,7 @@ import {
   toTemplate,
 } from "@/lib/guest-invite";
 import type { ShareLang } from "@/lib/share-message";
+import { Button } from "@/components/ui/Button";
 
 // Per studio: two studios signed in on one browser must not see each other's draft.
 const draftKey = (lang: ShareLang) => `vy_guest_message_draft_${getCompany()?._id ?? ""}_${lang}`;
@@ -126,14 +127,13 @@ export function GuestMessageEditor({
       {problem && <p role="alert" className="text-[12.5px] text-[var(--color-brand-warning)]">{problem}</p>}
       {error && <p role="alert" className="text-[12.5px] text-[var(--color-brand-warning)]">{error}</p>}
       <div className="flex flex-wrap items-center gap-4">
-        <button
+        <Button size="sm"
           type="button"
           disabled={busy || !template}
           onClick={() => (needsConfirm ? setConfirmed(template) : void save(template))}
-          className="brand-focus h-9 rounded-field bg-[var(--color-brand-navy)] px-3.5 text-[12.5px] font-semibold text-white disabled:opacity-50"
         >
           {busy ? "Saving…" : problem && !needsConfirm ? "Save anyway" : "Save for all events"}
-        </button>
+        </Button>
         <button
           type="button"
           disabled={busy}

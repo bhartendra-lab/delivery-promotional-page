@@ -6,6 +6,7 @@ import { ApiError, createChangeRequest, type ChangeRequest, type ChangeRequestTy
 import { requestFormError } from "@/lib/change-request";
 import type { MediaItem } from "@/lib/types";
 import { IconCheck, IconUpload } from "./icons";
+import { Button } from "@/components/ui/Button";
 
 const TYPES: ReadonlyArray<{ value: ChangeRequestType; label: string; hint: string }> = [
   { value: "event_name", label: "Event name", hint: "Ask for a different name." },
@@ -118,22 +119,20 @@ export function RequestChangeDialog({
       size="md"
       footer={
         <div className="flex items-center justify-end gap-2.5">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={onClose}
-            className="brand-focus inline-flex h-10 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={() => void submit()}
             disabled={!!formError || !!busy}
             title={formError ?? undefined}
-            className="brand-focus inline-flex h-10 items-center rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {busy === "sending" ? "Sending…" : "Send request"}
-          </button>
+          </Button>
         </div>
       }
     >
@@ -217,15 +216,15 @@ export function RequestChangeDialog({
               </ul>
             )}
             <div className="mt-2 flex flex-wrap items-center gap-3">
-              <button
+              <Button variant="secondary" size="sm"
                 type="button"
                 onClick={() => fileRef.current?.click()}
                 disabled={!!busy}
-                className="brand-focus inline-flex h-9 items-center gap-1.5 rounded-field border border-[var(--color-brand-border)] bg-white px-3 text-[13px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:opacity-60"
+                className="gap-1.5 px-3"
               >
                 <IconUpload size={14} />
                 {busy === "uploading" ? "Uploading…" : "Upload a new photo"}
-              </button>
+              </Button>
               {uploadedPreview && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={uploadedPreview} alt="Your uploaded cover" className="h-9 w-14 rounded-field object-cover" />

@@ -9,6 +9,7 @@ import { IconX } from "@/components/ui/icons";
 import { useActiveUploads } from "@/lib/r2-upload/useActiveUploads";
 import { BlockError, BlockShell } from "./BlockShell";
 import { useLoader } from "./useLoader";
+import { Button } from "@/components/ui/Button";
 
 /**
  * Needs attention: a short list (6 rows, and every row once View all is
@@ -113,14 +114,13 @@ export function NeedsAttention({ onChanged }: { onChanged?: () => void }) {
               {row.action && "reactivate" in row.action ? (
                 confirmId === row.booking_id ? (
                   <span className="flex shrink-0 items-center gap-2">
-                    <button
+                    <Button size="xs"
                       type="button"
                       disabled={busyId === row.booking_id}
                       onClick={() => void reactivate(row)}
-                      className="brand-focus inline-flex h-8 items-center rounded-field bg-[var(--color-brand-navy)] px-3 text-[12.5px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:opacity-60"
                     >
                       {busyId === row.booking_id ? "Reactivating…" : "Make it live again"}
-                    </button>
+                    </Button>
                     <button type="button" onClick={() => setConfirmId(null)} className="brand-focus text-xs font-semibold text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)]">
                       Cancel
                     </button>

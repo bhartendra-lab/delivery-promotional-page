@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ApiError } from "@/lib/api";
 import { OtpCodeInput } from "@/components/onboarding/OtpCodeInput";
 import { IconWarningCircle, IconArrowLeft } from "@/components/ui/icons";
+import { Button } from "@/components/ui/Button";
 
 const RESEND_SECONDS = 30;
 const CODE_LEN = 6;
@@ -143,14 +144,14 @@ export function OtpCodeStep({
         </p>
       )}
 
-      <button
+      <Button size="touch"
         type="button"
         disabled={code.length !== CODE_LEN || submitting}
         onClick={() => submitCode(code)}
-        className="brand-focus mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-field bg-[var(--color-brand-navy)] text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
+        className="mt-4 w-full"
       >
         {submitting ? "Verifying…" : "Verify"}
-      </button>
+      </Button>
 
       <p className="mt-4 text-center text-xs text-[var(--color-brand-muted)]" aria-live="polite">
         {secondsLeft > 0 ? (

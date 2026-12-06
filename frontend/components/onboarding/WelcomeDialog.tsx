@@ -14,6 +14,7 @@ import type { SubscriptionSnapshot } from "@/lib/billing-types";
 import { formatOfferDate, formatStorage } from "@/lib/plans";
 import { Modal } from "@/components/ui/Modal";
 import { IconSparkle } from "@/components/ui/icons";
+import { Button } from "@/components/ui/Button";
 
 /**
  * What the studio has to work with, from its plan: "3 free events", "5 events"
@@ -132,13 +133,13 @@ export function WelcomeDialog() {
             </div>
           )}
           <div className="mt-2 flex w-full flex-col gap-2">
-            <button
+            <Button size="touch"
               type="button"
               onClick={choosePlan}
-              className="brand-focus inline-flex h-11 w-full items-center justify-center rounded-field bg-[var(--color-brand-navy)] text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+              className="w-full"
             >
               Buy events
-            </button>
+            </Button>
             <button
               type="button"
               onClick={handleClose}
@@ -174,13 +175,13 @@ export function WelcomeDialog() {
           )}
           Create a gallery, share the QR, and watch the deliveries land.
         </p>
-        <button
+        <Button size="touch"
           type="button"
           onClick={handleClose}
-          className="brand-focus mt-2 inline-flex h-11 w-full items-center justify-center rounded-field bg-[var(--color-brand-navy)] text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+          className="mt-2 w-full"
         >
           Create your first event
-        </button>
+        </Button>
       </div>
     </Modal>
   );

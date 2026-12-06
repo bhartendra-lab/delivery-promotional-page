@@ -19,6 +19,7 @@ import { isStorageSnapshot } from "@/lib/billing-types";
 import { referralBonusDaysLine } from "@/lib/referral";
 import { BillingDetailsCard } from "./BillingDetailsCard";
 import { DeleteAccountSection } from "./DeleteAccountSection";
+import { Button } from "@/components/ui/Button";
 
 const formatDate = (ms: number) =>
   new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(new Date(ms));
@@ -154,13 +155,12 @@ export default function BillingSettingsPage() {
         <PayPerEventExplainer snapshot={snapshot} />
 
         <div className="mt-5 flex flex-wrap items-center gap-3">
-          <button
+          <Button
             type="button"
             onClick={() => openUpgradeModal()}
-            className="brand-focus inline-flex h-10 items-center justify-center rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
           >
             Upgrade plan
-          </button>
+          </Button>
 
           {canCancel && (
             <button
@@ -229,14 +229,13 @@ export default function BillingSettingsPage() {
               >
                 Keep auto-renew
               </button>
-              <button
+              <Button variant="danger"
                 type="button"
                 disabled={autoRenewBusy}
                 onClick={handleCancel}
-                className="brand-focus inline-flex h-10 items-center justify-center rounded-field bg-[var(--color-brand-danger)] px-4 text-[14px] font-semibold text-white disabled:opacity-60"
               >
                 {autoRenewBusy ? "Turning off…" : "Turn it off"}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

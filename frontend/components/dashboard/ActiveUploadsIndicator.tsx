@@ -15,6 +15,7 @@ import {
 import { useUploadStalled } from "@/lib/r2-upload/useUploadStall";
 import { useChrome } from "./ChromeContext";
 import { IconCaretDown, IconOpen, IconPause, IconPlay } from "@/components/ui/icons";
+import { Button, buttonClass } from "@/components/ui/Button";
 
 const RING = 34;
 const RING_R = 14;
@@ -134,13 +135,13 @@ function UploadRow({
             <Link
               href={`/dashboard/events/${upload.bookingId}`}
               title="Open this event"
-              className="brand-focus inline-flex h-8 items-center gap-1.5 rounded-field border border-[var(--color-brand-border)] bg-white px-2.5 text-[12.5px] font-semibold text-[var(--color-brand-ink)] no-underline hover:border-[var(--color-brand-outline)]"
+              className={buttonClass({ variant: "secondary", size: "xs", className: "gap-1.5 px-2.5 no-underline" })}
             >
               <IconOpen size={13} />
               Open event
             </Link>
             <span className="flex-1" />
-            <button
+            <Button variant="secondary" size="xs"
               type="button"
               disabled={cancelling}
               onClick={() => {
@@ -154,11 +155,11 @@ function UploadRow({
                   void refreshDlpUsage();
                 }
               }}
-              className="brand-focus inline-flex h-8 items-center gap-1.5 rounded-field border border-[var(--color-brand-border)] bg-white px-2.5 text-[12.5px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:cursor-not-allowed disabled:opacity-60"
+              className="gap-1.5 px-2.5"
             >
               {upload.paused ? <IconPlay size={12} /> : <IconPause size={12} />}
               {upload.paused ? "Resume" : "Pause"}
-            </button>
+            </Button>
             <button
               type="button"
               disabled={cancelling}

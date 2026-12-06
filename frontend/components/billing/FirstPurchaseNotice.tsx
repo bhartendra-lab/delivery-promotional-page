@@ -5,6 +5,7 @@ import { IconCheck, IconCopy, IconSparkle } from "@/components/ui/icons";
 import { useUpgradeModal } from "./UpgradeModalProvider";
 import { useAwaitingFirstPayment, useShowcasedEventCoupon } from "./useFirstPurchase";
 import { isFreeFirstEventOffer } from "@/lib/checkout-summary";
+import { Button } from "@/components/ui/Button";
 
 /**
  * Shown on the dashboard home and the events tab until the studio's first
@@ -47,13 +48,13 @@ export function FirstPurchaseNotice() {
       </div>
       <div className="flex items-center gap-2 sm:shrink-0">
         {coupon && <CopyCouponCode code={coupon.code} />}
-        <button
+        <Button size="sm"
           type="button"
           onClick={() => openUpgradeModal({ preset: "event" })}
-          className="brand-focus inline-flex h-9 flex-1 items-center justify-center whitespace-nowrap rounded-full bg-[var(--color-brand-navy)] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] sm:flex-none"
+          className="flex-1 whitespace-nowrap rounded-full px-4 sm:flex-none"
         >
           Buy events
-        </button>
+        </Button>
       </div>
     </div>
   );

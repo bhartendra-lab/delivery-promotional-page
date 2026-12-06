@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { linkQr, getAllBookings } from "@/lib/api";
 import type { AssignedEventSummary, Booking, QrCode } from "@/lib/types";
 import { IconX, IconSearch } from "@/components/ui/icons";
+import { Button } from "@/components/ui/Button";
 
 const PAGE_SIZE = 12;
 
@@ -238,13 +239,13 @@ export function LinkEventModal({
           ) : error ? (
             <div className="flex flex-col items-center gap-3 py-12 text-center">
               <p className="text-[13px] text-[var(--color-brand-muted)]">{error}</p>
-              <button
+              <Button variant="secondary" size="sm"
                 type="button"
                 onClick={() => void loadFirstPage()}
-                className="brand-focus inline-flex h-9 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[13px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
+                className="px-4"
               >
                 Try again
-              </button>
+              </Button>
             </div>
           ) : events.length === 0 ? (
             <div className="flex flex-col items-center gap-2 py-12 text-center">
@@ -278,11 +279,11 @@ export function LinkEventModal({
               </div>
               {hasMore && (
                 <div className="mt-4 flex justify-center">
-                  <button
+                  <Button variant="secondary" size="sm"
                     type="button"
                     onClick={() => void loadMore()}
                     disabled={loadingMore}
-                    className="brand-focus inline-flex h-9 items-center gap-2 rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[13px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:opacity-60"
+                    className="px-4"
                   >
                     {loadingMore ? (
                       <>
@@ -292,7 +293,7 @@ export function LinkEventModal({
                     ) : (
                       "Load more"
                     )}
-                  </button>
+                  </Button>
                 </div>
               )}
             </>
@@ -319,19 +320,19 @@ export function LinkEventModal({
               )}
             </p>
             <div className="mt-3 flex justify-end gap-2.5">
-              <button
+              <Button variant="secondary" size="sm"
                 type="button"
                 onClick={() => setPending(null)}
                 disabled={submitting}
-                className="brand-focus inline-flex h-9 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[13px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:opacity-50"
+                className="px-4"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button size="sm"
                 type="button"
                 onClick={() => void link(pending)}
                 disabled={submitting}
-                className="brand-focus inline-flex h-9 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:opacity-60"
+                className="px-4"
               >
                 {submitting ? (
                   <>
@@ -343,7 +344,7 @@ export function LinkEventModal({
                 ) : (
                   "Link"
                 )}
-              </button>
+              </Button>
             </div>
           </div>
         )}

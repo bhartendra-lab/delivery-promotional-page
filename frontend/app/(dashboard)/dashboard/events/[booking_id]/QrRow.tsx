@@ -12,6 +12,7 @@ import { Modal } from "@/components/ui/Modal";
 import { IconCaretDown } from "@/components/ui/icons";
 import { useEvent } from "./EventContext";
 import { IconDownload, IconQrCode } from "./icons";
+import { Button } from "@/components/ui/Button";
 
 const BTN =
   "brand-focus inline-flex h-10 items-center justify-center gap-1.5 rounded-field border border-[var(--color-brand-border)] bg-white px-3.5 text-[14px] font-semibold text-[var(--color-brand-ink)] transition-colors hover:border-[var(--color-brand-outline)] disabled:opacity-50";
@@ -342,14 +343,14 @@ function QrPicker({
               >
                 Cancel
               </button>
-              <button
+              <Button size="sm"
                 type="button"
                 disabled={busy}
                 onClick={() => void link(pending)}
-                className="brand-focus inline-flex h-9 items-center rounded-field bg-[var(--color-brand-navy)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:opacity-60"
+                className="px-4"
               >
                 {busy ? "Saving…" : otherEvent ? "Move QR" : "Use this QR"}
-              </button>
+              </Button>
             </div>
           </div>
         ) : undefined

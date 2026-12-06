@@ -6,6 +6,7 @@ import { useReminders } from "@/components/dashboard/RemindersProvider";
 import type { BrandingCheckpoints } from "@/lib/types";
 import { Modal } from "@/components/ui/Modal";
 import { IconCheck, IconShieldCheck } from "@/components/ui/icons";
+import { Button } from "@/components/ui/Button";
 
 const ROWS: { key: keyof BrandingCheckpoints; label: string; why: string }[] = [
   {
@@ -131,13 +132,13 @@ export function BrandingReminderDialog() {
         </label>
 
         <div className="mt-2 flex w-full flex-col gap-3 sm:flex-row-reverse">
-          <button
+          <Button size="touch"
             type="button"
             onClick={handleGoToSettings}
-            className="brand-focus inline-flex h-11 items-center justify-center rounded-field bg-[var(--color-brand-navy)] text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] sm:flex-1"
+            className="sm:flex-1"
           >
             Complete Branding
-          </button>
+          </Button>
           <button
             type="button"
             onClick={handleSkip}

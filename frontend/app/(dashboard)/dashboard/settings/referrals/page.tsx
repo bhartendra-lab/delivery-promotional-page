@@ -11,6 +11,7 @@ import {
 } from "@/lib/referral";
 import { IconGift, IconUsers, IconWhatsApp } from "@/components/ui/icons";
 import { SectionHeading, Card, CopyableIdField, SectionSkeleton, FetchError } from "../SettingsUI";
+import { buttonClass } from "@/components/ui/Button";
 
 const formatDate = (when: string) =>
   new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }).format(
@@ -94,7 +95,7 @@ export default function ReferralsSettingsPage() {
             onClick={() => trackEvent("referral_link_shared", { channel: "whatsapp" })}
             target="_blank"
             rel="noopener noreferrer"
-            className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+            className={buttonClass()}
           >
             <IconWhatsApp size={15} />
             Share on WhatsApp

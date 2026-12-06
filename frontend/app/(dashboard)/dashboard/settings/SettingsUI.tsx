@@ -15,6 +15,7 @@ import {
   IconOpen,
 } from "@/components/ui/icons";
 import { PhoneInput } from "@/components/ui/PhoneInput";
+import { Button } from "@/components/ui/Button";
 
 /**
  * Shared presentational primitives for the sectioned Settings area.
@@ -1006,20 +1007,20 @@ export function SaveBar({
         {(dirty || saveState === "saving") && (
           <div className={`grid shrink-0 gap-2 sm:flex sm:items-center ${showCancel ? "grid-cols-2" : "grid-cols-1"}`}>
             {showCancel && (
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={onDiscard}
                 disabled={saveState === "saving"}
-                className="brand-focus inline-flex h-10 items-center justify-center whitespace-nowrap rounded-field border border-[var(--color-brand-border)] bg-white px-3 text-[14px] sm:px-4 font-semibold text-[var(--color-brand-ink)] transition-colors hover:border-[var(--color-brand-outline)] disabled:cursor-not-allowed disabled:opacity-60"
+                className="whitespace-nowrap px-3 sm:px-4"
               >
                 Cancel
-              </button>
+              </Button>
             )}
-            <button
+            <Button
               type="submit"
               form={formId}
               disabled={saveState === "saving" || !canSave}
-              className="brand-focus inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-field bg-[var(--color-brand-navy)] px-3 text-[14px] sm:gap-2 sm:px-5 font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
+              className="gap-1.5 whitespace-nowrap px-3 sm:gap-2 sm:px-5"
             >
               {saveState === "saving" ? (
                 <>
@@ -1032,7 +1033,7 @@ export function SaveBar({
                   Save changes
                 </>
               )}
-            </button>
+            </Button>
           </div>
         )}
       </div>

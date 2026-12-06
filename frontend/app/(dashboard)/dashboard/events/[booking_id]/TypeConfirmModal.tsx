@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { IconWarning } from "./icons";
+import { Button } from "@/components/ui/Button";
 
 export type ConfirmAction = "activate" | "deactivate" | "archive" | "delete";
 
@@ -135,14 +136,13 @@ export function TypeConfirmModal({
         )}
 
         <div className="flex justify-end gap-2.5">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="brand-focus inline-flex h-10 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:opacity-50"
           >
             Cancel
-          </button>
+          </Button>
           <button
             type="button"
             onClick={() => matched && !busy && onConfirm()}

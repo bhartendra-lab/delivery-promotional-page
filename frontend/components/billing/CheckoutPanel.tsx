@@ -222,7 +222,8 @@ export function CheckoutPanel({
         className={
           celebrate
             ? "exclusive-seal cta-shine brand-focus inline-flex h-14 w-full items-center justify-center gap-2 rounded-field px-4 text-base font-bold tracking-wide text-[var(--color-brand-ink)] transition-transform hover:-translate-y-px active:translate-y-0 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
-            : "brand-focus inline-flex h-12 w-full items-center justify-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white shadow-tooltip transition-[background-color,transform] hover:bg-[var(--color-brand-navy-deep)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none"
+            : // design-lint-ignore-next-line (the checkout button animates its own transform)
+              "brand-focus inline-flex h-12 w-full items-center justify-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white shadow-tooltip transition-[background-color,transform] hover:bg-[var(--color-brand-navy-deep)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none"
         }
       >
         {celebrate ? (

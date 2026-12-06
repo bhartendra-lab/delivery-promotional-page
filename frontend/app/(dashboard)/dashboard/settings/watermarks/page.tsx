@@ -13,6 +13,7 @@ import { SectionHeading, SectionSkeleton, FetchError, Spinner, Card } from "../S
 import { SampleToneSwitcher, WatermarkEditorModal, WatermarkSamplePair, useOwnPreviewPhoto } from "./WatermarkEditorModal";
 import type { PreviewChoice } from "./sample-photos";
 import { IconPlus } from "@/components/ui/icons";
+import { Button } from "@/components/ui/Button";
 
 const MAX_PRESETS = 20;
 
@@ -118,16 +119,15 @@ function WatermarkPresetsPageInner() {
         <p className="type-body">
           {presets ? `${presets.length} of ${MAX_PRESETS} presets` : " "}
         </p>
-        <button
+        <Button
           type="button"
           onClick={() => setModal({ mode: "create" })}
           disabled={atLimit}
-          className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
           title={atLimit ? "Preset limit reached" : undefined}
         >
           <IconPlus size={16} />
           Add watermark
-        </button>
+        </Button>
       </div>
 
       {error && <FetchError message={error} />}
@@ -248,13 +248,13 @@ function EmptyState({ onAdd }: { onAdd: () => void }) {
       <p className="max-w-sm text-xs text-[var(--color-brand-muted)]">
         Add a watermark to overlay your studio mark on delivered photos.
       </p>
-      <button
+      <Button size="sm"
         type="button"
         onClick={onAdd}
-        className="brand-focus mt-1 inline-flex h-9 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[13px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)]"
+        className="mt-1 px-4"
       >
         Add watermark
-      </button>
+      </Button>
     </div>
   );
 }

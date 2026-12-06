@@ -19,6 +19,7 @@ import { useCheckoutFlow } from "@/components/billing/useCheckoutFlow";
 import { useEventPlan } from "@/components/billing/useEventPlan";
 import { BillingDetailsForm } from "@/components/billing/BillingDetailsForm";
 import { PhotoLimitTermsLink } from "@/components/billing/PhotoLimitTerms";
+import { Button } from "@/components/ui/Button";
 
 /** Same cadence as <ConfirmingPayment>: the grant arrives by webhook. */
 const POLL_INTERVAL_MS = 2000;
@@ -167,16 +168,15 @@ export function PhotoCapPanel({
             <p className="text-[14px] leading-relaxed text-[var(--color-brand-ink)]">
               Your payment went through but the capacity has not shown up yet. This usually takes a minute.
             </p>
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={() => {
                 setTimedOut(false);
                 setPollRound((n) => n + 1);
               }}
-              className="brand-focus inline-flex h-10 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
             >
               Check again
-            </button>
+            </Button>
           </>
         ) : (
           <div className="flex items-center gap-3">
@@ -289,23 +289,21 @@ export function PhotoCapPanel({
           )}
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <button
+            <Button
               type="button"
               onClick={pay}
               disabled={!eventPlan || processing}
-              className="brand-focus inline-flex h-10 items-center rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {processing ? "Opening payment…" : payLabel}
-            </button>
+            </Button>
             {secondary && (
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={secondary.onClick}
                 disabled={processing}
-                className="brand-focus inline-flex h-10 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {secondary.label}
-              </button>
+              </Button>
             )}
             <PhotoLimitTermsLink eventPlan={eventPlan} onOpenChange={onTermsOpenChange} />
           </div>
@@ -319,13 +317,12 @@ export function PhotoCapPanel({
           </p>
           <div className="flex flex-wrap items-center gap-2.5">
             {secondary && (
-              <button
+              <Button variant="secondary"
                 type="button"
                 onClick={secondary.onClick}
-                className="brand-focus inline-flex h-10 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
               >
                 {secondary.label}
-              </button>
+              </Button>
             )}
             <PhotoLimitTermsLink eventPlan={eventPlan} onOpenChange={onTermsOpenChange} />
           </div>

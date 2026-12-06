@@ -49,6 +49,7 @@ import { useTip } from "@/components/ui/Tip";
 import { IconCheck, IconClock, IconPlus, IconX } from "@/components/ui/icons";
 import { formatInr } from "@/lib/plans";
 import { FIRST_UPLOAD_VALIDITY } from "@/lib/event-validity";
+import { Button } from "@/components/ui/Button";
 
 type Props = {
   open: boolean;
@@ -510,26 +511,27 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
   const buttons = (
     // Phones: two full-width thumb-sized buttons, the primary one wider.
     <div className="flex shrink-0 items-center gap-2.5 sm:justify-end">
-      <button
-        type="button"
+      <Button
+        variant="secondary"
+        size="touch"
         onClick={onClose}
         disabled={busy}
         // With a price on the main button, Cancel takes only its own width, so that label stays on one line.
-        className={`brand-focus inline-flex h-11 ${worth ? "flex-none" : "flex-1"} items-center justify-center rounded-field border sm:h-10 sm:flex-none border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:opacity-50`}
+        className={`${worth ? "flex-none" : "flex-1"} sm:h-10 sm:flex-none`}
       >
         Cancel
-      </button>
+      </Button>
       {/* Enabled as soon as a type is chosen (and the plan, and in pay mode the
           price, are known); everything else is checked on submit. In the
           footer, outside the form element, hence the `form` attribute. */}
-      <button
+      <Button size="touch"
         type="submit"
         form={FORM_ID}
         disabled={!eventType || dlpLoading || busy || (payMode && !purchase.settled)}
-        className="brand-focus inline-flex h-11 flex-[2] items-center justify-center gap-2 rounded-field sm:h-10 sm:flex-none bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex-[2] sm:h-10 sm:flex-none"
       >
         {actionLabel}
-      </button>
+      </Button>
     </div>
   );
 
@@ -597,20 +599,18 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
           body="Your event is taking a little longer than usual to unlock. Your details are saved: try again in a moment."
           actions={
             <>
-              <button
+              <Button
                 type="button"
                 onClick={() => void createPaidEvent()}
-                className="brand-focus inline-flex h-10 items-center rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)]"
               >
                 Try again
-              </button>
-              <button
+              </Button>
+              <Button variant="secondary"
                 type="button"
                 onClick={onClose}
-                className="brand-focus inline-flex h-10 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
               >
                 Close
-              </button>
+              </Button>
             </>
           }
         />

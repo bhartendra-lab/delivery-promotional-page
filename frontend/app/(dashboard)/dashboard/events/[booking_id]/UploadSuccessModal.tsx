@@ -13,6 +13,7 @@ import { useCompany } from "@/lib/useCompany";
 import { trackEvent } from "@/lib/analytics";
 import { NOTIFY_FIRST_LINE, NOTIFY_LATER_LINE, reachableLine, uploadSuccessHeadline } from "@/lib/upload-success-copy";
 import { IconCheck, IconCopy, IconWhatsApp } from "./icons";
+import { Button } from "@/components/ui/Button";
 
 /**
  * Shown when an upload run finishes, in place of the old banner (which stays
@@ -94,13 +95,13 @@ export function UploadSuccessModal({
       size="md"
       footer={
         <div className="flex justify-end">
-          <button
+          <Button
             type="button"
             onClick={onClose}
-            className="brand-focus inline-flex h-10 items-center rounded-field bg-[var(--color-brand-navy)] px-5 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+            className="px-5"
           >
             Done
-          </button>
+          </Button>
         </div>
       }
     >
@@ -109,14 +110,14 @@ export function UploadSuccessModal({
 
         {shareUrl && (
           <div className="flex flex-wrap items-center gap-2">
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={copyLink}
-              className="brand-focus inline-flex h-10 items-center gap-1.5 rounded-field border border-[var(--color-brand-border)] bg-white px-3.5 text-[14px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
+              className="gap-1.5 px-3.5"
             >
               {copied ? <IconCheck size={15} className="text-[var(--color-brand-success)]" /> : <IconCopy size={15} />}
               {copied ? "Copied" : "Copy link"}
-            </button>
+            </Button>
             <button
               type="button"
               onClick={shareWhatsApp}

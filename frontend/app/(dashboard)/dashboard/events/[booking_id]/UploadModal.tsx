@@ -42,6 +42,7 @@ import {
   IconWarningCircle,
   IconFolderTree,
 } from "./icons";
+import { Button } from "@/components/ui/Button";
 
 /** What the modal hands back once the user commits a selection. */
 export type UploadPlan = (
@@ -1320,38 +1321,35 @@ export function UploadModal({
                 Change<span className="hidden sm:inline"> destination</span>
               </button>
             )}
-            <button
+            <Button variant="secondary"
               type="button"
               onClick={onClose}
               disabled={savingPrefs}
-              className="brand-focus inline-flex h-10 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               Cancel
-            </button>
+            </Button>
             {step === "preferences" && overCap ? null : step === "preferences" ? (
-              <button
+              <Button
                 type="button"
                 disabled={uploadCount <= 0 || overStorage || estimatePending || capPending || savingPrefs}
                 onClick={() => void startUpload()}
-                className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {savingPrefs
                   ? "Saving preferences…"
                   : capPending
                     ? "Checking upload limit…"
                     : `Upload · ${uploadCount.toLocaleString("en-IN")} photo${uploadCount === 1 ? "" : "s"}`}
-              </button>
+              </Button>
             ) : (
-              <button
+              <Button
                 type="button"
                 /* Storage fit is decided on step 2, where the estimate runs —
                    see goNext. */
                 disabled={files.length === 0}
                 onClick={goNext}
-                className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Next
-              </button>
+              </Button>
             )}
           </div>
           </>
@@ -1488,26 +1486,22 @@ function DropZone({
         </div>
         <div className="mt-1.5 flex flex-wrap items-center justify-center gap-2">
           {canBrowseFolder && (
-            <button
+            <Button
               type="button"
               onClick={onBrowseFolder}
-              className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-5 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)]"
+              className="px-5"
             >
               Browse folders
-            </button>
+            </Button>
           )}
           {showFileButton && (
-            <button
-              type="button"
+            <Button
+              variant={fileButtonPrimary ? "primary" : "secondary"}
               onClick={onBrowseFiles}
-              className={`brand-focus inline-flex h-10 items-center gap-2 rounded-field px-5 text-[14px] font-semibold ${
-                fileButtonPrimary
-                  ? "bg-[var(--color-brand-navy)] text-white hover:bg-[var(--color-brand-navy-deep)]"
-                  : "border border-[var(--color-brand-border)] bg-white text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
-              }`}
+              className="px-5 font-semibold"
             >
               {fileButtonLabel}
-            </button>
+            </Button>
           )}
         </div>
         {/* A pick can end up empty — say why rather than looking broken. */}
@@ -1546,13 +1540,13 @@ function DesktopOnlyNotice({ onClose }: { onClose: () => void }) {
         far too big for a mobile connection. Open this event on your computer and the whole shoot goes
         up in one drop.
       </p>
-      <button
+      <Button variant="secondary"
         type="button"
         onClick={onClose}
-        className="brand-focus mt-2 inline-flex h-10 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
+        className="mt-2"
       >
         Got it
-      </button>
+      </Button>
     </div>
   );
 }
@@ -2096,20 +2090,18 @@ function NameFolderPopup({
         className="brand-focus mt-4 block w-full rounded-field border border-[var(--color-brand-border)] bg-white px-3.5 py-2.5 text-[14px] text-[var(--color-brand-ink)] outline-none"
       />
       <div className="mt-5 flex justify-end gap-2.5">
-        <button
+        <Button variant="secondary"
           type="button"
           onClick={onCancel}
-          className="brand-focus inline-flex h-10 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
         >
           Cancel
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           onClick={() => onConfirm(value)}
-          className="brand-focus inline-flex h-10 items-center rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)]"
         >
           Confirm
-        </button>
+        </Button>
       </div>
     </PopupShell>
   );
@@ -2182,14 +2174,14 @@ function MixedFolderPopup({
             aria-label="New folder name"
             className="brand-focus h-10 min-w-0 flex-1 rounded-field border border-[var(--color-brand-border)] bg-white px-3 text-[14px] text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/70"
           />
-          <button
+          <Button
             type="button"
             disabled={!newName.trim()}
             onClick={() => onCreate(newName.trim())}
-            className="brand-focus inline-flex h-10 shrink-0 items-center rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="shrink-0"
           >
             Create
-          </button>
+          </Button>
         </div>
       </div>
 

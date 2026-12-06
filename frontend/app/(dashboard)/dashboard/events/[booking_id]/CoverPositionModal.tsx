@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { IconX } from "./icons";
 import { clamp, formatPos, parsePosNums } from "./coverPosition";
+import { Button } from "@/components/ui/Button";
 
 /**
  * Shown right after a studio picks a cover photo (upload or "Set as cover
@@ -103,19 +104,17 @@ export function CoverPositionModal({
         </div>
 
         <div className="flex items-center justify-end gap-2.5 px-5 py-4">
-          <button
+          <Button variant="secondary"
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="brand-focus inline-flex h-10 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-4 text-[14px] font-medium text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)] disabled:opacity-50"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
             onClick={() => void onSave(dragPos)}
             disabled={busy}
-            className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {busy ? (
               <>
@@ -125,7 +124,7 @@ export function CoverPositionModal({
             ) : (
               "Save cover photo"
             )}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

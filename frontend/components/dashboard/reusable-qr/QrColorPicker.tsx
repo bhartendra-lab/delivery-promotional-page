@@ -7,6 +7,7 @@ import type { QrCode } from "@/lib/types";
 import { DEFAULT_HEX, expandHex, luminance, MAX_SCANNABLE_LUMINANCE, PRESETS } from "@/lib/qr-color";
 import { useCompany } from "@/lib/useCompany";
 import { IconX, IconPlus, IconCheck, IconPalette } from "@/components/ui/icons";
+import { Button } from "@/components/ui/Button";
 
 /**
  * F1a — the "paint style" generate modal, opened from the "Generate new QR"
@@ -284,11 +285,11 @@ export function QrColorPicker({
           {error && <Hint tone="danger">{error}</Hint>}
 
           <div className="flex items-center justify-end">
-            <button
+            <Button
               type="button"
               onClick={generate}
               disabled={!canGenerate}
-              className="brand-focus inline-flex h-10 items-center gap-2 rounded-field bg-[var(--color-brand-navy)] px-5 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-50"
+              className="px-5"
             >
               {generating ? (
                 <>
@@ -301,7 +302,7 @@ export function QrColorPicker({
                   Generate QR
                 </>
               )}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

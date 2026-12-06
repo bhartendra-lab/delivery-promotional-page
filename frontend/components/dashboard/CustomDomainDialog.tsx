@@ -8,6 +8,7 @@ import { useReminders } from "@/components/dashboard/RemindersProvider";
 import { CustomDomainSetupPanel } from "@/components/settings/CustomDomainSetupPanel";
 import { Modal } from "@/components/ui/Modal";
 import { IconGlobe } from "@/components/ui/icons";
+import { buttonClass } from "@/components/ui/Button";
 
 /**
  * One-shot custom-domain setup prompt, shown the first time a studio is on a
@@ -109,7 +110,7 @@ export function CustomDomainDialog() {
               <Link
                 href="/dashboard/settings/domain"
                 onClick={handleClose}
-                className="brand-focus inline-flex h-10 items-center justify-center rounded-field bg-[var(--color-brand-navy)] px-4 text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)]"
+                className={buttonClass()}
               >
                 Finish in Settings
               </Link>

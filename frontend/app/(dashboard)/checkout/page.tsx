@@ -18,6 +18,7 @@ import { CheckoutFlowStatus } from "@/components/billing/CheckoutFlowStatus";
 import { useCheckoutFlow } from "@/components/billing/useCheckoutFlow";
 import { StorageClearConfirm } from "@/components/billing/StorageClearConfirm";
 import { planHasLapsed } from "@/lib/subscription-status";
+import { Button } from "@/components/ui/Button";
 
 const OBJECT_ID_RE = /^[0-9a-fA-F]{24}$/;
 
@@ -414,14 +415,13 @@ function CheckoutShell() {
         <StorageClearConfirm warning={storageWarning} checked={confirmStorageClear} onChange={setConfirmStorageClear} />
       )}
 
-      <button
+      <Button size="lg"
         type="button"
         disabled={state.phase === "processing" || !canPay}
         onClick={() => effectiveSelection && fireCheckout(effectiveSelection)}
-        className="brand-focus inline-flex h-12 items-center justify-center rounded-field bg-[var(--color-brand-navy)] text-[14px] font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {payLabel}
-      </button>
+      </Button>
     </main>
   );
 }

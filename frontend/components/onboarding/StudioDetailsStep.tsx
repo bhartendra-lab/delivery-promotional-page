@@ -19,6 +19,7 @@ import {
   validateStudioAbout,
   type AcquisitionSource,
 } from "@/lib/studio-about";
+import { Button } from "@/components/ui/Button";
 
 /**
  * The optional Referral code, attached when the step is submitted (lib/referral.ts
@@ -392,10 +393,10 @@ export function StudioDetailsStep({
           </p>
         )}
 
-        <button
+        <Button size="lg"
           type="submit"
           disabled={!canSubmit}
-          className="brand-focus flex h-12 w-full items-center justify-center gap-2 rounded-field bg-[var(--color-brand-navy)] text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-navy-deep)] disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full"
         >
           {needsNumber ? (
             <>
@@ -407,7 +408,7 @@ export function StudioDetailsStep({
           ) : (
             "Continue"
           )}
-        </button>
+        </Button>
       </form>
     </>
   );

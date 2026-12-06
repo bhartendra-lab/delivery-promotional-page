@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { PhotoCap } from "@/lib/billing-types";
 import { photoCapNearlyFull, photoCapWeight4k } from "@/lib/photo-cap";
+import { Button } from "@/components/ui/Button";
 
 const fmt = (n: number) => n.toLocaleString("en-IN");
 const PANEL_WIDTH = 300;
@@ -123,16 +124,16 @@ export function UsageChip({ cap, onAddCapacity }: { cap: PhotoCap; onAddCapacity
             {weight4k > 1 && <li>A 4K photo uses {weight4k} uploads. Other photos use 1.</li>}
           </ul>
 
-          <button
+          <Button variant="secondary" size="sm"
             type="button"
             onClick={() => {
               setOpen(false);
               onAddCapacity();
             }}
-            className="brand-focus mt-3 inline-flex h-9 w-full items-center justify-center rounded-field border border-[var(--color-brand-border)] bg-white text-[13px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
+            className="mt-3 w-full"
           >
             Add more uploads
-          </button>
+          </Button>
         </div>
       )}
     </div>
