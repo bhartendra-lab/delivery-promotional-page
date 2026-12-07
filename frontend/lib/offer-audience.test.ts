@@ -1,0 +1,102 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  allowsFreeFirstEvent,
+  isRefereeOfferCode,
+  loginOfferMode,
+  offerAudienceOf,
+  referralInvitedTitle,
+  referralOfferLabel,
+  referralRewardLine,
+  referralThanksLine,
+  referralWelcomeCopy,
+  referredCardCopy,
+  shouldSetNoOffersFlag,
+} from "./offer-audience.ts";
+
+test("offerAudienceOf reads only the three known values", () => {
+  assert.equal(offerAudienceOf({ offer_audience: "new" }), "new");
+  assert.equal(offerAudienceOf({ offer_audience: "referred" }), "referred");
+  assert.equal(offerAudienceOf({ offer_audience: "customer" }), "customer");
+  assert.equal(offerAudienceOf({ offer_audience: "vip" }), null);
+  assert.equal(offerAudienceOf({}), null);
+  assert.equal(offerAudienceOf(null), null);
+});
+
+test("the free first event: only a new studio, and an unknown audience keeps today's behaviour", () => {
+  assert.equal(allowsFreeFirstEvent("new"), true);
+  assert.equal(allowsFreeFirstEvent("referred"), false);
+  assert.equal(allowsFreeFirstEvent("customer"), false);
+  assert.equal(allowsFreeFirstEvent(null), true, "an older API: nothing changes");
+  assert.equal(allowsFreeFirstEvent(undefined), true);
+});
+
+test("the website's offers go off for a customer or a referred studio, never for a new one or an unknown one", () => {
+  assert.equal(shouldSetNoOffersFlag("customer"), true);
+  assert.equal(shouldSetNoOffersFlag("referred"), true);
+  assert.equal(shouldSetNoOffersFlag("new"), false);
+  assert.equal(shouldSetNoOffersFlag(null), false);
+});
+
+test("login panel: a kept referral wins, then the offers-off flag, else the offers", () => {
+  assert.equal(loginOfferMode({ hasStoredReferral: false, noOffersFlag: false }), "offers");
+  assert.equal(loginOfferMode({ hasStoredReferral: false, noOffersFlag: true }), "brand");
+  assert.equal(loginOfferMode({ hasStoredReferral: true, noOffersFlag: false }), "referral");
+  assert.equal(loginOfferMode({ hasStoredReferral: true, noOffersFlag: true }), "referral");
+});
+
+test("the invitation names the referrer, and promises only what the program does", () => {
+  assert.equal(referralInvitedTitle("Pixel Studio"), "Pixel Studio invited you to Vyavasth");
+  assert.equal(referralInvitedTitle(null), "You were invited to Vyavasth");
+  assert.equal(referralRewardLine("Buy your first event and get 1 more free"), "Buy your first event and get 1 more free. Your referral offer is applied at checkout.");
+  assert.equal(referralRewardLine("Get 20% off your first purchase."), "Get 20% off your first purchase. Your referral offer is applied at checkout.");
+  // No coupon, or the program is off: no promise at all.
+  assert.equal(referralRewardLine(null), null);
+  assert.equal(referralRewardLine(""), null);
+
+  const withReward = referredCardCopy({ studioName: "Pixel Studio", rewardSentence: "Buy your first event and get 1 more free" });
+  assert.deepEqual(withReward, {
+    title: "Pixel Studio invited you.",
+    body: "Buy your first event and get 1 more free. Your referral offer is applied at checkout.",
+    cta: "Create my first event",
+  });
+  const none = referredCardCopy({ studioName: "Pixel Studio", rewardSentence: null });
+  assert.equal(none.body, null);
+  assert.equal(none.title, "Pixel Studio invited you.");
+
+  const welcome = referralWelcomeCopy({ studioName: "Pixel Studio", rewardSentence: "Buy your first event and get 1 more free" });
+  assert.equal(welcome.title, "Pixel Studio invited you to Vyavasth");
+  assert.equal(welcome.cta, "Create my first event");
+  assert.equal(referralWelcomeCopy({ studioName: "Pixel Studio", rewardSentence: null }).body, null);
+});
+
+test("the applied referral offer is named by its referrer, never by a code", () => {
+  assert.equal(referralOfferLabel("Pixel Studio"), "Referral offer from Pixel Studio");
+  assert.equal(referralOfferLabel(null), "Referral offer");
+  assert.equal(isRefereeOfferCode("referee1", "REFEREE1"), true);
+  assert.equal(isRefereeOfferCode("BUY5GET2", "REFEREE1"), false);
+  assert.equal(isRefereeOfferCode("REFEREE1", null), false);
+  assert.equal(isRefereeOfferCode(null, "REFEREE1"), false);
+});
+
+test("the success line: only for a studio that was referred, and only once its referrer was thanked", () => {
+  assert.equal(referralThanksLine({ wasReferred: true, thanked: true, studioName: "Pixel Studio" }), "Your referral offer was applied. Pixel Studio has been thanked for inviting you.");
+  assert.equal(referralThanksLine({ wasReferred: true, thanked: true, studioName: null }), "Your referral offer was applied. Your referrer has been thanked for inviting you.");
+  assert.equal(referralThanksLine({ wasReferred: true, thanked: false, studioName: "Pixel Studio" }), null, "a ₹0 purchase rewards nobody");
+  assert.equal(referralThanksLine({ wasReferred: true, thanked: null, studioName: "Pixel Studio" }), null);
+  assert.equal(referralThanksLine({ wasReferred: false, thanked: true, studioName: "Pixel Studio" }), null, "a later purchase by a customer");
+});
+
+test("none of the copy uses a dash or the word coupon", () => {
+  const all = [
+    referralInvitedTitle("Pixel Studio"),
+    referralInvitedTitle(null),
+    referralRewardLine("Buy your first event and get 1 more free"),
+    referredCardCopy({ studioName: "Pixel Studio", rewardSentence: "Get 20% off your first purchase" }).title,
+    referredCardCopy({ studioName: null, rewardSentence: "Get 20% off your first purchase" }).body,
+    referralWelcomeCopy({ studioName: "Pixel Studio", rewardSentence: "x" }).cta,
+    referralOfferLabel("Pixel Studio"),
+    referralThanksLine({ wasReferred: true, thanked: true, studioName: "Pixel Studio" }),
+  ];
+  for (const line of all) assert.doesNotMatch(String(line), /[–—]|coupon/i);
+});

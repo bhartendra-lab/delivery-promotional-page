@@ -73,12 +73,15 @@ export function appliedCouponLine(
   code: string | null | undefined,
   bonusEvents: number | null | undefined,
   total?: number | null,
+  /** What to call the offer instead of its code (the referral offer is never shown as a code). */
+  label?: string | null,
 ): string | null {
   if (!code) return null;
-  if (isFreeEvent(total)) return `${code} applied: this event is on us.`;
+  const name = label || code;
+  if (isFreeEvent(total)) return `${name} applied: this event is on us.`;
   const bonus = Number(bonusEvents) || 0;
-  if (bonus > 0) return `${code} applied: you also get ${bonus} free event${bonus === 1 ? "" : "s"}.`;
-  return `${code} applied.`;
+  if (bonus > 0) return `${name} applied: you also get ${bonus} free event${bonus === 1 ? "" : "s"}.`;
+  return `${name} applied.`;
 }
 
 /* ── Creating the event once the payment lands ─────────────────────────── */

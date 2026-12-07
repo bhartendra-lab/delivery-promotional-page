@@ -25,7 +25,9 @@ import {
   needsOnboarding,
   isAuthenticated,
   rememberPostLoginRedirect,
+  hasNoOffers,
 } from "@/lib/auth";
+import { loginOfferMode, referralInvitedTitle, referralRewardLine, type LoginOfferMode } from "@/lib/offer-audience";
 import {
   IconMail,
   IconWarningCircle,
@@ -149,30 +151,69 @@ function Grain({ className = "" }: { className?: string }) {
  * in the order it chose, each with its own headline, subline and code. No
  * code, figure or headline lives here: a hard-coded fallback could name a
  * code that no longer exists. With nothing showcased, or the call failing,
- * the panel shows one brand slide with no code (BRAND_SLIDE). */
+ * the panel shows one brand slide with no code (BRAND_SLIDE).
+ *
+ * Who is looking decides first, before any slide renders (so no offer flashes
+ * and then goes): a visitor with a kept referral sees one referral slide
+ * ("<Referrer> invited you to Vyavasth"), a browser the dashboard has marked
+ * offers-off (an existing customer, or a referred studio, signed out) sees the
+ * brand slide, and everyone else sees the showcased offers. Until that is read
+ * (the server render, the first paint) the brand slide stands in, and the public
+ * list is not asked at all unless the offers are what will be shown. */
 
-type LoginOffers = { coupons: PublicCoupon[] };
+type LoginInvite = { studioName: string | null; rewardSentence: string | null };
+type LoginOffers = { mode: LoginOfferMode | null; coupons: PublicCoupon[]; invite: LoginInvite | null };
+
+/** One resolve per code: the panel and the form's "Invited by" chip both ask. */
+const resolutions = new Map<string, ReturnType<typeof resolveReferral>>();
+function resolveOnce(code: string) {
+  let pending = resolutions.get(code);
+  if (!pending) {
+    pending = resolveReferral(code);
+    resolutions.set(code, pending);
+    pending.catch(() => resolutions.delete(code));
+  }
+  return pending;
+}
 
 function useLoginOffers(): LoginOffers {
+  const [mode, setMode] = useState<LoginOfferMode | null>(null);
   const [coupons, setCoupons] = useState<PublicCoupon[]>([]);
+  const [invite, setInvite] = useState<LoginInvite | null>(null);
 
   useEffect(() => {
+    captureReferralFromUrl();
+    const stored = getStoredReferral();
+    const next = loginOfferMode({ hasStoredReferral: stored != null, noOffersFlag: hasNoOffers() });
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- cookies and localStorage are only readable after mount; reading them in the initializer would mismatch the server render
+    setMode(next);
     let cancelled = false;
-    getPublicCoupons()
-      .then((res) => {
-        // An older API also lists coupons that are not showcased, with no
-        // headline: those are never shown.
-        if (!cancelled) setCoupons((res.coupons ?? []).filter((c) => c.headline));
-      })
-      .catch(() => {
-        /* The brand slide stays. */
-      });
+    if (next === "referral" && stored) {
+      resolveOnce(stored.code)
+        .then((res) => {
+          if (!cancelled && res.valid) setInvite({ studioName: res.studio_name, rewardSentence: res.reward_sentence ?? null });
+        })
+        .catch(() => {
+          /* The brand slide stays. */
+        });
+    }
+    if (next === "offers") {
+      getPublicCoupons()
+        .then((res) => {
+          // An older API also lists coupons that are not showcased, with no
+          // headline: those are never shown.
+          if (!cancelled) setCoupons((res.coupons ?? []).filter((c) => c.headline));
+        })
+        .catch(() => {
+          /* The brand slide stays. */
+        });
+    }
     return () => {
       cancelled = true;
     };
   }, []);
 
-  return { coupons };
+  return { mode, coupons, invite };
 }
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
@@ -224,7 +265,7 @@ const BRAND_SLIDE: OfferSlide = {
  */
 function MobileOfferStrip({ offers }: { offers: LoginOffers }) {
   const [now] = useState(() => Date.now());
-  const coupon = offers.coupons.find((c) => c.exclusive) ?? offers.coupons[0];
+  const coupon = offers.mode === "offers" ? (offers.coupons.find((c) => c.exclusive) ?? offers.coupons[0]) : undefined;
   if (!coupon) return null;
   const validity = coupon.exclusive ? exclusiveValidity(coupon.valid_until, now) : null;
   return (
@@ -253,8 +294,22 @@ function OfferPanel({ offers }: { offers: LoginOffers }) {
   const reducedMotion = usePrefersReducedMotion();
 
   // The API already puts the exclusive offer first; kept first here too.
-  const ordered = [...offers.coupons.filter((c) => c.exclusive), ...offers.coupons.filter((c) => !c.exclusive)];
-  const slides: OfferSlide[] = ordered.length
+  const ordered = offers.mode === "offers" ? [...offers.coupons.filter((c) => c.exclusive), ...offers.coupons.filter((c) => !c.exclusive)] : [];
+  // A visitor who came by a referral link sees that one slide instead of any offer.
+  const referralSlide: OfferSlide | null =
+    offers.mode === "referral" && offers.invite
+      ? {
+        id: "referral",
+        headline: referralInvitedTitle(offers.invite.studioName),
+        subline: referralRewardLine(offers.invite.rewardSentence),
+        code: null,
+        until: null,
+        exclusive: null,
+      }
+      : null;
+  const slides: OfferSlide[] = referralSlide
+    ? [referralSlide]
+    : ordered.length
     ? ordered.map((coupon) => ({
       id: coupon.code,
       headline: coupon.headline ?? "",
@@ -817,7 +872,7 @@ function useInvitedBy(): string | null {
     const stored = getStoredReferral();
     if (!stored) return;
     let cancelled = false;
-    resolveReferral(stored.code)
+    resolveOnce(stored.code)
       .then((res) => {
         if (!cancelled && res.valid && res.studio_name) setName(res.studio_name);
       })

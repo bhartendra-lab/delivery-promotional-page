@@ -7,6 +7,8 @@ import { previewCheckout, getApiErrorCode } from "@/lib/billing";
 import type { CheckoutPreview, SubscriptionSnapshot } from "@/lib/billing-types";
 import { summaryRowsOf } from "@/lib/checkout-summary";
 import { useCompany } from "@/lib/useCompany";
+import { offerAudienceOf } from "@/lib/offer-audience";
+import { useReferralOfferLabel } from "@/components/billing/useReferredOffer";
 import { PlanChooser, type Mode, type PlanChooserSelection } from "@/components/billing/PlanChooser";
 import { CouponField, type AppliedCoupon } from "@/components/billing/CouponField";
 import { CheckoutSummary } from "@/components/billing/CheckoutSummary";
@@ -132,6 +134,8 @@ export function CheckoutPanel({
   const eventUnitPrice = isEvent ? selection.plan.event_unit_price ?? 0 : 0;
   const isScheduled = preview?.mode === "scheduled";
   const priced = preview && preview.mode !== "scheduled" ? preview : null;
+  // The referral offer is named by who invited the studio, never by its code.
+  const referralLabel = useReferralOfferLabel(priced?.coupon?.code, offerAudienceOf(company) === "referred");
   const rows = priced ? summaryRowsOf(priced) : null;
   const total = priced ? priced.total : null;
   const proration = priced?.proration ?? null;
@@ -319,6 +323,7 @@ export function CheckoutPanel({
                 discountAmount={rows ? rows.discountAmount : appliedCoupon?.discountAmount}
                 bonusEvents={priced ? priced.bonus_events : null}
                 couponCode={priced ? priced.coupon?.code : null}
+                couponLabel={referralLabel}
                 nextBonusTier={priced ? priced.next_bonus_tier : null}
                 taxableValue={priced ? priced.taxable_value : null}
                 taxLines={priced ? priced.tax_lines : null}

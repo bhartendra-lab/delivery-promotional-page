@@ -231,6 +231,13 @@ export type Company = {
    * company) as false.
    */
   plan_required?: boolean;
+  /**
+   * Which offers this studio may be shown, decided by the API: "new" (the free
+   * first event), "referred" (its referral offer, never the free event) or
+   * "customer" (no offers). Absent from an older API, which reads as before.
+   * Read through offerAudienceOf() in lib/offer-audience.ts.
+   */
+  offer_audience?: "new" | "referred" | "customer";
   /* ── Custom gallery domain ────────────────────────────────────────────
    * Mirrors the pending/verified shape of business_email above. The backend
    * deliberately never sends `cloudflare_custom_hostname_id` (stripped in

@@ -38,6 +38,9 @@ import { useChrome } from "./ChromeContext";
 import { EventExpiryField } from "./EventExpiryField";
 import { ReferralAdCard, ReferralPayNudge, useReferralStanding } from "./ReferralInvite";
 import { useOneEventPurchase } from "./useOneEventPurchase";
+import { useOfferAudience } from "@/components/billing/useFirstPurchase";
+import { ReferralThanks } from "@/components/billing/ReferralThanks";
+import { allowsFreeFirstEvent, isRefereeOfferCode, referralOfferLabel } from "@/lib/offer-audience";
 import { useUpgradeModal } from "@/components/billing/UpgradeModalProvider";
 import { useSubscription } from "@/components/billing/SubscriptionProvider";
 import { useCheckoutFlow } from "@/components/billing/useCheckoutFlow";
@@ -113,8 +116,12 @@ type CreateBody = Parameters<typeof createBooking>[0];
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export function AddEventModal({ open, onClose, celebrate = false }: Props) {
+  // The free event sheet is for a new studio only: a referred studio or a
+  // customer never gets its title, wording or "Create my free event" button,
+  // whatever opened this.
+  const freeEventAllowed = allowsFreeFirstEvent(useOfferAudience());
   if (!open) return null;
-  return <AddEventForm onClose={onClose} celebrate={celebrate} />;
+  return <AddEventForm onClose={onClose} celebrate={celebrate && freeEventAllowed} />;
 }
 
 function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: boolean }) {
@@ -178,6 +185,14 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
   const payMode = payPerEvent && !paidFor && (dlpUsage?.remaining === 0 || outOfEvents);
   const referral = useReferralStanding(!dlpLoading && (payPerEvent || showExpiry));
   const purchase = useOneEventPurchase(payMode && referral.loaded, referral.me?.referee_coupon_code ?? null);
+  // The referral offer is named by who invited the studio, never by its code.
+  const couponLabel = isRefereeOfferCode(purchase.couponCode, referral.me?.referee_coupon_code)
+    ? referralOfferLabel(referral.me?.referred_by?.studio_name)
+    : null;
+  // Whether this studio was referred and unpaid when it opened this form: read
+  // now, before a payment turns it into a customer.
+  const audience = useOfferAudience();
+  const [wasReferred] = useState(audience === "referred");
   const { state: flow, runCheckout, reset: resetFlow } = useCheckoutFlow();
   /** "billing": saving billing details before paying; "creating": paid, creating the event; "stuck": paid, the event is not unlocked yet. */
   const [stage, setStage] = useState<"form" | "billing" | "creating" | "stuck">("form");
@@ -593,6 +608,7 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
           title="Payment received. Creating your event…"
           body="This takes a few seconds. Don't close this window."
           spinner
+          extra={<ReferralThanks wasReferred={wasReferred} />}
         />
       ) : stage === "stuck" ? (
         <PaidStatus
@@ -828,9 +844,9 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
                     : "Working out the price…"}
               </span>
             </div>
-            {appliedCouponLine(purchase.couponCode, purchase.bonusEvents, purchase.total) && (
+            {appliedCouponLine(purchase.couponCode, purchase.bonusEvents, purchase.total, couponLabel) && (
               <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[var(--color-brand-success)]">
-                {appliedCouponLine(purchase.couponCode, purchase.bonusEvents, purchase.total)}
+                {appliedCouponLine(purchase.couponCode, purchase.bonusEvents, purchase.total, couponLabel)}
                 <button
                   type="button"
                   onClick={purchase.dropCoupon}
@@ -881,7 +897,7 @@ function FreeEventHero() {
 }
 
 /** The Add event modal's body once the event is paid for. */
-function PaidStatus({ title, body, spinner, actions }: { title: string; body: string; spinner?: boolean; actions?: React.ReactNode }) {
+function PaidStatus({ title, body, spinner, actions, extra }: { title: string; body: string; spinner?: boolean; actions?: React.ReactNode; extra?: React.ReactNode }) {
   return (
     <div role="status" className="flex min-h-[300px] flex-col items-center justify-center gap-4 px-6 text-center">
       {spinner ? (
@@ -896,6 +912,7 @@ function PaidStatus({ title, body, spinner, actions }: { title: string; body: st
       )}
       <h2 className="text-lg font-bold text-[var(--color-brand-ink)]">{title}</h2>
       <p className="max-w-sm text-sm text-[var(--color-brand-muted)]">{body}</p>
+      {extra}
       {actions && <div className="mt-1 flex items-center gap-2.5">{actions}</div>}
     </div>
   );

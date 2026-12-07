@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { ApiError, apiErrorCode, attachReferral, requestWhatsappOtp, resolveReferral, saveStudioDetails } from "@/lib/api";
+import { markNoOffers } from "@/lib/auth";
 import type { StudioDetailsInput } from "@/lib/api";
 import type { Company } from "@/lib/types";
 import { stateForCity } from "@/lib/city-state";
@@ -123,12 +124,16 @@ export function StudioDetailsStep({
     try {
       await attachReferral({ code, source: referral.source });
       clearStoredReferral();
+      // A referred studio is not offered the free first event, on this
+      // dashboard or on the website, in this browser from now on.
+      markNoOffers();
       setReferral((r) => ({ ...r, done: true, error: null }));
       return true;
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
         // The studio already has a referral: first attach wins.
         clearStoredReferral();
+        markNoOffers();
         setReferral((r) => ({ ...r, done: true, error: null }));
         return true;
       }

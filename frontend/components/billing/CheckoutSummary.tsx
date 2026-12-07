@@ -21,6 +21,7 @@ export function CheckoutSummary({
   discountAmount,
   bonusEvents,
   couponCode,
+  couponLabel,
   nextBonusTier,
   taxableValue,
   taxLines,
@@ -44,6 +45,8 @@ export function CheckoutSummary({
   bonusEvents?: number | null;
   /** The coupon behind them (the preview's `coupon.code`), named in the row. */
   couponCode?: string | null;
+  /** What to call the offer instead of its code ("Referral offer from <Referrer>"); the referral offer is never shown as a code. */
+  couponLabel?: string | null;
   /** The next tier up of a bonus coupon (the preview's `next_bonus_tier`), for the nudge under the row. */
   nextBonusTier?: NextBonusTier | null;
   /** Taxable value (post-discount, pre-GST) and the CGST+SGST or IGST breakdown, from POST /billing/checkout/preview. */
@@ -105,10 +108,10 @@ export function CheckoutSummary({
           <Row key={line.label} label={line.label} value={formatInr(line.amount, { paise: true })} />
         ))}
         {typeof discountAmount === "number" && discountAmount > 0 && (
-          <Row label="Coupon discount" value={`−${formatInr(discountAmount, { paise: true })}`} good />
+          <Row label={couponLabel ?? "Coupon discount"} value={`−${formatInr(discountAmount, { paise: true })}`} good />
         )}
         {typeof bonusEvents === "number" && bonusEvents > 0 && (
-          <Row label={couponBonusRowLabel(couponCode, bonusEvents)} value={formatInr(0)} good />
+          <Row label={couponBonusRowLabel(couponCode, bonusEvents, couponLabel)} value={formatInr(0)} good />
         )}
         {nudge && (
           <p className="-mt-1 text-xs font-medium text-[var(--color-brand-terracotta-deep)]" aria-live="polite">

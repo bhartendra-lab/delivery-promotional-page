@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { needsPlan } from "@/lib/auth";
+import { allowsFreeFirstEvent, offerAudienceOf, type OfferAudience } from "@/lib/offer-audience";
 import { useCompany } from "@/lib/useCompany";
 import { getPublicCoupons } from "@/lib/billing";
 import type { PublicCoupon } from "@/lib/billing";
@@ -20,8 +21,19 @@ export function useAwaitingFirstPayment(): boolean {
   const company = useCompany();
   const { dlpUsage } = useChrome();
   if (!company || !needsPlan(company)) return false;
+  // A studio that has paid before (a plan that lapsed) is not on its first purchase.
+  if (offerAudienceOf(company) === "customer") return false;
   if (dlpUsage && !(dlpUsage.service_type === "Free" && dlpUsage.limit === 0)) return false;
   return true;
+}
+
+/**
+ * Which offers this studio may be shown (company.offer_audience, decided by the
+ * API), or null when the API did not say (an older one), which keeps today's
+ * behaviour everywhere.
+ */
+export function useOfferAudience(): OfferAudience | null {
+  return offerAudienceOf(useCompany());
 }
 
 /**
@@ -39,9 +51,12 @@ export function useAwaitingFirstPayment(): boolean {
 export function useShowcasedEventCoupon(enabled = true): { coupon: PublicCoupon | null; ready: boolean } {
   const [coupon, setCoupon] = useState<PublicCoupon | null>(null);
   const [loaded, setLoaded] = useState(false);
+  // The free first event is for a new studio only. A referred studio or a
+  // customer is never shown it, and the public list is not even asked.
+  const mayShow = allowsFreeFirstEvent(useOfferAudience());
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || !mayShow) return;
     let cancelled = false;
     getPublicCoupons()
       .then((res) => {
@@ -56,7 +71,8 @@ export function useShowcasedEventCoupon(enabled = true): { coupon: PublicCoupon 
     return () => {
       cancelled = true;
     };
-  }, [enabled]);
+  }, [enabled, mayShow]);
 
+  if (!mayShow) return { coupon: null, ready: true };
   return { coupon, ready: loaded };
 }

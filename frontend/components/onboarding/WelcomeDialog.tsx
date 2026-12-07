@@ -6,14 +6,16 @@ import { needsPlan, setCompany } from "@/lib/auth";
 import { markWelcomeDialogSeen } from "@/lib/api";
 import { useSubscription } from "@/components/billing/SubscriptionProvider";
 import { useUpgradeModal } from "@/components/billing/UpgradeModalProvider";
-import { useShowcasedEventCoupon } from "@/components/billing/useFirstPurchase";
+import { useOfferAudience, useShowcasedEventCoupon } from "@/components/billing/useFirstPurchase";
+import { useReferredOffer } from "@/components/billing/useReferredOffer";
+import { referralWelcomeCopy } from "@/lib/offer-audience";
 import { CopyCouponCode } from "@/components/billing/FirstPurchaseNotice";
 import { isStorageSnapshot } from "@/lib/billing-types";
 import { isFreeFirstEventOffer } from "@/lib/checkout-summary";
 import type { SubscriptionSnapshot } from "@/lib/billing-types";
 import { formatOfferDate, formatStorage } from "@/lib/plans";
 import { Modal } from "@/components/ui/Modal";
-import { IconSparkle } from "@/components/ui/icons";
+import { IconGift, IconSparkle } from "@/components/ui/icons";
 import { Button } from "@/components/ui/Button";
 
 /**
@@ -50,8 +52,13 @@ function readyToUse(snapshot: SubscriptionSnapshot | null): string | null {
  * a studio that cannot create an event yet skips the invitation: the
  * dashboard's "Claim my free event" card takes its place. When the offer
  * ends, the invitation is back.
+ *
+ * A referred studio gets a third version in place of those two (never on top
+ * of them): who invited it, what it gets, and one button into Add event, where
+ * its referral offer is already applied. Once, by the same welcome_dialog_seen_at.
+ * It never sees the free event wording or a code.
  */
-export function WelcomeDialog() {
+export function WelcomeDialog({ onCreateEvent }: { onCreateEvent?: () => void } = {}) {
   const company = useCompany();
   const { openUpgradeModal } = useUpgradeModal();
   const { snapshot } = useSubscription();
@@ -65,10 +72,13 @@ export function WelcomeDialog() {
     company.welcome_dialog_seen_at == null &&
     !dismissed;
   const unpaid = !!company && needsPlan(company);
+  const audience = useOfferAudience();
+  const referredWelcome = audience === "referred" && unpaid;
+  const referredOffer = useReferredOffer(due && referredWelcome);
   const { coupon, ready: couponReady } = useShowcasedEventCoupon(due && unpaid);
-  // The buy version waits for the coupon to be known, so its wording never
-  // changes in front of the studio.
-  const open = due && (!unpaid || couponReady);
+  // The buy version waits for the coupon to be known, and the referral one for
+  // the invitation, so the wording never changes in front of the studio.
+  const open = due && (!unpaid || couponReady) && (!referredWelcome || referredOffer.state !== "loading");
 
   async function markSeen() {
     // A ref guard (not just component state) so Escape, the X, and a button
@@ -109,7 +119,34 @@ export function WelcomeDialog() {
     openUpgradeModal({ preset: "event" });
   }
 
+  /** The referred studio's one button: Add event, in pay mode, with its referral offer applied. */
+  function createEvent() {
+    handleClose();
+    if (onCreateEvent) onCreateEvent();
+    else openUpgradeModal({ preset: "event" });
+  }
+
   if (!open || freeFirstEvent) return null;
+
+  if (referredWelcome && referredOffer.state === "ready") {
+    const copy = referralWelcomeCopy({ studioName: referredOffer.studioName, rewardSentence: referredOffer.rewardSentence });
+    return (
+      <Modal open={open} onClose={handleClose} title={copy.title} size="sm" dismissOnBackdrop={false}>
+        <div className="flex flex-col items-center gap-4 text-center">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta)]">
+            <IconGift size={26} />
+          </span>
+          <p className="text-sm text-[var(--color-brand-muted)]">Your studio is verified. Welcome to Vyavasth.</p>
+          {copy.body && (
+            <p className="w-full rounded-field bg-[var(--color-brand-terracotta-soft)] px-4 py-3 text-sm font-medium text-[var(--color-brand-ink)]">{copy.body}</p>
+          )}
+          <Button size="touch" type="button" onClick={createEvent} className="mt-2 w-full">
+            {copy.cta}
+          </Button>
+        </div>
+      </Modal>
+    );
+  }
 
   if (unpaid) {
     return (

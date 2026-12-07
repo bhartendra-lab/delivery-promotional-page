@@ -97,7 +97,7 @@ export function captureReferralFromUrl(
 /* ── API shapes (/referrals) ───────────────────────────────────────────── */
 
 /** GET /referrals/resolve/:code */
-export type ReferralResolution = { valid: false } | { valid: true; studio_name: string | null; studio_logo: string | null };
+export type ReferralResolution = { valid: false } | { valid: true; studio_name: string | null; reward_sentence?: string | null };
 
 export type ReferralRewardType = "event_credit" | "validity_days" | "pending";
 
@@ -133,7 +133,13 @@ export type MyReferrals = {
   /** The reward limit: how many are used and how many are left. */
   tickets: ReferralTickets;
   referrals: ReferralListItem[];
-  referred_by: { studio_name: string | null } | null;
+  referred_by: {
+    studio_name: string | null;
+    /** What the referred studio gets, in one sentence built from the program's referee coupon; null when nothing is promised. */
+    reward_sentence?: string | null;
+    /** The referrer was rewarded (or has the reward saved) for this studio's first payment. */
+    thanked?: boolean;
+  } | null;
   /** A coupon to pre-apply at checkout: set only for a referred studio that has not paid, while the program offers one. */
   referee_coupon_code: string | null;
 };

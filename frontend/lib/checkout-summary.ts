@@ -55,7 +55,9 @@ function freeEvents(n: number): string {
 }
 
 /** The summary row for a bonus coupon: "Coupon +1: +1 free event". */
-export function couponBonusRowLabel(code: string | null | undefined, bonusEvents: number): string {
+export function couponBonusRowLabel(code: string | null | undefined, bonusEvents: number, label?: string | null): string {
+  // A named offer (the referral offer) is shown by its name, never by its code.
+  if (label) return `${label}: +${freeEvents(bonusEvents)}`;
   return `Coupon${code ? ` ${code}` : ""}: +${freeEvents(bonusEvents)}`;
 }
 

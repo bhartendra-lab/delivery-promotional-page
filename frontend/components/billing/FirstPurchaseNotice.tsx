@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { IconCheck, IconCopy, IconSparkle } from "@/components/ui/icons";
 import { useUpgradeModal } from "./UpgradeModalProvider";
-import { useAwaitingFirstPayment, useShowcasedEventCoupon } from "./useFirstPurchase";
+import { useAwaitingFirstPayment, useOfferAudience, useShowcasedEventCoupon } from "./useFirstPurchase";
+import { useReferredOffer } from "./useReferredOffer";
 import { isFreeFirstEventOffer } from "@/lib/checkout-summary";
 import { Button } from "@/components/ui/Button";
 
@@ -13,12 +14,18 @@ import { Button } from "@/components/ui/Button";
  * showcases for event purchases, when there is one. Renders nothing once the
  * studio has paid.
  */
-export function FirstPurchaseNotice() {
+export function FirstPurchaseNotice({ yieldToReferralCard = false }: { yieldToReferralCard?: boolean }) {
   const awaiting = useAwaitingFirstPayment();
   const { coupon } = useShowcasedEventCoupon(awaiting);
   const { openUpgradeModal } = useUpgradeModal();
+  // Where ReferredOfferCard is on the page it is the one card for a referred
+  // studio, so this stays out of its way (and out of the way while that card
+  // loads, so neither flashes). If the invitation cannot be read, this shows.
+  const referred = useOfferAudience() === "referred";
+  const referredOffer = useReferredOffer(yieldToReferralCard && referred && awaiting);
 
   if (!awaiting) return null;
+  if (yieldToReferralCard && referred && referredOffer.state !== "none") return null;
   // While the first event is free, ClaimFreeEventCard is the one card shown.
   if (isFreeFirstEventOffer(coupon)) return null;
 

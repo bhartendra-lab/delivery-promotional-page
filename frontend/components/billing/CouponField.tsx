@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { getAvailableCoupons, validateCoupon } from "@/lib/billing";
 import type { AvailableCoupon } from "@/lib/billing";
 import { getMyReferrals } from "@/lib/api";
+import { useOfferAudience } from "@/components/billing/useFirstPurchase";
+import { useReferralOfferLabel } from "@/components/billing/useReferredOffer";
 import { needsPlan } from "@/lib/auth";
 import { useCompany } from "@/lib/useCompany";
 import { formatInr } from "@/lib/plans";
@@ -60,6 +62,7 @@ export function CouponField({
   // Only a studio that has not paid can be a referred studio still owed its
   // coupon, so only that one asks /referrals/me.
   const unpaid = !!company && needsPlan(company);
+  const referralLabel = useReferralOfferLabel(applied?.code, useOfferAudience() === "referred");
   const lastRejection = useRef<string | null | undefined>(undefined);
   const autoAppliedRef = useRef(false);
 
@@ -164,10 +167,11 @@ export function CouponField({
 
   if (applied) {
     const bonusLabel = appliedBonusLabel(applied.bonusEvents);
+    // The referral offer is named by who invited the studio, never by its code.
     return (
       <div className="flex items-center gap-2 rounded-field border border-dashed border-[var(--color-brand-terracotta)]/50 bg-[var(--color-brand-terracotta-soft)] px-3 py-2.5 text-sm">
         <IconCheck size={14} className="shrink-0 text-[var(--color-brand-terracotta)]" />
-        <span className="font-bold tracking-wide text-[var(--color-brand-terracotta-deep)]">{applied.code}</span>
+        <span className="font-bold tracking-wide text-[var(--color-brand-terracotta-deep)]">{referralLabel ?? applied.code}</span>
         <span className="text-[var(--color-brand-ink)]">
           applied · {bonusLabel ?? `−${formatInr(applied.discountAmount, { paise: true })}`}
         </span>

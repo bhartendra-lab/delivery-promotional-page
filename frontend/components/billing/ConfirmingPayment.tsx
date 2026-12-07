@@ -8,6 +8,8 @@ import { formatStorage } from "@/lib/plans";
 import { autoRenews } from "@/lib/subscription-status";
 import { useSubscription } from "@/components/billing/SubscriptionProvider";
 import { useChrome } from "@/components/dashboard/ChromeContext";
+import { useOfferAudience } from "@/components/billing/useFirstPurchase";
+import { ReferralThanks } from "@/components/billing/ReferralThanks";
 import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
 
@@ -55,6 +57,10 @@ export function ConfirmingPayment({
 }) {
   const { refresh } = useSubscription();
   const { refreshDlpUsage } = useChrome();
+  // Whether this studio was referred and unpaid when this payment began: read
+  // here, at mount, before the payment turns it into a customer.
+  const audience = useOfferAudience();
+  const [wasReferred] = useState(audience === "referred");
   const [phase, setPhase] = useState<"polling" | "confirmed" | "timeout">("polling");
   const [confirmedSnapshot, setConfirmedSnapshot] = useState<SubscriptionSnapshot | null>(null);
   const attemptsRef = useRef(0);
@@ -139,6 +145,7 @@ export function ConfirmingPayment({
           </>
         )}
         <p className="text-sm text-[var(--color-brand-muted)]">Your invoice is on its way to your inbox.</p>
+        <ReferralThanks wasReferred={wasReferred} />
         <Button size="touch"
           type="button"
           onClick={onGoToDashboard}

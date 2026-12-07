@@ -12,6 +12,7 @@ import { useUpgradeModal } from "@/components/billing/UpgradeModalProvider";
 import { WelcomeDialog } from "@/components/onboarding/WelcomeDialog";
 import { FirstPurchaseNotice } from "@/components/billing/FirstPurchaseNotice";
 import { ClaimFreeEventCard } from "@/components/billing/ClaimFreeEventCard";
+import { ReferredOfferCard } from "@/components/billing/ReferredOfferCard";
 import { useAwaitingFirstPayment, useShowcasedEventCoupon } from "@/components/billing/useFirstPurchase";
 import { isFreeFirstEventOffer } from "@/lib/checkout-summary";
 import { IconPlus, IconX, IconWarningCircle, IconGlobe } from "@/components/ui/icons";
@@ -119,9 +120,14 @@ export default function DashboardHomePage() {
         }}
       />
 
+      {/* A referred studio is never offered the free event (its referrer would
+          not be rewarded for a ₹0 purchase): its own invitation takes the
+          card's place, and opens Add event where its referral offer is applied. */}
+      <ReferredOfferCard onStart={openCreate} />
+
       {/* Before the first payment the studio has not run out of anything: it is
           told about its first purchase instead of a used-up limit. */}
-      <FirstPurchaseNotice />
+      <FirstPurchaseNotice yieldToReferralCard />
 
       {/* Limit exhausted disclaimer (count-based plans only) */}
       {!dlpLoading && createBlocked && !awaitingFirstPayment && (
@@ -172,7 +178,7 @@ export default function DashboardHomePage() {
           setCelebrate(false);
         }}
       />
-      <WelcomeDialog />
+      <WelcomeDialog onCreateEvent={openCreate} />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import type { Company } from "./types";
-import { hasSignedInFlag, signedInFlagCookie } from "./signed-in-flag";
+import { hasNoOffersFlag, hasSignedInFlag, noOffersFlagCookie, signedInFlagCookie } from "./signed-in-flag";
+import { offerAudienceOf, shouldSetNoOffersFlag } from "./offer-audience";
 
 /** Shared with app/api/session/route.ts, which re-issues the same cookie. */
 export const TOKEN_KEY = "dlp_token";
@@ -61,6 +62,23 @@ export function clearToken() {
 
 function writeSignedInFlag(maxAge: number) {
   document.cookie = signedInFlagCookie(window.location.hostname, maxAge, window.location.protocol === "https:");
+}
+
+/**
+ * Tells the website (and the login page) to stop showing offers in this
+ * browser. Set once the studio is known to be a customer or referred, for a
+ * year, and deliberately never removed (not on sign-out, not by clearToken): a
+ * studio does not go back to being new. See lib/signed-in-flag.ts.
+ */
+export function markNoOffers(): void {
+  if (typeof document === "undefined") return;
+  document.cookie = noOffersFlagCookie(window.location.hostname, window.location.protocol === "https:");
+}
+
+/** True when this browser has been told to show no offers (see markNoOffers). */
+export function hasNoOffers(): boolean {
+  if (typeof document === "undefined") return false;
+  return hasNoOffersFlag(document.cookie, window.location.hostname);
 }
 
 /** True when the website has not been told about this session yet (one that began before the flag existed). */
@@ -180,6 +198,9 @@ export function takePostLoginRedirect(fallback = "/dashboard"): string {
 export function setCompany(company: Company): void {
   if (typeof localStorage === "undefined") return;
   localStorage.setItem(COMPANY_KEY, JSON.stringify(company));
+  // Every company the dashboard learns of passes here (login, the layout's
+  // refresh, settings saves), so this is the one place the offers-off flag is set.
+  if (shouldSetNoOffersFlag(offerAudienceOf(company))) markNoOffers();
   emitCompanyChange();
 }
 

@@ -116,3 +116,10 @@ test("freeEventWorth: the list price, only on the offer's sheet and only once th
   assert.equal(freeEventWorth({ celebrate: true, total: 399, listPrice: 399 }), null);
   assert.equal(freeEventWorth({ celebrate: true, total: 0, listPrice: null }), null);
 });
+
+test("appliedCouponLine: the referral offer is named by its label, never by its code", () => {
+  assert.equal(appliedCouponLine("REFEREE1", 1, 499), "REFEREE1 applied: you also get 1 free event.");
+  assert.equal(appliedCouponLine("REFEREE1", 1, 499, "Referral offer from Pixel Studio"), "Referral offer from Pixel Studio applied: you also get 1 free event.");
+  assert.equal(appliedCouponLine("REFEREE1", 0, 449, "Referral offer"), "Referral offer applied.");
+  assert.doesNotMatch(appliedCouponLine("REFEREE1", 1, 499, "Referral offer from Pixel Studio") ?? "", /REFEREE1/);
+});

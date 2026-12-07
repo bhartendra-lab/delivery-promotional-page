@@ -64,6 +64,8 @@ test("couponBonusRowLabel: the bonus row names the code and the events", () => {
   assert.equal(couponBonusRowLabel("+1", 1), "Coupon +1: +1 free event");
   assert.equal(couponBonusRowLabel("TIER", 3), "Coupon TIER: +3 free events");
   assert.equal(couponBonusRowLabel(null, 2), "Coupon: +2 free events");
+  // The referral offer is named by its referrer, never by its code.
+  assert.equal(couponBonusRowLabel("REFEREE1", 1, "Referral offer from Pixel Studio"), "Referral offer from Pixel Studio: +1 free event");
 });
 
 test("nextTierNudge: only while a bigger tier is in reach", () => {
