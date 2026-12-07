@@ -46,6 +46,13 @@ test("noticeHref: a referral notice opens the referral page", () => {
   );
 });
 
+test("noticeHref: a studio joining with your code opens the referral page too", () => {
+  assert.equal(
+    noticeHref({ type: "referral_joined", booking_id: "", data: { collection_ids: [], collection_names: [], client_name: null, photo_count: 0 } }),
+    "/dashboard/settings/referrals",
+  );
+});
+
 test("a decided change request opens the event, not Smart Selects", () => {
   assert.equal(
     noticeHref({ type: "change_request_decided", booking_id: "b123", data: { collection_ids: [], collection_names: [], client_name: null, photo_count: 0 } }),

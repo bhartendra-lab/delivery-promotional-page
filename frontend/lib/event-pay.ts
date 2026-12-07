@@ -104,10 +104,12 @@ export type ReferralOffer = { kind: "event_credit" | "validity_days"; quantity: 
 /**
  * What referring earns this studio on its current plan, or null when there is
  * nothing to invite with: the program is off, the studio has not paid yet (it
- * has no code), or the reward is only saved for later.
+ * has no code), every ticket is used, or the reward is only saved for later.
  */
 export function referralOfferOf(me: MyReferrals | null | undefined): ReferralOffer | null {
   if (!me?.eligible || !me.program_active || !me.link) return null;
+  // Every ticket used: inviting earns nothing more, so nothing is promised.
+  if (me.tickets?.left === 0) return null;
   const reward = me.rewards_for_my_plan;
   if (!reward || (reward.type !== "event_credit" && reward.type !== "validity_days")) return null;
   const quantity = Number(reward.quantity) || 0;

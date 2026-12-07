@@ -72,6 +72,7 @@ const me = (over: Partial<MyReferrals>): MyReferrals => ({
   rewards_for_my_plan: { type: "event_credit", quantity: 1 },
   share_message: null,
   stats: null,
+  tickets: { total: 10, used: 2, left: 8 },
   referrals: [],
   referred_by: null,
   referee_coupon_code: null,
@@ -90,6 +91,8 @@ test("referralOfferOf: only a studio with a code, while the program runs, with a
   assert.equal(referralOfferOf(me({ rewards_for_my_plan: { type: "pending", quantity: null } })), null);
   assert.equal(referralOfferOf(me({ rewards_for_my_plan: { type: "event_credit", quantity: 0 } })), null);
   assert.equal(referralOfferOf(null), null);
+  assert.equal(referralOfferOf(me({ tickets: { total: 10, used: 10, left: 0 } })), null, "every ticket used: nothing to promise");
+  assert.deepEqual(referralOfferOf(me({ tickets: { total: null, used: 40, left: null } })), { kind: "event_credit", quantity: 1 }, "no limit");
 });
 
 test("referralInviteCopy: figures from the offer, no dashes", () => {

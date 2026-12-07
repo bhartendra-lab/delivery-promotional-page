@@ -9,7 +9,18 @@ import {
   clearStoredReferral,
   captureReferralFromUrl,
   rewardForMyPlanSentence,
-  referralStatusLabel,
+  referralStatusChip,
+  ticketsHeadline,
+  ticketPerkLine,
+  allTicketsUsedNote,
+  ticketSlots,
+  truncateStudioName,
+  readTicketsSeen,
+  writeTicketsSeen,
+  ticketToTear,
+  MAX_TICKET_STUBS,
+  EMPTY_TICKETS_LINE,
+  emptyTicketsLine,
   whatsappShareUrl,
   referralBonusDaysLine,
 } from "./referral.ts";
@@ -89,15 +100,149 @@ test("copy: reward sentence, list labels, share link", () => {
   assert.equal(rewardForMyPlanSentence({ type: "event_credit", quantity: 1 }), "You get 1 free event for every studio that joins with your code and pays.");
   assert.equal(rewardForMyPlanSentence({ type: "validity_days", quantity: 7 }), "Your plan runs 7 days longer for every studio that joins with your code and pays.");
   assert.equal(rewardForMyPlanSentence(null), null);
-  assert.equal(referralStatusLabel("rewarded"), "Paid, reward added");
-  assert.equal(referralStatusLabel("reward_saved"), "Reward saved until your plan is active");
-  assert.equal(referralStatusLabel("joined"), "Joined");
   const link = "https://deliver.vyavasth.in/login?ref=PIX%2B7K2Q";
   assert.equal(whatsappShareUrl(`Join me: ${link}`, link), `https://wa.me/?text=${encodeURIComponent(`Join me: ${link}`)}`);
   assert.equal(whatsappShareUrl(null, link), `https://wa.me/?text=${encodeURIComponent(link)}`);
-  for (const text of [rewardForMyPlanSentence({ type: "pending", quantity: null }), referralStatusLabel("reward_saved")]) {
-    assert.doesNotMatch(text ?? "", /[–—]/);
-  }
+  assert.doesNotMatch(rewardForMyPlanSentence({ type: "pending", quantity: null }) ?? "", /[–—]/);
+});
+
+test("referralStatusChip: the four ways a referred studio reads, over_limit as a plain fact", () => {
+  const tickets = { total: 10 };
+  assert.deepEqual(referralStatusChip({ status: "joined", reward: null }, tickets), { text: "Joined, reward on first payment", tone: "neutral" });
+  assert.deepEqual(referralStatusChip({ status: "rewarded", reward: { type: "event_credit", quantity: 1 } }, tickets), {
+    text: "Paid, reward added: 1 free event",
+    tone: "positive",
+  });
+  assert.equal(referralStatusChip({ status: "rewarded", reward: { type: "event_credit", quantity: 2 } }).text, "Paid, reward added: 2 free events");
+  assert.equal(referralStatusChip({ status: "rewarded", reward: { type: "validity_days", quantity: 7 } }).text, "Paid, reward added: 7 more days on your plan");
+  assert.equal(referralStatusChip({ status: "rewarded", reward: null }).text, "Paid, reward added");
+  assert.deepEqual(referralStatusChip({ status: "reward_saved", reward: null }, tickets), {
+    text: "Paid, reward saved for your next plan",
+    tone: "waiting",
+  });
+  assert.deepEqual(referralStatusChip({ status: "over_limit", reward: null }, tickets), { text: "Joined after your 10 rewards", tone: "neutral" });
+  assert.equal(referralStatusChip({ status: "over_limit", reward: null }).text, "Joined after your rewards");
+});
+
+test("ticketsHeadline: how many are left, all used, or no limit", () => {
+  assert.equal(ticketsHeadline({ total: 10, used: 3, left: 7 }), "7 of 10 tickets left");
+  assert.equal(ticketsHeadline({ total: 10, used: 9, left: 1 }), "1 of 10 tickets left");
+  assert.equal(ticketsHeadline({ total: 10, used: 10, left: 0 }), "All 10 tickets used");
+  assert.equal(ticketsHeadline({ total: 1, used: 0, left: 1 }), "1 of 1 ticket left");
+  assert.equal(ticketsHeadline({ total: 1, used: 1, left: 0 }), "Your ticket is used");
+  assert.equal(ticketsHeadline({ total: null, used: 12, left: null }), "No limit on rewards");
+  assert.equal(ticketsHeadline({ total: 0, used: 0, left: 0 }), "No rewards on offer right now");
+});
+
+test("ticketPerkLine and allTicketsUsedNote: what a ticket gives on this plan, and the calm note", () => {
+  assert.equal(
+    ticketPerkLine({ type: "event_credit", quantity: 1 }),
+    "Each ticket: 1 free event when a studio you invite makes its first payment",
+  );
+  assert.equal(
+    ticketPerkLine({ type: "validity_days", quantity: 7 }),
+    "Each ticket: 7 more days on your plan when a studio you invite makes its first payment",
+  );
+  assert.match(ticketPerkLine({ type: "pending", quantity: null }) ?? "", /^Each ticket: a reward that is saved until your plan is active again/);
+  assert.equal(
+    ticketPerkLine({ type: "event_credit", quantity: 1 }, { total: null }),
+    "You get 1 free event when a studio you invite makes its first payment",
+    "no limit: no tickets to speak of",
+  );
+  assert.equal(ticketPerkLine({ type: "event_credit", quantity: 1 }, { total: 10 }), "Each ticket: 1 free event when a studio you invite makes its first payment");
+  assert.equal(ticketPerkLine(null), null);
+  assert.equal(emptyTicketsLine({ total: 10 }), "Share your code. Your first ticket is used when a studio you invite pays.");
+  assert.equal(emptyTicketsLine({ total: null }), "Share your code. You are rewarded when a studio you invite pays.");
+  assert.equal(ticketPerkLine({ type: "event_credit", quantity: 0 }), null);
+
+  assert.equal(
+    allTicketsUsedNote({ total: 10, used: 10, left: 0 }),
+    "You have used all your rewards. Your code still works, so keep inviting studios; they still get their joining offer.",
+  );
+  assert.equal(allTicketsUsedNote({ total: 10, used: 9, left: 1 }), null);
+  assert.equal(allTicketsUsedNote({ total: null, used: 50, left: null }), null);
+});
+
+test("ticketSlots: one per reward, the first ones stamped with the studios that used them, oldest first", () => {
+  // The API lists the newest first.
+  const referrals = [
+    { studio_name: "Third", status: "joined" as const },
+    { studio_name: "Second", status: "reward_saved" as const },
+    { studio_name: "First", status: "rewarded" as const },
+    { studio_name: "Late", status: "over_limit" as const },
+  ];
+  const slots = ticketSlots({ total: 4, used: 2, left: 2 }, referrals);
+  assert.deepEqual(slots, [
+    { used: true, studio_name: "First" },
+    { used: true, studio_name: "Second" },
+    { used: false, studio_name: null },
+    { used: false, studio_name: null },
+  ]);
+  // More used than the list can name (a long list): still stamped, without a name.
+  assert.deepEqual(ticketSlots({ total: 2, used: 2, left: 0 }, []), [
+    { used: true, studio_name: null },
+    { used: true, studio_name: null },
+  ]);
+  // Over the limit never draws more stubs than the total.
+  assert.equal(ticketSlots({ total: 2, used: 2, left: 0 }, [{ studio_name: "A", status: "rewarded" }, { studio_name: "B", status: "rewarded" }, { studio_name: "C", status: "rewarded" }])?.length, 2);
+  assert.equal(ticketSlots({ total: null, used: 4, left: null }, referrals), null, "no limit: no row");
+  assert.equal(ticketSlots({ total: MAX_TICKET_STUBS + 1, used: 0, left: MAX_TICKET_STUBS + 1 }, []), null, "too many to draw");
+  assert.equal(ticketSlots({ total: MAX_TICKET_STUBS, used: 0, left: MAX_TICKET_STUBS }, [])?.length, MAX_TICKET_STUBS);
+});
+
+test("truncateStudioName: fits a stamp", () => {
+  assert.equal(truncateStudioName("Pixel Works"), "Pixel Works");
+  assert.equal(truncateStudioName("Moonlight Weddings and Films"), "Moonlight Weddi…");
+  assert.equal(truncateStudioName("   "), "A studio");
+  assert.equal(truncateStudioName(null), "A studio");
+});
+
+test("ticketToTear: only the latest ticket used since the studio last looked", () => {
+  assert.equal(ticketToTear(3, 2), 2);
+  assert.equal(ticketToTear(5, 2), 4, "several at once: the latest tears");
+  assert.equal(ticketToTear(3, 3), null, "nothing new");
+  assert.equal(ticketToTear(2, 3), null, "the count went down");
+  assert.equal(ticketToTear(3, null), null, "first visit: nothing to compare with");
+  assert.equal(ticketToTear(0, 0), null);
+});
+
+test("readTicketsSeen and writeTicketsSeen: per code, and never throw", () => {
+  const store = memoryStore();
+  assert.equal(readTicketsSeen(store, "PIXL7K2Q"), null);
+  writeTicketsSeen(store, "PIXL7K2Q", 4);
+  assert.equal(readTicketsSeen(store, "PIXL7K2Q"), 4);
+  assert.equal(readTicketsSeen(store, "OTHER234"), null, "another studio on this browser");
+  store.setItem("vy_referral_tickets_seen:BAD", "not a number");
+  assert.equal(readTicketsSeen(store, "BAD"), null);
+  const broken = {
+    getItem: () => {
+      throw new Error("blocked");
+    },
+    setItem: () => {
+      throw new Error("blocked");
+    },
+    removeItem: () => {},
+  };
+  assert.equal(readTicketsSeen(broken, "X"), null);
+  assert.doesNotThrow(() => writeTicketsSeen(broken, "X", 1));
+  assert.equal(readTicketsSeen(null, "X"), null);
+  assert.doesNotThrow(() => writeTicketsSeen(null, "X", 1));
+});
+
+test("ticket copy has no dashes", () => {
+  const texts = [
+    EMPTY_TICKETS_LINE,
+    emptyTicketsLine({ total: null }),
+    ticketPerkLine({ type: "event_credit", quantity: 1 }, { total: null }),
+    allTicketsUsedNote({ total: 10, used: 10, left: 0 }),
+    ticketPerkLine({ type: "event_credit", quantity: 1 }),
+    ticketPerkLine({ type: "validity_days", quantity: 7 }),
+    ticketPerkLine({ type: "pending", quantity: null }),
+    ticketsHeadline({ total: 10, used: 3, left: 7 }),
+    ticketsHeadline({ total: null, used: 0, left: null }),
+    ...(["joined", "rewarded", "reward_saved", "over_limit"] as const).map((status) => referralStatusChip({ status, reward: { type: "event_credit", quantity: 1 } }, { total: 10 }).text),
+  ];
+  for (const text of texts) assert.doesNotMatch(text ?? "", /[–—]/);
 });
 
 test("referralBonusDaysLine: says the autopay date does not move, only on autopay", () => {
