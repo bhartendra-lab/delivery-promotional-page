@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { getCompany, setCompany, isAuthenticated, needsOnboarding } from "@/lib/auth";
 import { getCompanyDetails, refreshSessionIfStale } from "@/lib/api";
 import { Sidebar, useSidebarCollapsed } from "@/components/dashboard/Sidebar";
-import { Topbar, type Breadcrumb } from "@/components/dashboard/Topbar";
+import { Topbar } from "@/components/dashboard/Topbar";
 import { ActiveUploadsIndicator } from "@/components/dashboard/ActiveUploadsIndicator";
 import { ChromeProvider, useChrome } from "@/components/dashboard/ChromeContext";
 import { SubscriptionProvider, useSubscription } from "@/components/billing/SubscriptionProvider";
@@ -114,18 +114,15 @@ export default function DashboardLayout({
 }
 
 function DashboardShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
   const [collapsed, setCollapsed] = useSidebarCollapsed();
-  const { customBreadcrumb, mainRef } = useChrome();
+  const { mainRef } = useChrome();
   const { snapshot } = useSubscription();
-
-  const breadcrumb: Breadcrumb = customBreadcrumb ?? deriveBreadcrumb(pathname);
 
   return (
     <div className="dash-root flex h-screen overflow-hidden bg-[var(--color-brand-bg)] text-[var(--color-brand-ink)]">
       <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
       <div className="flex h-full min-w-0 flex-1 flex-col overflow-hidden">
-        <Topbar breadcrumb={breadcrumb} />
+        <Topbar />
         <SubscriptionBanner snapshot={snapshot} scope="app" className="px-4 pt-4 sm:px-6" />
         <main ref={mainRef as React.RefObject<HTMLElement>} className="min-h-0 min-w-0 flex-1 overflow-y-auto">
           {children}
@@ -136,26 +133,4 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
       <ActiveUploadsIndicator />
     </div>
   );
-}
-
-function deriveBreadcrumb(pathname: string): Breadcrumb {
-  if (pathname === "/dashboard" || pathname === "/dashboard/") {
-    // The page's own heading says "Dashboard"; the top bar does not repeat it.
-    return [];
-  }
-  if (pathname.startsWith("/dashboard/events")) {
-    const items: Breadcrumb = [{ label: "Events", href: "/dashboard/events" }];
-    const rest = pathname.slice("/dashboard/events".length).replace(/^\//, "");
-    if (rest) items.push({ label: "Event" });
-    return items;
-  }
-  if (pathname.startsWith("/dashboard/reusable-qr")) {
-    return [{ label: "Reusable QR" }];
-  }
-  if (pathname.startsWith("/dashboard/settings")) {
-    // The settings layout overrides this via usePageBreadcrumb (adding the
-    // active section); this is just the pre-hydration fallback.
-    return [{ label: "Settings" }];
-  }
-  return [{ label: "Dashboard", href: "/dashboard" }];
 }

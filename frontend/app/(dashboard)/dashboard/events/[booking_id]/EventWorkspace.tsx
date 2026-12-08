@@ -37,7 +37,7 @@ import {
 } from "@/lib/delivery-preferences";
 import type { UploadVariant } from "@/lib/r2-upload/compressor";
 import { setBookingName } from "@/lib/r2-upload/registry";
-import { usePageBreadcrumb, useChrome } from "@/components/dashboard/ChromeContext";
+import { useChrome } from "@/components/dashboard/ChromeContext";
 import { useUploadEngine } from "./useUploadEngine";
 import type { PhotoCap } from "@/lib/billing-types";
 import { formatValidityDate } from "@/lib/event-validity";
@@ -670,11 +670,6 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
   const mediaReady = totalCount > 0;
   const hasMore = media.length < totalForView;
   const pillState = computePillState(pub);
-
-  usePageBreadcrumb([
-    { label: "Events", href: "/dashboard/events" },
-    { label: meta?.name ?? "Event" },
-  ]);
 
   /* ── booking persistence (preserves event row from clobber) ─── */
 

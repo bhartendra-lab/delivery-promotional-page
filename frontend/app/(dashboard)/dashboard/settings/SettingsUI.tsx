@@ -544,7 +544,7 @@ export function extractIndianNational(raw: string | undefined): string | null {
   return null;
 }
 
-function formatIndianMobile(raw: string | undefined): string | null {
+export function formatIndianMobile(raw: string | undefined): string | null {
   const national = extractIndianNational(raw);
   return national ? `+91 ${national.slice(0, 5)} ${national.slice(5)}` : null;
 }

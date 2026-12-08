@@ -3,14 +3,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { getDlpUsage, getMyReferrals, recalculateStudioStorage } from "@/lib/api";
 import type { DlpUsage } from "@/lib/types";
-import type { Breadcrumb } from "./Topbar";
 
 type ChromeState = {
-  customBreadcrumb: Breadcrumb | null;
-  setCustomBreadcrumb: (b: Breadcrumb | null) => void;
   /** Page-injected node rendered top-right in the Topbar (e.g. the LivePill). */
-  topbarExtra: React.ReactNode;
-  setTopbarExtra: (node: React.ReactNode) => void;
   /**
    * Delivery-landing-page usage (events meter / usage pill). Fetched once for
    * the whole dashboard so the Sidebar meter and the page header pill share a
@@ -69,10 +64,6 @@ type ChromeState = {
 };
 
 const ChromeCtx = createContext<ChromeState>({
-  customBreadcrumb: null,
-  setCustomBreadcrumb: () => {},
-  topbarExtra: null,
-  setTopbarExtra: () => {},
   dlpUsage: null,
   dlpLoading: true,
   referralEligible: false,
@@ -83,8 +74,6 @@ const ChromeCtx = createContext<ChromeState>({
 });
 
 export function ChromeProvider({ children }: { children: React.ReactNode }) {
-  const [customBreadcrumb, setCustomBreadcrumb] = useState<Breadcrumb | null>(null);
-  const [topbarExtra, setTopbarExtra] = useState<React.ReactNode>(null);
   const [dlpUsage, setDlpUsage] = useState<DlpUsage | null>(null);
   const [dlpLoading, setDlpLoading] = useState(true);
   const [referralEligible, setReferralEligible] = useState(false);
@@ -148,10 +137,6 @@ export function ChromeProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<ChromeState>(
     () => ({
-      customBreadcrumb,
-      setCustomBreadcrumb,
-      topbarExtra,
-      setTopbarExtra,
       dlpUsage,
       dlpLoading,
       referralEligible,
@@ -160,7 +145,7 @@ export function ChromeProvider({ children }: { children: React.ReactNode }) {
       settleStorage,
       mainRef,
     }),
-    [customBreadcrumb, topbarExtra, dlpUsage, dlpLoading, referralEligible, refreshDlpUsage, storageSyncing, settleStorage],
+    [dlpUsage, dlpLoading, referralEligible, refreshDlpUsage, storageSyncing, settleStorage],
   );
 
   return <ChromeCtx.Provider value={value}>{children}</ChromeCtx.Provider>;
@@ -168,26 +153,6 @@ export function ChromeProvider({ children }: { children: React.ReactNode }) {
 
 export function useChrome() {
   return useContext(ChromeCtx);
-}
-
-/** Page-level helper: declare the breadcrumb for the current page. */
-export function usePageBreadcrumb(items: Breadcrumb | null) {
-  const { setCustomBreadcrumb } = useContext(ChromeCtx);
-  const key = items ? JSON.stringify(items) : "";
-  useEffect(() => {
-    setCustomBreadcrumb(items);
-    return () => setCustomBreadcrumb(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
-}
-
-/** Page-level helper: inject a node into the Topbar's top-right cluster. */
-export function usePageTopbarExtra(node: React.ReactNode) {
-  const { setTopbarExtra } = useContext(ChromeCtx);
-  useEffect(() => {
-    setTopbarExtra(node);
-    return () => setTopbarExtra(null);
-  }, [node, setTopbarExtra]);
 }
 
 /**

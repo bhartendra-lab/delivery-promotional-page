@@ -5,12 +5,11 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import type { DlpUsage } from "@/lib/types";
 import { isCountBasedPlan, isStorageBasedPlan, getUsageSeverity } from "@/lib/types";
-import { IconHome, IconCalendar, IconQrCode, IconSidebar, IconGift, IconCheck } from "@/components/ui/icons";
+import { IconHome, IconCalendar, IconQrCode, IconSidebar, IconGift, IconCheck, IconGear, IconHelp } from "@/components/ui/icons";
 import { setupProgress } from "@/lib/setup-progress";
 import { useReminders } from "./RemindersProvider";
 import { useUpgradeModal } from "@/components/billing/UpgradeModalProvider";
 import { useChrome } from "./ChromeContext";
-import { AccountMenu } from "./AccountMenu";
 import { Spinner } from "@/components/ui/Spinner";
 
 const SIDEBAR_W_EXPANDED = 240;
@@ -22,6 +21,9 @@ type NavItem = { id: string; label: string; href: string; Icon: React.FC<{ size?
 
 /** The studio's Referral code page. The Settings nav keeps its own entry. */
 const REFER_HREF = "/dashboard/settings/referrals";
+
+/** Help opens a WhatsApp chat with the Vyavasth team. */
+const HELP_HREF = "https://wa.me/917581072329";
 
 const NAV_ITEMS: NavItem[] = [
   { id: "dashboard", label: "Dashboard", href: "/dashboard", Icon: IconHome },
@@ -37,21 +39,7 @@ export function Sidebar({
   setCollapsed: (next: boolean) => void;
 }) {
   const pathname = usePathname();
-  const { dlpUsage, dlpLoading, storageSyncing, referralEligible } = useChrome();
-  const referActive = pathname === REFER_HREF || pathname.startsWith(REFER_HREF + "/");
-
-  // "/dashboard" only matches itself exactly — otherwise, since every other
-  // top-level section also lives under "/dashboard/...", it'd catch any
-  // route no other nav item claims (e.g. Settings) as a false-positive
-  // prefix match and light up "Dashboard" instead of nothing/the real owner.
-  const activeId =
-    NAV_ITEMS.slice()
-      .sort((a, b) => b.href.length - a.href.length)
-      .find((item) =>
-        item.href === "/dashboard"
-          ? pathname === item.href
-          : pathname === item.href || pathname.startsWith(item.href + "/"),
-      )?.id ?? null;
+  const activeId = activeNavId(pathname);
 
   return (
     <aside
@@ -148,40 +136,117 @@ export function Sidebar({
             );
           }
 
-          return (
-            <Link
-              key={item.id}
-              href={item.href}
-              aria-current={active ? "page" : undefined}
-              className={`my-0.5 flex h-10 items-center gap-6 rounded-field px-3 no-underline transition-colors ${
-                active
-                  ? "bg-[var(--color-brand-terracotta-soft)] font-medium text-[var(--color-brand-terracotta-deep)]"
-                  : "font-normal text-[var(--color-brand-ink)] hover:bg-[var(--color-brand-hover)]"
-              }`}
-            >
-              {/* YouTube uses 24px icons and a 24px (gap-6) spacing to the label */}
-              <Icon 
-                size={24} 
-                className={active ? "text-[var(--color-brand-terracotta)]" : "text-[var(--color-brand-muted)]"} 
-              />
-              <span className="truncate text-[14px] leading-none">{item.label}</span>
-            </Link>
-          );
+          return <NavRow key={item.id} href={item.href} label={item.label} Icon={item.Icon} active={active} />;
         })}
       </nav>
 
-      {/* Footer: usage meter + account chip (identity + Settings + Sign out) */}
-      <div className={`border-t border-[var(--color-brand-border)] ${collapsed ? "px-2 py-3" : "px-3.5 py-3"}`}>
-        {!collapsed && <FinishSetupCard />}
-        {referralEligible && <ReferEntry collapsed={collapsed} active={referActive} />}
-        {collapsed ? (
-          <CollapsedUsageMeter usage={dlpUsage} loading={dlpLoading} syncing={storageSyncing} />
-        ) : (
-          <EventsMeter usage={dlpUsage} loading={dlpLoading} syncing={storageSyncing} />
-        )}
-        <AccountMenu variant={collapsed ? "icon" : "chip"} />
+      {/* Footer: setup card, plan meter, a rule, then Refer a Studio, Settings and Help. */}
+      <div className={`min-h-0 overflow-y-auto ${collapsed ? "px-2 pb-3 pt-2" : "px-3 pb-3 pt-2"}`}>
+        <SidebarFooter collapsed={collapsed} />
       </div>
     </aside>
+  );
+}
+
+/** Which main nav item the path belongs to. "/dashboard" matches only itself, so it does not light up for every other page. */
+function activeNavId(pathname: string): string | null {
+  return (
+    NAV_ITEMS.slice()
+      .sort((a, b) => b.href.length - a.href.length)
+      .find((item) =>
+        item.href === "/dashboard" ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/"),
+      )?.id ?? null
+  );
+}
+
+type RowIcon = React.FC<{ size?: number; className?: string }>;
+
+/**
+ * One row of the sidebar's lists, the same in the main nav and the footer:
+ * 40px tall, a 20px icon, a 14px label, the 10px control radius. In the
+ * collapsed rail a footer row is the icon alone with a tooltip.
+ */
+function NavRow({
+  href,
+  label,
+  Icon,
+  active,
+  collapsed = false,
+  external = false,
+}: {
+  href: string;
+  label: string;
+  Icon: RowIcon;
+  active: boolean;
+  collapsed?: boolean;
+  external?: boolean;
+}) {
+  const look = active
+    ? "bg-[var(--color-brand-terracotta-soft)] font-medium text-[var(--color-brand-terracotta-deep)]"
+    : "font-normal text-[var(--color-brand-ink)] hover:bg-[var(--color-brand-hover)]";
+  const className = `brand-focus my-0.5 flex h-10 items-center rounded-field no-underline transition-colors ${
+    collapsed ? "justify-center" : "gap-3 px-3"
+  } ${look}`;
+  const content = (
+    <>
+      <Icon size={20} className={active ? "text-[var(--color-brand-terracotta)]" : "text-[var(--color-brand-muted)]"} />
+      {!collapsed && <span className="truncate text-[14px] leading-none">{label}</span>}
+    </>
+  );
+  const a11y = collapsed ? { title: label, "aria-label": label } : {};
+  return external ? (
+    <a href={href} target="_blank" rel="noreferrer" className={className} {...a11y}>
+      {content}
+    </a>
+  ) : (
+    <Link href={href} aria-current={active ? "page" : undefined} className={className} {...a11y}>
+      {content}
+    </Link>
+  );
+}
+
+/**
+ * Under the main nav: the Finish setup card (until setup is done), the plan
+ * meter with Get more, a rule, and three rows in the nav's own style: Refer a
+ * Studio (only for a studio with a Referral code), Settings (lit on any
+ * settings page except the Refer page, which has its own row) and Help. The
+ * collapsed rail drops the card, shows the ring, and makes the rows icon-only.
+ */
+export function SidebarFooter({ collapsed = false }: { collapsed?: boolean }) {
+  const pathname = usePathname();
+  const { dlpUsage, dlpLoading, storageSyncing, referralEligible } = useChrome();
+  const referActive = pathname === REFER_HREF || pathname.startsWith(REFER_HREF + "/");
+  const settingsActive = !referActive && (pathname === "/dashboard/settings" || pathname.startsWith("/dashboard/settings/"));
+  return (
+    <>
+      {!collapsed && <FinishSetupCard />}
+      {collapsed ? (
+        <CollapsedUsageMeter usage={dlpUsage} loading={dlpLoading} syncing={storageSyncing} />
+      ) : (
+        <EventsMeter usage={dlpUsage} loading={dlpLoading} syncing={storageSyncing} />
+      )}
+      <div role="separator" className="my-2 h-px bg-[var(--color-brand-divider)]" />
+      {referralEligible && <NavRow href={REFER_HREF} label="Refer a Studio" Icon={IconGift} active={referActive} collapsed={collapsed} />}
+      <NavRow href="/dashboard/settings" label="Settings" Icon={IconGear} active={settingsActive} collapsed={collapsed} />
+      <NavRow href={HELP_HREF} label="Help" Icon={IconHelp} active={false} collapsed={collapsed} external />
+    </>
+  );
+}
+
+/** The phone menu's content: the main nav rows, then the same footer as the sidebar. */
+export function NavSheetContent() {
+  const pathname = usePathname();
+  const activeId = activeNavId(pathname);
+  return (
+    <div className="px-3 pb-4 pt-2">
+      <nav aria-label="Main">
+        {NAV_ITEMS.map((item) => (
+          <NavRow key={item.id} href={item.href} label={item.label} Icon={item.Icon} active={item.id === activeId} />
+        ))}
+      </nav>
+      <div role="separator" className="my-2 h-px bg-[var(--color-brand-divider)]" />
+      <SidebarFooter />
+    </div>
   );
 }
 
@@ -255,39 +320,6 @@ function FinishSetupCard() {
         ))}
       </ul>
     </section>
-  );
-}
-
-/**
- * "Refer a Studio": a compact secondary link just above the usage card, shown
- * only to a studio that has a Referral code (the Settings page explains the
- * rule to the rest). Quieter than the main nav: no active pill, a smaller label.
- */
-function ReferEntry({ collapsed, active }: { collapsed: boolean; active: boolean }) {
-  if (collapsed) {
-    return (
-      <Link
-        href={REFER_HREF}
-        title="Refer a Studio"
-        aria-label="Refer a Studio"
-        aria-current={active ? "page" : undefined}
-        className="brand-focus mb-1.5 flex h-9 items-center justify-center rounded-field text-[var(--color-brand-muted)] no-underline transition-colors hover:bg-[var(--color-brand-hover)] hover:text-[var(--color-brand-ink)]"
-      >
-        <IconGift size={18} className={active ? "text-[var(--color-brand-terracotta)]" : ""} />
-      </Link>
-    );
-  }
-  return (
-    <Link
-      href={REFER_HREF}
-      aria-current={active ? "page" : undefined}
-      className={`brand-focus mb-1.5 flex h-9 items-center gap-2 rounded-field px-2.5 text-[13px] font-semibold no-underline transition-colors hover:bg-[var(--color-brand-hover)] ${
-        active ? "text-[var(--color-brand-terracotta-deep)]" : "text-[var(--color-brand-body-strong)] hover:text-[var(--color-brand-ink)]"
-      }`}
-    >
-      <IconGift size={16} className={active ? "text-[var(--color-brand-terracotta)]" : "text-[var(--color-brand-muted)]"} />
-      <span className="truncate">Refer a Studio</span>
-    </Link>
   );
 }
 

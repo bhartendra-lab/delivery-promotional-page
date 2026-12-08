@@ -64,6 +64,7 @@ import {
   Megaphone,
   Minus,
   Monitor,
+  Moon,
   Palette,
   Pause,
   PencilSimple,
@@ -92,6 +93,7 @@ import {
   Warning,
   WarningCircle,
   X,
+  Sun,
 } from "@phosphor-icons/react";
 import type { IconType } from "react-icons";
 import { SiWhatsapp, SiInstagram, SiFacebook, SiYoutube, SiVimeo, SiPinterest, SiX } from "react-icons/si";
@@ -158,6 +160,8 @@ export const IconInfo = wrapPhosphor(Info, 14, "IconInfo");
 export const IconImage = wrapPhosphor(Image, 14, "IconImage");
 export const IconFolder = wrapPhosphor(Folder, 16, "IconFolder");
 export const IconMonitor = wrapPhosphor(Monitor, 14, "IconMonitor");
+export const IconMoon = wrapPhosphor(Moon, 16, "IconMoon");
+export const IconSun = wrapPhosphor(Sun, 16, "IconSun");
 export const IconMobile = wrapPhosphor(DeviceMobile, 14, "IconMobile");
 export const IconArrowRight = wrapPhosphor(ArrowRight, 14, "IconArrowRight");
 export const IconArrowLeft = wrapPhosphor(ArrowLeft, 14, "IconArrowLeft");

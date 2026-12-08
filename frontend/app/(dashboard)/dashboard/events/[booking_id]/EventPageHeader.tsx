@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { useGalleryShare } from "@/components/dashboard/useGalleryShare";
 import { Button } from "@/components/ui/Button";
 import { MOBILE_UPLOAD_ENABLED } from "@/lib/upload-flags";
@@ -57,6 +58,16 @@ export function EventPageHeader({
 
   return (
     <section className="shrink-0 border-b border-[var(--color-brand-border)] bg-white px-4 py-4 sm:px-6">
+      {/* The page's one breadcrumb. The top bar carries none. */}
+      <nav aria-label="Breadcrumb" className="type-meta mb-3 flex min-w-0 items-center gap-1.5">
+        <Link href="/dashboard/events" className="brand-focus rounded font-semibold no-underline hover:text-[var(--color-brand-ink)] hover:underline">
+          Events
+        </Link>
+        <span aria-hidden>/</span>
+        <span aria-current="page" className="min-w-0 truncate font-semibold text-[var(--color-brand-ink)]">
+          {loading ? "Event" : meta.name}
+        </span>
+      </nav>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         {!loading && (
           <button

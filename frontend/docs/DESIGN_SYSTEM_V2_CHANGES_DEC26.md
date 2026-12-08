@@ -136,3 +136,17 @@ Brown `#8A5A2E`, else "QR n" by creation order).
 - **About 139 small muted lines** outside the redesigned screens (domain page,
   billing, watermarks and others) still use muted for helper text. They show up as
   the `muted-small-text` warning.
+
+## 9. Top bar, account menu and sidebar footer (addition)
+
+| What | Old | New |
+|---|---|---|
+| Top bar (`Topbar.tsx`) | White, bottom border, 56px minimum, breadcrumb on the left, bell, help icon and an avatar on phones | 60px, page background `--color-brand-bg`, no border, no title and no breadcrumb. Right side only: Notifications, Appearance, Account (40px icon buttons, `rounded-field`, hover `--color-brand-hover`). On a phone a menu button sits on the left. |
+| Breadcrumb | In the top bar | Gone from the top bar. The event page header carries the one breadcrumb, "Events / name". Page titles are in each page's own header. |
+| Notification dot | 6px dot, or a number badge from two unread | 8px terracotta dot with a 2px ring in the page colour. The count is in the button's aria-label. |
+| Appearance menu (new) | n/a | 220px, `rounded-menu`, `shadow-menu`. Label (type-label), then Light, Dark, Match my device as 40px radio rows. Selected is terracotta-soft with terracotta-deep 700 text and a check. Only Light works; the others are disabled with a "Coming soon" note. `lib/theme.ts` `applyTheme` sets `data-theme` on `<html>`: the one place dark mode will hook in. |
+| Account menu | 240px chip menu in the sidebar footer: name, Settings, Sign out | 380px menu from a 32px avatar in the top bar. Top block: 52px avatar, studio name (16px / 700), email (13px body-strong), WhatsApp number with the WhatsApp glyph and a Verified pill. Refer a Studio row with a 36px Refer button (only with a referral code). Plan and billing, Manage account (Settings > Studio identity), Sign out (keeps the running-upload confirm). |
+| Menu behaviour | Each menu closed on its own rules | One hook (`topbar/useMenu.ts`): closes on Escape (focus returns to the button), an outside press and a route change; Tab stays inside; arrow keys move between items. |
+| Phone menus | Popovers | Appearance and Account open as bottom sheets (`rounded-t-sheet`, `shadow-up`) under 640px. The new menu button opens a sheet with the sidebar's content. |
+| Sidebar footer | Setup card, Refer link, plan meter, account chip | Setup card, plan meter with Get more, a 1px `--color-brand-divider` rule, then Refer a Studio, Settings and Help as full-width rows. No account chip. |
+| Sidebar rows | 24px icons, 24px gap | One `NavRow` for the main nav and the footer: 40px, 20px icon, 14px label, `rounded-field`. Collapsed rail: footer rows are icon-only with tooltips; the setup card hides and the meter is the ring. |

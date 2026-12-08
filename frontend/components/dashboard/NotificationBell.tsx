@@ -13,6 +13,8 @@ import {
   type StudioNotice,
 } from "@/lib/notifications";
 import { IconBell, IconX } from "@/components/ui/icons";
+import { TOPBAR_BUTTON } from "./topbar/MenuPanel";
+import { useMenu } from "./topbar/useMenu";
 
 /**
  * The dashboard's bell, made real. Asks on mount, every minute while the tab
@@ -29,10 +31,9 @@ export function NotificationBell() {
   const pathname = usePathname();
   const [items, setItems] = useState<StudioNotice[]>([]);
   const [unread, setUnread] = useState(0);
-  const [open, setOpen] = useState(false);
+  const { open, toggle, close, wrapRef, triggerRef, panelRef } = useMenu();
   const [loaded, setLoaded] = useState(false);
   const offRef = useRef(false);
-  const wrapRef = useRef<HTMLDivElement>(null);
   const [now, setNow] = useState(() => Date.now());
 
   const load = useCallback(async () => {
@@ -68,23 +69,6 @@ export function NotificationBell() {
     };
   }, [load]);
 
-  // Close on a press outside, or Escape.
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => {
-      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("pointerdown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
   const markRead = (ids: string[] | "all") => {
     const before = { items, unread };
     setItems((list) => list.map((n) => (ids === "all" || ids.includes(n._id) ? { ...n, read: true } : n)));
@@ -99,7 +83,7 @@ export function NotificationBell() {
 
   const openNotice = (n: StudioNotice) => {
     if (!n.read) markRead([n._id]);
-    setOpen(false);
+    close();
     if (n.type === "referral_reward" || n.type === "referral_joined" || n.type === "change_request_decided") {
       router.push(noticeHref(n));
       return;
@@ -125,34 +109,29 @@ export function NotificationBell() {
         aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
         aria-haspopup="dialog"
         aria-expanded={open}
+        ref={triggerRef}
         onClick={() => {
-          setOpen((o) => !o);
+          toggle();
           setNow(Date.now());
         }}
-        className="brand-focus relative flex h-8 w-8 items-center justify-center rounded-field text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)]"
+        className={TOPBAR_BUTTON}
       >
-        <IconBell size={16} />
-        {badge.dot &&
-          (badge.label ? (
-            <span
-              className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--color-brand-terracotta)] px-1 text-[10px] font-bold text-white ring-[1.5px] ring-white"
-              aria-hidden
-            >
-              {badge.label}
-            </span>
-          ) : (
-            <span
-              className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[var(--color-brand-terracotta)] ring-[1.5px] ring-white"
-              aria-hidden
-            />
-          ))}
+        <IconBell size={20} />
+        {/* An 8px terracotta dot with a 2px ring in the page colour. The count is in the button's label. */}
+        {badge.dot && (
+          <span
+            className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[var(--color-brand-terracotta)] ring-2 ring-[var(--color-brand-bg)]"
+            aria-hidden
+          />
+        )}
       </button>
 
       {open && (
         <div
+          ref={panelRef}
           role="dialog"
           aria-label="Notifications"
-          className="dash-rise fixed inset-x-0 top-[56px] z-(--layer-overlay) max-h-[calc(100dvh-56px)] overflow-y-auto border-b border-[var(--color-brand-border)] bg-white shadow-menu sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+8px)] sm:max-h-[480px] sm:w-[360px] sm:rounded-menu sm:border"
+          className="dash-rise fixed inset-x-0 top-[60px] z-(--layer-overlay) max-h-[calc(100dvh-60px)] overflow-y-auto border-b border-[var(--color-brand-border)] bg-white shadow-menu sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+8px)] sm:max-h-[480px] sm:w-[360px] sm:rounded-menu sm:border"
         >
           <div className="flex items-center justify-between gap-3 border-b border-[var(--color-brand-border)] px-4 py-3">
             <span className="text-[14px] font-bold text-[var(--color-brand-ink)]">Notifications</span>
@@ -168,7 +147,7 @@ export function NotificationBell() {
               )}
               <button
                 type="button"
-                onClick={() => setOpen(false)}
+                onClick={() => close(true)}
                 aria-label="Close notifications"
                 className="brand-focus flex h-7 w-7 items-center justify-center rounded-md text-[var(--color-brand-muted)] hover:bg-[var(--color-brand-hover)] sm:hidden"
               >

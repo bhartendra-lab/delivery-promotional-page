@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
-import { usePageBreadcrumb } from "@/components/dashboard/ChromeContext";
 import { SettingsProvider, useSettingsMaybe } from "./SettingsContext";
-import { SettingsNav, SettingsMobileNav, sectionLabelFor } from "./SettingsNav";
+import { SettingsNav, SettingsMobileNav } from "./SettingsNav";
 import { SectionSkeleton, FetchError, SECTION_SAVE_BAR_ROOT_ID } from "./SettingsUI";
 
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {
@@ -27,18 +25,8 @@ function SettingsChrome({
   load: LoadState;
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
-  const sectionLabel = sectionLabelFor(pathname);
   const settings = useSettingsMaybe();
   const isDirty = settings?.isDirty ?? false;
-
-  // Top-bar breadcrumb: "Settings" on the index, "Settings › <section>"
-  // deeper. Overrides deriveBreadcrumb in the dashboard layout.
-  usePageBreadcrumb(
-    sectionLabel && pathname !== "/dashboard/settings"
-      ? [{ label: "Settings", href: "/dashboard/settings" }, { label: sectionLabel }]
-      : [{ label: "Settings" }],
-  );
 
   // Covers tab close/reload/typing a new URL — the in-app case (switching
   // Settings sections) is guarded separately in SettingsNav, which can show
