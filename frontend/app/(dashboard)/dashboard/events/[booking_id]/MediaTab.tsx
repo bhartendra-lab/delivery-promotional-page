@@ -44,7 +44,7 @@ import { IconLink, IconWhatsApp } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/Modal";
 import { PhotoCapPanel } from "@/components/billing/PhotoCapPanel";
 import type { PhotoCap } from "@/lib/billing-types";
-import { UsageChip } from "./UsageChip";
+import { UploadsMeter } from "./UploadsMeter";
 import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
 
@@ -477,6 +477,7 @@ export function MediaTab({ loading }: { loading: boolean }) {
           onToggleVisibility={handleToggleVisibility}
           disabled={activeLocked}
           scrollRef={foldersElRef}
+          footer={photoCap && state !== "loading" ? <UploadsMeter cap={photoCap} onAddCapacity={() => setCapDialog("room")} /> : undefined}
         />
       </div>
 
@@ -491,9 +492,10 @@ export function MediaTab({ loading }: { loading: boolean }) {
           </div>
         )}
 
+        {/* Phones have no folders rail, so the uploads meter sits here, above the folder strip. */}
         {photoCap && state !== "loading" && (
-          <div className="flex shrink-0 justify-end px-6 pt-4 sm:px-10">
-            <UsageChip cap={photoCap} onAddCapacity={() => setCapDialog("room")} />
+          <div className="shrink-0 border-b border-[var(--color-brand-divider)] px-4 py-3 md:hidden">
+            <UploadsMeter cap={photoCap} onAddCapacity={() => setCapDialog("room")} />
           </div>
         )}
 

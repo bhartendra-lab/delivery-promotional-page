@@ -33,7 +33,7 @@ export function EventPageHeader({
 }: {
   loading: boolean;
   status: ReactNode;
-  warning: { label: string; danger: boolean } | null;
+  warning: { label: string } | null;
   faceSearchOn: boolean;
 }) {
   const { meta, totalCount, folders, engine, coverOpen, toggleCover, openEdit, requestUpload } = useEvent();
@@ -57,7 +57,7 @@ export function EventPageHeader({
   const details = [meta.type, meta.eventDate != null ? formatDate(meta.eventDate) : null, contents].filter(Boolean).join(" · ");
 
   return (
-    <section className="shrink-0 border-b border-[var(--color-brand-border)] bg-white px-4 py-4 sm:px-6">
+    <section className="shrink-0 px-4 pb-4 pt-2 sm:px-6">
       {/* The page's one breadcrumb. The top bar carries none. */}
       <nav aria-label="Breadcrumb" className="type-meta mb-3 flex min-w-0 items-center gap-1.5">
         <Link href="/dashboard/events" className="brand-focus rounded font-semibold no-underline hover:text-[var(--color-brand-ink)] hover:underline">
@@ -94,7 +94,7 @@ export function EventPageHeader({
                 onClick={openEdit}
                 aria-label="Edit event details"
                 title="Edit event details"
-                className="brand-focus inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-field text-[var(--color-brand-body-strong)] hover:bg-[var(--color-brand-hover)] hover:text-[var(--color-brand-ink)]"
+                className="brand-focus inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-field text-[var(--color-brand-body-strong)] hover:bg-[var(--color-brand-ink)]/5 hover:text-[var(--color-brand-ink)]"
               >
                 <IconEdit size={15} />
               </button>
@@ -105,9 +105,7 @@ export function EventPageHeader({
             {warning && (
               <>
                 {" · "}
-                <strong className="font-bold" style={{ color: warning.danger ? "var(--color-brand-danger)" : "var(--color-brand-warning)" }}>
-                  {warning.label}
-                </strong>
+                <strong className="font-bold text-[var(--color-brand-warning)]">{warning.label}</strong>
               </>
             )}
           </p>

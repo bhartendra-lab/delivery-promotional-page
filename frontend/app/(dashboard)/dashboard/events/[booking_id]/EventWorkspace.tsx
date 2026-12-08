@@ -1210,7 +1210,7 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
     validity_window_days: pendingWindowDays,
   });
   const headerWarning =
-    countdown && countdown.tone !== "info" && !isTerminal ? { label: countdown.label, danger: countdown.daysLeft <= 7 } : null;
+    countdown && countdown.tone !== "info" && !isTerminal ? { label: countdown.label } : null;
 
   return (
     <EventProvider value={ctx}>
@@ -1232,7 +1232,16 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
           <EventPageHeader loading={loading} status={pillNode} warning={headerWarning} faceSearchOn={faceSearchEnabled} />
           <EventTabStrip tabs={tabs} active={effectiveTab} onChange={onTabChange} />
 
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          {/* Media and Smart Selects: the folders rail and the tab's content are one white card
+              on the panel (24px in from its edges from 640px up, full width on a phone). The
+              other tabs sit straight on the panel. */}
+          <div
+            className={
+              effectiveTab === "media" || effectiveTab === "smart"
+                ? "flex min-h-0 flex-1 flex-col overflow-hidden border-t border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] sm:m-6 sm:rounded-card sm:border"
+                : "flex min-h-0 flex-1 flex-col overflow-hidden"
+            }
+          >
             {effectiveTab === "media" && <MediaTab loading={loading} />}
             {effectiveTab === "smart" && <SmartSelectsTab loading={loading} focus={smartFocus} />}
             {effectiveTab === "gallery" && (

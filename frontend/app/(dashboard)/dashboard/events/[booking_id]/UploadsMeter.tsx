@@ -10,25 +10,28 @@ const PANEL_WIDTH = 300;
 const PANEL_MARGIN = 8;
 
 /**
- * The event header's upload-limit chip (pay per event only) and the small
- * panel behind it. It answers the question studios phone about: "I have 3,900
- * photos and a 5,000 limit, so why can't I add 1,000?" Two rules explain it
- * and both are said here: deleting a photo does not give its upload back, and
- * a 4K photo uses more than one upload.
+ * The upload limit for this event (pay per event only), as a small meter at
+ * the bottom of the folders rail, and the panel behind it. The panel answers
+ * the question studios phone about: "I have 3,900 photos and a 5,000 limit, so
+ * why can't I add 1,000?" Two rules explain it and both are said here: deleting
+ * a photo does not give its upload back, and a 4K photo uses more than one
+ * upload. "Get more" shows when the event is nearly full and opens the same
+ * add-capacity dialog the panel's button does.
  */
-export function UsageChip({ cap, onAddCapacity }: { cap: PhotoCap; onAddCapacity: () => void }) {
-  /** Where the panel sits, measured from the chip when it opens. Null: closed. */
-  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+export function UploadsMeter({ cap, onAddCapacity, className = "" }: { cap: PhotoCap; onAddCapacity: () => void; className?: string }) {
+  /** Where the panel sits, measured from the meter when it opens. Null: closed. */
+  const [pos, setPos] = useState<{ bottom: number; left: number } | null>(null);
   const open = pos !== null;
   const setOpen = (next: boolean | ((v: boolean) => boolean)) => {
     const want = typeof next === "function" ? next(open) : next;
     if (!want) return setPos(null);
     const r = buttonRef.current?.getBoundingClientRect();
     if (!r) return;
-    // Fixed to the viewport, not the chip: the header scrolls inside a box that
-    // clips overflow, and on a narrow screen the chip wraps to the left edge.
-    const left = Math.min(Math.max(PANEL_MARGIN, r.right - PANEL_WIDTH), window.innerWidth - PANEL_WIDTH - PANEL_MARGIN);
-    setPos({ top: r.bottom + 6, left: Math.max(PANEL_MARGIN, left) });
+    // Fixed to the viewport, beside the meter when there is room (the rail is narrow and
+    // clips overflow), else above it. Bottom-aligned so it never runs off the screen.
+    const beside = r.right + PANEL_MARGIN + PANEL_WIDTH <= window.innerWidth - PANEL_MARGIN;
+    const left = beside ? r.right + PANEL_MARGIN : Math.max(PANEL_MARGIN, Math.min(r.left, window.innerWidth - PANEL_WIDTH - PANEL_MARGIN));
+    setPos({ bottom: beside ? Math.max(PANEL_MARGIN, window.innerHeight - r.bottom) : window.innerHeight - r.top + 6, left });
   };
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -62,34 +65,48 @@ export function UsageChip({ cap, onAddCapacity }: { cap: PhotoCap; onAddCapacity
   const usedShare = cap.cap > 0 ? Math.min(100, (cap.used / cap.cap) * 100) : 100;
 
   return (
-    <div ref={rootRef} className="relative">
+    <div ref={rootRef} className={`relative ${className}`}>
       <button
         ref={buttonRef}
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
+        aria-label={`Uploads: ${fmt(left)} left. Show how uploads are counted`}
         onClick={() => setOpen((v) => !v)}
-        className={`brand-focus inline-flex h-9 items-center gap-2 rounded-field border px-3 text-[13px] font-semibold tabular-nums ${
- nearlyFull
- ? "border-[var(--color-brand-warning-border)] bg-[var(--color-brand-warning-soft)] text-[var(--color-brand-warning)]"
- : "border-[var(--color-brand-border)] bg-white text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
- }`}
+        className="brand-focus block w-full rounded-field text-left"
       >
-        <span className="relative h-1.5 w-10 overflow-hidden rounded-full bg-[var(--color-brand-border)]" aria-hidden>
+        <span className="flex items-baseline justify-between gap-2">
+          <span className="text-[13px] font-semibold text-[var(--color-brand-ink)]">Uploads</span>
           <span
-            className="absolute inset-y-0 left-0 rounded-full"
+            className="text-[13px] font-semibold tabular-nums"
+            style={{ color: nearlyFull ? "var(--color-brand-warning)" : "var(--color-brand-body-strong)" }}
+          >
+            {fmt(left)} left
+          </span>
+        </span>
+        <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-[var(--color-brand-track)]" aria-hidden>
+          <span
+            className="block h-full rounded-full"
             style={{ width: `${usedShare}%`, background: nearlyFull ? "var(--color-brand-warning)" : "var(--color-brand-terracotta)" }}
           />
         </span>
-        {fmt(left)} uploads left
       </button>
+      {nearlyFull && (
+        <button
+          type="button"
+          onClick={onAddCapacity}
+          className="brand-focus mt-2 text-[13px] font-bold text-[var(--color-brand-terracotta-deep)] underline-offset-2 hover:underline"
+        >
+          Get more
+        </button>
+      )}
 
       {pos && (
         <div
           id={panelId}
           role="dialog"
           aria-label="Upload limit"
-          style={{ top: pos.top, left: pos.left, width: Math.min(PANEL_WIDTH, window.innerWidth - PANEL_MARGIN * 2) }}
+          style={{ bottom: pos.bottom, left: pos.left, width: Math.min(PANEL_WIDTH, window.innerWidth - PANEL_MARGIN * 2) }}
           className="fixed z-(--layer-popover) rounded-menu border border-[var(--color-brand-border)] bg-white p-4 text-[13px] shadow-menu"
         >
           <p className="font-bold text-[var(--color-brand-ink)]">

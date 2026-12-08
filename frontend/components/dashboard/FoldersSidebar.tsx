@@ -64,6 +64,8 @@ type Props = {
   /** Exposes the scrollable `<aside>` node so a wheel over it that hits its
    *  scroll boundary can be forwarded to a sibling scroll region. */
   scrollRef?: React.RefObject<HTMLElement | null>;
+  /** Pinned to the bottom of the rail (the uploads meter). */
+  footer?: React.ReactNode;
 };
 
 const FOLDERS_W = 240;
@@ -79,6 +81,7 @@ export function FoldersSidebar({
   onToggleVisibility,
   disabled = false,
   scrollRef,
+  footer,
 }: Props) {
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [addingFolder, setAddingFolder] = useState(false);
@@ -116,16 +119,17 @@ export function FoldersSidebar({
   return (
     <aside
       ref={scrollRef}
-      className="hidden h-full shrink-0 overflow-y-auto border-r border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] md:block"
+      className="hidden h-full shrink-0 overflow-y-auto border-r border-[var(--color-brand-border)] md:block"
       style={{ width: FOLDERS_W }}
     >
+     <div className="flex min-h-full flex-col">
       <div className="flex items-center justify-between px-5 pb-3 pt-5">
         <span className="type-label">Folders</span>
         {!empty && <span className="text-[12px] font-semibold tabular-nums text-[var(--color-brand-body-strong)]">{userFolders.length}</span>}
       </div>
 
       {empty ? (
-        <div className="mx-4 mt-2 rounded-field border border-dashed border-[var(--color-brand-border)] bg-white px-4 py-5 text-center">
+        <div className="mx-4 mt-2 rounded-field border border-dashed border-[var(--color-brand-border)] px-4 py-5 text-center">
           <IconFolder size={22} className="mx-auto mb-2 text-[var(--color-brand-muted)]" />
           <div className="text-[12.5px] font-semibold text-[var(--color-brand-ink)]">No folders yet</div>
           <p className="mt-1 text-[12px] leading-relaxed text-[var(--color-brand-muted)]">
@@ -207,6 +211,9 @@ export function FoldersSidebar({
           )}
         </div>
       )}
+
+      {footer && <div className="mt-auto border-t border-[var(--color-brand-divider)] px-5 py-4">{footer}</div>}
+     </div>
 
       {deleteTarget && (
         <TypeConfirmModal
@@ -360,7 +367,7 @@ function FolderRowComponent({
       onClick={isRenaming ? undefined : onSelect}
       role={isRenaming ? undefined : "button"}
       className={`group relative my-px flex cursor-pointer items-center gap-1.5 rounded-field px-2 py-2 ${
-        isActive ? "bg-[var(--color-brand-terracotta-soft)]" : "hover:bg-white"
+        isActive ? "bg-[var(--color-brand-terracotta-soft)]" : "hover:bg-[var(--color-brand-hover)]"
       }`}
     >
       {showRowActions && (
