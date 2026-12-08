@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { IconCaretDown, IconCheck } from "./icons";
+import { buttonClass } from "@/components/ui/Button";
 
 export type SortOption<T extends string> = { value: T; label: string };
 
@@ -53,10 +54,10 @@ export function SortDropdown<T extends string>({
         aria-expanded={open}
         aria-haspopup="listbox"
         onClick={() => setOpen((v) => !v)}
-        className="brand-focus inline-flex items-center gap-1.5 rounded-md border border-[var(--color-brand-border)] bg-white px-2.5 py-1.5 text-[12px] font-semibold text-[var(--color-brand-ink)] hover:border-[var(--color-brand-outline)]"
+        className={buttonClass({ variant: "secondary", size: "sm", className: "gap-1.5 px-3" })}
       >
         Sort: {current?.label ?? ""}
-        <IconCaretDown size={12} className="opacity-60" />
+        <IconCaretDown size={12} />
       </button>
       {open && (
         <div

@@ -72,6 +72,11 @@ export function attentionDismissKey(item: ServerAttentionItem): string {
   return item.kind === "change_request" ? `change_request:${item.request_type}` : item.kind;
 }
 
+/** Who has no number, in plain words: "either partner" when both are missing, else Partner 1 (bride) or Partner 2 (groom). */
+export function missingNumberWho(roles: ("bride" | "groom")[]): string {
+  return roles.length === 2 ? "either partner" : roles[0] === "bride" ? "Partner 1" : "Partner 2";
+}
+
 export function attentionRowOf(item: ServerAttentionItem): AttentionRow {
   const dismissKey = attentionDismissKey(item);
   const base = { key: `${dismissKey}:${item.booking_id}`, kind: item.kind, booking_id: item.booking_id, name: item.name, dismissKey };
@@ -86,7 +91,7 @@ export function attentionRowOf(item: ServerAttentionItem): AttentionRow {
     case "deactivated":
       return { ...base, text: "Switched off. Guests cannot open it", action: { label: "Reactivate", reactivate: true } };
     case "missing_number": {
-      const who = item.roles.length === 2 ? "either partner" : item.roles[0] === "bride" ? "Partner 1" : "Partner 2";
+      const who = missingNumberWho(item.roles);
       return { ...base, text: `No WhatsApp number for ${who}`, action: { label: "Add number", href: eventHref(item.booking_id, "?tab=access") } };
     }
     case "no_photos":

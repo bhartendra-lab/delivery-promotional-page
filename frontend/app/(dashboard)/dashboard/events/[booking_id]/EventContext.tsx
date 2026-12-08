@@ -7,6 +7,7 @@ import type { UploadVariant } from "@/lib/r2-upload/compressor";
 import type { PhotoCap } from "@/lib/billing-types";
 import type { UploadOrigins, ChangeRequest, ChangeRequestType, addCoupleContacts as addCoupleContactsApi } from "@/lib/api";
 import type { UploadEngineHook } from "./useUploadEngine";
+import type { TabId } from "./EventTabStrip";
 
 /** Synthetic folder id for the "All Media" view (no server folder filter). */
 export const ALL_MEDIA_ID = "__all__";
@@ -233,6 +234,20 @@ export type EventContextValue = {
   /** After a QR is linked to, moved to, or unlinked from this event on the
    *  Share view: updates `meta.qrUniqueId` / `meta.qrImageUrl` in place. */
   setLinkedQr: (qr: { uniqueId: string; imageUrl: string } | null) => void;
+  /** The full cover banner at the top of the Media tab is open. */
+  coverOpen: boolean;
+  /** Open or close it (from the cover thumbnail in the page header). */
+  toggleCover: () => void;
+  /** Opens the edit event details sheet (name, type, date, expiry). */
+  openEdit: () => void;
+  /** Counts up each time something outside the Media tab asks for the upload dialog (the page header's Upload, a link). */
+  uploadRequest: number;
+  /** Asks for the upload dialog: the Media tab opens it, switching to that tab first when needed. */
+  requestUpload: () => void;
+  /** The gallery link is switched on for guests (the event is published and not deactivated). */
+  galleryLive: boolean;
+  /** Opens one of the page's tabs. */
+  goToTab: (tab: TabId) => void;
   toast: (msg: string, type?: "success" | "error") => void;
 };
 

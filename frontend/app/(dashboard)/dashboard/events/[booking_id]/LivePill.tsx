@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ServiceType } from "@/lib/types";
 import { isStorageBasedPlan } from "@/lib/types";
-import { EVENT_STATUS_DOT, EVENT_STATUS_HINT, EVENT_STATUS_LABEL } from "@/lib/event-status";
+import { EVENT_STATUS_DOT, EVENT_STATUS_HINT, EVENT_STATUS_LABEL, EVENT_STATUS_PILL } from "@/lib/event-status";
 import { TypeConfirmModal, type ConfirmAction } from "./TypeConfirmModal";
 import { IconArchive, IconCaretDown, IconClock, IconLock } from "./icons";
 import {
@@ -164,9 +164,15 @@ export function LivePill({
 
   // ── Live / Deactivated → status pill + dropdown ───────────────────────────
   const isDeactivated = state === "deactivated";
-  const meta = isDeactivated
-    ? { word: EVENT_STATUS_LABEL.deactivated, dot: EVENT_STATUS_DOT.deactivated, fg: "var(--color-brand-muted)", tint: "#FFFFFF", border: "var(--color-brand-border)" }
-    : { word: EVENT_STATUS_LABEL.live, dot: EVENT_STATUS_DOT.live, fg: "var(--color-brand-ink)", tint: "#FFFFFF", border: "var(--color-brand-border)" };
+  // The same look as the status pill on cards and lists (EVENT_STATUS_PILL), as a button.
+  const look = EVENT_STATUS_PILL[isDeactivated ? "deactivated" : "live"];
+  const meta = {
+    word: isDeactivated ? EVENT_STATUS_LABEL.deactivated : EVENT_STATUS_LABEL.live,
+    dot: isDeactivated ? EVENT_STATUS_DOT.deactivated : EVENT_STATUS_DOT.live,
+    fg: look.fg,
+    tint: look.bg,
+    border: look.border,
+  };
   const nextAction: ConfirmAction = isDeactivated ? "activate" : "deactivate";
   const nextLabel = isDeactivated ? "Activate" : "Deactivate";
   const nextDesc = isDeactivated
@@ -181,14 +187,14 @@ export function LivePill({
           type="button"
           onClick={() => setOpen((o) => !o)}
           title={EVENT_STATUS_HINT[isDeactivated ? "deactivated" : "live"]}
-          className="brand-focus inline-flex items-center gap-2 rounded-full border py-1.5 pl-3 pr-2.5"
+          className="brand-focus inline-flex items-center gap-1.5 rounded-full border py-[3px] pl-2.5 pr-2"
           style={{ background: meta.tint, borderColor: meta.border }}
         >
-          <span className="h-[7px] w-[7px] shrink-0 rounded-full" style={{ background: meta.dot }} />
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: meta.dot }} />
           {/* The state's own word only. A fixed "Live" label used to sit in front of it in both states, so a
               deactivated gallery read "Live Deactivated". */}
-          <span className="text-[13px] font-semibold" style={{ color: meta.fg }}>{meta.word}</span>
-          <IconCaretDown size={13} className="ml-px text-[var(--color-brand-muted)]" />
+          <span className="text-[12px] font-bold leading-4" style={{ color: meta.fg }}>{meta.word}</span>
+          <IconCaretDown size={12} className="ml-px" style={{ color: meta.fg }} />
         </button>
 
         {open && (

@@ -37,7 +37,7 @@ import {
 } from "@/lib/delivery-preferences";
 import type { UploadVariant } from "@/lib/r2-upload/compressor";
 import { setBookingName } from "@/lib/r2-upload/registry";
-import { usePageBreadcrumb, usePageTopbarExtra, useChrome } from "@/components/dashboard/ChromeContext";
+import { usePageBreadcrumb, useChrome } from "@/components/dashboard/ChromeContext";
 import { useUploadEngine } from "./useUploadEngine";
 import type { PhotoCap } from "@/lib/billing-types";
 import { formatValidityDate } from "@/lib/event-validity";
@@ -72,7 +72,12 @@ import { UploadSuccessModal } from "./UploadSuccessModal";
 import { trackEvent } from "@/lib/analytics";
 import { photoCountBucket } from "@/lib/analytics-params";
 import { RequestChangeDialog } from "./RequestChangeDialog";
-import { MediaTab } from "./MediaTab";
+import { MediaTab, EditMetaSheet } from "./MediaTab";
+import { EventPageHeader } from "./EventPageHeader";
+import { decisionLine, requestChip } from "@/lib/change-request";
+import { eventDeepLink, withoutEventDeepLink } from "@/lib/event-deep-link";
+import { getExpiryWarning } from "@/components/dashboard/shared";
+import { isStorageBasedPlan } from "@/lib/types";
 import { SmartSelectsTab } from "./SmartSelectsTab";
 import { GalleryDesignTab } from "./GalleryDesignTab";
 import { AccessSharingTab } from "./AccessSharingTab";
@@ -130,6 +135,11 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
   const [loadingMore, setLoadingMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<TabId>("media");
+  // The page header's cover thumbnail, edit pencil and Upload act on the Media tab
+  // and the edit sheet, so their state lives up here with the header.
+  const [coverOpen, setCoverOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [uploadRequest, setUploadRequest] = useState(0);
   const [pub, setPub] = useState<PublishInfo>(DEFAULT_PUB);
   // Pay per event validity, and whether the extend dialog is open. The ref
   // holds the freshest answer for the dialog's confirmation poll, which reads
@@ -387,6 +397,16 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
     }
     setActiveTab(id);
   }, []);
+
+  const toggleCover = useCallback(() => {
+    onTabChange("media");
+    setCoverOpen((v) => !v);
+  }, [onTabChange]);
+  const openEdit = useCallback(() => setEditOpen(true), []);
+  const requestUpload = useCallback(() => {
+    onTabChange("media");
+    setUploadRequest((n) => n + 1);
+  }, [onTabChange]);
 
   // Load the first page whenever the view changes (initial paint, folder switch,
   // switching to/from the Smart Selects tab, or a `mediaSort` change — the latter
@@ -960,6 +980,22 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
     [validityEndsAt, validityExtendable, validityLapsed, pendingStartsBy, pendingWindowDays],
   );
 
+  // Links that name a tab (?tab=access, from Needs attention's Add number) or ask for
+  // the upload dialog (?upload=1, from an event card or Needs attention): do it once on
+  // mount, then drop the parameters so a refresh does not repeat it.
+  useEffect(() => {
+    try {
+      const link = eventDeepLink(window.location.search);
+      if (!link.tab && !link.upload) return;
+      window.history.replaceState(window.history.state, "", withoutEventDeepLink(window.location.href));
+      if (link.tab) onTabChange(link.tab);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time open from a link, read once on mount
+      if (link.upload) requestUpload();
+    } catch {
+      /* a malformed address: nothing to open */
+    }
+  }, [onTabChange, requestUpload]);
+
   // The bell's notices land on ?tab=smart&collection=<id> (and its email on
   // the same link): open Smart Selects on that collection, then drop the
   // parameters, as ?extend=1 is dropped below. Read once on mount; a notice
@@ -1031,7 +1067,7 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
     [toast],
   );
 
-  /* ── topbar LivePill ────────────────────────────────────────── */
+  /* ── Live status menu (shown in the page header) ────────────── */
 
   const isTerminal = pub.status === "archived" || pub.status === "expired";
 
@@ -1055,7 +1091,6 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
       ),
     [isTerminal, pillState, engineActive, pub.serviceType, doActivate, doDeactivate, doArchive, pillValidity, openExtend],
   );
-  usePageTopbarExtra(pillNode);
 
   /* ── tab gating ─────────────────────────────────────────────── */
 
@@ -1076,8 +1111,8 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
   const tabs = useMemo(
     () => [
       { id: "media" as TabId, label: "Media", count: mediaReady ? totalCount : null },
-      { id: "gallery" as TabId, label: "Gallery Design" },
-      { id: "access" as TabId, label: "Access & Sharing" },
+      { id: "gallery" as TabId, label: "Gallery design" },
+      { id: "access" as TabId, label: "Access & sharing" },
       { id: "smart" as TabId, label: "Smart Selects" },
     ],
     [mediaReady, totalCount],
@@ -1141,9 +1176,16 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
       changeRequests,
       openChangeRequest: setRequestDialog,
       setLinkedQr,
+      coverOpen,
+      toggleCover,
+      openEdit,
+      uploadRequest,
+      requestUpload,
+      goToTab: onTabChange,
+      galleryLive: pub.status === "published" && pub.isActive,
       toast,
     }),
-    [bookingId, meta, media, folders, reload, activeFolderId, setActiveFolder, mediaSort, originFilter, uploadOrigins, renameCamera, folderCounts, likedCount, archiveTiers, uploadQualityTier, photoCap, refreshArchiveTiers, likedFilters, setLikedFilters, smartFeed, downloadedGuestIds, downloadedCount, totalCount, totalForView, hasMore, loadingMore, loadMore, engine, activeLocked, pauseUpload, pub.hasBeenPublished, pub.serviceType, pendingValidity, saveMeta, saveDeliveryPreferences, saveGuestTypes, doRegeneratePasscode, doAddCoupleContacts, setCoverFromUrl, setCoverFromFile, setCoverPosition, coverBusy, deleteMediaIds, selectAllIds, changeRequests, setLinkedQr, toast],
+    [bookingId, meta, media, folders, reload, activeFolderId, setActiveFolder, mediaSort, originFilter, uploadOrigins, renameCamera, folderCounts, likedCount, archiveTiers, uploadQualityTier, photoCap, refreshArchiveTiers, likedFilters, setLikedFilters, smartFeed, downloadedGuestIds, downloadedCount, totalCount, totalForView, hasMore, loadingMore, loadMore, engine, activeLocked, pauseUpload, pub.hasBeenPublished, pub.serviceType, pendingValidity, saveMeta, saveDeliveryPreferences, saveGuestTypes, doRegeneratePasscode, doAddCoupleContacts, setCoverFromUrl, setCoverFromFile, setCoverPosition, coverBusy, deleteMediaIds, selectAllIds, changeRequests, setLinkedQr, coverOpen, toggleCover, openEdit, uploadRequest, requestUpload, onTabChange, pub.status, pub.isActive, toast],
   );
 
   const eventDateLabel = meta?.eventDate != null ? formatDate(meta.eventDate) : null;
@@ -1160,6 +1202,21 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
   const faceSearchEnabled =
     meta?.deliveryPreferences?.face_search_enabled ?? DELIVERY_PREFERENCE_DEFAULTS.face_search_enabled;
 
+  // The countdown in the header ("Archives in 11 days"), from the same rule the Events card uses.
+  // Left out while the event is not live, and for the neutral "validity starts on first upload" note.
+  const countdown = getExpiryWarning({
+    service_type: pub.serviceType,
+    gallery_publish_status: pub.status,
+    event_expiry_at: isStorageBasedPlan(pub.serviceType) ? (meta?.expiryAt ?? null) : null,
+    validity_ends_at: validityEndsAt,
+    validity_lapsed: validityLapsed,
+    validity_pending: pendingWindowDays != null,
+    validity_starts_by: pendingStartsBy,
+    validity_window_days: pendingWindowDays,
+  });
+  const headerWarning =
+    countdown && countdown.tone !== "info" && !isTerminal ? { label: countdown.label, danger: countdown.daysLeft <= 7 } : null;
+
   return (
     <EventProvider value={ctx}>
       <div className="relative flex h-full min-w-0 flex-col">
@@ -1175,20 +1232,10 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
           }
           aria-hidden={isTerminal || undefined}
         >
-          {/* Tab strip + (mobile) publish row + upload banner form the workspace's
-              locked chrome — they never scroll. Only the active tab's body below
-              them owns its own scroll region(s). */}
+          {/* The page header, then the tab strip: the workspace's locked chrome, which
+              never scrolls. Only the active tab's body below owns its own scroll region(s). */}
+          <EventPageHeader loading={loading} status={pillNode} warning={headerWarning} faceSearchOn={faceSearchEnabled} />
           <EventTabStrip tabs={tabs} active={effectiveTab} onChange={onTabChange} />
-
-          {/* Mobile-only publish action row. The same pill is injected into the
-              Topbar for desktop (usePageTopbarExtra); here it stays reachable on
-              mobile where the Topbar hides it. One visible instance per breakpoint. */}
-          {!isTerminal && (
-            <div className="flex shrink-0 justify-end border-b border-[var(--color-brand-border)] bg-white px-4 py-2.5 md:hidden">
-              {pillNode}
-            </div>
-          )}
-
 
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             {effectiveTab === "media" && <MediaTab loading={loading} />}
@@ -1244,6 +1291,28 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
           />
         )}
       </div>
+
+      {editOpen && meta && (
+        <EditMetaSheet
+          initialName={meta.name}
+          initialType={meta.type}
+          initialDate={meta.eventDate}
+          nameLocked={meta.nameLocked === true}
+          requestChip={requestChip(changeRequests, "event_name")}
+          decisionLine={decisionLine(changeRequests, "event_name")}
+          onRequestChange={() => {
+            setEditOpen(false);
+            setRequestDialog("event_name");
+          }}
+          // The expiry belongs to storage plan events only, by the event's OWN plan.
+          expiry={isStorageBasedPlan(pub.serviceType) ? { choice: meta.expiryChoice ?? null, at: meta.expiryAt ?? null } : undefined}
+          onSave={async (next) => {
+            await saveMeta(next);
+            setEditOpen(false);
+          }}
+          onClose={() => setEditOpen(false)}
+        />
+      )}
 
       {requestDialog && (
         <RequestChangeDialog

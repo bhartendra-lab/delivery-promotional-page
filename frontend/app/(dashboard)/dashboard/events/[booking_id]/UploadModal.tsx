@@ -166,6 +166,8 @@ type Props = {
   sessionWatermark?: boolean | null;
   /** The event's type, so the example subfolder names read like this kind of event. */
   eventType?: string | null;
+  /** Files already chosen outside the dialog (dropped on the empty event's drop zone): added once, as if picked here. */
+  initialFiles?: File[];
 };
 
 type Analysis = {
@@ -199,6 +201,7 @@ export function UploadModal({
   startsValidity = false,
   sessionWatermark = null,
   eventType = null,
+  initialFiles,
 }: Props) {
   // One dialog, several views. The destination picker used to be a separate
   // modal that unmounted to make way for this one — that double backdrop
@@ -660,6 +663,19 @@ export function UploadModal({
       onClose();
     },
   });
+
+  // Files handed in from outside (see `initialFiles`): taken once per opening.
+  const takenInitial = useRef<File[] | undefined>(undefined);
+  useEffect(() => {
+    if (!open) {
+      takenInitial.current = undefined;
+      return;
+    }
+    if (!initialFiles || initialFiles.length === 0 || takenInitial.current === initialFiles) return;
+    takenInitial.current = initialFiles;
+    addFiles(initialFiles);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per opening; addFiles reads the state of that moment
+  }, [open, initialFiles]);
 
   const analysis = useMemo<Analysis>(() => analyze(files, firstRoot), [files, firstRoot]);
 
@@ -2272,7 +2288,7 @@ function relParts(f: File): string[] {
   return selectionRelParts(toSelected(f));
 }
 
-async function walkDirectoryItems(items: DataTransferItemList): Promise<File[]> {
+export async function walkDirectoryItems(items: DataTransferItemList): Promise<File[]> {
   const out: File[] = [];
   const entries: Array<unknown> = [];
   for (let i = 0; i < items.length; i++) {

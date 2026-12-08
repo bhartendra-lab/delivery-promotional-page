@@ -120,14 +120,8 @@ export function FoldersSidebar({
       style={{ width: FOLDERS_W }}
     >
       <div className="flex items-center justify-between px-5 pb-3 pt-5">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
-          Folders
-        </span>
-        {!empty && (
-          <span className="text-[11px] tabular-nums text-[var(--color-brand-muted)]">
-            {userFolders.length}
-          </span>
-        )}
+        <span className="type-label">Folders</span>
+        {!empty && <span className="text-[12px] font-semibold tabular-nums text-[var(--color-brand-body-strong)]">{userFolders.length}</span>}
       </div>
 
       {empty ? (
@@ -205,7 +199,7 @@ export function FoldersSidebar({
               type="button"
               onClick={() => setAddingFolder(true)}
               disabled={disabled}
-              className="brand-focus flex w-full items-center gap-2 rounded-md border border-dashed border-[var(--color-brand-border)] bg-transparent px-3 py-2 text-[12.5px] font-semibold text-[var(--color-brand-muted)] hover:border-[var(--color-brand-outline)] hover:text-[var(--color-brand-ink)] disabled:cursor-not-allowed disabled:opacity-50"
+              className="brand-focus flex h-10 w-full items-center justify-center gap-2 rounded-field border-[1.5px] border-dashed border-[var(--color-brand-control)] bg-transparent px-3 text-[13px] font-semibold text-[var(--color-brand-body-strong)] transition-colors hover:border-[var(--color-brand-terracotta)] hover:text-[var(--color-brand-terracotta-deep)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <IconFolderPlus size={15} />
               <span>Add folder</span>
@@ -365,7 +359,7 @@ function FolderRowComponent({
     <div
       onClick={isRenaming ? undefined : onSelect}
       role={isRenaming ? undefined : "button"}
-      className={`group relative my-px flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-2 ${
+      className={`group relative my-px flex cursor-pointer items-center gap-1.5 rounded-field px-2 py-2 ${
         isActive ? "bg-[var(--color-brand-terracotta-soft)]" : "hover:bg-white"
       }`}
     >
@@ -398,7 +392,7 @@ function FolderRowComponent({
         />
       ) : (
         <span
-          className={`min-w-0 flex-1 truncate text-[13px] ${
+          className={`min-w-0 flex-1 truncate text-[14px] ${
             isActive
               ? "font-semibold text-[var(--color-brand-terracotta-deep)]"
               : "font-medium text-[var(--color-brand-ink)]"
@@ -408,7 +402,7 @@ function FolderRowComponent({
         </span>
       )}
       {!isRenaming && (
-        <span className="shrink-0 text-[11px] tabular-nums text-[var(--color-brand-muted)]">
+        <span className="shrink-0 text-[12px] font-semibold tabular-nums text-[var(--color-brand-body-strong)]">
           {folder.count.toLocaleString("en-IN")}
         </span>
       )}

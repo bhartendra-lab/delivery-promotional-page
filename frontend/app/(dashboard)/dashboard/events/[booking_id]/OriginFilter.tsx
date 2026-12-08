@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { UploadOrigins } from "@/lib/api";
 import { photoCountLabel, sessionSubtitle, sessionTitle } from "@/lib/upload-origins";
 import type { OriginFilter } from "./EventContext";
+import { buttonClass } from "@/components/ui/Button";
 import { TypeConfirmModal } from "./TypeConfirmModal";
 import { IconCheck, IconEdit, IconFunnel, IconTrash, IconX } from "./icons";
 
@@ -74,13 +75,13 @@ export function OriginFilterButton({
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => setOpen((v) => !v)}
-        className={`brand-focus inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-[12px] font-semibold hover:border-[var(--color-brand-outline)] ${
-          value
-            ? "border-[var(--color-brand-terracotta)] bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta-deep)]"
-            : "border-[var(--color-brand-border)] bg-white text-[var(--color-brand-ink)]"
-        }`}
+        className={buttonClass({
+          variant: "secondary",
+          size: "sm",
+          className: `gap-1.5 px-3 ${value ? "border-[var(--color-brand-terracotta)] bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta-deep)]" : ""}`,
+        })}
       >
-        <IconFunnel size={12} className="opacity-70" />
+        <IconFunnel size={13} />
         Filter{value ? ": 1" : ""}
       </button>
       {open && (

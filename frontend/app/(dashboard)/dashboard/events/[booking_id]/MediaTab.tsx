@@ -1,14 +1,11 @@
 "use client";
 
-import { exampleFoldersFor } from "@/lib/event-type-copy";
 import { DesktopUploadHint } from "@/components/dashboard/DesktopUploadHint";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ApiError, createCustomFolder, deleteCustomFolder, reorderCustomFolders, updateCustomFolder } from "@/lib/api";
+import { ApiError, getDashboardAttention, createCustomFolder, deleteCustomFolder, reorderCustomFolders, updateCustomFolder } from "@/lib/api";
 import {
   EVENT_TYPES,
   isCountBasedPlan,
-  isStorageBasedPlan,
   type CustomFolder,
   type EventExpiryChoice,
   type EventExpiryInput,
@@ -27,7 +24,9 @@ import {
 import { EventExpiryField } from "@/components/dashboard/EventExpiryField";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FoldersSidebar, InlineFolderInput, type FolderRow } from "@/components/dashboard/FoldersSidebar";
-import { UploadModal, type UploadFolderOption, type UploadModalStep } from "./UploadModal";
+import { UploadModal, walkDirectoryItems, type UploadFolderOption, type UploadModalStep } from "./UploadModal";
+import { useGalleryShare } from "@/components/dashboard/useGalleryShare";
+import { missingNumberWho } from "@/lib/dashboard-home";
 import { UploadProgress } from "./UploadProgress";
 import { MediaGrid } from "./MediaGrid";
 import { CoverBanner } from "./CoverBanner";
@@ -41,6 +40,7 @@ import { useReminders } from "@/components/dashboard/RemindersProvider";
 import { DELIVERY_PREFERENCE_DEFAULTS } from "@/lib/delivery-preferences";
 import { MOBILE_UPLOAD_ENABLED } from "@/lib/upload-flags";
 import { IconCheck, IconX, IconUpload, IconEdit, IconWarning } from "./icons";
+import { IconLink, IconWhatsApp } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/Modal";
 import { PhotoCapPanel } from "@/components/billing/PhotoCapPanel";
 import type { PhotoCap } from "@/lib/billing-types";
@@ -89,7 +89,6 @@ export function MediaTab({ loading }: { loading: boolean }) {
     pauseUpload,
     serviceType,
     validityPending,
-    saveMeta,
     saveDeliveryPreferences,
     coverBusy,
     setCoverFromUrl,
@@ -99,6 +98,8 @@ export function MediaTab({ loading }: { loading: boolean }) {
     selectAllIds,
     changeRequests,
     openChangeRequest,
+    coverOpen,
+    uploadRequest,
     toast,
   } = useEvent();
 
@@ -119,14 +120,13 @@ export function MediaTab({ loading }: { loading: boolean }) {
   const [dirSupported] = useState(
     () => typeof document === "undefined" || "webkitdirectory" in document.createElement("input"),
   );
-  const [editOpen, setEditOpen] = useState(false);
-  /** The full cover banner, opened from the cover thumbnail in the header. */
-  const [coverOpen, setCoverOpen] = useState(false);
   /* The gear-icon Preferences dialog now lives on the Access & Sharing tab:
      this tab is about FILES, and what a Guest may do with them belongs beside
      the link that lets them in. The upload dialog still carries its own copy of
      the same panel as step 2, for the run being uploaded. */
   /** Set once a cancelled run has fully settled — drives the summary card. */
+  // Files dropped on the empty event's drop zone, handed to the upload dialog when it opens.
+  const [droppedFiles, setDroppedFiles] = useState<File[] | undefined>(undefined);
   const [cancelSummary, setCancelSummary] = useState<{ saved: number } | null>(null);
   // A cover pick (upload or "Set as cover photo") parked here until the studio
   // confirms its position in `CoverPositionModal` — nothing is persisted until then.
@@ -175,7 +175,7 @@ export function MediaTab({ loading }: { loading: boolean }) {
 
   const folderRows: FolderRow[] = useMemo(() => {
     if (folders.length === 0) return [];
-    const allRow: FolderRow = { id: ALL_MEDIA_ID, label: "All Media", count: totalCount, system: true, icon: "images" };
+    const allRow: FolderRow = { id: ALL_MEDIA_ID, label: "All media", count: totalCount, system: true, icon: "images" };
     const userRows: FolderRow[] = folders.map((f) => ({
       id: f._id,
       label: f.name,
@@ -410,28 +410,29 @@ export function MediaTab({ loading }: { loading: boolean }) {
     openUpload({ step: "select", target: null, folderOnly: false });
   }, [openUpload]);
 
-  // "Upload photos" on an Events card or the Dashboard lands here with ?upload=1:
-  // open the upload dialog once, then drop the flag so a refresh does not reopen it.
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const asked = useRef(false);
+  // The page header's Upload (and a ?upload=1 link) ask for the dialog from outside this tab:
+  // open it once per request, as soon as the event has loaded. An empty event has no
+  // folders yet, so it goes straight to picking; otherwise Upload asks where the photos go
+  // (or uploads straight into the open folder), as the Upload button always did.
+  const seenUploadRequest = useRef(0);
   useEffect(() => {
-    if (asked.current || searchParams.get("upload") !== "1") return;
-    asked.current = true;
-    handleBulkUpload();
-    const rest = new URLSearchParams(searchParams.toString());
-    rest.delete("upload");
-    const qs = rest.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-  }, [searchParams, handleBulkUpload, router, pathname]);
+    if (uploadRequest <= seenUploadRequest.current || state === "loading") return;
+    seenUploadRequest.current = uploadRequest;
+    if (state === "uploading") return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- opens the dialog once per request made from outside this tab
+    if (state === "empty") handleBulkUpload();
+    else handleUploadMore();
+  }, [uploadRequest, state, handleBulkUpload, handleUploadMore]);
 
   const handleWatermarkReminderSkip = useCallback(() => {
     if (pendingUploadIntent) setUploadIntent(pendingUploadIntent);
     setPendingUploadIntent(null);
   }, [pendingUploadIntent]);
 
-  const closeUploadModal = useCallback(() => setUploadIntent(null), []);
+  const closeUploadModal = useCallback(() => {
+    setUploadIntent(null);
+    setDroppedFiles(undefined);
+  }, []);
 
   // Cancel, then tell the studio exactly where it landed. `savedCount` comes
   // from the engine and counts only photos whose metadata save confirmed — a
@@ -490,6 +491,12 @@ export function MediaTab({ loading }: { loading: boolean }) {
           </div>
         )}
 
+        {photoCap && state !== "loading" && (
+          <div className="flex shrink-0 justify-end px-6 pt-4 sm:px-10">
+            <UsageChip cap={photoCap} onAddCapacity={() => setCapDialog("room")} />
+          </div>
+        )}
+
         {/* The cover is independent of the photos: it can be set before the
             first upload (and stays visible, read-only, while one runs), so a
             gallery can look finished before anything is delivered. It opens
@@ -510,31 +517,6 @@ export function MediaTab({ loading }: { loading: boolean }) {
           />
         )}
 
-        <EventHeader
-          meta={meta}
-          totalPhotos={totalCount}
-          folderCount={folders.length}
-          uploadingTotal={engine.progress.photosTotal}
-          uploadingFoldersCount={engine.progress.folders.length}
-          state={state}
-          paused={paused}
-          activeIsSystem={activeIsSystem}
-          onUploadMore={handleUploadMore}
-          onEdit={() => setEditOpen(true)}
-          photoCap={photoCap}
-          onAddCapacity={() => setCapDialog("room")}
-          cover={{
-            url: meta.backgroundImage,
-            position: meta.backgroundPosition,
-            open: coverOpen,
-            onToggle: () => {
-              // Opening from deep in a long gallery: the banner sits above the
-              // header, out of sight, so bring it into view.
-              if (!coverOpen) mediaScrollRef.current?.scrollTo({ top: 0 });
-              setCoverOpen((v) => !v);
-            },
-          }}
-        />
 
         {/* A run that ENDED with photos the limit refused: their bytes are
             uploaded, their rows are not in the gallery. Nothing is spinning, so
@@ -584,7 +566,16 @@ export function MediaTab({ loading }: { loading: boolean }) {
         )}
 
         {state === "loading" && <LoadingBody />}
-        {state === "empty" && <EmptyUploadCTA onUpload={handleBulkUpload} dirSupported={dirSupported} eventType={meta.type} />}
+        {state === "empty" && (
+          <EmptyEvent
+            onChooseFiles={handleBulkUpload}
+            onDropFiles={(files) => {
+              setDroppedFiles(files);
+              handleBulkUpload();
+            }}
+            dirSupported={dirSupported}
+          />
+        )}
         {state === "uploading" && (
           <UploadProgress
             progress={engine.progress}
@@ -679,6 +670,7 @@ export function MediaTab({ loading }: { loading: boolean }) {
         startsValidity={validityPending}
         sessionWatermark={engine.sessionWatermark}
         eventType={meta.type}
+        initialFiles={droppedFiles}
         onStart={(plan) => {
           if (plan.mode === "single") {
             void engine.startUpload({
@@ -756,33 +748,6 @@ export function MediaTab({ loading }: { loading: boolean }) {
         <CancelSummaryCard saved={cancelSummary.saved} onClose={() => setCancelSummary(null)} />
       )}
 
-      {editOpen && (
-        <EditMetaSheet
-          initialName={meta.name}
-          initialType={meta.type}
-          initialDate={meta.eventDate}
-          nameLocked={meta.nameLocked === true}
-          requestChip={requestChip(changeRequests, "event_name")}
-          decisionLine={decisionLine(changeRequests, "event_name")}
-          onRequestChange={() => {
-            setEditOpen(false);
-            openChangeRequest("event_name");
-          }}
-          // The expiry belongs to storage plan events only, by the event's
-          // OWN plan. Absent on every other event, where the sheet shows no
-          // expiry control at all.
-          expiry={
-            isStorageBasedPlan(serviceType)
-              ? { choice: meta.expiryChoice ?? null, at: meta.expiryAt ?? null }
-              : undefined
-          }
-          onSave={async (next) => {
-            await saveMeta(next);
-            setEditOpen(false);
-          }}
-          onClose={() => setEditOpen(false)}
-        />
-      )}
 
       <ConfirmDialog
         open={coverToConfirm !== null}
@@ -805,181 +770,114 @@ export function MediaTab({ loading }: { loading: boolean }) {
   );
 }
 
-/* ── header ─────────────────────────────────────────────────────── */
-
 /**
- * One compact row above the photos: cover thumbnail, name, what is in the
- * event, the upload limit (pay per event only) and Upload. It sticks to the
- * top of the scrolling area, so Upload stays in reach in a long gallery. It
- * replaced a tall cover banner plus a large title block, which together pushed
- * the first photo below the middle of a laptop screen.
+ * An event with no photos yet. A large drop zone for the shoot folder (a drop opens the
+ * upload dialog with those files already in it; Choose files opens it empty), a card saying
+ * the gallery link is already live, and, when the server reports one, a strip about a missing
+ * WhatsApp number for the couple. The dialog and the engine are the ones every upload uses.
  */
-export function EventHeader({
-  meta,
-  totalPhotos,
-  folderCount,
-  uploadingTotal,
-  uploadingFoldersCount,
-  state,
-  paused,
-  activeIsSystem,
-  onUploadMore,
-  onEdit,
-  photoCap,
-  onAddCapacity,
-  cover,
-}: {
-  /** Photo cap of a pay-per-event event; null on a storage-plan event, which shows no chip. */
-  photoCap: PhotoCap | null;
-  onAddCapacity: () => void;
-  meta: { name: string; type: string; eventDate: number | null };
-  totalPhotos: number;
-  folderCount: number;
-  uploadingTotal: number;
-  uploadingFoldersCount: number;
-  state: "loading" | "uploading" | "populated" | "empty";
-  paused: boolean;
-  activeIsSystem: boolean;
-  onUploadMore: () => void;
-  /** Opens the edit-event-details sheet. */
-  onEdit: () => void;
-  /** The cover thumbnail, which opens and closes the full cover banner. */
-  cover: { url?: string; position?: string; open: boolean; onToggle: () => void };
-}) {
-  const dateLabel = meta.eventDate != null ? formatDate(meta.eventDate) : null;
-
-  let status = "No photos yet";
-  if (state === "loading") status = "Loading…";
-  else if (state === "uploading")
-    status = paused
-      ? `Paused · ${uploadingFoldersCount} folder${uploadingFoldersCount === 1 ? "" : "s"}`
-      : `Importing ${uploadingTotal.toLocaleString("en-IN")} photos · ${uploadingFoldersCount} folder${uploadingFoldersCount === 1 ? "" : "s"}`;
-  else if (state === "populated")
-    status = `${totalPhotos.toLocaleString("en-IN")} photo${totalPhotos === 1 ? "" : "s"} in ${folderCount} folder${folderCount === 1 ? "" : "s"}`;
-  const details = [meta.type, dateLabel, status].filter(Boolean).join(" · ");
-
-  return (
-    <section className="sticky top-0 z-20 flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2.5 border-b border-[var(--color-brand-border)] bg-white px-4 py-3 sm:px-6">
-      {state !== "loading" && (
-        <button
-          type="button"
-          onClick={cover.onToggle}
-          aria-expanded={cover.open}
-          aria-label={cover.open ? "Hide cover photo" : "Show cover photo"}
-          title={cover.open ? "Hide cover photo" : "Cover photo"}
-          className="brand-focus relative h-11 w-16 shrink-0 overflow-hidden rounded-field border border-[var(--color-brand-border)]"
-          style={
-            cover.url
-              ? { backgroundImage: `url(${cover.url})`, backgroundSize: "cover", backgroundPosition: cover.position || "center" }
-              : { backgroundImage: "repeating-linear-gradient(45deg, #C9AFA0 0 8px, #9E8475 8px 16px)" }
-          }
-        >
-          {!cover.url && (
-            <span className="absolute inset-0 flex items-center justify-center bg-black/25 text-[11px] font-semibold text-white">
-              Cover
-            </span>
-          )}
-        </button>
-      )}
-
-      {/* A floor for the name, so a narrow screen wraps the chip and Upload
-          onto their own line instead of squeezing the name to a letter. */}
-      <div className="min-w-[180px] flex-1">
-        <div className="flex min-w-0 items-center gap-1">
-          <h1 className="truncate text-[19px] font-bold leading-tight tracking-tight text-[var(--color-brand-ink)]">{meta.name}</h1>
-          {state !== "loading" && (
-            <button
-              type="button"
-              onClick={onEdit}
-              aria-label="Edit event details"
-              title="Edit event details"
-              className="brand-focus inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--color-brand-muted)] hover:bg-[var(--color-brand-hover)] hover:text-[var(--color-brand-ink)]"
-            >
-              <IconEdit size={14} />
-            </button>
-          )}
-          {state === "uploading" && (
-            <span
-              className="ml-1 inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-[2px] text-[11px] font-semibold"
-              style={{
-                background: paused ? "var(--color-brand-hover)" : "var(--color-brand-terracotta-soft)",
-                color: paused ? "var(--color-brand-muted)" : "var(--color-brand-terracotta)",
-              }}
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${paused ? "" : "brand-blink"}`}
-                style={{ background: paused ? "var(--color-brand-muted)" : "var(--color-brand-terracotta)" }}
-              />
-              {paused ? "Paused" : "Uploading"}
-            </span>
-          )}
-        </div>
-        <p className="mt-0.5 truncate text-[13px] text-[var(--color-brand-body-strong)]">{details}</p>
-      </div>
-
-      <div className="flex shrink-0 items-center gap-2">
-        {photoCap && state !== "loading" && <UsageChip cap={photoCap} onAddCapacity={onAddCapacity} />}
-        {state === "populated" && (
-          <span className={MOBILE_UPLOAD_ENABLED ? "contents" : "hidden md:contents"}>
-            <Button
-              size="sm"
-              onClick={onUploadMore}
-              title={activeIsSystem ? "You'll choose a folder to upload into" : undefined}
-            >
-              <IconUpload size={14} />
-              Upload
-            </Button>
-          </span>
-        )}
-      </div>
-      {state === "populated" && !MOBILE_UPLOAD_ENABLED && (
-        <p className="basis-full text-[13px] leading-relaxed text-[var(--color-brand-body-strong)] md:hidden">
-          Upload works best on desktop. Open this page on your laptop to add photos.
-        </p>
-      )}
-    </section>
-  );
-}
-
-function EmptyUploadCTA({
-  onUpload,
+function EmptyEvent({
+  onChooseFiles,
+  onDropFiles,
   dirSupported,
-  eventType,
 }: {
-  onUpload: () => void;
+  onChooseFiles: () => void;
+  onDropFiles: (files: File[]) => void;
   dirSupported: boolean;
-  eventType: string;
 }) {
-  const [first, second, third] = exampleFoldersFor(eventType);
+  const { bookingId, meta, galleryLive, goToTab } = useEvent();
+  const share = useGalleryShare({ name: meta.name, unique_identifier: meta.uniqueIdentifier, background_image: meta.backgroundImage });
+  const [over, setOver] = useState(false);
+
+  // The server's own list of what needs attention: a "missing_number" row for this event is its report.
+  const [missing, setMissing] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    getDashboardAttention()
+      .then((res) => {
+        const row = res.items.find((i) => i.kind === "missing_number" && i.booking_id === bookingId);
+        if (!cancelled) setMissing(row && row.kind === "missing_number" ? missingNumberWho(row.roles) : null);
+      })
+      .catch(() => {
+        /* the strip is a nudge: without the answer, show nothing */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [bookingId]);
+
+  function handleDrop(e: React.DragEvent) {
+    e.preventDefault();
+    setOver(false);
+    const items = e.dataTransfer.items;
+    if (items && items.length > 0 && (items[0] as DataTransferItem & { webkitGetAsEntry?: () => unknown }).webkitGetAsEntry) {
+      walkDirectoryItems(items)
+        .then((all) => (all.length > 0 ? onDropFiles(all) : onChooseFiles()))
+        .catch(() => onChooseFiles());
+      return;
+    }
+    const files = Array.from(e.dataTransfer.files);
+    if (files.length > 0) onDropFiles(files);
+  }
+
   return (
-    <div className="mx-6 my-8 flex flex-col items-center gap-3.5 rounded-card border-2 border-dashed border-[var(--color-brand-outline)] bg-white px-8 py-12 text-center sm:mx-10">
-      <div className="inline-flex h-16 w-16 items-center justify-center rounded-card bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta)]">
-        <IconUpload size={30} />
-      </div>
-      <h3 className="text-[20px] font-bold tracking-tight text-[var(--color-brand-ink)]">Upload media to get started</h3>
-      <p className="max-w-[480px] text-[14px] leading-relaxed text-[var(--color-brand-muted)]">
-        {dirSupported ? (
-          <>
-            Drop in a folder of photos. We&apos;ll preserve any subfolders so your gallery stays organised by {first},
-            {second}, {third} and so on.
-          </>
-        ) : (
-          <>
-            Add photos to this event to get started. Folder uploads that keep your subfolders organised are available
-            on desktop.
-          </>
-        )}
-      </p>
-      <span className={MOBILE_UPLOAD_ENABLED ? "contents" : "hidden md:contents"}>
-        <Button size="touch" onClick={onUpload} className="mt-1.5 px-5">
-          <IconUpload size={16} />
-          {dirSupported ? "Upload media" : "Add photos"}
-        </Button>
-      </span>
-      {!MOBILE_UPLOAD_ENABLED && (
-        <span className="mt-1.5 text-[14px] leading-relaxed text-[var(--color-brand-muted)] md:hidden">Upload works best on desktop. Open this page on your laptop to add photos.</span>
+    <div className="mx-4 my-6 flex flex-col gap-4 sm:mx-10">
+      {missing && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-field border border-[var(--color-brand-warning)]/30 bg-[var(--color-brand-warning-soft)] px-4 py-3">
+          <p className="type-body min-w-0 flex-1">
+            <strong className="font-bold text-[var(--color-brand-ink)]">No WhatsApp number for {missing}.</strong> Add one so we can tell them when photos are ready.
+          </p>
+          <Button variant="secondary" size="sm" onClick={() => goToTab("access")}>
+            Add number
+          </Button>
+        </div>
       )}
-      <div className="mt-1 text-[13px] text-[var(--color-brand-body-strong)]">JPG · PNG · HEIC · WebP · no size limit</div>
+
+      <div
+        onDragOver={(e) => {
+          e.preventDefault();
+          setOver(true);
+        }}
+        onDragLeave={() => setOver(false)}
+        onDrop={handleDrop}
+        className={`flex flex-col items-center gap-3 rounded-card border-2 border-dashed px-6 py-14 text-center transition-colors ${
+          over ? "border-[var(--color-brand-terracotta)] bg-[var(--color-brand-terracotta-soft)]" : "border-[var(--color-brand-control)] bg-white"
+        }`}
+      >
+        <span className="inline-flex h-14 w-14 items-center justify-center rounded-card bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta-deep)]">
+          <IconUpload size={26} />
+        </span>
+        <h3 className="text-[20px] font-bold tracking-tight text-[var(--color-brand-ink)]">Drop the shoot folder here</h3>
+        <p className="type-body max-w-[420px]">
+          {dirSupported ? "Folders inside it become folders in the gallery." : "Folder uploads that keep your subfolders are available on desktop."}
+        </p>
+        <span className={MOBILE_UPLOAD_ENABLED ? "contents" : "hidden md:contents"}>
+          <Button size="touch" onClick={onChooseFiles} className="mt-1 px-5">
+            Choose files
+          </Button>
+        </span>
+        {!MOBILE_UPLOAD_ENABLED && <span className="type-meta md:hidden">Upload works best on desktop. Open this page on your laptop to add photos.</span>}
+        <p className="type-meta">JPG · PNG · HEIC · WebP · no size limit</p>
+      </div>
+
+      {galleryLive && share.url && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-[var(--color-brand-border)] bg-white px-5 py-4">
+          <div className="min-w-0 flex-1">
+            <p className="type-title">The gallery link is already live</p>
+            <p className="type-body mt-0.5">Send it to the couple now. Photos appear for them as soon as you upload.</p>
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <Button variant="secondary" className="gap-1.5" onClick={() => void share.copy()}>
+              {share.copied ? <IconCheck size={15} /> : <IconLink size={15} />}
+              {share.copied ? "Copied" : "Copy link"}
+            </Button>
+            <Button variant="secondary" className="gap-1.5" onClick={share.sendWhatsApp}>
+              <IconWhatsApp size={16} />
+              Share on WhatsApp
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -1144,9 +1042,10 @@ function PopulatedBody({
 }) {
   return (
     <section className="px-6 pb-12 pt-6 sm:px-10">
-      <div className="mb-4 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-baseline">
-        <div className="flex flex-wrap items-baseline gap-2.5">
-          <h2 className="text-[17px] font-bold tracking-tight text-[var(--color-brand-ink)]">{activeFolderLabel}</h2>
+      <div className="mb-4 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+          <h2 className="text-[20px] font-bold leading-tight tracking-tight text-[var(--color-brand-ink)]">{activeIsSystem ? "All media" : activeFolderLabel}</h2>
           {!activeIsSystem && (
             <button
               type="button"
@@ -1158,15 +1057,11 @@ function PopulatedBody({
               <IconEdit size={14} />
             </button>
           )}
-          <span className="text-[13px] text-[var(--color-brand-body-strong)]">
+          </div>
+          <p className="type-meta mt-0.5">
             {count.toLocaleString("en-IN")} photo{count === 1 ? "" : "s"}
-            {activeIsSystem && folderCount > 0 && (
-              <>
-                {" "}
-                · across {folderCount} folder{folderCount === 1 ? "" : "s"}
-              </>
-            )}
-          </span>
+            {activeIsSystem && folderCount > 0 && ` across ${folderCount} folder${folderCount === 1 ? "" : "s"}`}
+          </p>
         </div>
         <div className="flex items-center gap-2">
           {originButton}
@@ -1224,7 +1119,7 @@ function LoadingBody() {
 
 /* ── edit sheet (name + type + date) ────────────────────────────── */
 
-function EditMetaSheet({
+export function EditMetaSheet({
   initialName,
   initialType,
   initialDate,
@@ -1615,12 +1510,6 @@ function CancelSummaryCard({ saved, onClose }: { saved: number; onClose: () => v
 }
 
 /* ── tiny icons + helpers ───────────────────────────────────────── */
-
-function formatDate(epoch: number): string {
-  const d = new Date(epoch);
-  if (isNaN(d.getTime())) return "";
-  return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-}
 
 function toDateInput(epoch: number): string {
   const d = new Date(epoch);
