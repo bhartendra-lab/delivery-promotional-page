@@ -102,7 +102,7 @@ export function DownloadedFilters({
       </FilterDropdown>
 
       {guestIds.length > 1 && (
-        <span className="text-[12px] text-[var(--color-brand-muted)]">Photos all {guestIds.length} downloaded</span>
+        <span className="text-[13px] text-[var(--color-brand-body-strong)]">Photos all {guestIds.length} downloaded</span>
       )}
     </div>
   );

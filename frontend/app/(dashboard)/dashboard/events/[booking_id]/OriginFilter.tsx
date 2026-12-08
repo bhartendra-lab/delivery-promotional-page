@@ -104,7 +104,7 @@ export function OriginFilterButton({
                 <Tick on={selected} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[13px] font-semibold text-[var(--color-brand-ink)]">{title}</span>
-                  <span className="block truncate text-[12px] text-[var(--color-brand-muted)]">{sessionSubtitle(s)}</span>
+                  <span className="block truncate text-[13px] text-[var(--color-brand-body-strong)]">{sessionSubtitle(s)}</span>
                 </span>
               </button>
             );
@@ -114,7 +114,7 @@ export function OriginFilterButton({
               <Tick on={false} muted />
               <span className="min-w-0 flex-1">
                 <span className="block text-[13px] font-medium text-[var(--color-brand-muted)]">Earlier uploads</span>
-                <span className="block text-[12px] text-[var(--color-brand-muted)]">
+                <span className="block text-[13px] text-[var(--color-brand-body-strong)]">
                   {photoCountLabel(origins.earlier_uploads.photo_count)} · uploaded before sessions were recorded
                 </span>
               </span>
@@ -123,7 +123,7 @@ export function OriginFilterButton({
 
           <div className={`${sectionTitle} mt-1 border-t border-[var(--color-brand-border)] pt-2.5`}>Cameras</div>
           {origins.devices.length === 0 && (
-            <p className="px-2.5 py-2 text-[12px] text-[var(--color-brand-muted)]">No camera details in these photos.</p>
+            <p className="px-2.5 py-2 text-[13px] text-[var(--color-brand-body-strong)]">No camera details in these photos.</p>
           )}
           {origins.devices.map((d) => {
             const selected = value?.kind === "device" && value.id === d.id;
@@ -167,7 +167,7 @@ export function OriginFilterButton({
                   <Tick on={selected} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[13px] font-semibold text-[var(--color-brand-ink)]">{d.label}</span>
-                    <span className="block truncate text-[12px] text-[var(--color-brand-muted)]">
+                    <span className="block truncate text-[13px] text-[var(--color-brand-body-strong)]">
                       {d.name ? `${d.make} ${d.model} · ` : ""}
                       {photoCountLabel(d.photo_count)}
                     </span>
@@ -190,7 +190,7 @@ export function OriginFilterButton({
               <Tick on={false} muted />
               <span className="min-w-0 flex-1">
                 <span className="block text-[13px] font-medium text-[var(--color-brand-muted)]">Unknown camera</span>
-                <span className="block text-[12px] text-[var(--color-brand-muted)]">
+                <span className="block text-[13px] text-[var(--color-brand-body-strong)]">
                   {photoCountLabel(origins.unknown_device.photo_count)}
                 </span>
               </span>

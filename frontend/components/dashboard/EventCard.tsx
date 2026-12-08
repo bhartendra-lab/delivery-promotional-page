@@ -183,7 +183,7 @@ export function EventCard({ row, onOpen, locked = false, onArchive, onRestore, o
           </div>
 
           {meta && (
-            <p className="mt-1 truncate text-xs text-[var(--color-brand-muted)]">{meta}</p>
+            <p className="type-meta mt-1 truncate">{meta}</p>
           )}
         </div>
       </button>
@@ -288,7 +288,7 @@ export function EventCard({ row, onOpen, locked = false, onArchive, onRestore, o
         ) : (
           <div className="flex items-center justify-between gap-2 px-4 pb-4 pt-0">
             {/* Reserved for more info later. */}
-            <p className="min-w-0 truncate text-xs text-[var(--color-brand-muted)]">
+            <p className="type-meta min-w-0 truncate">
               {pluralize(row.folder_count ?? 0, "folder")} · {pluralize(row.media_count ?? 0, "photo")}
             </p>
             {shareUrl && <ShareMenu copied={copied} onCopy={copy} onSend={send} />}
@@ -344,7 +344,7 @@ function Metric({ label, value }: { label: string; value: number }) {
       <p className="text-base font-bold tabular-nums text-[var(--color-brand-ink)]">
         {value.toLocaleString()}
       </p>
-      <p className="mt-0.5 text-xs leading-tight text-[var(--color-brand-muted)]">{label}</p>
+      <p className="mt-0.5 text-[13px] leading-tight text-[var(--color-brand-body-strong)]">{label}</p>
     </div>
   );
 }

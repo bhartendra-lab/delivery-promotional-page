@@ -288,7 +288,7 @@ export function ToggleRow({
       <div className="min-w-0">
         <div className="text-[14px] font-semibold leading-snug text-[var(--color-brand-ink)]">{label}</div>
         {hint && (
-          <p id={hintId} className="mt-0.5 text-[12.5px] leading-relaxed text-[var(--color-brand-muted)]">
+          <p id={hintId} className="mt-0.5 text-[13px] leading-relaxed text-[var(--color-brand-body-strong)]">
             {hint}
           </p>
         )}

@@ -394,7 +394,7 @@ function LocateModal({
               <h2 className="text-[16px] font-bold tracking-tight text-[var(--color-brand-ink)]">
                 Locate Original Images
               </h2>
-              <p className="text-[12px] text-[var(--color-brand-muted)]">
+              <p className="text-[13px] text-[var(--color-brand-body-strong)]">
                 Match the Client&apos;s collections to your full-resolution files.
               </p>
             </div>
@@ -479,7 +479,7 @@ function LocateModal({
 
         {supported !== false && (
           <footer className="flex items-center justify-between gap-3 border-t border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-6 py-3.5">
-            <div className="text-[12px] text-[var(--color-brand-muted)]">
+            <div className="text-[13px] text-[var(--color-brand-body-strong)]">
               {phase === "review" && `${fmt(includedMatches.length)} of ${fmt(targetCount)} ready`}
             </div>
             <div className="flex items-center gap-2.5">
@@ -624,7 +624,7 @@ function WhatPanel({
         <input type="checkbox" checked={on} disabled={disabled} onChange={onToggle} className="h-4 w-4 accent-[var(--color-brand-terracotta)]" />
         <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-[var(--color-brand-ink)]">{label}</span>
         {chip}
-        <span className="shrink-0 text-[12px] font-semibold tabular-nums text-[var(--color-brand-muted)]">{fmt(count)}</span>
+        <span className="shrink-0 text-[13px] font-semibold tabular-nums text-[var(--color-brand-body-strong)]">{fmt(count)}</span>
       </label>
     </li>
   );
@@ -641,7 +641,7 @@ function WhatPanel({
           row(c._id, chosen.has(c._id), c.count === 0, () => onToggleCollection(c._id), c.name, c.count, <StatusChip c={c} />),
         )}
       </ul>
-      <p className="mt-3 text-[12px] leading-relaxed text-[var(--color-brand-muted)]">
+      <p className="mt-3 text-[13px] leading-relaxed text-[var(--color-brand-body-strong)]">
         {loading
           ? "Counting photos…"
           : "Each collection gets its own folder, then a folder per event folder. A photo in two collections is copied into both."}
@@ -705,7 +705,7 @@ function PickerPanel({
               <span className="block truncate text-[14px] font-semibold text-[var(--color-brand-ink)]">
                 Use “{savedHandle.name}”
               </span>
-              <span className="block text-[12px] text-[var(--color-brand-muted)]">
+              <span className="block text-[13px] text-[var(--color-brand-body-strong)]">
                 Continue with the folder you picked last time.
               </span>
             </span>
@@ -722,7 +722,7 @@ function PickerPanel({
             <span className="block text-[14px] font-semibold text-[var(--color-brand-ink)]">
               {savedHandle ? "Choose a different folder…" : "Choose folder…"}
             </span>
-            <span className="block text-[12px] text-[var(--color-brand-muted)]">
+            <span className="block text-[13px] text-[var(--color-brand-body-strong)]">
               Matches are copied into a “{OUTPUT_DIR}” subfolder inside it.
             </span>
           </span>
@@ -737,7 +737,7 @@ function ScanningPanel({ scanned }: { scanned: number }) {
     <div className="flex flex-col items-center gap-3 py-10 text-center">
       <Spinner size="xl" />
       <p className="text-[14px] font-semibold text-[var(--color-brand-ink)]">Scanning your folder…</p>
-      <p className="text-[12.5px] text-[var(--color-brand-muted)]">
+      <p className="text-[13px] text-[var(--color-brand-body-strong)]">
         {fmt(scanned)} file{scanned === 1 ? "" : "s"} checked
       </p>
     </div>
@@ -773,7 +773,7 @@ function ReviewPanel({
         <p className="text-[14px] font-semibold text-[var(--color-brand-ink)]">
           No originals found in that folder
         </p>
-        <p className="max-w-[360px] text-[12.5px] leading-relaxed text-[var(--color-brand-muted)]">
+        <p className="max-w-[360px] text-[13px] leading-relaxed text-[var(--color-brand-body-strong)]">
           None of the {fmt(targetCount)} selected photos matched a file here. Try another
           folder.
         </p>
@@ -787,7 +787,7 @@ function ReviewPanel({
         <p className="text-[13px] font-semibold text-[var(--color-brand-ink)]">
           Found {fmt(found)} of {fmt(targetCount)} selected photos
         </p>
-        <p className="text-[12px] text-[var(--color-brand-muted)]">
+        <p className="text-[13px] text-[var(--color-brand-body-strong)]">
           {fmt(exact.length)} found
           {modified.length > 0 && ` · ${fmt(modified.length)} found, but modified`}
         </p>
@@ -803,7 +803,7 @@ function ReviewPanel({
               &ldquo;save as&rdquo;. Usually the same photo, but worth a quick glance.
             </InfoTip>
           </h3>
-          <p className="mb-2 text-[12px] text-[var(--color-brand-muted)]">
+          <p className="mb-2 text-[13px] text-[var(--color-brand-body-strong)]">
             Untick any that aren&apos;t the right photo.
           </p>
           <div className="flex flex-col divide-y divide-[var(--color-brand-border)] rounded-field border border-[var(--color-brand-border)]">
@@ -867,7 +867,7 @@ function ReviewPanel({
         </section>
       )}
 
-      <p className="text-[12px] text-[var(--color-brand-muted)]">
+      <p className="text-[13px] text-[var(--color-brand-body-strong)]">
         Sorted into per-folder subfolders inside “{OUTPUT_DIR}”.
       </p>
     </div>
@@ -931,7 +931,7 @@ function ChooseDestinationPanel({
         className="brand-focus flex flex-col items-start gap-1 rounded-field border border-[var(--color-brand-border)] bg-white px-4 py-3 text-left hover:border-[var(--color-brand-outline)]"
       >
         <span className="text-[14px] font-semibold text-[var(--color-brand-ink)]">Replace it</span>
-        <span className="text-[12px] text-[var(--color-brand-muted)]">
+        <span className="text-[13px] text-[var(--color-brand-body-strong)]">
           Make it match exactly this run&apos;s selection — anything else in there is removed.
         </span>
       </button>
@@ -943,7 +943,7 @@ function ChooseDestinationPanel({
         <span className="text-[14px] font-semibold text-[var(--color-brand-ink)]">
           Keep it, create a new copy
         </span>
-        <span className="text-[12px] text-[var(--color-brand-muted)]">
+        <span className="text-[13px] text-[var(--color-brand-body-strong)]">
           Leave that folder untouched and copy this run&apos;s selection into a new one alongside
           it.
         </span>
@@ -958,7 +958,7 @@ function CopyingPanel({ prog }: { prog: CopyProgress }) {
     <div className="flex flex-col items-center gap-3 py-10 text-center">
       <Spinner size="xl" />
       <p className="text-[14px] font-semibold text-[var(--color-brand-ink)]">Copying originals…</p>
-      <p className="text-[12.5px] text-[var(--color-brand-muted)]">
+      <p className="text-[13px] text-[var(--color-brand-body-strong)]">
         {fmt(prog.copied)} of {fmt(prog.total)}
         {prog.currentName ? ` · ${prog.currentName}` : ""}
       </p>
@@ -997,7 +997,7 @@ function DonePanel({
         <p className="text-[15px] font-bold text-[var(--color-brand-ink)]">
           {mode === "replace" ? "Folder replaced" : "Originals copied"}
         </p>
-        <p className="max-w-[380px] text-[12.5px] leading-relaxed text-[var(--color-brand-muted)]">
+        <p className="max-w-[380px] text-[13px] leading-relaxed text-[var(--color-brand-body-strong)]">
           {mode === "replace"
             ? `The “${folderName}” folder now matches this run's selection exactly.`
             : `Originals are in the “${folderName}” folder, sorted by collection, then by folder.`}
@@ -1010,7 +1010,7 @@ function DonePanel({
       </div>
       {result.notFound > 0 && (
         <div className="flex flex-col items-center gap-2 text-center">
-          <p className="text-[12px] text-[var(--color-brand-muted)]">
+          <p className="text-[13px] text-[var(--color-brand-body-strong)]">
             {fmt(result.notFound)} selected photo{result.notFound === 1 ? "" : "s"} weren&apos;t
             found in that folder.
           </p>
@@ -1074,7 +1074,7 @@ function ErrorPanel({ message }: { message: string | null }) {
         <IconWarning size={22} />
       </span>
       <p className="text-[14px] font-semibold text-[var(--color-brand-ink)]">Couldn&apos;t finish</p>
-      <p className="max-w-[380px] text-[12.5px] leading-relaxed text-[var(--color-brand-muted)]">
+      <p className="max-w-[380px] text-[13px] leading-relaxed text-[var(--color-brand-body-strong)]">
         {message ?? "Something went wrong. Please try again."}
       </p>
     </div>

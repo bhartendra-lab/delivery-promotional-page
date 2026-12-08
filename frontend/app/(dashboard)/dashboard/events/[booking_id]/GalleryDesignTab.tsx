@@ -204,7 +204,7 @@ export function GalleryDesignTab({
             {showAllThemes ? "Show current collection only" : "Show all themes"}
           </button>
           <div className="mt-3 flex items-center gap-2">
-            <span className="text-[12px] text-[var(--color-brand-muted)]">Palette</span>
+            <span className="text-[13px] text-[var(--color-brand-body-strong)]">Palette</span>
             {[...theme.cover, theme.brand].map((c, i) => (
               <span
                 key={i}
@@ -230,7 +230,7 @@ export function GalleryDesignTab({
             {/* What the textarea can't show on its own: that Enter survives the
                 save, and that the cover is a three-line window onto a message
                 that can be much longer. */}
-            <span className="text-[12px] text-[var(--color-brand-muted)]">
+            <span className="text-[13px] text-[var(--color-brand-body-strong)]">
               Line breaks are kept. Guests see the first 3 lines, then Read more.
             </span>
             <span
@@ -262,7 +262,7 @@ export function GalleryDesignTab({
               "Save changes"
             )}
           </Button>
-          <span className="text-[12px] text-[var(--color-brand-muted)]">
+          <span className="text-[13px] text-[var(--color-brand-body-strong)]">
             Design changes never require re-publishing — only new media does.
           </span>
         </div>

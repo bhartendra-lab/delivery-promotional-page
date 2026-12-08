@@ -68,7 +68,7 @@ export function CoverPositionModal({
             <h3 id="cover-position-title" className="text-[16px] font-bold tracking-tight text-[var(--color-brand-ink)]">
               Adjust cover photo
             </h3>
-            <p className="mt-0.5 text-[12.5px] text-[var(--color-brand-muted)]">
+            <p className="mt-0.5 text-[13px] text-[var(--color-brand-body-strong)]">
               Drag the photo to choose what guests see.
             </p>
           </div>

@@ -32,7 +32,7 @@ export function Topbar({ breadcrumb }: { breadcrumb: Breadcrumb }) {
           className={`rounded-md px-2 py-1 text-[12px] font-semibold ${
             dashActive
               ? "bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta-deep)]"
-              : "text-[var(--color-brand-muted)]"
+              : "text-[var(--color-brand-body-strong)]"
           }`}
         >
           Dashboard
@@ -43,14 +43,14 @@ export function Topbar({ breadcrumb }: { breadcrumb: Breadcrumb }) {
           className={`rounded-md px-2 py-1 text-[12px] font-semibold ${
             eventsActive
               ? "bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta-deep)]"
-              : "text-[var(--color-brand-muted)]"
+              : "text-[var(--color-brand-body-strong)]"
           }`}
         >
           Events
         </Link>
       </nav>
 
-      <div className="hidden items-center gap-1.5 text-[12.5px] text-[var(--color-brand-muted)] md:flex">
+      <div className="hidden items-center gap-1.5 text-[13px] text-[var(--color-brand-body-strong)] md:flex">
         {breadcrumb.map((crumb, i) => (
           <span key={i} className="flex items-center gap-1.5">
             {i > 0 && <IconChevronRight size={12} />}

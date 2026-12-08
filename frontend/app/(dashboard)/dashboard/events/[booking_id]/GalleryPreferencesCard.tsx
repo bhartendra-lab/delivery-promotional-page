@@ -91,7 +91,7 @@ export function GalleryPreferencesCard({
           stays in reach on a long list. */}
       {dirty && (
         <div className="sticky bottom-0 flex items-center justify-end gap-2 rounded-b-card border-t border-[var(--color-brand-divider)] bg-[var(--color-brand-bg)] px-4 py-3">
-          <span className="mr-auto text-[12.5px] text-[var(--color-brand-muted)]">Unsaved changes</span>
+          <span className="mr-auto text-[13px] text-[var(--color-brand-body-strong)]">Unsaved changes</span>
           <button
             type="button"
             onClick={() => {

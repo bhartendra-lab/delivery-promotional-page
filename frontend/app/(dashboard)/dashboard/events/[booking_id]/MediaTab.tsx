@@ -897,7 +897,7 @@ export function EventHeader({
             </span>
           )}
         </div>
-        <p className="mt-0.5 truncate text-[12.5px] text-[var(--color-brand-muted)]">{details}</p>
+        <p className="mt-0.5 truncate text-[13px] text-[var(--color-brand-body-strong)]">{details}</p>
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
@@ -916,7 +916,7 @@ export function EventHeader({
         )}
       </div>
       {state === "populated" && !MOBILE_UPLOAD_ENABLED && (
-        <p className="basis-full text-[12.5px] leading-relaxed text-[var(--color-brand-muted)] md:hidden">
+        <p className="basis-full text-[13px] leading-relaxed text-[var(--color-brand-body-strong)] md:hidden">
           Upload works best on desktop. Open this page on your laptop to add photos.
         </p>
       )}
@@ -962,7 +962,7 @@ function EmptyUploadCTA({
       {!MOBILE_UPLOAD_ENABLED && (
         <span className="mt-1.5 text-[14px] leading-relaxed text-[var(--color-brand-muted)] md:hidden">Upload works best on desktop. Open this page on your laptop to add photos.</span>
       )}
-      <div className="mt-1 text-[12px] text-[var(--color-brand-muted)]">JPG · PNG · HEIC · WebP · no size limit</div>
+      <div className="mt-1 text-[13px] text-[var(--color-brand-body-strong)]">JPG · PNG · HEIC · WebP · no size limit</div>
     </div>
   );
 }
@@ -1141,7 +1141,7 @@ function PopulatedBody({
               <IconEdit size={14} />
             </button>
           )}
-          <span className="text-[12.5px] text-[var(--color-brand-muted)]">
+          <span className="text-[13px] text-[var(--color-brand-body-strong)]">
             {count.toLocaleString("en-IN")} photo{count === 1 ? "" : "s"}
             {activeIsSystem && folderCount > 0 && (
               <>
@@ -1408,7 +1408,7 @@ function EditMetaSheet({
           className="brand-focus block w-full rounded-field border border-[var(--color-brand-control)] bg-white px-3.5 py-2.5 text-[14px] text-[var(--color-brand-ink)] outline-none disabled:cursor-not-allowed disabled:bg-[var(--color-brand-bg)] disabled:text-[var(--color-brand-muted)]"
         />
         {nameLocked && (
-          <p className="mt-1.5 text-[12px] text-[var(--color-brand-muted)]">
+          <p className="mt-1.5 text-[13px] text-[var(--color-brand-body-strong)]">
             The event name can&apos;t be changed on pay per event plans.
             {chip?.kind === "ask" && " You can ask the Vyavasth team to change it."}
           </p>
@@ -1457,7 +1457,7 @@ function EditMetaSheet({
           className="brand-focus block w-full rounded-field border border-[var(--color-brand-control)] bg-white px-3.5 py-2.5 text-[14px] text-[var(--color-brand-ink)] outline-none"
         />
         {dateInWords(date) && (
-          <p aria-live="polite" className="mt-1.5 text-[12px] text-[var(--color-brand-muted)]">
+          <p aria-live="polite" className="mt-1.5 text-[13px] text-[var(--color-brand-body-strong)]">
             {dateInWords(date)}
           </p>
         )}

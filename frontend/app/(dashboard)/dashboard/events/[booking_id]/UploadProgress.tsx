@@ -277,7 +277,7 @@ export function UploadProgress({
                     className={done ? "text-[var(--color-brand-muted)]" : "text-[var(--color-brand-terracotta)]"}
                   />
                   <span className="flex-1 text-[14px] font-semibold text-[var(--color-brand-ink)]">{f.name}</span>
-                  <span className="text-[12.5px] tabular-nums text-[var(--color-brand-muted)]">
+                  <span className="text-[13px] tabular-nums text-[var(--color-brand-body-strong)]">
                     {f.done.toLocaleString("en-IN")} / {f.count.toLocaleString("en-IN")}
                     {done && <span className="ml-2 font-semibold text-[var(--color-brand-success)]">Done</span>}
                   </span>
@@ -299,7 +299,7 @@ export function UploadProgress({
 
         {/* Footer */}
         <div className="flex flex-col items-start justify-between gap-3 border-t border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-8 py-3.5 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-2.5 text-[12.5px] text-[var(--color-brand-muted)]">
+          <div className="flex items-center gap-2.5 text-[13px] text-[var(--color-brand-body-strong)]">
             {paused ? <IconLock size={15} /> : <IconClock size={15} />}
             <span>
               {paused

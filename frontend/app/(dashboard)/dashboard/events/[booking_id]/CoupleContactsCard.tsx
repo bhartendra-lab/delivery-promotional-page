@@ -148,7 +148,7 @@ export function CoupleContactsCard({ slots, onAdded }: { slots: CoupleSlot[]; on
               Send {both ? "them" : `the ${slots[0].role}`} the gallery link on WhatsApp
             </label>
           ) : (
-            <span className="text-[12px] text-[var(--color-brand-muted)]">
+            <span className="text-[13px] text-[var(--color-brand-body-strong)]">
               {both ? "Add one or both numbers." : "They can sign in with this number."}
             </span>
           )}

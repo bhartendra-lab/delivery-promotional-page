@@ -286,7 +286,7 @@ function EventsMeter({
       <div className="mb-1.5 rounded-md border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 py-2.5">
         <div className="mb-1.5 flex items-baseline justify-between">
           <span className="text-[12px] font-semibold text-[var(--color-brand-ink)]">Events</span>
-          <span className="text-[11px] tabular-nums text-[var(--color-brand-muted)]">
+          <span className="text-[12px] tabular-nums text-[var(--color-brand-body-strong)]">
             {used} / {limit}
           </span>
         </div>
@@ -299,7 +299,7 @@ function EventsMeter({
             }}
           />
         </div>
-        <p className="mt-1 text-[11px] text-[var(--color-brand-muted)]">{remaining} left</p>
+        <p className="mt-1 text-[12px] text-[var(--color-brand-body-strong)]">{remaining} left</p>
       </div>
     );
   }
@@ -320,7 +320,7 @@ function EventsMeter({
       <div className="mb-1.5 rounded-md border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 py-2.5">
         <div className="mb-1.5 flex items-baseline justify-between">
           <span className="text-[12px] font-semibold text-[var(--color-brand-ink)]">Storage</span>
-          <span className="text-[11px] tabular-nums text-[var(--color-brand-muted)]">
+          <span className="text-[12px] tabular-nums text-[var(--color-brand-body-strong)]">
             {used.toFixed(1)} / {limit.toFixed(1)} GB
           </span>
         </div>
@@ -330,10 +330,10 @@ function EventsMeter({
             style={{ width: `${pct}%`, background: barColor }}
           />
         </div>
-        <p className="mt-1 flex items-center gap-1.5 text-[11px] text-[var(--color-brand-muted)]">
+        <p className="mt-1 flex items-center gap-1.5 text-[12px] text-[var(--color-brand-body-strong)]">
           <span>{remaining.toFixed(1)} GB left</span>
           {syncing && (
-            <span className="inline-flex items-center gap-1 text-[var(--color-brand-muted)]">
+            <span className="inline-flex items-center gap-1 text-[var(--color-brand-body-strong)]">
               <Spinner />
               updating…
             </span>
@@ -348,7 +348,7 @@ function EventsMeter({
     <div className="mb-1.5 rounded-md border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 py-2.5">
       <div className="flex items-baseline justify-between">
         <span className="text-[12px] font-semibold text-[var(--color-brand-ink)]">Events</span>
-        <span className="text-[11px] tabular-nums text-[var(--color-brand-muted)]">{used}</span>
+        <span className="text-[12px] tabular-nums text-[var(--color-brand-body-strong)]">{used}</span>
       </div>
     </div>
   );

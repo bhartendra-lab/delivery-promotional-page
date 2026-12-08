@@ -394,7 +394,7 @@ function QrPicker({
                     <span className="block truncate text-[13px] font-semibold text-[var(--color-brand-ink)]">
                       {ev ? `Linked to ${ev.name}` : "Not linked"}
                     </span>
-                    <span className="block text-[12px] text-[var(--color-brand-muted)]">
+                    <span className="block text-[13px] text-[var(--color-brand-body-strong)]">
                       {ev ? (isLive(qr) ? "Live event · picking it moves the QR" : "Event not live · picking it moves the QR") : "Free to use"}
                     </span>
                   </span>

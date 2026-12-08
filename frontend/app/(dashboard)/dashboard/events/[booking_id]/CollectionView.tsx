@@ -178,14 +178,14 @@ export function CollectionView({
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <h2 className="min-w-0 truncate text-[18px] font-bold tracking-tight text-[var(--color-brand-ink)]">{collection.name}</h2>
           <StatusChip c={collection} />
-          <span className="text-[12.5px] text-[var(--color-brand-muted)]">
+          <span className="text-[13px] text-[var(--color-brand-body-strong)]">
             {collection.count.toLocaleString("en-IN")} {collection.count === 1 ? "photo" : "photos"}
             {sent && collection.finalized_by?.name ? ` · sent by ${collection.finalized_by.name}${shortDate(collection.finalized_at) ? ` on ${shortDate(collection.finalized_at)}` : ""}` : ""}
           </span>
         </div>
         {target && (
           <div className="mt-2 max-w-[360px]">
-            <div className="flex justify-between text-[12px] font-semibold text-[var(--color-brand-muted)]">
+            <div className="flex justify-between text-[13px] font-semibold text-[var(--color-brand-body-strong)]">
               <span>{target.label}</span>
               {target.note && <span className="text-[var(--color-brand-terracotta)]">{target.note}</span>}
             </div>

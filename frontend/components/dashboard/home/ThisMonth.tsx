@@ -49,13 +49,13 @@ export function ThisMonth() {
             <div key={t.key} className={i > 0 ? "sm:border-l sm:border-[var(--color-brand-border)] sm:pl-6" : ""}>
               {/* What the number counts is behind the info icon: the label
                   says enough to read the row at a glance. */}
-              <p className="type-label flex items-center gap-1.5">
+              <p className="type-stat-label flex items-center gap-1.5">
                 {t.label}
                 <Tip text={t.hint} />
               </p>
-              <p className="mt-1 text-2xl font-bold tabular-nums text-[var(--color-brand-ink)]">{t.value.toLocaleString()}</p>
+              <p className="type-stat mt-1.5">{t.value.toLocaleString()}</p>
               {t.change && (
-                <p className="mt-1 text-xs font-medium" style={{ color: t.up === null ? "var(--color-brand-muted)" : t.up ? "var(--color-brand-success)" : "var(--color-brand-danger)" }}>
+                <p className="type-meta mt-1" style={{ color: t.up === null ? "var(--color-brand-muted)" : t.up ? "var(--color-brand-success)" : "var(--color-brand-danger)" }}>
                   {t.change}
                 </p>
               )}
@@ -65,12 +65,12 @@ export function ThisMonth() {
                     type="button"
                     onClick={() => void exportLeads()}
                     disabled={exporting}
-                    className="brand-focus mt-1.5 text-xs font-semibold text-[var(--color-brand-terracotta-deep)] underline-offset-2 hover:underline disabled:opacity-60"
+                    className="brand-focus mt-1.5 text-[13px] font-semibold text-[var(--color-brand-terracotta-deep)] underline-offset-2 hover:underline disabled:opacity-60"
                   >
                     {exporting ? "Preparing the file…" : "Export all leads"}
                   </button>
                   {exportError && (
-                    <p role="alert" className="mt-1 text-xs text-[var(--color-brand-danger)]">
+                    <p role="alert" className="mt-1 text-[13px] text-[var(--color-brand-danger)]">
                       {exportError}
                     </p>
                   )}

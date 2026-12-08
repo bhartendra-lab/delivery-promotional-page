@@ -371,7 +371,7 @@ export function StudioCollectionSheet({
         </button>
       }
     >
-      <p className="-mt-1 mb-3 text-[12.5px] text-[var(--color-brand-muted)]">
+      <p className="-mt-1 mb-3 text-[13px] text-[var(--color-brand-body-strong)]">
         {n.toLocaleString("en-IN")} {n === 1 ? "photo" : "photos"}. Your adds show as added by {studioName}.
       </p>
       {rowError?.id == null && rowError && <p className="mb-2 text-[12.5px] text-[var(--color-brand-danger)]">{rowError.text}</p>}
@@ -401,13 +401,13 @@ export function StudioCollectionSheet({
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[14px] font-semibold text-[var(--color-brand-ink)]">{c.name}</span>
                     {info.secondary && (
-                      <span className="flex items-center gap-1 truncate text-[12px] text-[var(--color-brand-muted)]">
+                      <span className="flex items-center gap-1 truncate text-[13px] text-[var(--color-brand-body-strong)]">
                         {c.status === "final" && <IconLock size={11} />}
                         {info.secondary}
                       </span>
                     )}
                   </span>
-                  <span className="shrink-0 text-[12px] font-semibold tabular-nums text-[var(--color-brand-muted)]">
+                  <span className="shrink-0 text-[13px] font-semibold tabular-nums text-[var(--color-brand-body-strong)]">
                     {c.count.toLocaleString("en-IN")}
                   </span>
                 </button>

@@ -623,7 +623,7 @@ export function MediaGrid({
 
       {hasMore && (
         <div ref={sentinelRef} className="flex items-center justify-center py-8" aria-hidden>
-          <span className="inline-flex items-center gap-2 text-[12.5px] text-[var(--color-brand-muted)]">
+          <span className="inline-flex items-center gap-2 text-[13px] text-[var(--color-brand-body-strong)]">
             <Spinner />
             {loadingMore ? "Loading more photos…" : "Scroll to load more"}
           </span>

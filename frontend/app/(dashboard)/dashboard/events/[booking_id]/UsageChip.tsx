@@ -114,7 +114,7 @@ export function UsageChip({ cap, onAddCapacity }: { cap: PhotoCap; onAddCapacity
             />
           </dl>
           {weight4k > 1 && left > 0 && (
-            <p className="mt-1 text-right text-[12px] text-[var(--color-brand-muted)]">
+            <p className="mt-1 text-right text-[13px] text-[var(--color-brand-body-strong)]">
               About {fmt(Math.floor(left / weight4k))} photos in 4K
             </p>
           )}

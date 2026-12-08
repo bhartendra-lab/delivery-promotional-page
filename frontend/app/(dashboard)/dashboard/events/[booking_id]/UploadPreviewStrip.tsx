@@ -182,7 +182,7 @@ export function UploadPreviewStrip({
           );
         })}
       </ul>
-      <p className="mt-2 text-[12px] text-[var(--color-brand-muted)]" aria-live="polite">
+      <p className="mt-2 text-[13px] text-[var(--color-brand-body-strong)]" aria-live="polite">
         {watermarkNote ?? (busy ? "Updating the preview…" : "Check the direction of each photo and where your watermark sits.")}
       </p>
 

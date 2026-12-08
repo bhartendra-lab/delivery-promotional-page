@@ -1274,7 +1274,7 @@ export function UploadModal({
             </div>
           )}
           {step === "preferences" && hasSelection && capCheck && !overCap && (
-            <p className="border-t border-[var(--color-brand-border)] px-6 py-2.5 text-right text-[12.5px] tabular-nums text-[var(--color-brand-muted)]">
+            <p className="border-t border-[var(--color-brand-border)] px-6 py-2.5 text-right text-[13px] tabular-nums text-[var(--color-brand-body-strong)]">
               {(capCheck.cap.used + capIncoming).toLocaleString("en-IN")} of{" "}
               {capCheck.cap.cap.toLocaleString("en-IN")} uploads used after this upload
             </p>
@@ -1516,7 +1516,7 @@ function DropZone({
         </div>
         {/* A pick can end up empty — say why rather than looking broken. */}
         {skipped > 0 && (
-          <p className="max-w-[300px] text-center text-[12px] leading-relaxed text-[var(--color-brand-muted)]">
+          <p className="max-w-[300px] text-center text-[13px] leading-relaxed text-[var(--color-brand-body-strong)]">
             {skipped.toLocaleString("en-IN")} file{skipped === 1 ? " was" : "s were"} skipped — RAW
             originals and system files can&apos;t be shown in a gallery.
           </p>
@@ -1646,7 +1646,7 @@ function DestinationPicker({
         )}
       </div>
 
-      <p className="mt-2.5 text-[12px] leading-relaxed text-[var(--color-brand-muted)]">
+      <p className="mt-2.5 text-[13px] leading-relaxed text-[var(--color-brand-body-strong)]">
         {hasFolders
           ? "Every photo lands in the one folder you pick — nothing gets re-sorted."
           : "No folders yet. Name one above and you'll go straight to picking photos."}
@@ -1673,7 +1673,7 @@ function DestinationPicker({
           <span className="block text-[14px] font-semibold text-[var(--color-brand-ink)]">
             Import a folder with subfolders
           </span>
-          <span className="mt-0.5 block text-[12px] leading-relaxed text-[var(--color-brand-muted)]">
+          <span className="mt-0.5 block text-[13px] leading-relaxed text-[var(--color-brand-body-strong)]">
             {dirSupported
               ? `Drop one folder — each subfolder inside it (${exampleFoldersFor(eventType).join(", ")}…) becomes its own folder here.`
               : "Available on desktop."}
@@ -1751,7 +1751,7 @@ function ContentPanel({
                   </span>
                 )}
               </div>
-              <span className="shrink-0 text-[12px] tabular-nums text-[var(--color-brand-muted)]">
+              <span className="shrink-0 text-[13px] tabular-nums text-[var(--color-brand-body-strong)]">
                 {g.files.length.toLocaleString("en-IN")}
               </span>
             </li>
@@ -1809,7 +1809,7 @@ function StorageEstimateNotice({
   }
 
   return (
-    <div className="flex items-center gap-2 border-t border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-6 py-2.5 text-[12px] text-[var(--color-brand-muted)]">
+    <div className="flex items-center gap-2 border-t border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-6 py-2.5 text-[13px] text-[var(--color-brand-body-strong)]">
       {estimating ? (
         <>
           <Spinner />
@@ -1932,7 +1932,7 @@ function QualityTierSelector({
                   </span>
                 </span>
                 {tier.detail && (
-                  <span className="mt-0.5 block text-[12.5px] leading-relaxed text-[var(--color-brand-muted)]">
+                  <span className="mt-0.5 block text-[13px] leading-relaxed text-[var(--color-brand-body-strong)]">
                     {tier.detail}
                   </span>
                 )}
@@ -1942,17 +1942,17 @@ function QualityTierSelector({
         })}
       </div>
       {weightNote && (
-        <p className="mt-2.5 text-[12px] leading-relaxed text-[var(--color-brand-muted)]">{weightNote}</p>
+        <p className="mt-2.5 text-[13px] leading-relaxed text-[var(--color-brand-body-strong)]">{weightNote}</p>
       )}
       {/* Names only what is withheld and why. On a pay per event event no plan
           change brings Original to it, so there is nothing to link to. */}
       {originalBlockedBy === "capped" && (
-        <p className="mt-2.5 text-[12px] leading-relaxed text-[var(--color-brand-muted)]">
+        <p className="mt-2.5 text-[13px] leading-relaxed text-[var(--color-brand-body-strong)]">
           Original file is not available on pay per event events. Upload at 4K instead.
         </p>
       )}
       {originalBlockedBy === "plan" && (
-        <p className="mt-2.5 text-[12px] leading-relaxed text-[var(--color-brand-muted)]">
+        <p className="mt-2.5 text-[13px] leading-relaxed text-[var(--color-brand-body-strong)]">
           Original file needs a storage plan.{" "}
           <a
             href="/dashboard/billing"
@@ -2036,7 +2036,7 @@ function TierChangeConfirm({
         >
           Change upload quality?
         </div>
-        <p className="mt-2 text-[12.5px] leading-relaxed text-[var(--color-brand-muted)]">
+        <p className="mt-2 text-[13px] leading-relaxed text-[var(--color-brand-body-strong)]">
           This event was uploaded at <strong>{label(from)}</strong>. New photos will be{" "}
           <strong>{label(to)}</strong>, so the gallery will hold both.
         </p>

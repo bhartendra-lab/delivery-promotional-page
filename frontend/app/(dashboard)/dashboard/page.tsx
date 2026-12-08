@@ -91,7 +91,7 @@ export default function DashboardHomePage() {
           <IconGlobe className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-brand-muted)]" />
           <div className="flex-1 text-sm">
             <p className="font-semibold text-[var(--color-brand-ink)]">Add your Google listing to collect reviews.</p>
-            <p className="mt-0.5 text-xs text-[var(--color-brand-muted)]">
+            <p className="type-meta mt-0.5">
               Clients can leave a review straight from their gallery once it&apos;s linked.
             </p>
           </div>
@@ -153,7 +153,7 @@ export default function DashboardHomePage() {
           storage allowance is on the sidebar card (and in the banner above
           when it has run out), so it is not repeated here. */}
       <section className="dash-rise flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold leading-tight text-[var(--color-brand-ink)]">Dashboard</h1>
+        <h1 className="type-page-title">Dashboard</h1>
         <div className="flex shrink-0 items-center gap-3">
           <Button
             type="button"

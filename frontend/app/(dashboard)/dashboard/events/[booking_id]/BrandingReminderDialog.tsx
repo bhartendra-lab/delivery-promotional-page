@@ -115,7 +115,7 @@ export function BrandingReminderDialog() {
               )}
               <span className="min-w-0">
                 <span className="block text-sm font-semibold text-[var(--color-brand-ink)]">{row.label}</span>
-                <span className="block text-xs text-[var(--color-brand-muted)]">{row.why}</span>
+                <span className="block text-[13px] text-[var(--color-brand-body-strong)]">{row.why}</span>
               </span>
             </li>
           ))}

@@ -187,7 +187,7 @@ export function SmartSelectsTab({
             downloadedCount={downloadedCount}
           />
           {downloadedFiltered && (
-            <p className="-mt-2 mb-3 text-[12px] text-[var(--color-brand-muted)]">
+            <p className="-mt-2 mb-3 text-[13px] text-[var(--color-brand-body-strong)]">
               {totalForView.toLocaleString("en-IN")} shown
             </p>
           )}
@@ -235,7 +235,7 @@ export function SmartSelectsTab({
           />
 
           {filtersActive && (
-            <p className="-mt-2 mb-3 text-[12px] text-[var(--color-brand-muted)]">
+            <p className="-mt-2 mb-3 text-[13px] text-[var(--color-brand-body-strong)]">
               {totalForView.toLocaleString("en-IN")} shown
             </p>
           )}

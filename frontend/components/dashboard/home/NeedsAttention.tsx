@@ -101,12 +101,12 @@ export function NeedsAttention({ onChanged }: { onChanged?: () => void }) {
           {merged?.rows.map((row) => (
             <li key={row.key} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
               <div className="min-w-0 flex-1">
-                <Link href={`/dashboard/events/${encodeURIComponent(row.booking_id)}`} className="brand-focus block truncate text-sm font-semibold text-[var(--color-brand-ink)] hover:underline">
+                <Link href={`/dashboard/events/${encodeURIComponent(row.booking_id)}`} className="brand-focus type-title block truncate hover:underline">
                   {row.name}
                 </Link>
                 <p className="type-meta">{row.text}</p>
                 {rowError?.id === row.booking_id && (
-                  <p role="alert" className="mt-0.5 text-xs text-[var(--color-brand-danger)]">
+                  <p role="alert" className="mt-0.5 text-[13px] text-[var(--color-brand-danger)]">
                     {rowError.message}
                   </p>
                 )}
@@ -121,7 +121,7 @@ export function NeedsAttention({ onChanged }: { onChanged?: () => void }) {
                     >
                       {busyId === row.booking_id ? "Reactivating…" : "Make it live again"}
                     </Button>
-                    <button type="button" onClick={() => setConfirmId(null)} className="brand-focus text-xs font-semibold text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)]">
+                    <button type="button" onClick={() => setConfirmId(null)} className="brand-focus text-[13px] font-semibold text-[var(--color-brand-body-strong)] hover:text-[var(--color-brand-ink)]">
                       Cancel
                     </button>
                   </span>
@@ -162,7 +162,7 @@ export function NeedsAttention({ onChanged }: { onChanged?: () => void }) {
 }
 
 const ACTION_CLASS =
-  "brand-focus inline-flex h-8 shrink-0 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-3 text-[12.5px] font-semibold text-[var(--color-brand-ink)] transition-colors hover:border-[var(--color-brand-outline)]";
+  "brand-focus inline-flex h-8 shrink-0 items-center rounded-field border border-[var(--color-brand-border)] bg-white px-3 text-[13px] font-semibold text-[var(--color-brand-ink)] transition-colors hover:border-[var(--color-brand-outline)]";
 
 function AttentionSkeleton() {
   return (

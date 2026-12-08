@@ -212,7 +212,7 @@ type Audience = "guests" | "family";
 /** The line each card carries to its message: what language it goes in, and a way to read it. */
 function MessageLine({ lang, onPreview, audience }: { lang: ShareLang; onPreview: () => void; audience: Audience }) {
   return (
-    <p className="text-[12.5px] text-[var(--color-brand-muted)]">
+    <p className="text-[13px] text-[var(--color-brand-body-strong)]">
       Message in {SHARE_LANGUAGES.find((l) => l.code === lang)?.label ?? lang}
       {" · "}
       <button
@@ -397,7 +397,7 @@ function Audiences({
                 </p>
               </div>
               {hasCover && (
-                <p className="mt-2 text-[12.5px] text-[var(--color-brand-muted)]">
+                <p className="mt-2 text-[13px] text-[var(--color-brand-body-strong)]">
                   In WhatsApp, wait for the photo to appear above the message before you press send.
                 </p>
               )}
@@ -410,7 +410,7 @@ function Audiences({
                   >
                     Edit guest message
                   </button>
-                  <span className="text-[12px] text-[var(--color-brand-muted)]">
+                  <span className="text-[13px] text-[var(--color-brand-body-strong)]">
                     {savedTemplate ? "Your studio’s message, used on every event." : "Default message."}
                   </span>
                 </div>

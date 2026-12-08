@@ -485,13 +485,13 @@ function GuestsPanel({
           page scrolls rather than a box inside it. */}
       <div className="border-t border-[var(--color-brand-divider)]">
         {loading && (
-          <div className="flex items-center justify-center gap-2 px-4 py-10 text-[12.5px] text-[var(--color-brand-muted)]">
+          <div className="flex items-center justify-center gap-2 px-4 py-10 text-[13px] text-[var(--color-brand-body-strong)]">
             <Spinner />
             Loading guests…
           </div>
         )}
         {!loading && error && (
-          <div className="px-4 py-8 text-center text-[12.5px] text-[var(--color-brand-muted)]">
+          <div className="px-4 py-8 text-center text-[13px] text-[var(--color-brand-body-strong)]">
             {error}
             <button
               type="button"
@@ -691,7 +691,7 @@ function GuestRow({
           </div>
           {/* One quiet line: how to reach them, then where their level came
               from. Only matters when you are about to change it. */}
-          <p className="truncate text-[12px] text-[var(--color-brand-muted)]">
+          <p className="truncate text-[13px] text-[var(--color-brand-body-strong)]">
             {[
               contact,
               level === "client"

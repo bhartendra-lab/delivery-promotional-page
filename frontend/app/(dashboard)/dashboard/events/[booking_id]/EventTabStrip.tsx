@@ -55,15 +55,15 @@ export function EventTabStrip({
               onClick={() => {
                 if (!locked) onChange(t.id);
               }}
-              className="brand-focus relative inline-flex items-center gap-2 whitespace-nowrap px-3.5 pb-3.5 pt-[15px] text-[14px] tracking-[-0.005em]"
+              className="brand-focus relative inline-flex items-center gap-2 whitespace-nowrap px-3.5 pb-3.5 pt-[15px] text-[15px] tracking-[-0.005em]"
               style={{
                 cursor: locked ? "not-allowed" : "pointer",
-                fontWeight: isActive ? 600 : 500,
+                fontWeight: isActive ? 700 : 500,
                 color: locked
                   ? "var(--color-brand-muted)"
                   : isActive
-                  ? "var(--color-brand-terracotta)"
-                  : "var(--color-brand-muted)",
+                  ? "var(--color-brand-terracotta-deep)"
+                  : "var(--color-brand-body-strong)",
                 opacity: locked ? 0.75 : 1,
               }}
             >
@@ -73,7 +73,7 @@ export function EventTabStrip({
                 <span
                   className="rounded-full px-2 py-0.5 text-[12px] font-semibold tabular-nums"
                   style={{
-                    color: isActive ? "var(--color-brand-terracotta)" : "var(--color-brand-muted)",
+                    color: isActive ? "var(--color-brand-terracotta-deep)" : "var(--color-brand-body-strong)",
                     background: isActive ? "var(--color-brand-terracotta-soft)" : "var(--color-brand-hover)",
                   }}
                 >

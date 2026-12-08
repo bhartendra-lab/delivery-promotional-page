@@ -69,7 +69,7 @@ function RecentRow({ row }: { row: Booking }) {
         style={row.background_image ? { backgroundImage: `url(${row.background_image})` } : undefined}
       />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-semibold text-[var(--color-brand-ink)]">{row.name}</span>
+        <span className="block truncate text-[15px] font-bold text-[var(--color-brand-ink)]">{row.name}</span>
         <span className="type-meta block truncate">
           {date} · {photos.toLocaleString()} {photos === 1 ? "photo" : "photos"}
         </span>

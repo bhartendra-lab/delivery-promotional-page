@@ -137,7 +137,7 @@ export function LivePill({
       <IconArchive size={15} className="mt-px shrink-0 text-[var(--color-brand-warning)]" />
       <span className="flex-1">
         <span className="block text-[13px] font-semibold text-[var(--color-brand-ink)]">Archive</span>
-        <span className="mt-px block text-[12px] text-[var(--color-brand-muted)]">
+        <span className="mt-px block text-[13px] text-[var(--color-brand-body-strong)]">
           Start the 7-day countdown. Guests keep the gallery until it clears
         </span>
       </span>
@@ -207,7 +207,7 @@ export function LivePill({
               <span className="mt-[5px] h-2 w-2 shrink-0 rounded-full" style={{ background: nextDot }} />
               <span className="flex-1">
                 <span className="block text-[13px] font-semibold text-[var(--color-brand-ink)]">{nextLabel}</span>
-                <span className="mt-px block text-[12px] text-[var(--color-brand-muted)]">{nextDesc}</span>
+                <span className="mt-px block text-[13px] text-[var(--color-brand-body-strong)]">{nextDesc}</span>
               </span>
             </button>
             {extendRow}
@@ -278,7 +278,7 @@ function PendingValidityRow({ validity }: { validity: Extract<LivePillValidity, 
       <IconClock size={15} className="mt-px shrink-0 text-[var(--color-brand-muted)]" />
       <span className="flex-1">
         <span className="block text-[13px] font-semibold text-[var(--color-brand-ink)]">{FIRST_UPLOAD_VALIDITY.pendingTitle}</span>
-        <span className="mt-px block text-[12px] text-[var(--color-brand-muted)]">
+        <span className="mt-px block text-[13px] text-[var(--color-brand-body-strong)]">
           {pendingValidityDetail(validity.windowDays, validity.startsBy)}
         </span>
       </span>

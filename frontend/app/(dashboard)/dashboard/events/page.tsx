@@ -220,7 +220,7 @@ function EventsList() {
             </p>
           )}
           {lowRemaining && (
-            <p className="text-xs text-[var(--color-brand-muted)]">{dlpUsage?.remaining} events left</p>
+            <p className="type-meta">{dlpUsage?.remaining} events left</p>
           )}
         </div>
       </section>
@@ -252,7 +252,7 @@ function EventsList() {
             )}
           </div>
 
-          <label className="flex shrink-0 items-center gap-2 text-xs text-[var(--color-brand-muted)]">
+          <label className="flex shrink-0 items-center gap-2 text-[13px] text-[var(--color-brand-body-strong)]">
             Sort
             <span className="relative">
               <select
@@ -286,7 +286,7 @@ function EventsList() {
                 className={`brand-focus inline-flex h-8 items-center gap-1.5 rounded-full border px-3.5 text-[12.5px] font-semibold transition-colors ${
  on
  ? "border-[var(--color-brand-terracotta)] bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta-deep)]"
- : "border-[var(--color-brand-border)] text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)]"
+ : "border-[var(--color-brand-border)] text-[var(--color-brand-body-strong)] hover:text-[var(--color-brand-ink)]"
  }`}
               >
                 {FILTER_LABEL[f]}
@@ -355,7 +355,7 @@ function EmptyState({ onCreate }: { onCreate: () => void }) {
       </div>
       <div className="space-y-1">
         <p className="text-xl font-bold text-[var(--color-brand-ink)]">No events yet</p>
-        <p className="max-w-sm text-sm text-[var(--color-brand-muted)]">
+        <p className="type-body max-w-sm">
           Create your first event to start organising photos and sharing with clients.
         </p>
       </div>
@@ -394,7 +394,7 @@ function NoResults({ filter, hasSearch, onClear }: { filter: EventsFilter; hasSe
       </div>
       <div className="space-y-1">
         <p className="text-xl font-bold text-[var(--color-brand-ink)]">{title}</p>
-        <p className="max-w-sm text-sm text-[var(--color-brand-muted)]">{description}</p>
+        <p className="type-body max-w-sm">{description}</p>
       </div>
       <Button variant="secondary"
         type="button"

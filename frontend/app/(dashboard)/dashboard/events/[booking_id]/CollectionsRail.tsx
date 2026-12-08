@@ -48,7 +48,7 @@ export function CollectionsRail(p: Props) {
             Client collections
           </div>
           {p.collections.length === 0 && (
-            <p className="px-2.5 py-1 text-[12px] leading-relaxed text-[var(--color-brand-muted)]">
+            <p className="px-2.5 py-1 text-[13px] leading-relaxed text-[var(--color-brand-body-strong)]">
               The Client&apos;s album selections appear here once they add photos.
             </p>
           )}
@@ -69,7 +69,7 @@ export function CollectionsRail(p: Props) {
                   <span className={`min-w-0 flex-1 truncate text-[13px] font-semibold ${active ? "text-[var(--color-brand-terracotta-deep)]" : "text-[var(--color-brand-ink)]"}`}>
                     {c.name}
                   </span>
-                  <span className="shrink-0 text-[12px] font-semibold tabular-nums text-[var(--color-brand-muted)]">{fmt(c.count)}</span>
+                  <span className="shrink-0 text-[13px] font-semibold tabular-nums text-[var(--color-brand-body-strong)]">{fmt(c.count)}</span>
                 </span>
                 <span className="mt-1 flex items-center gap-2">
                   <StatusChip c={c} />
@@ -161,7 +161,7 @@ function RailItem({ active, onClick, icon, label, count }: { active: boolean; on
     >
       <span className="shrink-0 text-[var(--color-brand-muted)]">{icon}</span>
       <span className="min-w-0 flex-1 truncate">{label}</span>
-      <span className="shrink-0 text-[12px] tabular-nums text-[var(--color-brand-muted)]">{fmt(count)}</span>
+      <span className="shrink-0 text-[13px] tabular-nums text-[var(--color-brand-body-strong)]">{fmt(count)}</span>
     </button>
   );
 }

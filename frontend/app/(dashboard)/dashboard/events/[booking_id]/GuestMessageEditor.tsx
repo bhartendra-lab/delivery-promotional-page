@@ -112,14 +112,14 @@ export function GuestMessageEditor({
         aria-label="Message to guests"
         className="brand-focus block w-full resize-y rounded-field border border-[var(--color-brand-control)] bg-[var(--color-brand-bg)] px-3 py-2.5 font-[inherit] text-[13px] leading-relaxed text-[var(--color-brand-ink)] outline-none"
       />
-      <p className="text-[12.5px] text-[var(--color-brand-muted)]">
+      <p className="text-[13px] text-[var(--color-brand-body-strong)]">
         <code>{NAME_TOKEN}</code> becomes each event&rsquo;s name and <code>{LINK_TOKEN}</code> its gallery link.{" "}
         <button type="button" onClick={insertName} className="brand-focus rounded font-semibold text-[var(--color-brand-terracotta-deep)] hover:underline">
           Insert event name
         </button>
       </p>
       <div className="rounded-field bg-[var(--color-whatsapp-wall)] p-3">
-        <p className="mb-1.5 text-[12px] font-semibold text-[var(--color-brand-muted)]">How another event will read</p>
+        <p className="mb-1.5 text-[13px] font-semibold text-[var(--color-brand-body-strong)]">How another event will read</p>
         <p lang={lang} className="w-fit max-w-full whitespace-pre-wrap rounded-field rounded-tl-none bg-white px-3 py-2 text-[13px] leading-relaxed text-[var(--color-brand-ink)] [overflow-wrap:anywhere]">
           {renderGuestMessage(template, { eventName: "Asha & Vikram’s Wedding", url: "(that event’s link)" })}
         </p>
@@ -150,7 +150,7 @@ export function GuestMessageEditor({
             Reset to default
           </button>
         )}
-        <span className="text-[12px] text-[var(--color-brand-muted)]">Nothing changes until you save.</span>
+        <span className="text-[13px] text-[var(--color-brand-body-strong)]">Nothing changes until you save.</span>
       </div>
     </div>
   );

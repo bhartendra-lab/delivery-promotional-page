@@ -394,13 +394,13 @@ export function GuestPicker({
 
       <div className="max-h-[260px] overflow-y-auto py-1">
         {loading && (
-          <div className="flex items-center justify-center gap-2 px-3 py-6 text-[12.5px] text-[var(--color-brand-muted)]">
+          <div className="flex items-center justify-center gap-2 px-3 py-6 text-[13px] text-[var(--color-brand-body-strong)]">
             <Spinner />
             Loading guests…
           </div>
         )}
         {!loading && error && (
-          <div className="px-3 py-5 text-center text-[12.5px] text-[var(--color-brand-muted)]">
+          <div className="px-3 py-5 text-center text-[13px] text-[var(--color-brand-body-strong)]">
             {error}
             <button
               type="button"
@@ -412,7 +412,7 @@ export function GuestPicker({
           </div>
         )}
         {!loading && !error && filtered.length === 0 && (
-          <div className="px-3 py-6 text-center text-[12.5px] text-[var(--color-brand-muted)]">
+          <div className="px-3 py-6 text-center text-[13px] text-[var(--color-brand-body-strong)]">
             {guests.length === 0
               ? metric === "downloads"
                 ? "No one has downloaded a photo yet."
