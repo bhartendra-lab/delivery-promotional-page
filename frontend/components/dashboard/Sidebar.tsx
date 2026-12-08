@@ -46,64 +46,38 @@ export function Sidebar({
       className="sticky top-0 z-30 hidden shrink-0 flex-col self-start bg-[var(--color-brand-chrome)] md:flex"
       style={{
         width: collapsed ? SIDEBAR_W_COLLAPSED : SIDEBAR_W_EXPANDED,
-        height: "100vh",
+        height: "100dvh",
         transition: "width 200ms ease",
       }}
     >
-      {/* Logo + collapse toggle.
-          Expanded: the toggle gets its own fixed slot (shrink-0) and the
-          wordmark lives in a min-w-0 box, so the logo can never grow into the
-          toggle — no overlap at any width. The wordmark is a plain <a> (not
-          next/link) so a click forces a full page reload, not a soft nav.
-          Collapsed: icon on top, toggle always visible below it — no
-          hover-only reveal, since that never surfaces on touch devices. */}
-      <div
-        className={
-          collapsed
-            ? "flex flex-col items-center justify-center gap-1 px-2 py-1.5"
-            : "flex items-center justify-between gap-2 px-4 py-3"
-        }
-        style={{ minHeight: collapsed ? 46 : 52 }}
-      >
-        {collapsed ? (
-          <>
-            <a
-              href="/dashboard"
-              aria-label="Vyavasth — go to dashboard"
-              className="brand-focus flex items-center justify-center rounded-md p-1"
-            >
-              <img src="/vyavasth-icon.svg" alt="Vyavasth" style={{ height: 40, width: "auto" }} />
-            </a>
-            <button
-              type="button"
-              onClick={() => setCollapsed(false)}
-              title="Expand sidebar"
-              aria-label="Expand sidebar"
-              className="brand-focus flex h-6 w-6 items-center justify-center rounded-md text-[var(--color-brand-muted)] hover:bg-[var(--color-brand-ink)]/5 hover:text-[var(--color-brand-ink)]"
-            >
-              <IconSidebar size={14} />
-            </button>
-          </>
-        ) : (
-          <>
-            <a
-              href="/dashboard"
-              aria-label="Vyavasth — go to dashboard"
-              className="brand-focus flex min-w-0 flex-1 items-center overflow-hidden rounded-md"
-            >
-              <img src="/vyavasth-full-logo.svg" alt="Vyavasth" height={18} />
-            </a>
-            <button
-              type="button"
-              onClick={() => setCollapsed(true)}
-              title="Collapse sidebar"
-              aria-label="Collapse sidebar"
-              className="brand-focus inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--color-brand-muted)] hover:bg-[var(--color-brand-ink)]/5 hover:text-[var(--color-brand-ink)]"
-            >
-              <IconSidebar size={15} />
-            </button>
-          </>
-        )}
+      {/* The collapse toggle, then the logo under it. The toggle is in the same place whether the
+          sidebar is open or collapsed (centred in the 72px rail, so it does not move when the
+          sidebar changes), in the top bar's 60px row. Always visible: a hover-only control never
+          shows on touch screens. The logo is a plain <a> (not next/link) so a click forces a full
+          page reload, not a soft nav. */}
+      <div className="flex h-[60px] shrink-0 items-center px-5">
+        <button
+          type="button"
+          onClick={() => setCollapsed(!collapsed)}
+          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          className="brand-focus inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-field text-[var(--color-brand-body-strong)] hover:bg-[var(--color-brand-ink)]/5 hover:text-[var(--color-brand-ink)]"
+        >
+          <IconSidebar size={18} />
+        </button>
+      </div>
+      <div className={`flex shrink-0 items-center ${collapsed ? "w-[72px] justify-center" : "px-5"}`} style={{ minHeight: 48 }}>
+        <a
+          href="/dashboard"
+          aria-label="Vyavasth: go to dashboard"
+          className="brand-focus flex min-w-0 items-center overflow-hidden rounded-md p-1"
+        >
+          {collapsed ? (
+            <img src="/vyavasth-icon.svg" alt="Vyavasth" style={{ height: 40, width: "auto" }} />
+          ) : (
+            <img src="/vyavasth-full-logo.svg" alt="Vyavasth" height={18} />
+          )}
+        </a>
       </div>
 
       {/* Nav items */}
@@ -141,7 +115,7 @@ export function Sidebar({
       </nav>
 
       {/* Footer: setup card, plan meter, a rule, then Refer a Studio, Settings and Help. */}
-      <div className={`min-h-0 overflow-y-auto ${collapsed ? "px-2 pb-3 pt-2" : "px-3 pb-3 pt-2"}`}>
+      <div className={`min-h-0 overflow-y-auto ${collapsed ? "px-2 pb-4 pt-2" : "px-3 pb-4 pt-2"}`}>
         <SidebarFooter collapsed={collapsed} />
       </div>
     </aside>
@@ -190,7 +164,7 @@ function NavRow({
   const content = (
     <>
       <Icon size={20} className={active ? "text-[var(--color-brand-terracotta)]" : "text-[var(--color-brand-muted)]"} />
-      {!collapsed && <span className="truncate text-[14px] leading-none">{label}</span>}
+      {!collapsed && <span className="truncate text-[14px] leading-5">{label}</span>}
     </>
   );
   const a11y = collapsed ? { title: label, "aria-label": label } : {};

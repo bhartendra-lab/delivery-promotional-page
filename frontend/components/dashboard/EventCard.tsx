@@ -113,7 +113,7 @@ export function EventCard({ row, onOpen, onUpload, locked = false, onArchive, on
   const reviews = t?.review ?? 0;
 
   return (
-    <article className="dash-rise group relative flex flex-col rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] transition-colors hover:border-[var(--color-brand-outline)]">
+    <article className="dash-rise group @container relative flex flex-col rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] transition-colors hover:border-[var(--color-brand-outline)]">
       {/* Cover. The photo, or the invitation to add some. */}
       <div
         className="relative h-[168px] w-full overflow-hidden rounded-t-card bg-[var(--color-brand-track)] bg-cover bg-center"
@@ -215,7 +215,7 @@ export function EventCard({ row, onOpen, onUpload, locked = false, onArchive, on
               mode="guests"
               className="mt-auto"
               lead={
-                <Button size="sm" className="min-w-0 flex-1 whitespace-nowrap px-2 font-semibold sm:px-3" disabled={!onReactivate || locked} onClick={() => setConfirmLive(true)}>
+                <Button size="sm" className="min-w-0 flex-1 truncate whitespace-nowrap px-2 font-semibold sm:px-3" disabled={!onReactivate || locked} onClick={() => setConfirmLive(true)}>
                   Make it live again
                 </Button>
               }

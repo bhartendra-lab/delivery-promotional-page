@@ -57,9 +57,9 @@ export function EventPageHeader({
   const details = [meta.type, meta.eventDate != null ? formatDate(meta.eventDate) : null, contents].filter(Boolean).join(" · ");
 
   return (
-    <section className="shrink-0 px-4 pb-4 pt-2 sm:px-6">
+    <section className="shrink-0 px-4 pb-3 pt-2 sm:px-6">
       {/* The page's one breadcrumb. The top bar carries none. */}
-      <nav aria-label="Breadcrumb" className="type-meta mb-3 flex min-w-0 items-center gap-1.5">
+      <nav aria-label="Breadcrumb" className="type-meta mb-2 flex min-w-0 items-center gap-1.5">
         <Link href="/dashboard/events" className="brand-focus rounded font-semibold no-underline hover:text-[var(--color-brand-ink)] hover:underline">
           Events
         </Link>

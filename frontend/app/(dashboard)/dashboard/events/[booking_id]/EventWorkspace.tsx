@@ -1241,7 +1241,7 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
           <div
             className={
               effectiveTab === "media" || effectiveTab === "smart"
-                ? "flex min-h-0 flex-1 flex-col overflow-hidden border-t border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] sm:m-6 sm:rounded-card sm:border"
+                ? "flex min-h-0 flex-1 flex-col overflow-hidden border-t border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] sm:mx-6 sm:mb-6 sm:mt-4 sm:rounded-card sm:border"
                 : "flex min-h-0 flex-1 flex-col overflow-hidden"
             }
           >

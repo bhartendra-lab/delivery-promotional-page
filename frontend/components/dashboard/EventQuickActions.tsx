@@ -54,8 +54,9 @@ function useNote() {
  *   mode "guests"  Guests only (deactivated, archived and expired events). `lead` puts the
  *                  card's own button first ("Make it live again").
  *
- * From 640px up the buttons carry their full label and no icon; under 640px they carry an
- * icon and a short label, and the full label stays on as the accessible name. Labels never
+ * From 640px up the buttons carry their full label and no icon (on a card narrower than 360px,
+ * a short label with no icon, so three columns fit); under 640px they carry an icon and a short
+ * label. The full label stays on as the accessible name. Labels never
  * wrap. Link QR opens the shared Link a QR dialog and, once linked, turns into See QR with no
  * reload; See QR opens Reusable QR with that QR highlighted. The event list has no guest
  * count, so Guests carries none.
@@ -86,7 +87,11 @@ export function EventQuickActions({
 
   // Equal shares of the row on a card; their own width in a Dashboard row.
   const btn = () =>
-    buttonClass({ variant: "secondary", size: "sm", className: `min-w-0 gap-1.5 whitespace-nowrap px-2 font-semibold sm:px-3 ${layout === "card" ? "flex-1" : "shrink-0"}` });
+    buttonClass({ variant: "secondary", size: "sm", className:
+        layout === "card"
+          ? "min-w-0 flex-1 gap-1.5 whitespace-nowrap px-2 font-semibold sm:@min-[360px]:px-2.5 @max-[359px]:flex-auto @max-[359px]:px-1.5"
+          : "min-w-0 shrink-0 gap-1.5 whitespace-nowrap px-2 font-semibold sm:px-3",
+    });
 
   const items: ActionMenuItem[] = [
     ...(mode === "live" && share.url ? [{ label: "Share on WhatsApp", icon: <IconWhatsApp size={15} />, onSelect: share.sendWhatsApp }] : []),
@@ -116,15 +121,15 @@ export function EventQuickActions({
               }}
             >
               <IconLink size={15} className="sm:hidden" />
-              <span className="sm:hidden">Link</span>
-              <span className="hidden sm:inline">Copy link</span>
+              <span className="sm:hidden sm:@max-[359px]:inline">Link</span>
+              <span className="hidden sm:inline sm:@max-[359px]:hidden">Copy link</span>
             </button>
           )}
           {qr ? (
             <Link href={seeQrHref(qr.unique_id)} onClick={() => track("see_qr", surface)} aria-label="See QR" className={btn()}>
               <IconQrCode size={15} className="sm:hidden" />
-              <span className="sm:hidden">QR</span>
-              <span className="hidden sm:inline">See QR</span>
+              <span className="sm:hidden sm:@max-[359px]:inline">QR</span>
+              <span className="hidden sm:inline sm:@max-[359px]:hidden">See QR</span>
             </Link>
           ) : (
             <button
@@ -139,8 +144,8 @@ export function EventQuickActions({
               }}
             >
               <IconQrCode size={15} className="sm:hidden" />
-              <span className="sm:hidden">QR</span>
-              <span className="hidden sm:inline">Link QR</span>
+              <span className="sm:hidden sm:@max-[359px]:inline">QR</span>
+              <span className="hidden sm:inline sm:@max-[359px]:hidden">Link QR</span>
             </button>
           )}
           {guests}

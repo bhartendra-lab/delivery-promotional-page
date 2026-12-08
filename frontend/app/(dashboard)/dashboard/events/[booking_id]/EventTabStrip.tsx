@@ -55,7 +55,7 @@ export function EventTabStrip({
               onClick={() => {
                 if (!locked) onChange(t.id);
               }}
-              className="brand-focus relative inline-flex items-center gap-2 whitespace-nowrap px-3.5 pb-3.5 pt-[15px] text-[15px] tracking-[-0.005em]"
+              className="brand-focus relative inline-flex items-center gap-2 whitespace-nowrap px-3.5 pb-3 pt-3 text-[15px] tracking-[-0.005em]"
               style={{
                 cursor: locked ? "not-allowed" : "pointer",
                 fontWeight: isActive ? 700 : 500,

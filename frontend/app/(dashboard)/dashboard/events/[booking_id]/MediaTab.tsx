@@ -1043,7 +1043,7 @@ function PopulatedBody({
   originBar: React.ReactNode;
 }) {
   return (
-    <section className="px-6 pb-12 pt-6 sm:px-10">
+    <section className="px-6 pb-12 pt-4 sm:px-10">
       <div className="mb-4 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">

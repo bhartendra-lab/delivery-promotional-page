@@ -187,3 +187,14 @@ Brown `#8A5A2E`, else "QR n" by creation order).
 | Guests | n/a | Opens `?tab=access&section=guests`: the Access & sharing tab on its Guests view, scrolled to the heading, which is highlighted the same way. The event list has no guest count, so the label carries none. |
 | By state | n/a | Live (including Awaiting photos): all three. Deactivated: Make it live again (its confirm) and Guests. Archived: Restore and Clear data as before, plus Guests. Expired: Guests only. |
 | Analytics | n/a | `event_card_action` with `action` (`copy_link`, `link_qr`, `see_qr`, `guests`) and `surface` (`dashboard`, `events`). See `docs/ANALYTICS_EVENTS.md`. |
+
+## 13. Follow-up fixes after review (Dec 2026)
+
+| What | Old | New |
+|---|---|---|
+| Sidebar toggle | Beside the logo, so it moved between the collapsed and open rail | A 60px row of its own at the very top-left, at the same spot in both states. The logo sits on the row below: full logo open, icon only collapsed. |
+| Sidebar footer | Help and Settings descenders clipped (`leading-none`), footer cut by `100vh` on short windows | Nav labels use `leading-5`, the rail is `100dvh`, and the footer keeps 16px below Help. |
+| Live menu (`LivePill`) | Aligned to the pill's right edge, so it ran off the left of the panel once the pill moved left | Aligned to the pill's left edge, shifted left only as far as needed to stay 16px inside the window. |
+| Media and Smart Selects space | Card 24px below the header, 12px of top padding in the media body | Card 16px below the header, tabs 12px, media body 16px. About 30px more room, so more of the grid shows. |
+| Events grid | 2 columns from 640px, 3 from 1440px (screen width) | Columns follow the width the list has (container query): 2 from 540px, 3 from 780px. A collapsed rail at 1000px gets 3. |
+| Narrow event cards | n/a | Under 360px a card shows the short labels (Link, QR, Guests) with no icons and lets the buttons size to their text, so three columns fit. |

@@ -80,6 +80,8 @@ export function LivePill({
   onExtend,
 }: Props) {
   const [open, setOpen] = useState(false);
+  /** How far the open menu is pulled left so it stays on screen (0 or negative px). */
+  const [shiftX, setShiftX] = useState(0);
   const [confirming, setConfirming] = useState<ConfirmAction | null>(null);
   const [busy, setBusy] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -185,7 +187,13 @@ export function LivePill({
       <div className="relative" ref={wrapRef}>
         <button
           type="button"
-          onClick={() => setOpen((o) => !o)}
+          onClick={() => {
+            // The menu opens from the pill's left edge (the pill sits near the left of the header),
+            // pulled back in when it would run off the right of the screen on a phone.
+            const left = wrapRef.current?.getBoundingClientRect().left ?? 0;
+            setShiftX(Math.min(0, window.innerWidth - 16 - (left + 266)));
+            setOpen((o) => !o);
+          }}
           title={EVENT_STATUS_HINT[isDeactivated ? "deactivated" : "live"]}
           className="brand-focus inline-flex items-center gap-1.5 rounded-full border py-[3px] pl-2.5 pr-2"
           style={{ background: meta.tint, borderColor: meta.border }}
@@ -198,7 +206,7 @@ export function LivePill({
         </button>
 
         {open && (
-          <div className="absolute right-0 top-[calc(100%+8px)] z-40 w-[266px] overflow-hidden rounded-field border border-[var(--color-brand-border)] bg-white shadow-float">
+          <div style={{ left: shiftX }} className="absolute top-[calc(100%+8px)] z-40 w-[266px] overflow-hidden rounded-field border border-[var(--color-brand-border)] bg-white shadow-float">
             <div className="border-b border-[var(--color-brand-border)] px-3.5 pb-2 pt-2.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
               Gallery availability
             </div>

@@ -330,20 +330,24 @@ function EventsList() {
         ) : (
           data &&
           data.bookings.length > 0 && (
-            <div className={`dash-stagger grid gap-4 sm:grid-cols-2 min-[1440px]:grid-cols-3 ${loading ? "opacity-60 transition-opacity" : ""}`}>
-              {data.bookings.map((row) => (
-                <EventCard
-                  key={row._id}
-                  row={row}
-                  onOpen={openEvent}
-                  onUpload={uploadTo}
-                  locked={uploadingIds.has(row._id)}
-                  onArchive={onArchive}
-                  onRestore={onRestore}
-                  onReactivate={onReactivate}
-                  onClearData={onClearData}
-                />
-              ))}
+            // Columns follow the width the list gets, not the screen's: with the sidebar open or collapsed
+            // the same screen has room for a different number. Three as soon as a card keeps about 250px.
+            <div className="@container">
+              <div className={`dash-stagger grid grid-cols-1 gap-4 @min-[540px]:grid-cols-2 @min-[780px]:grid-cols-3 ${loading ? "opacity-60 transition-opacity" : ""}`}>
+                {data.bookings.map((row) => (
+                  <EventCard
+                    key={row._id}
+                    row={row}
+                    onOpen={openEvent}
+                    onUpload={uploadTo}
+                    locked={uploadingIds.has(row._id)}
+                    onArchive={onArchive}
+                    onRestore={onRestore}
+                    onReactivate={onReactivate}
+                    onClearData={onClearData}
+                  />
+                ))}
+              </div>
             </div>
           )
         )}
@@ -422,7 +426,8 @@ function NoResults({ filter, hasSearch, onClear }: { filter: EventsFilter; hasSe
 
 function CardGridSkeleton() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 min-[1440px]:grid-cols-3">
+    <div className="@container">
+      <div className="grid grid-cols-1 gap-4 @min-[540px]:grid-cols-2 @min-[780px]:grid-cols-3">
       {Array.from({ length: 6 }).map((_, i) => (
         <div
           key={i}
@@ -441,6 +446,7 @@ function CardGridSkeleton() {
           </div>
         </div>
       ))}
+      </div>
     </div>
   );
 }
