@@ -122,7 +122,7 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
   const breadcrumb: Breadcrumb = customBreadcrumb ?? deriveBreadcrumb(pathname);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[var(--color-brand-bg)] text-[var(--color-brand-ink)]">
+    <div className="dash-root flex h-screen overflow-hidden bg-[var(--color-brand-bg)] text-[var(--color-brand-ink)]">
       <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
       <div className="flex h-full min-w-0 flex-1 flex-col overflow-hidden">
         <Topbar breadcrumb={breadcrumb} />
