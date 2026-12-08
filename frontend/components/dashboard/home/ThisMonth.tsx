@@ -42,7 +42,7 @@ export function ThisMonth() {
       title="Your numbers"
       action={
         // Only when the response carries all time totals: before the backend update the big number is the month's.
-        state.status === "ok" && monthTiles(state.data).some((t) => t.total !== null) ? (
+        state.status === "ok" && monthTiles(state.data).every((t) => t.total !== null) ? (
           <p className="type-meta sm:text-right">Big number: all time. Line below: this month so far, resets on the 1st.</p>
         ) : undefined
       }

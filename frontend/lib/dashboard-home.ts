@@ -247,3 +247,8 @@ export function monthLine(t: MonthTile): { count: string | null; rest: string } 
 export function bigNumber(t: MonthTile): number | null {
   return t.total ?? t.month;
 }
+
+/** "Tuesday, 8 December": today's date under the Dashboard title, on the India calendar day. */
+export function todayLabel(now: Date = new Date()): string {
+  return now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" });
+}

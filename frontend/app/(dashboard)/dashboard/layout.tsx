@@ -140,7 +140,8 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
 
 function deriveBreadcrumb(pathname: string): Breadcrumb {
   if (pathname === "/dashboard" || pathname === "/dashboard/") {
-    return [{ label: "Dashboard" }];
+    // The page's own heading says "Dashboard"; the top bar does not repeat it.
+    return [];
   }
   if (pathname.startsWith("/dashboard/events")) {
     const items: Breadcrumb = [{ label: "Events", href: "/dashboard/events" }];

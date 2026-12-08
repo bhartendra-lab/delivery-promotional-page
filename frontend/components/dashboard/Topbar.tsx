@@ -50,6 +50,7 @@ export function Topbar({ breadcrumb }: { breadcrumb: Breadcrumb }) {
         </Link>
       </nav>
 
+      {breadcrumb.length > 0 && (
       <div className="hidden items-center gap-1.5 text-[13px] text-[var(--color-brand-body-strong)] md:flex">
         {breadcrumb.map((crumb, i) => (
           <span key={i} className="flex items-center gap-1.5">
@@ -77,7 +78,8 @@ export function Topbar({ breadcrumb }: { breadcrumb: Breadcrumb }) {
           </span>
         ))}
       </div>
-      <div className="flex items-center gap-2">
+      )}
+      <div className="ml-auto flex items-center gap-2">
         {/* Page-injected pill (LivePill) — desktop only; mobile shows it inline
             beneath the tab strip to avoid a cramped, overflowing header. */}
         {topbarExtra && (

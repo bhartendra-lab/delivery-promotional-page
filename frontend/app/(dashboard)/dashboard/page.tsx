@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { isCountBasedPlan } from "@/lib/types";
+import { todayLabel } from "@/lib/dashboard-home";
 import { useCompany } from "@/lib/useCompany";
 import { useChrome } from "@/components/dashboard/ChromeContext";
 import { AddEventModal } from "@/components/dashboard/AddEventModal";
@@ -81,8 +82,6 @@ export default function DashboardHomePage() {
   // when the event allowance is used up. Storage plans (Monthly/Yearly) can
   // always create events; only uploads are gated (in the upload modal).
   const createBlocked = isCountBasedPlan(dlpUsage?.service_type) && dlpUsage?.remaining === 0;
-  const lowRemaining =
-    isCountBasedPlan(dlpUsage?.service_type) && dlpUsage?.remaining != null && dlpUsage.remaining > 0 && dlpUsage.remaining <= 2;
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-7">
@@ -149,21 +148,21 @@ export default function DashboardHomePage() {
         </div>
       )}
 
-      {/* One short row: the page name and its one action. The plan's event or
-          storage allowance is on the sidebar card (and in the banner above
+      {/* The page name with today's date, and its one action. The plan's event
+          or storage allowance is on the sidebar card (and in the banner above
           when it has run out), so it is not repeated here. */}
-      <section className="dash-rise flex flex-wrap items-center justify-between gap-3">
-        <h1 className="type-page-title">Dashboard</h1>
-        <div className="flex shrink-0 items-center gap-3">
-          <Button
-            type="button"
-            onClick={openCreate}
-          >
-            <IconPlus />
-            Add event
-          </Button>
-          {lowRemaining && <p className="type-meta order-first">{dlpUsage?.remaining} events left</p>}
+      <section className="dash-rise flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="type-page-title">Dashboard</h1>
+          {/* The server and the browser can disagree on the day around midnight. */}
+          <p className="type-body mt-1" suppressHydrationWarning>
+            {todayLabel()}
+          </p>
         </div>
+        <Button type="button" onClick={openCreate} className="shrink-0">
+          <IconPlus />
+          Add event
+        </Button>
       </section>
 
       <ThisMonth />

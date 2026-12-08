@@ -12,6 +12,7 @@ import {
   monthLine,
   monthTiles,
   STEP_ORDER,
+  todayLabel,
   type ServerAttentionItem,
   type UploadItem,
 } from "./dashboard-home.ts";
@@ -209,4 +210,10 @@ test("View all opened lists every event with none left over; closed again it is 
   assert.equal(open.groups.length, 9);
   assert.equal(open.hidden, 0);
   assert.equal(mergeAttention(server, []).groups.length, ATTENTION_MAX_ROWS);
+});
+
+test("today reads as weekday, day and month on the India calendar day", () => {
+  assert.equal(todayLabel(new Date("2026-12-08T10:00:00+05:30")), "Tuesday, 8 December");
+  // 22:00 UTC on the 7th is already the 8th in India.
+  assert.equal(todayLabel(new Date("2026-12-07T22:00:00Z")), "Tuesday, 8 December");
 });
