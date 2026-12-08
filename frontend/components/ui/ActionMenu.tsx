@@ -26,12 +26,15 @@ export function ActionMenu({
   placement = "below",
   label = "More actions",
   size = "sm",
+  buttonClassName = "w-10 px-0",
 }: {
   items: ActionMenuItem[];
   placement?: "above" | "below";
   label?: string;
   /** The button's height: match the buttons beside it. */
   size?: ButtonSize;
+  /** The button's width classes; the default is a 40px square. */
+  buttonClassName?: string;
 }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -55,7 +58,7 @@ export function ActionMenu({
   if (items.length === 0) return null;
   return (
     <div className="relative shrink-0" ref={wrapRef}>
-      <Button variant="secondary" size={size} aria-haspopup="menu" aria-expanded={open} aria-label={label} title={label} className="w-10 px-0" onClick={() => setOpen((o) => !o)}>
+      <Button variant="secondary" size={size} aria-haspopup="menu" aria-expanded={open} aria-label={label} title={label} className={buttonClassName} onClick={() => setOpen((o) => !o)}>
         <IconDotsThree size={18} />
       </Button>
       {open && (

@@ -7,11 +7,9 @@ import { eventDisplayStatus, isAwaitingPhotos } from "@/lib/event-status";
 import type { Booking } from "@/lib/types";
 import { formatEventDate } from "../shared";
 import { StatusPill } from "../StatusPill";
-import { useGalleryShare } from "../useGalleryShare";
+import { EventQuickActions } from "../EventQuickActions";
 import { BlockError, BlockShell } from "./BlockShell";
 import { useLoader } from "./useLoader";
-import { Button } from "@/components/ui/Button";
-import { IconCheck, IconLink, IconWhatsApp } from "@/components/ui/icons";
 
 const RECENT_COUNT = 4;
 
@@ -62,7 +60,6 @@ function RecentRow({ row }: { row: Booking }) {
   const status = eventDisplayStatus(row);
   const photos = row.media_count ?? 0;
   const date = row.event_date ? formatEventDate(row.event_date) : "No date set";
-  const share = useGalleryShare(row);
   const awaiting = isAwaitingPhotos(row);
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3">
@@ -94,18 +91,8 @@ function RecentRow({ row }: { row: Booking }) {
           </span>
         </span>
       </Link>
-      {share.url && (
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <Button variant="secondary" size="sm" onClick={() => void share.copy()}>
-            {share.copied ? <IconCheck size={14} /> : <IconLink size={14} />}
-            {share.copied ? "Copied" : "Copy link"}
-          </Button>
-          <Button variant="secondary" size="sm" onClick={share.sendWhatsApp}>
-            <IconWhatsApp size={15} />
-            Share on WhatsApp
-          </Button>
-        </div>
-      )}
+      {/* The row's quick actions sit right after the status pill's block, then the "···" menu. */}
+      <EventQuickActions row={row} surface="dashboard" layout="row" mode={status === "live" ? "live" : "guests"} className="ml-auto" />
     </li>
   );
 }

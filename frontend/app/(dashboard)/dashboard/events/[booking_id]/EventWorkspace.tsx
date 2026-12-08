@@ -978,6 +978,8 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
   // Links that name a tab (?tab=access, from Needs attention's Add number) or ask for
   // the upload dialog (?upload=1, from an event card or Needs attention): do it once on
   // mount, then drop the parameters so a refresh does not repeat it.
+  // `?tab=access&section=guests` (the Guests button on an event card) also opens that part of the tab.
+  const [guestsFocus, setGuestsFocus] = useState<{ seq: number } | null>(null);
   useEffect(() => {
     try {
       const link = eventDeepLink(window.location.search);
@@ -985,6 +987,7 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
       window.history.replaceState(window.history.state, "", withoutEventDeepLink(window.location.href));
       if (link.tab) onTabChange(link.tab);
       // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time open from a link, read once on mount
+      if (link.section === "guests") setGuestsFocus({ seq: 1 });
       if (link.upload) requestUpload();
     } catch {
       /* a malformed address: nothing to open */
@@ -1280,6 +1283,7 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
                 qrUniqueId={ctx.meta.qrUniqueId}
                 qrImageUrl={ctx.meta.qrImageUrl}
                 onRegenerate={doRegeneratePasscode}
+                focusGuests={guestsFocus}
               />
             )}
           </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flashElement } from "@/lib/flash";
 import { createPortal } from "react-dom";
 import { ApiError, exportGuestsCsv, getAllGuests, setGuestAccessLevel, setStudioCollectionEditor } from "@/lib/api";
 import type { CustomFolder, Guest } from "@/lib/types";
@@ -67,6 +68,7 @@ export function AccessSharingTab({
   qrUniqueId,
   qrImageUrl,
   onRegenerate,
+  focusGuests,
 }: {
   bookingId: string;
   eventName: string;
@@ -77,6 +79,8 @@ export function AccessSharingTab({
   qrImageUrl?: string;
   /** Mint a fresh passcode server-side; resolves to the new code. */
   onRegenerate: () => Promise<string>;
+  /** A link asked for the Guests section (`?tab=access&section=guests`): open it, scroll to it, flash its heading. */
+  focusGuests?: { seq: number } | null;
 }) {
   // Built from the COMPANY, not from NEXT_PUBLIC_BASE_URL. This is the link a
   // studio reads off the screen and hands to a client by hand, so it has to be
@@ -143,6 +147,23 @@ export function AccessSharingTab({
   const [view, setView] = useState<View>("share");
   const tabsId = useId();
 
+  const guestsHeadingId = `${tabsId}-guests-heading`;
+  const focusSeq = focusGuests?.seq ?? 0;
+  useEffect(() => {
+    if (!focusSeq) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- opens the Guests view once per link
+    setView("guests");
+    // The Guests panel is shown by the render this triggers; scroll once it has painted.
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => flashElement(document.getElementById(guestsHeadingId)));
+    });
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+    };
+  }, [focusSeq, guestsHeadingId]);
+
   /* All three panels stay mounted and the inactive ones are hidden, so an
    * edited message or half-typed team name survives switching views. */
   const panelProps = (v: View) => ({
@@ -194,6 +215,7 @@ export function AccessSharingTab({
               reloadKey={guestsVersion}
               note={access.guestsNote}
               guestsSee={guestsSeeShort(access.case, hasPublicPhotos)}
+              headingId={guestsHeadingId}
             />
           </div>
         </div>
@@ -310,8 +332,11 @@ function GuestsPanel({
   reloadKey,
   note,
   guestsSee,
+  headingId,
 }: {
   bookingId: string;
+  /** The id of the heading text, for a link that scrolls to it. */
+  headingId: string;
   /** Changing it reloads the list (after the couple's numbers are added). */
   reloadKey: number;
   /** The longer line about what Guests can see, from describeGuestAccess. */
@@ -402,7 +427,7 @@ function GuestsPanel({
     <section className="flex flex-col rounded-card border border-[var(--color-brand-border)] bg-white">
       <div className="flex items-center gap-3 px-4 pt-4">
         <h3 className="flex flex-1 items-center gap-1.5 text-[15px] font-bold tracking-tight text-[var(--color-brand-ink)]">
-          Guests
+          <span id={headingId} className="-mx-2 rounded-field px-2 py-0.5">Guests</span>
           {!loading && !error && guests && (
             <span className="font-semibold tabular-nums text-[var(--color-brand-muted)]">· {total.toLocaleString("en-IN")}</span>
           )}

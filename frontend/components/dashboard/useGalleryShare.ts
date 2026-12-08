@@ -35,15 +35,18 @@ export function useGalleryShare(event: ShareableEvent, opts: { faceSearchOn?: bo
   const galleryUrl = galleryUrlFor(company, event.unique_identifier ?? undefined, VYAVASTH_BASE_URL);
   const url = galleryUrl ? withPreviewVersion(galleryUrl, event.background_image) : null;
 
-  const copy = useCallback(async () => {
-    if (!url) return;
+  /** Resolves true when the link is on the clipboard, false when it could not be copied. */
+  const copy = useCallback(async (): Promise<boolean> => {
+    if (!url) return false;
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => setCopied(false), 1500);
+      return true;
     } catch {
       /* clipboard may be unavailable */
+      return false;
     }
   }, [url]);
 

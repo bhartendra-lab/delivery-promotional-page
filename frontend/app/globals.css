@@ -265,6 +265,24 @@ body {
   animation-play-state: paused;
 }
 
+/* A short highlight on the thing a link just scrolled to (a QR row, the Guests heading).
+   The code removes the class after about 2s. With reduced motion it is a still highlight
+   for the same time, with no fade. */
+@keyframes flash-fade {
+  0%, 55% { background-color: var(--color-brand-terracotta-soft); box-shadow: inset 0 0 0 2px var(--color-brand-terracotta); }
+  100% { background-color: transparent; box-shadow: inset 0 0 0 2px transparent; }
+}
+.flash-highlight {
+  animation: flash-fade 2s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flash-highlight {
+    animation: none;
+    background-color: var(--color-brand-terracotta-soft);
+    box-shadow: inset 0 0 0 2px var(--color-brand-terracotta);
+  }
+}
+
 .dash-rise {
   animation: dash-rise 0.4s cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }

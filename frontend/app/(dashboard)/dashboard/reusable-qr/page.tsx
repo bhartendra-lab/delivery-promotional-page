@@ -7,6 +7,7 @@ import { QrColorPicker } from "@/components/dashboard/reusable-qr/QrColorPicker"
 import { QrRow } from "@/components/dashboard/reusable-qr/QrRow";
 import { QrRowSkeleton } from "@/components/dashboard/reusable-qr/QrRowSkeleton";
 import { IconQrCode, IconPlus } from "@/components/ui/icons";
+import { flashElement } from "@/lib/flash";
 import { Button } from "@/components/ui/Button";
 
 /**
@@ -113,6 +114,22 @@ export default function ReusableQrPage() {
   );
 
   const isEmpty = !loading && qrs != null && qrs.length === 0;
+
+  // ?highlight=<qrId>, from "See QR" on an event: scroll that row into view and highlight it
+  // for about 2s, then drop the parameter so a refresh does not repeat it. A QR that is not in
+  // the list (deleted since) is just dropped too.
+  const highlightDone = useRef(false);
+  useEffect(() => {
+    if (highlightDone.current || !qrs) return;
+    const id = new URLSearchParams(window.location.search).get("highlight");
+    if (!id) return;
+    highlightDone.current = true;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("highlight");
+    window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+    // After the rows have painted.
+    requestAnimationFrame(() => flashElement(document.querySelector<HTMLElement>(`[data-qr-id="${CSS.escape(id)}"]`)));
+  }, [qrs]);
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">

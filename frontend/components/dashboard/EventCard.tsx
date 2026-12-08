@@ -7,12 +7,12 @@ import { eventMetaParts } from "@/lib/event-card";
 import { isStorageBasedPlan } from "@/lib/types";
 import { formatEventDate, getExpiryWarning } from "./shared";
 import { StatusPill } from "./StatusPill";
-import { useGalleryShare } from "./useGalleryShare";
+import { EventQuickActions } from "./EventQuickActions";
 import { useFirstPhoto } from "./useFirstPhoto";
 import { TypeConfirmModal } from "@/app/(dashboard)/dashboard/events/[booking_id]/TypeConfirmModal";
-import { IconLink, IconCheck, IconWhatsApp, IconArchive, IconTrash, IconRestore, IconUpload } from "@/components/ui/icons";
+import { IconArchive, IconTrash, IconRestore, IconUpload } from "@/components/ui/icons";
 import { Button } from "@/components/ui/Button";
-import { ActionMenu } from "@/components/ui/ActionMenu";
+import type { ActionMenuItem } from "@/components/ui/ActionMenu";
 import { Spinner } from "@/components/ui/Spinner";
 
 type Props = {
@@ -43,7 +43,6 @@ type Acting = "archive" | "restore" | "reactivate" | "delete" | null;
 
 /** One event as a card: cover, name and one meta line, its numbers, then its actions. */
 export function EventCard({ row, onOpen, onUpload, locked = false, onArchive, onRestore, onReactivate, onClearData }: Props) {
-  const share = useGalleryShare(row);
   const [confirm, setConfirm] = useState<"archive" | "delete" | null>(null);
   const [confirmLive, setConfirmLive] = useState(false);
   const [acting, setActing] = useState<Acting>(null);
@@ -95,6 +94,18 @@ export function EventCard({ row, onOpen, onUpload, locked = false, onArchive, on
   }
 
   const busy = acting !== null;
+  // The "···" menu's own entry: Archive, the action that used to be the small icon button on the cover.
+  const archiveItems: ActionMenuItem[] = canArchive
+    ? [
+        {
+          label: "Archive",
+          icon: <IconArchive size={15} />,
+          onSelect: () => setConfirm("archive"),
+          disabled: locked,
+          disabledReason: "Finish or stop this event's upload first",
+        },
+      ]
+    : [];
   const { parts, awaiting: metaAwaiting } = eventMetaParts({ ...row, dateText: row.event_date ? formatEventDate(row.event_date) : "" });
   const t = row.trackings;
   const views = t?.visit ?? 0;
@@ -156,11 +167,14 @@ export function EventCard({ row, onOpen, onUpload, locked = false, onArchive, on
           </p>
         )}
 
-        {/* Actions. Expired cards get none. Archived cards get Restore / Clear data. */}
-        {!isExpired &&
-          (isArchived ? (
-            (onRestore || onClearData) && (
-              <div className="mt-auto flex gap-2">
+        {/* Quick actions. Live events get Copy link, Link QR / See QR and Guests; every other state
+            gets Guests, with its own recovery buttons (Make it live again, Restore, Clear data) kept. */}
+        {isExpired ? (
+          <EventQuickActions row={row} surface="events" layout="card" mode="guests" className="mt-auto" />
+        ) : isArchived ? (
+          <div className="mt-auto flex flex-col gap-2">
+            {(onRestore || onClearData) && (
+              <div className="flex gap-2">
                 {onRestore && (
                   <Button onClick={() => void runDirect("restore")} disabled={locked || busy} className="flex-1 gap-1.5 px-3">
                     {acting === "restore" ? <Spinner tone="inverse" /> : <IconRestore size={15} />}
@@ -179,43 +193,38 @@ export function EventCard({ row, onOpen, onUpload, locked = false, onArchive, on
                   </button>
                 )}
               </div>
-            )
-          ) : isDeactivated ? (
+            )}
+            <EventQuickActions row={row} surface="events" layout="card" mode="guests" />
+          </div>
+        ) : isDeactivated ? (
+          confirmLive ? (
             <div className="mt-auto flex items-center gap-2">
-              {confirmLive ? (
-                <>
-                  <Button className="flex-1" disabled={busy} onClick={() => void runDirect("reactivate")}>
-                    {acting === "reactivate" ? <Spinner tone="inverse" /> : null}
-                    {acting === "reactivate" ? "Making it live…" : "Yes, make it live"}
-                  </Button>
-                  <Button variant="secondary" disabled={busy} onClick={() => setConfirmLive(false)}>
-                    Cancel
-                  </Button>
-                </>
-              ) : (
-                <Button className="flex-1" disabled={!onReactivate || locked} onClick={() => setConfirmLive(true)}>
-                  Make it live again
-                </Button>
-              )}
-              {canArchive && !confirmLive && <MoreMenu locked={locked} onArchive={() => setConfirm("archive")} />}
+              <Button className="flex-1" disabled={busy} onClick={() => void runDirect("reactivate")}>
+                {acting === "reactivate" ? <Spinner tone="inverse" /> : null}
+                {acting === "reactivate" ? "Making it live…" : "Yes, make it live"}
+              </Button>
+              <Button variant="secondary" disabled={busy} onClick={() => setConfirmLive(false)}>
+                Cancel
+              </Button>
             </div>
           ) : (
-            <div className="mt-auto flex items-center gap-2">
-              {share.url && (
-                <>
-                  <Button variant="secondary" className="gap-1.5 px-3.5" onClick={() => void share.copy()}>
-                    {share.copied ? <IconCheck size={15} /> : <IconLink size={15} />}
-                    {share.copied ? "Copied" : "Copy link"}
-                  </Button>
-                  <Button variant="secondary" className="min-w-0 flex-1 gap-1.5 whitespace-nowrap px-2" onClick={share.sendWhatsApp}>
-                    <IconWhatsApp size={16} />
-                    Share on WhatsApp
-                  </Button>
-                </>
-              )}
-              {canArchive && <MoreMenu locked={locked} onArchive={() => setConfirm("archive")} />}
-            </div>
-          ))}
+            <EventQuickActions
+              row={row}
+              surface="events"
+              layout="card"
+              mode="guests"
+              className="mt-auto"
+              lead={
+                <Button size="sm" className="min-w-0 flex-1 whitespace-nowrap px-2 font-semibold sm:px-3" disabled={!onReactivate || locked} onClick={() => setConfirmLive(true)}>
+                  Make it live again
+                </Button>
+              }
+              menuItems={archiveItems}
+            />
+          )
+        ) : (
+          <EventQuickActions row={row} surface="events" layout="card" className="mt-auto" menuItems={archiveItems} />
+        )}
       </div>
 
       {confirm === "archive" && (
@@ -247,26 +256,4 @@ export function EventCard({ row, onOpen, onUpload, locked = false, onArchive, on
 /** A number in the stats line: ink, so it stands out from the body-strong words around it. */
 function Num({ children }: { children: React.ReactNode }) {
   return <strong className="font-bold tabular-nums text-[var(--color-brand-ink)]">{children}</strong>;
-}
-
-/**
- * The "···" menu at the end of the actions row. It holds Archive, the action
- * that used to be the small icon button on the cover.
- */
-function MoreMenu({ locked, onArchive }: { locked: boolean; onArchive: () => void }) {
-  return (
-    <ActionMenu
-      placement="above"
-      size="md"
-      items={[
-        {
-          label: "Archive",
-          icon: <IconArchive size={15} />,
-          onSelect: onArchive,
-          disabled: locked,
-          disabledReason: "Finish or stop this event's upload first",
-        },
-      ]}
-    />
-  );
 }

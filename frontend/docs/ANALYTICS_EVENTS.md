@@ -4,7 +4,7 @@ Everything here is pushed to the `dataLayer` by `trackEvent` in `lib/analytics.t
 
 The guest gallery (`app/(client)/…`, `app/e/…`, `/event/…`) does not load GTM or call `trackEvent`, and nothing in this file fires there. The Gallery Design preview (a dashboard route that shows the guest screens) records nothing at all.
 
-**TODO(abhishek): add the GA4 event tag and trigger in GTM.** GA4 custom events only reach Google if a GA4 Event tag in the GTM container forwards them: one tag whose trigger is a Custom Event matching these names (a regex trigger such as `^(onboarding_step_completed|free_event_claimed|coupon_plan_activated|event_created|upload_started|upload_completed|gallery_link_copied|invite_shared|passcode_shared|qr_downloaded|leads_exported|change_request_submitted|referral_link_shared|events_filter_changed|events_sort_changed|dashboard_attention_clicked)$`), with the parameters below as event parameters (Data Layer Variables for `step`, `event_type`, `plan_kind`, `tier`, `photo_count_bucket`, `channel`, `language`, `format`, `scope`, `type`, `location`, `coupon`, `filter`, `sort`, `kind`). Register the ones you want to report on as custom dimensions in GA4.
+**TODO(abhishek): add the GA4 event tag and trigger in GTM.** GA4 custom events only reach Google if a GA4 Event tag in the GTM container forwards them: one tag whose trigger is a Custom Event matching these names (a regex trigger such as `^(onboarding_step_completed|free_event_claimed|coupon_plan_activated|event_created|upload_started|upload_completed|gallery_link_copied|invite_shared|passcode_shared|qr_downloaded|leads_exported|change_request_submitted|referral_link_shared|events_filter_changed|events_sort_changed|dashboard_attention_clicked|event_card_action)$`), with the parameters below as event parameters (Data Layer Variables for `step`, `event_type`, `plan_kind`, `tier`, `photo_count_bucket`, `channel`, `language`, `format`, `scope`, `type`, `location`, `coupon`, `filter`, `sort`, `kind`, `action`, `surface`). Register the ones you want to report on as custom dimensions in GA4.
 
 ## New events
 
@@ -25,6 +25,7 @@ The guest gallery (`app/(client)/…`, `app/e/…`, `/event/…`) does not load 
 | `referral_link_shared` | `channel`: `whatsapp` or `copy` | The studio's referral link is shared or copied |
 | `events_filter_changed` | `filter`: `all`, `active`, `deactivated` or `archived` | The Events page filter is changed |
 | `events_sort_changed` | `sort`: `created_desc`, `created_asc`, `date_desc` or `date_asc` | The Events page sort is changed |
+| `event_card_action` | `action`: `copy_link`, `link_qr`, `see_qr` or `guests`; `surface`: `dashboard` or `events` | A quick action on an event is used: Copy link, Link QR (opens the dialog), See QR or Guests, from an Events page card or a Dashboard Recent events row |
 | `dashboard_attention_clicked` | `kind`: `expiring`, `no_photos`, `deactivated`, `missing_number`, `change_request` or `upload` | A row of the Dashboard's Needs attention list is clicked |
 
 `photo_count_bucket` is one of `1-50`, `51-200`, `201-500`, `501-1000`, `1001-2000`, `2000+` (`lib/analytics-params.ts`).

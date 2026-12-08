@@ -164,3 +164,26 @@ Brown `#8A5A2E`, else "QR n" by creation order).
 | Content panel | The page filled the window | One panel in `--color-brand-bg` with a 1px `--color-brand-border`, top-left and bottom-left corners `rounded-l-panel` (20px), inset 12px from the right and the bottom. The panel is the scroll container (`main` inside it). Cards inside keep white and their borders. |
 | Collapsed rail | n/a | Same frame, same panel. |
 | Under 640px | n/a | No inset, no radius, no border: the panel is full width and full height. The frame colour shows only in the mobile header. |
+
+## 11. Single event page (addition 3, part B)
+
+| What | Old | New |
+|---|---|---|
+| Event header (`EventPageHeader`) | White band with a bottom border | Sits on the panel background: no band, no border. Breadcrumb, cover, name, Live menu, meta line, Copy link, Share on WhatsApp, Upload. |
+| Tab strip (`EventTabStrip`) | White, border above and below | On the panel, terracotta underline on a 1px `--color-brand-border` divider. Tab labels line up with the header text. Inactive count badges use `--color-brand-track`. |
+| Media and Smart Selects | Folders rail and content edge to edge, rail on the page colour | One white card (`--color-brand-surface-raised`, `rounded-card`, 1px border, overflow hidden) 24px in from the panel edges from 640px up, full width on a phone. The rail is on the left inside the card with a 1px divider on its right. Access & sharing and Gallery design keep their layout on the panel. |
+| Uploads left | A chip above the media header (`UsageChip`) | `UploadsMeter` at the bottom of the folders rail: "Uploads", "19,983 left", a 6px bar, and a "Get more" link when the event is nearly full (the photo cap's own rule, 90% used). Tapping the meter opens the same explanation panel as before. On a phone, which has no rail, it sits above the folder strip. The media header keeps "All media", the count line, Filter and Sort. |
+| Expiry in the meta line | Danger red at 7 days or fewer | Warning colour, bold, always ("Archives in 11 days"). |
+
+## 12. Quick actions on event cards (addition 3, part C)
+
+| What | Old | New |
+|---|---|---|
+| Events card actions | Copy link, Share on WhatsApp, "···" with Archive | Three secondary buttons (36px, 13px/600, `rounded-field`) with equal shares of the row: Copy link, Link QR or See QR, Guests. Then a 36px "···" holding Share on WhatsApp and Archive. |
+| Dashboard Recent events row | Copy link, Share on WhatsApp | The same three buttons right-aligned after the status block, then "···". |
+| Under 640px | n/a | Icon plus a short label (Link, QR, Guests). The full label stays as the accessible name. |
+| Link QR | Only on the event page ("Link a QR") | The dialog is one shared component (`LinkQrDialog`) used by the event page, cards and rows. Linking turns the button into See QR with no reload (`useQrByEvent`). A studio with no QR sees a primary "Create a QR" button. |
+| See QR | n/a | Opens `/dashboard/reusable-qr?highlight=<qrId>`. The page scrolls that row into view, gives it a terracotta-soft fill and a 2px terracotta ring for about 2s (`.flash-highlight`), then removes the parameter. With reduced motion the highlight is still, with no fade. |
+| Guests | n/a | Opens `?tab=access&section=guests`: the Access & sharing tab on its Guests view, scrolled to the heading, which is highlighted the same way. The event list has no guest count, so the label carries none. |
+| By state | n/a | Live (including Awaiting photos): all three. Deactivated: Make it live again (its confirm) and Guests. Archived: Restore and Clear data as before, plus Guests. Expired: Guests only. |
+| Analytics | n/a | `event_card_action` with `action` (`copy_link`, `link_qr`, `see_qr`, `guests`) and `surface` (`dashboard`, `events`). See `docs/ANALYTICS_EVENTS.md`. |

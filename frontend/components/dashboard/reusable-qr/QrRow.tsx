@@ -92,7 +92,7 @@ export function QrRow({
   ];
 
   return (
-    <li className="px-4 py-4 sm:px-5">
+    <li data-qr-id={qr.unique_id} className="px-4 py-4 sm:px-5">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-5">
         <div className="flex min-w-0 items-center gap-4 md:w-72 md:shrink-0">
           <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-field p-2.5" style={{ background: tint(qr.color_code, 0.1) }}>
