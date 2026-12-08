@@ -99,7 +99,8 @@ export type EmbeddingStatus =
  * (deactivates it and starts a 7-day countdown to auto-expiry). "expired" is
  * set by the cleanup job — after the 90-day window (Free/Event-based) or 7 days
  * after archiving — and tears down the media (the cover photo is spared).
- * "unpublished" survives in the union only for pre-migration legacy rows.
+ * "unpublished" survives in the union only for pre-migration legacy rows; the
+ * dashboard reads it as published (there is no draft: lib/event-status).
  */
 export type GalleryPublishStatus = "unpublished" | "published" | "archived" | "expired";
 

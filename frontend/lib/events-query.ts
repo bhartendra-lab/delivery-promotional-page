@@ -14,9 +14,10 @@ export type EventsSort = (typeof EVENTS_SORTS)[number];
 export const DEFAULT_FILTER: EventsFilter = "active";
 export const DEFAULT_SORT: EventsSort = "created_desc";
 
+/** The chip says "Live", the word on the status pill. The filter id stays `active`: it is the list endpoint's name and part of saved links. */
 export const FILTER_LABEL: Record<EventsFilter, string> = {
   all: "All",
-  active: "Active",
+  active: "Live",
   deactivated: "Deactivated",
   archived: "Archived",
 };

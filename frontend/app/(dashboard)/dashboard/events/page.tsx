@@ -42,7 +42,7 @@ import { Spinner } from "@/components/ui/Spinner";
 const PAGE_SIZE = 20;
 
 /**
- * Events: manage every event. The full list with filters (All, Active,
+ * Events: manage every event. The full list with filters (All, Live,
  * Deactivated, Archived, each with its count), sort, search and pagination.
  * The view lives in the URL (?filter=&sort=&q=&page=), so Back and a refresh
  * keep it. The studio's day-to-day picture (what needs attention, how the
@@ -373,7 +373,7 @@ function EmptyState({ onCreate }: { onCreate: () => void }) {
 
 const EMPTY_TITLE: Record<EventsFilter, string> = {
   all: "No matching events",
-  active: "No active events",
+  active: "No live events",
   deactivated: "No deactivated events",
   archived: "No archived or expired events",
 };
