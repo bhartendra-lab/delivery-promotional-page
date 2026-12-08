@@ -198,3 +198,5 @@ Brown `#8A5A2E`, else "QR n" by creation order).
 | Media and Smart Selects space | Card 24px below the header, 12px of top padding in the media body | Card 16px below the header, tabs 12px, media body 16px. About 30px more room, so more of the grid shows. |
 | Events grid | 2 columns from 640px, 3 from 1440px (screen width) | Columns follow the width the list has (container query): 2 from 540px, 3 from 780px. A collapsed rail at 1000px gets 3. |
 | Narrow event cards | n/a | Under 360px a card shows the short labels (Link, QR, Guests) with no icons and lets the buttons size to their text, so three columns fit. |
+| Photo tiles | Smart Selects had a bare download button at the bottom-right; the like count sat under the info icon | Every saved photo has the same "⋮" menu top-right in Media and Smart Selects: Download always, Set as cover photo only in Media (images), Delete only in Media. The like count moved to the bottom-right, clear of the info icon. |
+| Photo info panel | Could run past the right edge for a tile in the last column | Measured as it opens: nudged left to stay 16px inside the page, and opened below the icon when there is no room above. |

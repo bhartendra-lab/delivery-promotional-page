@@ -29,6 +29,10 @@ import { IconCopy, IconCheck, IconInfo } from "./icons";
  *  enough that the panel doesn't linger over a photo the pointer has left. */
 const CLOSE_DELAY_MS = 450;
 
+/** The panel's width and about how tall it stands, for the room check. */
+const PANEL_W = 248;
+const PANEL_H = 150;
+
 /**
  * Bytes as the studio thinks of them: MB to two decimals, or whole KB below a
  * megabyte. Absent on media uploaded before byte counts were recorded, which
@@ -80,6 +84,19 @@ export function PhotoInfoTip({
   const closeTimer = useRef<number | null>(null);
   const copiedTimer = useRef<number | null>(null);
   const panelId = useId();
+  const wrapRef = useRef<HTMLDivElement>(null);
+  // Where the panel goes, measured as it opens: nudged left so it never runs past the page's right
+  // edge (a tile in the last column), and below the icon when there is no room above (the top row).
+  const [place, setPlace] = useState({ shiftX: 0, below: false });
+  const measure = () => {
+    const el = wrapRef.current;
+    if (!el || placement !== "tile") return;
+    const r = el.getBoundingClientRect();
+    const bounds = el.closest("main")?.getBoundingClientRect();
+    const right = Math.min(window.innerWidth, bounds?.right ?? window.innerWidth) - 16;
+    const top = Math.max(0, bounds?.top ?? 0);
+    setPlace({ shiftX: Math.min(0, right - (r.left + PANEL_W)), below: r.top - top < PANEL_H + 16 });
+  };
 
   const cancelClose = () => {
     if (closeTimer.current !== null) {
@@ -123,6 +140,7 @@ export function PhotoInfoTip({
   return (
     // One wrapper over icon AND panel: see the hover rule above.
     <div
+      ref={wrapRef}
       className={
         placement === "tile"
           ? "absolute bottom-2 left-2 z-20"
@@ -130,6 +148,7 @@ export function PhotoInfoTip({
       }
       onPointerEnter={() => {
         cancelClose();
+        measure();
         setOpen(true);
       }}
       onPointerLeave={scheduleClose}
@@ -141,6 +160,7 @@ export function PhotoInfoTip({
         aria-controls={open ? panelId : undefined}
         onClick={(e) => {
           e.stopPropagation();
+          measure();
           setOpen((v) => !v);
         }}
         className={
@@ -159,9 +179,12 @@ export function PhotoInfoTip({
           id={panelId}
           role="tooltip"
           onClick={(e) => e.stopPropagation()}
+          style={placement === "tile" ? { left: place.shiftX } : undefined}
           className={`absolute w-[248px] rounded-menu border border-[var(--color-brand-border)] bg-white p-3 text-left shadow-menu ${
             placement === "tile"
-              ? "bottom-[calc(100%+6px)] left-0"
+              ? place.below
+                ? "top-[calc(100%+6px)]"
+                : "bottom-[calc(100%+6px)]"
               : "right-0 top-[calc(100%+6px)]"
           }`}
         >

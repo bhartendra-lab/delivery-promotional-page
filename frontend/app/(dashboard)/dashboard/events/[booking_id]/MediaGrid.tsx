@@ -563,22 +563,22 @@ export function MediaGrid({
                 </button>
               )}
 
-              {/* Metadata tip. Bottom-left is the one corner no other tile
-                  affordance uses — top-left is the select box, top-right the
-                  "⋮", bottom-right the download button. */}
+              {/* Metadata tip, bottom-left. Top-left is the select box and
+                  top-right the "⋮"; the like count takes bottom-right. */}
               {persisted && <PhotoInfoTip item={m} />}
 
-              {/* Per-photo actions (hover): a "⋮" menu (top-right) with
-                  Download + Set as cover photo where cover-setting is offered
-                  (the Media tab, and only for persisted images); a plain
-                  download button (bottom-right) elsewhere (e.g. Smart
-                  Selects, videos). */}
-              {onSetCover && persisted && m.type === "image" ? (
+              {/* Per-photo actions (hover): the same "⋮" menu (top-right) on
+                  every saved photo, in the Media tab and in Smart Selects.
+                  Download always; Set as cover photo only where a cover can
+                  be set (Media tab, images); Delete only where allowed (not
+                  Smart Selects). A photo still uploading keeps a plain
+                  download button. */}
+              {persisted ? (
                 <PhotoMenu
                   isCover={!!coverUrl && m.url === coverUrl}
                   coverLocked={coverLocked}
                   onDownload={() => downloadOne(m)}
-                  onSetCover={() => void onSetCover(m)}
+                  onSetCover={onSetCover && m.type === "image" ? () => void onSetCover(m) : undefined}
                   onDelete={
                     allowDelete && onDeleteMany
                       ? () => setConfirm({ ids: [m._id], fromLightbox: false })
@@ -600,11 +600,11 @@ export function MediaGrid({
                 </button>
               )}
 
-              {/* Persistent like signal (bottom-left). Heart fills brand-terracotta when
+              {/* Persistent like signal (bottom-right on a saved photo, where the info tip has the left). Heart fills brand-terracotta when
                   a host liked the photo; outline when it's guests-only. */}
               {showLikes && (m.likes_count ?? 0) > 0 && (
                 <span
-                  className="pointer-events-none absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-black/55 px-1.5 py-[3px] text-[11px] font-semibold text-white"
+                  className={`pointer-events-none absolute bottom-2 inline-flex h-6 items-center gap-1 rounded-full bg-black/55 px-2 text-[11px] font-semibold text-white ${persisted ? "right-2" : "left-2"}`}
                   title={m.host_liked ? "Liked by the host" : "Liked by guests"}
                 >
                   <IconHeart
@@ -782,7 +782,7 @@ function DeleteConfirm({
 }
 
 /**
- * Per-tile "⋮" menu (Download / Set as cover photo), anchored top-right.
+ * Per-tile "⋮" menu (Download, Set as cover photo where offered, Delete where allowed), anchored top-right.
  * Opens downward so it isn't clipped by the tile's rounded corner mask, and
  * closes on an outside click — mirrors the CoverBanner's own dropdown.
  */
@@ -797,7 +797,8 @@ function PhotoMenu({
   /** Hides "Set as cover photo"; the current cover keeps its (disabled) label. */
   coverLocked?: boolean;
   onDownload: () => void;
-  onSetCover: () => void;
+  /** Absent where a cover can't be set (Smart Selects, videos): the menu then has no such row. */
+  onSetCover?: () => void;
   onDelete?: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -834,7 +835,7 @@ function PhotoMenu({
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-[calc(100%+6px)] z-20 w-[176px] overflow-hidden rounded-field border border-[var(--color-brand-border)] bg-white shadow-float"
+          className="absolute right-0 top-[calc(100%+6px)] z-20 w-max min-w-[112px] max-w-[190px] overflow-hidden rounded-field border border-[var(--color-brand-border)] bg-white shadow-float"
         >
           <button
             type="button"
@@ -849,7 +850,7 @@ function PhotoMenu({
             <IconDownload size={14} className="text-[var(--color-brand-muted)]" />
             Download
           </button>
-          {(isCover || !coverLocked) && (
+          {onSetCover && (isCover || !coverLocked) && (
             <button
               type="button"
               role="menuitem"
@@ -857,7 +858,7 @@ function PhotoMenu({
               onClick={(e) => {
                 e.stopPropagation();
                 setOpen(false);
-                onSetCover();
+                onSetCover?.();
               }}
               className="flex w-full items-center gap-2.5 border-t border-[var(--color-brand-border)] px-3.5 py-2.5 text-left text-[12.5px] font-medium text-[var(--color-brand-ink)] hover:bg-[var(--color-brand-bg)] disabled:cursor-default disabled:text-[var(--color-brand-muted)] disabled:hover:bg-transparent"
             >
