@@ -3,6 +3,7 @@
 import { exampleFoldersFor } from "@/lib/event-type-copy";
 import { DesktopUploadHint } from "@/components/dashboard/DesktopUploadHint";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ApiError, createCustomFolder, deleteCustomFolder, reorderCustomFolders, updateCustomFolder } from "@/lib/api";
 import {
   EVENT_TYPES,
@@ -408,6 +409,22 @@ export function MediaTab({ loading }: { loading: boolean }) {
   const handleBulkUpload = useCallback(() => {
     openUpload({ step: "select", target: null, folderOnly: false });
   }, [openUpload]);
+
+  // "Upload photos" on an Events card or the Dashboard lands here with ?upload=1:
+  // open the upload dialog once, then drop the flag so a refresh does not reopen it.
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const asked = useRef(false);
+  useEffect(() => {
+    if (asked.current || searchParams.get("upload") !== "1") return;
+    asked.current = true;
+    handleBulkUpload();
+    const rest = new URLSearchParams(searchParams.toString());
+    rest.delete("upload");
+    const qs = rest.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }, [searchParams, handleBulkUpload, router, pathname]);
 
   const handleWatermarkReminderSkip = useCallback(() => {
     if (pendingUploadIntent) setUploadIntent(pendingUploadIntent);

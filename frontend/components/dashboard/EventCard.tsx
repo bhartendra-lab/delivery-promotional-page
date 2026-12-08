@@ -1,35 +1,24 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Booking, EventType, ServiceType } from "@/lib/types";
-import { eventDisplayStatus, EVENT_STATUS_DOT, EVENT_STATUS_HINT, EVENT_STATUS_LABEL, type EventDisplayStatus } from "@/lib/event-status";
+import type { Booking, ServiceType } from "@/lib/types";
+import { eventDisplayStatus, isAwaitingPhotos } from "@/lib/event-status";
+import { eventMetaParts } from "@/lib/event-card";
 import { isStorageBasedPlan } from "@/lib/types";
 import { formatEventDate, getExpiryWarning } from "./shared";
-import { galleryUrlFor } from "@/lib/gallery-url";
-import { VYAVASTH_BASE_URL } from "@/lib/site-url";
-import { useCompany } from "@/lib/useCompany";
-import { guestInvite } from "@/lib/guest-invite";
-import { readShareLang } from "@/lib/share-lang-store";
-import { withPreviewVersion } from "@/lib/preview-version";
-import { EventBadge } from "./EventBadge";
+import { StatusPill } from "./StatusPill";
+import { useGalleryShare } from "./useGalleryShare";
+import { useFirstPhoto } from "./useFirstPhoto";
 import { TypeConfirmModal } from "@/app/(dashboard)/dashboard/events/[booking_id]/TypeConfirmModal";
-import {
-  IconLink,
-  IconCheck,
-  IconInfo,
-  IconWhatsApp,
-  IconArchive,
-  IconTrash,
-  IconWarning,
-  IconShare,
-  IconRestore,
-} from "@/components/ui/icons";
+import { IconLink, IconCheck, IconWhatsApp, IconArchive, IconTrash, IconRestore, IconUpload, IconDotsThree } from "@/components/ui/icons";
 import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
 
 type Props = {
   row: Booking;
   onOpen: (row: Booking) => void;
+  /** Opens this event's upload dialog (the event page, with the dialog already up). */
+  onUpload?: (row: Booking) => void;
   /**
    * True when *this* event has an upload running. Opening and sharing stay
    * live — the upload keeps going wherever you navigate — but the lifecycle
@@ -41,66 +30,38 @@ type Props = {
    * Lifecycle actions. When provided they perform the API call + list refresh
    * (and toast) in the parent; the card owns the confirm/busy UI only. Archive
    * only renders for Monthly/Yearly + published rows; Restore/Clear render on
-   * archived rows.
+   * archived rows; Make it live again renders on deactivated rows.
    */
   onArchive?: (row: Booking) => Promise<void>;
   onRestore?: (row: Booking) => Promise<void>;
+  onReactivate?: (row: Booking) => Promise<void>;
   onClearData?: (row: Booking) => Promise<void>;
 };
 
-type Acting = "archive" | "restore" | "delete" | null;
+type Acting = "archive" | "restore" | "reactivate" | "delete" | null;
 
-export function EventCard({ row, onOpen, locked = false, onArchive, onRestore, onClearData }: Props) {
-  const company = useCompany();
-  const [copied, setCopied] = useState(false);
+/** One event as a card: cover, name and one meta line, its numbers, then its actions. */
+export function EventCard({ row, onOpen, onUpload, locked = false, onArchive, onRestore, onReactivate, onClearData }: Props) {
+  const share = useGalleryShare(row);
   const [confirm, setConfirm] = useState<"archive" | "delete" | null>(null);
+  const [confirmLive, setConfirmLive] = useState(false);
   const [acting, setActing] = useState<Acting>(null);
 
-  const status = row.gallery_publish_status;
-  const isArchived = status === "archived";
-  const isExpired = status === "expired";
+  const status = eventDisplayStatus(row);
+  const isArchived = row.gallery_publish_status === "archived";
+  const isExpired = row.gallery_publish_status === "expired";
+  const isDeactivated = status === "deactivated";
+  const awaiting = isAwaitingPhotos(row);
   const warning = getExpiryWarning(row);
+  const mediaCount = row.media_count ?? 0;
   // Archive is offered only for storage-plan galleries that are still live.
-  const canArchive =
-    !!onArchive &&
-    isStorageBasedPlan(row.service_type as ServiceType | null | undefined) &&
-    status === "published";
+  const canArchive = !!onArchive && isStorageBasedPlan(row.service_type as ServiceType | null | undefined) && row.gallery_publish_status === "published";
 
-  // The landing page's slug, not the booking id — that's what /event/<slug>
-  // takes. Null on a booking whose landing page hasn't been created yet, in
-  // which case there is no gallery to share and the menu is hidden entirely
-  // rather than handing out a broken URL.
-  //
-  // Built from the COMPANY, not from NEXT_PUBLIC_BASE_URL: a studio with a live
-  // custom domain must copy their own domain here, the same URL their guests
-  // receive by email. See lib/gallery-url.
-  const galleryUrl = galleryUrlFor(company, row.unique_identifier, VYAVASTH_BASE_URL);
-  const shareUrl = galleryUrl && withPreviewVersion(galleryUrl, row.background_image);
-
-  async function copy() {
-    if (!shareUrl) return;
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      // ignore — clipboard may be unavailable
-    }
-  }
-
-  function send() {
-    if (!shareUrl) return;
-    // The card does not know whether face search is on, so the default is the
-    // sign-in wording, which is true of every gallery.
-    const text = guestInvite({
-      templates: company?.guest_message_templates,
-      eventName: row.name,
-      url: shareUrl,
-      faceSearchOn: false,
-      lang: readShareLang(),
-    });
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
-  }
+  // The cover the studio chose, else the event's first photo, else (when there are
+  // no photos at all) an invitation to upload some.
+  const firstPhoto = useFirstPhoto(row._id, { hasCover: !!row.background_image, mediaCount });
+  const coverUrl = row.background_image || firstPhoto;
+  const noPhotos = mediaCount === 0 && !row.background_image;
 
   // Run a modal-gated action (archive / clear-data). Keeps the modal open on
   // failure so the user can retry — the parent surfaces the error toast.
@@ -118,11 +79,13 @@ export function EventCard({ row, onOpen, locked = false, onArchive, onRestore, o
     }
   }
 
-  async function doRestore() {
-    if (!onRestore) return;
-    setActing("restore");
+  async function runDirect(kind: "restore" | "reactivate") {
+    const fn = kind === "restore" ? onRestore : onReactivate;
+    if (!fn) return;
+    setActing(kind);
     try {
-      await onRestore(row);
+      await fn(row);
+      setConfirmLive(false);
     } catch {
       /* parent toasts */
     } finally {
@@ -131,169 +94,128 @@ export function EventCard({ row, onOpen, locked = false, onArchive, onRestore, o
   }
 
   const busy = acting !== null;
-
-  // Meta row: "{location} · {date}" — omit empty parts and the whole row if neither.
-  const datePart = row.event_date ? formatEventDate(row.event_date) : "";
-  const metaParts = [row.location, datePart].filter(Boolean);
-  const meta = metaParts.join(" · ");
-
-  const filled = Boolean(row.background_image);
+  const { parts, awaiting: metaAwaiting } = eventMetaParts({ ...row, dateText: row.event_date ? formatEventDate(row.event_date) : "" });
+  const t = row.trackings;
+  const views = t?.visit ?? 0;
+  const whatsapp = t?.contact ?? 0;
+  const reviews = t?.review ?? 0;
 
   return (
     <article className="dash-rise group relative flex flex-col rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] transition-colors hover:border-[var(--color-brand-outline)]">
-      <button
-        type="button"
-        onClick={() => onOpen(row)}
-        aria-label={`Open ${row.name}`}
-        className="brand-focus block w-full text-left"
+      {/* Cover. The photo, or the invitation to add some. */}
+      <div
+        className="relative h-[168px] w-full overflow-hidden rounded-t-card bg-[var(--color-brand-track)] bg-cover bg-center"
+        style={coverUrl ? { backgroundImage: `url(${coverUrl})` } : undefined}
       >
-        {/* Cover */}
-        <div
-          className="relative aspect-[5/2] w-full overflow-hidden rounded-t-card"
-          style={
-            filled
-              ? {
-                  backgroundImage: `url(${row.background_image})`,
-                  backgroundSize: "cover",
-                  backgroundPosition: "center",
-                }
-              : {
-                  backgroundImage:
-                    "repeating-linear-gradient(45deg, #C9AFA0 0 18px, #9E8475 18px 36px)",
-                }
-          }
-        >
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(to bottom, rgba(42,34,24,0) 45%, rgba(42,34,24,0.4) 100%)",
-            }}
-          />
-          <StatusPill status={eventDisplayStatus(row)} />
-        </div>
-
-        {/* Body */}
-        <div className="p-4 pb-0">
-          <div className="flex items-start justify-between gap-3">
-            <h3 className="min-w-0 flex-1 truncate text-sm font-semibold text-[var(--color-brand-ink)]">
-              {row.name}
-            </h3>
-            {row.event && <EventBadge type={row.event as EventType} />}
-          </div>
-
-          {meta && (
-            <p className="type-meta mt-1 truncate">{meta}</p>
-          )}
-        </div>
-      </button>
-
-      {/* Metrics row — sits outside the open-button (not inside it) so the info
-          icon can stopPropagation without living inside a nested <button>. */}
-      <div className="flex items-center gap-2 px-4 pb-1 pt-4">
-        <div className="grid flex-1 grid-cols-3 gap-2">
-          <Metric label="Views" value={row.trackings?.visit ?? 0} />
-          <Metric label="WhatsApp" value={row.trackings?.contact ?? 0} />
-          <Metric label="Google reviews" value={row.trackings?.review ?? 0} />
-        </div>
-        <MetricsInfo />
+        <button type="button" onClick={() => onOpen(row)} aria-label={`Open ${row.name}`} className="brand-focus absolute inset-0 block w-full" />
+        <StatusPill status={status} onCover className="pointer-events-none absolute left-3 top-3" />
+        {noPhotos && !isArchived && !isExpired && onUpload && (
+          <button
+            type="button"
+            onClick={() => onUpload(row)}
+            className="brand-focus absolute inset-x-3 bottom-3 top-12 z-10 flex flex-col items-center justify-center gap-1.5 rounded-field border-[1.5px] border-dashed border-[var(--color-brand-control)] bg-[var(--color-brand-surface-raised)]/70 text-[var(--color-brand-body-strong)] transition-colors hover:border-[var(--color-brand-terracotta)] hover:text-[var(--color-brand-terracotta-deep)]"
+          >
+            <IconUpload size={20} />
+            <span className="text-[13px] font-bold">Upload photos</span>
+          </button>
+        )}
       </div>
 
-      {/* Mark-as-archive control — top-right of the cover, mirroring the StatusPill
-          at top-left. Sits outside the open-button (no nested buttons) and above
-          it (z-10) so a click archives instead of opening the event. */}
-      {canArchive && (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            setConfirm("archive");
-          }}
-          disabled={locked}
-          title={locked ? "Finish or stop this event's upload first" : "Mark as archive"}
-          aria-label="Mark as archive"
-          className="group/archive brand-focus absolute right-3 top-2.5 z-10 inline-flex items-center gap-1 rounded-full bg-black/45 px-2 py-1 text-white backdrop-blur-sm transition-colors hover:bg-black/60 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <IconArchive size={13} />
-          <span className="max-w-0 overflow-hidden whitespace-nowrap text-[11px] font-medium opacity-0 transition-all duration-200 group-hover/archive:ml-0.5 group-hover/archive:max-w-[110px] group-hover/archive:opacity-100 group-focus-visible/archive:ml-0.5 group-focus-visible/archive:max-w-[110px] group-focus-visible/archive:opacity-100">
-            Mark as archive
-          </span>
+      {/* Body */}
+      <div className="flex flex-1 flex-col gap-3 p-4">
+        <button type="button" onClick={() => onOpen(row)} className="brand-focus block w-full text-left">
+          <h3 className="type-title truncate">{row.name}</h3>
+          <p className="type-meta mt-1">
+            {parts.length > 0 && parts.join(" · ")}
+            {metaAwaiting && (
+              <>
+                {parts.length > 0 && " · "}
+                <strong className="font-bold text-[var(--color-brand-warning)]">Awaiting photos</strong>
+              </>
+            )}
+          </p>
         </button>
-      )}
 
-      {/* Expiry countdown strip — between the body and the footer. Danger tint in
-          the last week, warning tint before that. Never shown on expired cards.
-          A pay per event event with nothing uploaded yet gets a neutral strip
-          instead: its validity has not started, so there is nothing to count. */}
-      {warning && warning.tone === "info" && (
-        <div
-          className="mx-4 mb-3 flex items-center gap-1.5 rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-2.5 py-1.5 text-[12px] font-semibold text-[var(--color-brand-muted)]"
-          title={warning.detail}
-        >
-          <IconInfo size={13} className="shrink-0" />
-          <span className="min-w-0 truncate">{warning.label}</span>
-          {warning.detail && <span className="sr-only">. {warning.detail}</span>}
-        </div>
-      )}
-      {warning && warning.tone !== "info" && (
-        <div
-          className="mx-4 mb-3 flex items-center gap-1.5 rounded-field px-2.5 py-1.5 text-[12px] font-semibold"
-          style={
-            warning.daysLeft <= 7
-              ? { color: "var(--color-brand-danger)", background: "var(--color-brand-danger-soft)" }
-              : { color: "var(--color-brand-warning)", background: "var(--color-brand-warning-soft)" }
-          }
-        >
-          <IconWarning size={13} className="shrink-0" />
-          {warning.label}
-        </div>
-      )}
+        {awaiting && <p className="type-meta">The link is live. Share it now and guests see the photos as you upload them.</p>}
+        {isDeactivated && <p className="type-meta">Switched off. Guests can&apos;t open the gallery.</p>}
 
-      {/* Footer — expired cards get none. Archived cards get Restore / Clear data;
-          everything else gets Copy link / Send. */}
-      {!isExpired &&
-        (isArchived ? (
-          (onRestore || onClearData) && (
-            <div className="flex gap-2 p-4 pt-0">
-              {onRestore && (
-                <Button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    void doRestore();
-                  }}
-                  disabled={locked || busy}
-                  className="flex-1 gap-1.5 px-3"
-                >
-                  {acting === "restore" ? <Spinner tone="inverse" /> : <IconRestore size={15} />}
-                  Restore
+        <p className="type-meta">
+          <Num>{views.toLocaleString("en-IN")}</Num> {views === 1 ? "view" : "views"} · <Num>{whatsapp.toLocaleString("en-IN")}</Num> WhatsApp ·{" "}
+          <Num>{reviews.toLocaleString("en-IN")}</Num> {reviews === 1 ? "review" : "reviews"}
+        </p>
+
+        {warning && (
+          <p
+            className="text-[13px] font-bold"
+            style={{ color: warning.tone === "info" ? "var(--color-brand-body-strong)" : warning.daysLeft <= 7 ? "var(--color-brand-danger)" : "var(--color-brand-warning)" }}
+            title={warning.detail}
+          >
+            {warning.label}
+            {warning.detail && <span className="sr-only">. {warning.detail}</span>}
+          </p>
+        )}
+
+        {/* Actions. Expired cards get none. Archived cards get Restore / Clear data. */}
+        {!isExpired &&
+          (isArchived ? (
+            (onRestore || onClearData) && (
+              <div className="mt-auto flex gap-2">
+                {onRestore && (
+                  <Button onClick={() => void runDirect("restore")} disabled={locked || busy} className="flex-1 gap-1.5 px-3">
+                    {acting === "restore" ? <Spinner tone="inverse" /> : <IconRestore size={15} />}
+                    Restore
+                  </Button>
+                )}
+                {onClearData && (
+                  <button
+                    type="button"
+                    onClick={() => setConfirm("delete")}
+                    disabled={locked || busy}
+                    className="brand-focus inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-field border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-3 text-[14px] font-semibold text-[var(--color-brand-danger)] transition-colors hover:border-[var(--color-brand-danger)]/60 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <IconTrash size={15} />
+                    Clear data
+                  </button>
+                )}
+              </div>
+            )
+          ) : isDeactivated ? (
+            <div className="mt-auto flex items-center gap-2">
+              {confirmLive ? (
+                <>
+                  <Button className="flex-1" disabled={busy} onClick={() => void runDirect("reactivate")}>
+                    {acting === "reactivate" ? <Spinner tone="inverse" /> : null}
+                    {acting === "reactivate" ? "Making it live…" : "Yes, make it live"}
+                  </Button>
+                  <Button variant="secondary" disabled={busy} onClick={() => setConfirmLive(false)}>
+                    Cancel
+                  </Button>
+                </>
+              ) : (
+                <Button className="flex-1" disabled={!onReactivate || locked} onClick={() => setConfirmLive(true)}>
+                  Make it live again
                 </Button>
               )}
-              {onClearData && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setConfirm("delete");
-                  }}
-                  disabled={locked || busy}
-                  className="brand-focus inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-field border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-3 text-[14px] font-semibold text-[var(--color-brand-danger)] transition-colors hover:border-[var(--color-brand-danger)]/60 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  <IconTrash size={15} />
-                  Clear data
-                </button>
-              )}
+              {canArchive && !confirmLive && <MoreMenu locked={locked} onArchive={() => setConfirm("archive")} />}
             </div>
-          )
-        ) : (
-          <div className="flex items-center justify-between gap-2 px-4 pb-4 pt-0">
-            {/* Reserved for more info later. */}
-            <p className="type-meta min-w-0 truncate">
-              {pluralize(row.folder_count ?? 0, "folder")} · {pluralize(row.media_count ?? 0, "photo")}
-            </p>
-            {shareUrl && <ShareMenu copied={copied} onCopy={copy} onSend={send} />}
-          </div>
-        ))}
+          ) : (
+            <div className="mt-auto flex items-center gap-2">
+              {share.url && (
+                <>
+                  <Button variant="secondary" className="gap-1.5 px-3.5" onClick={() => void share.copy()}>
+                    {share.copied ? <IconCheck size={15} /> : <IconLink size={15} />}
+                    {share.copied ? "Copied" : "Copy link"}
+                  </Button>
+                  <Button variant="secondary" className="min-w-0 flex-1 gap-1.5 whitespace-nowrap px-2" onClick={share.sendWhatsApp}>
+                    <IconWhatsApp size={16} />
+                    Share on WhatsApp
+                  </Button>
+                </>
+              )}
+              {canArchive && <MoreMenu locked={locked} onArchive={() => setConfirm("archive")} />}
+            </div>
+          ))}
+      </div>
 
       {confirm === "archive" && (
         <TypeConfirmModal
@@ -321,72 +243,17 @@ export function EventCard({ row, onOpen, locked = false, onArchive, onRestore, o
   );
 }
 
-/** The event's state as a small pill on the cover (Live, Deactivated, Archived, Expired, Draft). */
-function StatusPill({ status }: { status: EventDisplayStatus }) {
-  return (
-    <span
-      title={EVENT_STATUS_HINT[status]}
-      className="absolute left-3 top-2.5 inline-flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-sm"
-    >
-      <span className="h-1.5 w-1.5 rounded-full" style={{ background: EVENT_STATUS_DOT[status] }} aria-hidden />
-      {EVENT_STATUS_LABEL[status]}
-    </span>
-  );
+/** A number in the stats line: ink, so it stands out from the body-strong words around it. */
+function Num({ children }: { children: React.ReactNode }) {
+  return <strong className="font-bold tabular-nums text-[var(--color-brand-ink)]">{children}</strong>;
 }
 
-function pluralize(n: number, word: string): string {
-  return `${n.toLocaleString()} ${word}${n === 1 ? "" : "s"}`;
-}
-
-function Metric({ label, value }: { label: string; value: number }) {
-  return (
-    <div>
-      <p className="text-base font-bold tabular-nums text-[var(--color-brand-ink)]">
-        {value.toLocaleString()}
-      </p>
-      <p className="mt-0.5 text-[13px] leading-tight text-[var(--color-brand-body-strong)]">{label}</p>
-    </div>
-  );
-}
-
-/** Single shared info affordance for the Views / WhatsApp / Google reviews metrics.
- *  Shown on hover and keyboard focus via a named group, matching the dark-ink
- *  tooltip style used by EventTabStrip. Sits outside the card's open-button so
- *  clicking it never triggers navigation. */
-function MetricsInfo() {
-  return (
-    <div className="group/info relative shrink-0">
-      <button
-        type="button"
-        onClick={(e) => e.stopPropagation()}
-        aria-label="What these numbers mean"
-        className="brand-focus flex h-6 w-6 items-center justify-center rounded-full text-[var(--color-brand-muted)] transition-colors hover:bg-[var(--color-brand-border)] hover:text-[var(--color-brand-ink)]"
-      >
-        <IconInfo size={13} />
-      </button>
-      <div className="pointer-events-none absolute bottom-[calc(100%+8px)] right-0 z-20 w-[224px] rounded-field bg-[var(--color-brand-ink)] px-3 py-2.5 text-[12px] font-medium leading-relaxed text-white opacity-0 shadow-tooltip transition-opacity duration-150 group-hover/info:opacity-100 group-focus-within/info:opacity-100">
-        <span className="absolute -bottom-[5px] right-[10px] h-2.5 w-2.5 rotate-45 bg-[var(--color-brand-ink)]" />
-        <strong className="font-semibold">Views</strong> — guests who opened the gallery ·{" "}
-        <strong className="font-semibold">WhatsApp</strong> — clicks on your &quot;Contact
-        us&quot; button (opens WhatsApp) · <strong className="font-semibold">Google
-        reviews</strong> — clicks on the &quot;Leave a review&quot; button
-      </div>
-    </div>
-  );
-}
-
-/** Single "Share" CTA that opens a small menu (Copy link, WhatsApp). Replaces
- *  the old two-button footer. Mirrors CoverBanner's dropdown pattern: a
- *  wrapRef + mousedown listener closes on outside click; Escape also closes. */
-function ShareMenu({
-  copied,
-  onCopy,
-  onSend,
-}: {
-  copied: boolean;
-  onCopy: () => void;
-  onSend: () => void;
-}) {
+/**
+ * The "···" menu at the end of the actions row. It holds Archive, the action
+ * that used to be the small icon button on the cover. Closes on an outside
+ * click or Escape.
+ */
+function MoreMenu({ locked, onArchive }: { locked: boolean; onArchive: () => void }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
@@ -408,50 +275,24 @@ function ShareMenu({
 
   return (
     <div className="relative shrink-0" ref={wrapRef}>
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          setOpen((o) => !o);
-        }}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-label="Share"
-        title="Share"
-        className="brand-focus flex h-9 w-9 items-center justify-center rounded-field border border-[var(--color-brand-border)] text-[var(--color-brand-muted)] transition-colors hover:border-[var(--color-brand-outline)] hover:text-[var(--color-brand-ink)]"
-      >
-        <IconShare size={15} />
-      </button>
-
+      <Button variant="secondary" aria-haspopup="menu" aria-expanded={open} aria-label="More actions" title="More actions" className="w-10 px-0" onClick={() => setOpen((o) => !o)}>
+        <IconDotsThree size={18} />
+      </Button>
       {open && (
-        <div
-          role="menu"
-          className="absolute bottom-[calc(100%+6px)] right-0 z-20 w-[190px] overflow-hidden rounded-field border border-[var(--color-brand-border)] bg-white shadow-float"
-        >
+        <div role="menu" className="absolute bottom-[calc(100%+6px)] right-0 z-20 w-[200px] overflow-hidden rounded-field border border-[var(--color-brand-border)] bg-white shadow-float">
           <button
             type="button"
             role="menuitem"
-            onClick={(e) => {
-              e.stopPropagation();
-              onCopy();
-            }}
-            className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-[13px] font-medium text-[var(--color-brand-ink)] hover:bg-[var(--color-brand-bg)]"
-          >
-            {copied ? <IconCheck size={14} /> : <IconLink size={14} />}
-            {copied ? "Copied" : "Copy link"}
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            onClick={(e) => {
-              e.stopPropagation();
-              onSend();
+            disabled={locked}
+            title={locked ? "Finish or stop this event's upload first" : undefined}
+            onClick={() => {
               setOpen(false);
+              onArchive();
             }}
-            className="flex w-full items-center gap-2.5 border-t border-[var(--color-brand-border)] px-3.5 py-2.5 text-left text-[13px] font-medium text-[var(--color-brand-ink)] hover:bg-[var(--color-brand-bg)]"
+            className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-[13px] font-semibold text-[var(--color-brand-ink)] hover:bg-[var(--color-brand-bg)] disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <IconWhatsApp size={16} />
-            WhatsApp
+            <IconArchive size={15} />
+            Archive
           </button>
         </div>
       )}

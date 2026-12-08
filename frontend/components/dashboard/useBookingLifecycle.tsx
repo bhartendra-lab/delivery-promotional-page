@@ -2,12 +2,12 @@
 
 import { useCallback, useRef, useState } from "react";
 import type { Booking } from "@/lib/types";
-import { archiveBooking, clearBookingData, recalculateStudioStorage, restoreBooking } from "@/lib/api";
+import { archiveBooking, clearBookingData, recalculateStudioStorage, restoreBooking, updateGalleryActivationStatus } from "@/lib/api";
 import { RESTORED_WITH_EXPIRY_RESET } from "@/lib/event-clients";
 import { useChrome } from "./ChromeContext";
 
 /**
- * Shared archive/restore/clear handlers for the card grids (dashboard + events).
+ * Shared archive/restore/reactivate/clear handlers for the card grids (dashboard + events).
  * Each handler runs the API call, refreshes the list, and toasts — then rethrows
  * on failure so the calling card can keep its confirm modal open for a retry.
  * `clearBookingData` also re-syncs DLP usage (media was deleted server-side).
@@ -51,6 +51,21 @@ export function useBookingLifecycle(reload: () => Promise<void> | void) {
     [reload, notify],
   );
 
+  /** Switch a deactivated gallery back on (the same call the event page's Live menu makes). */
+  const onReactivate = useCallback(
+    async (row: Booking) => {
+      try {
+        await updateGalleryActivationStatus(row._id, true);
+        await reload();
+        notify("Event is live again. Guests can open the gallery.");
+      } catch (err) {
+        notify(err instanceof Error ? err.message : "Could not make the event live", "error");
+        throw err;
+      }
+    },
+    [reload, notify],
+  );
+
   const onClearData = useCallback(
     async (row: Booking) => {
       try {
@@ -83,5 +98,5 @@ export function useBookingLifecycle(reload: () => Promise<void> | void) {
     </div>
   ) : null;
 
-  return { onArchive, onRestore, onClearData, toastNode };
+  return { onArchive, onRestore, onReactivate, onClearData, toastNode };
 }

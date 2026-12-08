@@ -20,6 +20,7 @@ import {
   type EventsView,
 } from "@/lib/events-query";
 import { EventCard } from "@/components/dashboard/EventCard";
+import { eventsSubtitle } from "@/lib/event-card";
 import { useChrome } from "@/components/dashboard/ChromeContext";
 import { useUploadingBookingIds } from "@/lib/r2-upload/useActiveUploads";
 import { useBookingLifecycle } from "@/components/dashboard/useBookingLifecycle";
@@ -134,7 +135,7 @@ function EventsList() {
     void reload();
   }, [reload]);
 
-  const { onArchive, onRestore, onClearData, toastNode } = useBookingLifecycle(reload);
+  const { onArchive, onRestore, onReactivate, onClearData, toastNode } = useBookingLifecycle(reload);
 
   const totalPages = totalPagesFor({ total: data?.total, pageSize: PAGE_SIZE, page: view.page, returned: data?.bookings.length ?? 0 });
   const isEmpty = !loading && data && data.bookings.length === 0;
@@ -184,13 +185,23 @@ function EventsList() {
     router.push(`/dashboard/events/${row._id}`);
   }
 
+  // The event page opens its own upload dialog when it is asked to (?upload=1).
+  function uploadTo(row: Booking) {
+    router.push(`/dashboard/events/${row._id}?upload=1`);
+  }
+
+  const subtitle = eventsSubtitle(data?.counts);
+
   return (
     <div className="mx-auto max-w-6xl space-y-4 px-4 py-6 sm:px-6 sm:py-7">
       <FirstPurchaseNotice />
 
       {/* Header: the title and the page's actions. Scrolls away normally; only the filter bar below stays sticky. */}
       <section className="dash-rise flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-bold leading-tight text-[var(--color-brand-ink)]">Events</h1>
+        <div>
+          <h1 className="type-page-title">Events</h1>
+          {subtitle && <p className="type-body mt-1">{subtitle}</p>}
+        </div>
         <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="secondary"
@@ -283,14 +294,14 @@ function EventsList() {
                 type="button"
                 onClick={() => pickFilter(f)}
                 aria-pressed={on}
-                className={`brand-focus inline-flex h-8 items-center gap-1.5 rounded-full border px-3.5 text-[12.5px] font-semibold transition-colors ${
+                className={`brand-focus inline-flex h-8 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-semibold transition-colors ${
  on
  ? "border-[var(--color-brand-terracotta)] bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta-deep)]"
  : "border-[var(--color-brand-border)] text-[var(--color-brand-body-strong)] hover:text-[var(--color-brand-ink)]"
  }`}
               >
                 {FILTER_LABEL[f]}
-                {typeof count === "number" && <span className="tabular-nums opacity-70">{count}</span>}
+                {typeof count === "number" && <span className="tabular-nums">{count}</span>}
               </button>
             );
           })}
@@ -319,15 +330,17 @@ function EventsList() {
         ) : (
           data &&
           data.bookings.length > 0 && (
-            <div className={`dash-stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-3 ${loading ? "opacity-60 transition-opacity" : ""}`}>
+            <div className={`dash-stagger grid gap-4 sm:grid-cols-2 min-[1440px]:grid-cols-3 ${loading ? "opacity-60 transition-opacity" : ""}`}>
               {data.bookings.map((row) => (
                 <EventCard
                   key={row._id}
                   row={row}
                   onOpen={openEvent}
+                  onUpload={uploadTo}
                   locked={uploadingIds.has(row._id)}
                   onArchive={onArchive}
                   onRestore={onRestore}
+                  onReactivate={onReactivate}
                   onClearData={onClearData}
                 />
               ))}
@@ -409,25 +422,21 @@ function NoResults({ filter, hasSearch, onClear }: { filter: EventsFilter; hasSe
 
 function CardGridSkeleton() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid gap-4 sm:grid-cols-2 min-[1440px]:grid-cols-3">
       {Array.from({ length: 6 }).map((_, i) => (
         <div
           key={i}
           className="overflow-hidden rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)]"
           style={{ animationDelay: `${i * 0.06}s` }}
         >
-          <div className="skeleton aspect-[5/2] w-full rounded-none" />
+          <div className="skeleton h-[168px] w-full rounded-none" />
           <div className="space-y-3 p-4">
             <div className="skeleton h-4 w-2/3 rounded" />
             <div className="skeleton h-3 w-1/2 rounded" />
-            <div className="grid grid-cols-3 gap-2 pt-1">
-              <div className="skeleton h-8 rounded" />
-              <div className="skeleton h-8 rounded" />
-              <div className="skeleton h-8 rounded" />
-            </div>
-            <div className="flex items-center justify-between pt-1">
-              <div className="skeleton h-3 w-24 rounded" />
-              <div className="skeleton h-9 w-9 rounded-field" />
+            <div className="skeleton h-3 w-3/4 rounded" />
+            <div className="flex items-center gap-2 pt-1">
+              <div className="skeleton h-10 flex-1 rounded-field" />
+              <div className="skeleton h-10 flex-1 rounded-field" />
             </div>
           </div>
         </div>
