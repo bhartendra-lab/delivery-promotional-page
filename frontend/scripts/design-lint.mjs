@@ -43,8 +43,27 @@ const RULES = [
     hint: "use <Spinner> from components/ui/Spinner" },
   { id: "z-index", re: /(?<![\w-])z-(?:50|\[\d+\])(?![\w\]])/g,
     hint: "use a named layer, z-(--layer-dialog|popover|overlay|viewer|confirm|toast|nested|tooltip); plain z-10 to z-40 for in-page stacking" },
+  // Design System v2, Dec 2026 text fix. The rules below keep it from drifting back.
+  { id: "font-smoothing", re: /(?<![\w-])(?:subpixel-)?antialiased\b|font-smoothing/g,
+    hint: "font smoothing is left to the browser; do not set it (it made the text look thin)" },
+  { id: "stat-label-uppercase", re: /type-stat-label[^"`]*(?<![\w-])uppercase\b|(?<![\w-])uppercase\b[^"`]*type-stat-label/g,
+    hint: "stat labels are sentence case, 14px/600 ink; uppercase is for section labels (type-label) only" },
+  { id: "event-type-badge", re: /\bEventBadge\b/g,
+    hint: "the coloured uppercase event-type badge is gone from cards; the status pill (StatusPill) is the only chip on an event" },
   { id: "deleted-token", re: /var\(--color-brand-navy(?:-deep|-soft)?\)|var\(--color-brand-surface\)|var\(--color-(?:primary|secondary|accent|text-on-primary)\)/g,
     hint: "this token no longer exists (navy is now terracotta)" },
+];
+
+/**
+ * Warnings are counted and listed with --warnings but never fail the run. They
+ * mark a backlog, not drift: secondary lines still set in the muted colour at a
+ * small size. Muted (#7A6F63) is for timestamps, placeholders and completed
+ * items only; a helper sentence, date or count should be type-meta or
+ * type-body (body-strong, 13px or 14px, weight 500).
+ */
+const WARNINGS = [
+  { id: "muted-small-text", re: /text-(?:xs|\[1[0-3]px\])[^"`]*text-\[var\(--color-brand-muted\)\]|text-\[var\(--color-brand-muted\)\][^"`]*text-(?:xs|\[1[0-3]px\])/g,
+    hint: "use type-meta (13px, body-strong) unless this is a timestamp, a placeholder or a completed item" },
 ];
 
 function walk(dir, out = []) {
@@ -57,7 +76,9 @@ function walk(dir, out = []) {
 }
 
 const quiet = process.argv.includes("--quiet");
+const showWarnings = process.argv.includes("--warnings");
 const counts = Object.fromEntries(RULES.map((r) => [r.id, 0]));
+const warned = Object.fromEntries(WARNINGS.map((r) => [r.id, 0]));
 for (const scope of SCOPE) {
   let files = [];
   try { files = scope.endsWith(".tsx") ? [join(ROOT, scope)] : walk(join(ROOT, scope)); } catch { continue; }
@@ -73,9 +94,17 @@ for (const scope of SCOPE) {
           if (!quiet) console.log(`${rel}:${i + 1}  ${rule.id}  ${m[0]}  (${rule.hint})`);
         }
       }
+      for (const rule of WARNINGS) {
+        for (const m of line.matchAll(rule.re)) {
+          warned[rule.id]++;
+          if (showWarnings && !quiet) console.log(`${rel}:${i + 1}  warning ${rule.id}  ${m[0]}  (${rule.hint})`);
+        }
+      }
     });
   }
 }
 const total = Object.values(counts).reduce((a, b) => a + b, 0);
 console.log(Object.entries(counts).map(([k, v]) => `${k}: ${v}`).join("  ·  "));
+const warnLine = Object.entries(warned).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join("  ·  ");
+if (warnLine) console.log(`warnings (do not fail the run; --warnings lists them): ${warnLine}`);
 process.exit(total ? 1 : 0);
