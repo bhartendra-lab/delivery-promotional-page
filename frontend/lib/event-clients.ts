@@ -522,7 +522,76 @@ export function coupleContactsNotice(names: string[], invites: ClientInvites | n
       : firsts.length === 1
         ? `${firsts[0]} is now a Client.`
         : `${firsts.slice(0, -1).join(", ")} and ${firsts[firsts.length - 1]} are now Clients.`;
+  if (invites?.status === "after_processing" && invites.count > 0) {
+    return `${who} We'll send ${invites.count === 1 ? "them" : "each of them"} the gallery on WhatsApp as soon as it's ready.`;
+  }
   if (invites?.status === "sending" && invites.count > 0) return `${who} Sending the gallery link on WhatsApp.`;
   if (invites?.status === "skipped") return `${who} Not messaged on WhatsApp.`;
   return who;
+}
+
+/* ── Clients' numbers after setup, on any event type ─────────────────────── */
+
+/** True when at least one person on the event (couple or Client) has a number. */
+export function hasClientNumber(clients: EventClient[] | null | undefined): boolean {
+  return (Array.isArray(clients) ? clients : []).some((c) => !!c?.phone);
+}
+
+/**
+ * What the "Add Clients" card can offer on an event that is not a couple type
+ * (a couple event uses the Partner 1 / Partner 2 card instead): the names setup
+ * recorded WITHOUT a number, offered first so the Studio only types the number,
+ * and how many more people fit within EVENT_CLIENTS_MAX. Empty `room` and no
+ * names: the card is not shown.
+ */
+export function eventClientsToAdd(
+  eventType: string | null | undefined,
+  clients: EventClient[] | null | undefined,
+): { names: string[]; room: number } {
+  if (isCoupleEventType(eventType)) return { names: [], room: 0 };
+  const list = Array.isArray(clients) ? clients : [];
+  const names = list.filter((c) => c?.role === "client" && !c.phone && collapseWhitespace(c.name)).map((c) => collapseWhitespace(c.name));
+  return { names, room: Math.max(0, EVENT_CLIENTS_MAX - list.length) };
+}
+
+export type EventClientDraft = { name: string; phone: string };
+
+/** The DOM id / error key of an "Add Clients" row's field. */
+export const eventClientField = {
+  name: (i: number) => `event-client-${i}-name`,
+  phone: (i: number) => `event-client-${i}-phone`,
+} as const;
+
+/**
+ * Check the "Add Clients" card on submit. A row with neither a name nor a
+ * number is an untouched row and is left out; any other row needs both, a ten
+ * digit number, and a number no other row has. At least one row is needed.
+ * Mirrors the backend's planEventClientContacts, which is the authority.
+ */
+export function validateEventClients(drafts: EventClientDraft[]): {
+  errors: Record<string, string>;
+  firstInvalid: string | null;
+  contacts: Array<{ name: string; phone: string }>;
+} {
+  const errors: Record<string, string> = {};
+  const order: string[] = [];
+  const flag = (key: string, message: string) => {
+    if (!(key in errors)) {
+      errors[key] = message;
+      order.push(key);
+    }
+  };
+  const contacts: Array<{ name: string; phone: string }> = [];
+  const seen = new Set<string>();
+  drafts.forEach((draft, i) => {
+    const name = collapseWhitespace(draft.name).slice(0, EVENT_CLIENT_NAME_MAX).trim();
+    if (!name && !draft.phone) return;
+    if (!name) flag(eventClientField.name(i), "Enter the Client's name");
+    if (draft.phone.length !== PHONE_DIGITS) flag(eventClientField.phone(i), "Enter a 10 digit WhatsApp number");
+    else if (seen.has(draft.phone)) flag(eventClientField.phone(i), "Each person needs a different number");
+    else seen.add(draft.phone);
+    contacts.push({ name, phone: draft.phone });
+  });
+  if (contacts.length === 0 && drafts.length > 0) flag(eventClientField.phone(0), "Enter a 10 digit WhatsApp number");
+  return { errors, firstInvalid: order[0] ?? null, contacts };
 }

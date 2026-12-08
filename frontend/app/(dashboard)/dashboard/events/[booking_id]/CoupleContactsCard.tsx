@@ -15,6 +15,7 @@ import {
   type CoupleSlot,
 } from "@/lib/event-clients";
 import { useEvent } from "./EventContext";
+import { useGalleryGettingReady } from "./useGalleryGettingReady";
 import { IconHeart } from "./icons";
 import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
@@ -39,6 +40,9 @@ const EMPTY: CoupleContactDraft = { name: "", phone: "" };
  */
 export function CoupleContactsCard({ slots, onAdded }: { slots: CoupleSlot[]; onAdded: () => void }) {
   const { addCoupleContacts, toast } = useEvent();
+  // While the gallery is getting ready, the invitation waits until it is
+  // ready (the backend holds it), so the box says when it goes.
+  const { gettingReady } = useGalleryGettingReady();
   const [drafts, setDrafts] = useState<Partial<Record<CoupleRole, CoupleContactDraft>>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState<string | null>(null);
@@ -145,7 +149,9 @@ export function CoupleContactsCard({ slots, onAdded }: { slots: CoupleSlot[]; on
                 disabled={busy}
                 className="brand-focus h-[18px] w-[18px] shrink-0 cursor-pointer rounded accent-[var(--color-brand-terracotta)]"
               />
-              Send {both ? "them" : `the ${slots[0].role}`} the gallery link on WhatsApp
+              {gettingReady
+                ? `Send ${both ? "them" : "this partner"} the gallery on WhatsApp when it's ready`
+                : `Send ${both ? "them" : `the ${slots[0].role}`} the gallery link on WhatsApp`}
             </label>
           ) : (
             <span className="text-[12px] text-[var(--color-brand-muted)]">

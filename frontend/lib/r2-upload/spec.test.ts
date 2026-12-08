@@ -9,7 +9,7 @@ import { UPLOAD_SPEC, UPLOAD_SPEC_VERSION } from "./spec.ts";
  * and say why in the commit.
  */
 test("UPLOAD_SPEC snapshot", () => {
-  assert.equal(UPLOAD_SPEC_VERSION, 2);
+  assert.equal(UPLOAD_SPEC_VERSION, 3);
   assert.deepEqual(JSON.parse(JSON.stringify(UPLOAD_SPEC)), {
     "image": {
       "viewMaxDim": 2560,
@@ -89,6 +89,11 @@ test("UPLOAD_SPEC snapshot", () => {
         "2560": 0,
         "4096": 0.6,
         "original": 0.7
+      },
+      "etaReport": {
+        "minResolved": 10,
+        "minElapsedMs": 30000,
+        "maxSeconds": 604800
       }
     },
     "archive": {

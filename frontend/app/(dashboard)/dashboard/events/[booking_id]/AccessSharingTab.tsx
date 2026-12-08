@@ -38,11 +38,16 @@ import {
   normalizeDeliveryPreferences,
 } from "@/lib/delivery-preferences";
 import { SOCIAL_PLATFORM_BY_KEY, isSocialPlatformKey } from "@/lib/social-platforms";
-import { COUPLE_ROLE_LABEL, coupleSlotsMissingNumber, type CoupleSlot } from "@/lib/event-clients";
+import { COUPLE_ROLE_LABEL, coupleSlotsMissingNumber, eventClientsToAdd, hasClientNumber, type CoupleSlot } from "@/lib/event-clients";
 import { Tip } from "@/components/ui/Tip";
 import { IconCaretDown } from "@/components/ui/icons";
 import { BrandingReminderDialog } from "./BrandingReminderDialog";
 import { CoupleContactsCard } from "./CoupleContactsCard";
+import { EventClientsCard } from "./EventClientsCard";
+import { useGalleryGettingReady } from "./useGalleryGettingReady";
+import { shareWaitWarning } from "@/lib/gallery-processing";
+import type { GalleryProcessingStatus } from "@/lib/types";
+import { IconScanFace } from "./icons";
 import { GalleryPreferencesCard } from "./GalleryPreferencesCard";
 import { useEvent } from "./EventContext";
 import { ShareTab } from "./ShareTab";
@@ -108,6 +113,9 @@ export function AccessSharingTab({
 
   /** The Bride / Groom still without a number (couple events only). */
   const coupleSlots = coupleSlotsMissingNumber(meta.type, meta.clients);
+  const { status: galleryStatus, gettingReady } = useGalleryGettingReady();
+  /** Non-couple events: Clients' numbers can be added after setup, up to 6 people. */
+  const clientsToAdd = eventClientsToAdd(meta.type, meta.clients);
   /** Bumped after numbers are added, so the Guest list shows the new Clients. */
   const [guestsVersion, setGuestsVersion] = useState(0);
 
@@ -166,6 +174,8 @@ export function AccessSharingTab({
         <ViewSwitch view={view} onChange={setView} idBase={tabsId} />
 
         <div {...panelProps("share")}>
+          {/* Never blocks sharing: a warning only, gone once the gallery is ready. */}
+          {gettingReady && galleryStatus && <ShareWaitWarning status={galleryStatus} />}
           <ShareTab
             eventName={eventName}
             shareUrl={shareUrl}
@@ -187,6 +197,15 @@ export function AccessSharingTab({
           <div className="@container mx-auto flex max-w-[760px] flex-col gap-3">
             {coupleSlots.length > 0 && (
               <CoupleReminder slots={coupleSlots} onAdded={() => setGuestsVersion((v) => v + 1)} />
+            )}
+            {(clientsToAdd.names.length > 0 || clientsToAdd.room > 0) && (
+              <ClientsReminder
+                key={JSON.stringify(meta.clients ?? [])}
+                knownNames={clientsToAdd.names}
+                room={clientsToAdd.room}
+                noNumberYet={!hasClientNumber(meta.clients)}
+                onAdded={() => setGuestsVersion((v) => v + 1)}
+              />
             )}
             <GuestsPanel
               bookingId={bookingId}
@@ -220,6 +239,79 @@ export function AccessSharingTab({
         </div>
       </div>
 
+    </div>
+  );
+}
+
+/**
+ * Non-couple events: add Clients' WhatsApp numbers after setup, as one line
+ * above the Guest list (amber while nobody on the event has a number), opening
+ * EventClientsCard. The couple's twin is CoupleReminder.
+ */
+function ClientsReminder({
+  knownNames,
+  room,
+  noNumberYet,
+  onAdded,
+}: {
+  knownNames: string[];
+  room: number;
+  noNumberYet: boolean;
+  onAdded: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  if (open) {
+    return (
+      <div className="flex flex-col gap-2">
+        <EventClientsCard knownNames={knownNames} room={room} onAdded={onAdded} />
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          className="brand-focus self-end rounded text-[12.5px] font-semibold text-[var(--color-brand-muted)] hover:text-[var(--color-brand-ink)]"
+        >
+          Not now
+        </button>
+      </div>
+    );
+  }
+  const text = noNumberYet
+    ? knownNames.length > 0
+      ? `${knownNames.length === 1 ? `${knownNames[0]}'s WhatsApp number is` : "Your Clients' WhatsApp numbers are"} missing.`
+      : "No Client's WhatsApp number yet."
+    : "Add another Client.";
+  return (
+    <div
+      className={`flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card border px-4 py-3 ${
+        noNumberYet
+          ? "border-[var(--color-brand-warning-border)] bg-[var(--color-brand-warning-soft)]"
+          : "border-[var(--color-brand-border)] bg-white"
+      }`}
+    >
+      <p className="min-w-0 flex-1 text-[13px] text-[var(--color-brand-ink)]">
+        {text}
+        <span className="text-[var(--color-brand-body)]"> Add {noNumberYet ? "one" : "them"} to send the gallery and give full access.</span>
+      </p>
+      <Button variant="secondary" size="sm" type="button" onClick={() => setOpen(true)} className="shrink-0 px-3">
+        {knownNames.length > 0 ? "Add number" : "Add Client"}
+      </Button>
+    </div>
+  );
+}
+
+/** Please wait before sharing, while the AI is still reading the photos. */
+function ShareWaitWarning({ status }: { status: GalleryProcessingStatus }) {
+  const { title, body } = shareWaitWarning(status);
+  return (
+    <div
+      role="status"
+      className="mx-auto mb-3 flex max-w-[760px] items-start gap-3 rounded-card border px-4 py-3"
+      style={{ background: "var(--color-brand-warning-soft)", borderColor: "var(--color-brand-warning-border)" }}
+    >
+      <IconScanFace size={18} className="mt-px shrink-0 text-[var(--color-brand-warning)]" />
+      <div className="min-w-0">
+        <p className="text-[13px] font-bold text-[var(--color-brand-ink)]">{title}</p>
+        <p className="mt-0.5 text-[12.5px] text-[var(--color-brand-body)]">{body}</p>
+      </div>
     </div>
   );
 }

@@ -65,6 +65,7 @@ import { captureFieldsForRecord } from "./capture-time.ts";
 import { cameraFieldsForRecord } from "./camera-identity.ts";
 import {
   shouldDeferEmbedding,
+  uploadEtaReport,
   computeArchiveChecksum,
   planArchivePartQueue,
 } from "./archive.ts";
@@ -295,6 +296,10 @@ export class UploadEngineCore {
   private compressedQueue: string[] = []; // recordIds waiting to be presigned
   private presignedQueue: PresignedItem[] = []; // ready to be PUT
   private startedAt = 0;
+  /** Photos already resolved (uploaded, saved or failed) when this run began,
+   *  so the ETA sent to the backend uses this run's own pace (a resumed run
+   *  starts above 0). See uploadEtaReport. */
+  private resolvedAtRunStart = 0;
   private bytesUploaded = 0;
   /**
    * Live storage metering for storage-based plans. `storageRemainingGB` is the
@@ -441,6 +446,7 @@ export class UploadEngineCore {
     const alreadyUploaded = await this.fetchUploadedMediaIds();
     await this.upsertPendingRecords(inputs, alreadyUploaded ?? new Set<string>(), alreadyUploaded !== null);
     this.seedMetadataQueue();
+    this.resolvedAtRunStart = this.resolvedRecordCount();
     // SES-01: a new run is a new upload session. Started now and not awaited:
     // compression and uploads need nothing from it, and create-media waits for
     // it (stampUploadSession), so a slow answer costs nothing and a failure
@@ -495,9 +501,14 @@ export class UploadEngineCore {
       // SES-01: the run is over (finished, stopped or cancelled), so is its
       // session. Best effort: the server tolerates sessions never ended.
       if (this.uploadSessionId) {
-        endUploadSession(this.bookingId, this.uploadSessionId).catch((err) => {
+        const ended = endUploadSession(this.bookingId, this.uploadSessionId).catch((err) => {
           console.warn("[upload] could not end the upload session (harmless)", err);
         });
+        // Wait briefly (never more than 4 s) so what the dashboard reads next —
+        // the gallery's "getting ready" status and its time estimate — already
+        // knows this upload is over. Ending the session is also what starts the
+        // AI reading the photos.
+        await Promise.race([ended, new Promise<void>((resolve) => setTimeout(resolve, 4000))]);
       }
       this.paused = false;
       // While a `cancel()` is in flight, let it own the `isUploading: false`
@@ -2105,6 +2116,31 @@ export class UploadEngineCore {
     });
   }
 
+  /** Records uploaded, saved or failed — the same "resolved" the deferral uses. */
+  private resolvedRecordCount(): number {
+    let n = 0;
+    for (const r of this.records.values()) {
+      if (r.status === "uploaded" || r.status === "saved" || r.status === "failed") n++;
+    }
+    return n;
+  }
+
+  /**
+   * This run's estimate of when it finishes, sent with create-media so the
+   * backend can start the GPU pump just before the last photos land. Taken
+   * fresh for every attempt (a retry can come minutes later). Null until this
+   * run's pace is known; a web run always has a fixed set of files.
+   */
+  private etaReportForThisChunk(): { etaSeconds: number; remainingPhotos: number } | null {
+    if (this.startedAt <= 0) return null;
+    return uploadEtaReport({
+      total: this.records.size,
+      resolved: this.resolvedRecordCount(),
+      resolvedAtRunStart: this.resolvedAtRunStart,
+      elapsedMs: Date.now() - this.startedAt,
+    });
+  }
+
   private scheduleMetadataFlushIfReady(): void {
     if (this.metadataPendingIds.length < this.metadataFlushPolicy().size) return;
     void this.enqueueMetadataFlush();
@@ -2210,6 +2246,8 @@ export class UploadEngineCore {
             // the threshold is the one that stops asking, and that is what
             // releases every row held back earlier in the run.
             deferEmbedding,
+            // GPU scheduling: when this run expects to finish.
+            this.etaReportForThisChunk(),
           );
           // Live storage figure, computed by the backend from the very byte
           // counts this payload carries. It rides along on a response the

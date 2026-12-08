@@ -18,7 +18,7 @@
  * The comments are why each number exists. Move them with the number.
  */
 
-export const UPLOAD_SPEC_VERSION = 2; // 2: watermark size is a % of the SHORTER edge (was width)
+export const UPLOAD_SPEC_VERSION = 3; // 3: metadata.etaReport (uploader ETA for GPU scheduling); 2: watermark size is a % of the SHORTER edge (was width)
 
 export const UPLOAD_SPEC = {
   image: {
@@ -280,6 +280,26 @@ export const UPLOAD_SPEC = {
       "2560": 0,
       "4096": 0.6,
       original: 0.7,
+    },
+    /**
+     * The run's own estimate of when it finishes, sent with every create-media
+     * as `upload_eta_seconds` + `upload_remaining_photos`. The backend starts
+     * the GPU embedding pump a few minutes before the estimate runs out, so the
+     * pump is up as the last photos land and an event is searchable soon after
+     * its upload ends, without a GPU waiting on a slow upload in the meantime.
+     *
+     * The estimate is this run's own pace: photos resolved since the run began
+     * over the time since it began, applied to the photos still to go (see
+     * uploadEtaReport in archive.ts). Photos already done before a resume do
+     * not count, or a resumed run would look impossibly fast.
+     */
+    etaReport: {
+      /** Photos this run must have resolved before its pace is believed. */
+      minResolved: 10,
+      /** Time this run must have been going before its pace is believed. */
+      minElapsedMs: 30000,
+      /** The backend refuses longer estimates; a run this slow sends the cap. */
+      maxSeconds: 604800,
     },
   },
 
