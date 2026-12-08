@@ -26,7 +26,9 @@ const SKIP = ["app/(dashboard)/login/", "components/ui/Spinner.tsx"];
 
 const RULES = [
   { id: "radius", re: /\brounded-(?:[tblr]{1,2}-)?(?:lg|xl|2xl|3xl|pill|\[(?:\d|1\d|2[0-4])px\])(?![\w-])/g,
-    hint: "use rounded-field (controls), rounded-menu (popovers), rounded-card (cards, dialogs) or rounded-sheet" },
+    hint: "use rounded-field (controls), rounded-menu (popovers), rounded-card (cards, dialogs), rounded-sheet or rounded-panel (the app frame's content panel)" },
+  { id: "chrome-literal", re: /#F2EFE9/gi,
+    hint: "the app frame colour is the --color-brand-chrome token; never write its value" },
   { id: "shadow", re: /\bshadow-\[[^\]]*rgba\(42,\s*34,\s*24[^\]]*\]/g,
     hint: "use shadow-card, -raised, -tooltip, -float, -menu, -modal, -up or -knob" },
   { id: "half-pixel", re: /\btext-\[(?!12\.5px)\d+\.\dpx\]/g,

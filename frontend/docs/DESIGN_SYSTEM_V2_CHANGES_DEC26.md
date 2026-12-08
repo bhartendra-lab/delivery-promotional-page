@@ -14,6 +14,9 @@ old value and the new one. Source: `app/globals.css`, `app/layout.tsx`,
 | `--color-brand-body` | `#5C5248`, "body copy tier" | `#5C5248` (value unchanged) | Role narrowed to section labels (`.type-label`) and form labels. Sentences use body-strong. |
 | `--color-brand-ink` | `#2A2218` | unchanged | Now used for every name and title. |
 | `--color-brand-terracotta` | `#C25A3A` | unchanged | Primary buttons keep 10px radius (`rounded-field`). |
+| `--color-brand-chrome` | did not exist | `#F2EFE9` | New. The app frame: the sidebar and the top bar. No border between them, none under the top bar, none on the sidebar's right edge. Hover on frame elements is `--color-brand-ink` at 5%, because `--color-brand-hover` is too close to this colour to show. |
+| `--color-brand-bg` | page background | `#FAFAF8` (value unchanged) | Role widened: it is also the colour of the content panel. |
+| `--radius-panel` (`rounded-*-panel`) | did not exist | `20px` | New, the fifth radius step after field 10, menu 12, card 16 and sheet 24. Only the content panel's left corners use it. |
 
 Text hierarchy (checked in `lib/type-tiers.test.ts`): ink is darker than
 body-strong, body-strong darker than body, body darker than muted.
@@ -96,8 +99,9 @@ Removed:
 
 ## 6. `npm run lint:design` rules
 
-Unchanged: `radius`, `shadow`, `half-pixel`, `raw-hex`, `small-terracotta-text`,
+Unchanged: `shadow`, `half-pixel`, `raw-hex`, `small-terracotta-text`,
 `extrabold`, `hand-made-button`, `hand-made-spinner`, `z-index`, `deleted-token`.
+`radius` is unchanged except that its hint now names `rounded-panel`.
 
 Added (all fail the run):
 
@@ -106,6 +110,7 @@ Added (all fail the run):
 | `font-smoothing` | `antialiased`, `subpixel-antialiased`, `font-smoothing` in dashboard code | Font smoothing is left to the browser. |
 | `stat-label-uppercase` | `uppercase` on the same element as `type-stat-label` | Stat labels are sentence case. |
 | `event-type-badge` | any use of `EventBadge` | The coloured uppercase event-type badge is gone from cards. |
+| `chrome-literal` | the literal `#F2EFE9` in dashboard code | The frame colour is the `--color-brand-chrome` token. |
 
 Added (warning only, never fails; list with `npm run lint:design -- --warnings`):
 
@@ -150,3 +155,12 @@ Brown `#8A5A2E`, else "QR n" by creation order).
 | Phone menus | Popovers | Appearance and Account open as bottom sheets (`rounded-t-sheet`, `shadow-up`) under 640px. The new menu button opens a sheet with the sidebar's content. |
 | Sidebar footer | Setup card, Refer link, plan meter, account chip | Setup card, plan meter with Get more, a 1px `--color-brand-divider` rule, then Refer a Studio, Settings and Help as full-width rows. No account chip. |
 | Sidebar rows | 24px icons, 24px gap | One `NavRow` for the main nav and the footer: 40px, 20px icon, 14px label, `rounded-field`. Collapsed rail: footer rows are icon-only with tooltips; the setup card hides and the meter is the ring. |
+
+## 10. App frame (addition 3, part A)
+
+| What | Old | New |
+|---|---|---|
+| Frame | Sidebar and top bar were white and bordered, the page was the scroll area | Sidebar and top bar share `--color-brand-chrome`, with no border between them. Nothing scrolls on the frame. |
+| Content panel | The page filled the window | One panel in `--color-brand-bg` with a 1px `--color-brand-border`, top-left and bottom-left corners `rounded-l-panel` (20px), inset 12px from the right and the bottom. The panel is the scroll container (`main` inside it). Cards inside keep white and their borders. |
+| Collapsed rail | n/a | Same frame, same panel. |
+| Under 640px | n/a | No inset, no radius, no border: the panel is full width and full height. The frame colour shows only in the mobile header. |

@@ -119,14 +119,20 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
   const { snapshot } = useSubscription();
 
   return (
-    <div className="dash-root flex h-screen overflow-hidden bg-[var(--color-brand-bg)] text-[var(--color-brand-ink)]">
+    <div className="dash-root flex h-screen overflow-hidden bg-[var(--color-brand-chrome)] text-[var(--color-brand-ink)]">
       <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} />
       <div className="flex h-full min-w-0 flex-1 flex-col overflow-hidden">
         <Topbar />
-        <SubscriptionBanner snapshot={snapshot} scope="app" className="px-4 pt-4 sm:px-6" />
-        <main ref={mainRef as React.RefObject<HTMLElement>} className="min-h-0 min-w-0 flex-1 overflow-y-auto">
-          {children}
-        </main>
+        {/* The content panel: the page colour on the frame colour, in one bordered
+            panel with rounded left corners, inset from the right and bottom edge.
+            The frame (sidebar and top bar) never scrolls; the panel's <main> does.
+            Under 640px it is full-bleed: no inset, no radius, no border. */}
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[var(--color-brand-bg)] sm:mb-3 sm:mr-3 sm:rounded-l-panel sm:border sm:border-[var(--color-brand-border)]">
+          <SubscriptionBanner snapshot={snapshot} scope="app" className="px-4 pt-4 sm:px-6" />
+          <main ref={mainRef as React.RefObject<HTMLElement>} className="min-h-0 min-w-0 flex-1 overflow-y-auto">
+            {children}
+          </main>
+        </div>
       </div>
       {/* Floats above every dashboard page: uploads keep running when you
           navigate away, so they need a permanent, reachable home. */}

@@ -54,4 +54,4 @@ export function MenuPanel({
 
 /** The 40px icon button every top bar menu opens from. */
 export const TOPBAR_BUTTON =
-  "brand-focus relative flex h-10 w-10 shrink-0 items-center justify-center rounded-field text-[var(--color-brand-body-strong)] transition-colors hover:bg-[var(--color-brand-hover)] hover:text-[var(--color-brand-ink)]";
+  "brand-focus relative flex h-10 w-10 shrink-0 items-center justify-center rounded-field text-[var(--color-brand-body-strong)] transition-colors hover:bg-[var(--color-brand-ink)]/5 hover:text-[var(--color-brand-ink)]";

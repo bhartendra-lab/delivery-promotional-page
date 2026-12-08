@@ -43,7 +43,7 @@ export function Sidebar({
 
   return (
     <aside
-      className="sticky top-0 z-30 hidden shrink-0 flex-col self-start border-r border-[var(--color-brand-border)] bg-white md:flex"
+      className="sticky top-0 z-30 hidden shrink-0 flex-col self-start bg-[var(--color-brand-chrome)] md:flex"
       style={{
         width: collapsed ? SIDEBAR_W_COLLAPSED : SIDEBAR_W_EXPANDED,
         height: "100vh",
@@ -79,7 +79,7 @@ export function Sidebar({
               onClick={() => setCollapsed(false)}
               title="Expand sidebar"
               aria-label="Expand sidebar"
-              className="brand-focus flex h-6 w-6 items-center justify-center rounded-md text-[var(--color-brand-muted)] hover:bg-[var(--color-brand-hover)] hover:text-[var(--color-brand-ink)]"
+              className="brand-focus flex h-6 w-6 items-center justify-center rounded-md text-[var(--color-brand-muted)] hover:bg-[var(--color-brand-ink)]/5 hover:text-[var(--color-brand-ink)]"
             >
               <IconSidebar size={14} />
             </button>
@@ -98,7 +98,7 @@ export function Sidebar({
               onClick={() => setCollapsed(true)}
               title="Collapse sidebar"
               aria-label="Collapse sidebar"
-              className="brand-focus inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--color-brand-muted)] hover:bg-[var(--color-brand-hover)] hover:text-[var(--color-brand-ink)]"
+              className="brand-focus inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--color-brand-muted)] hover:bg-[var(--color-brand-ink)]/5 hover:text-[var(--color-brand-ink)]"
             >
               <IconSidebar size={15} />
             </button>
@@ -121,7 +121,7 @@ export function Sidebar({
                 className={`my-1 flex flex-col items-center justify-center gap-1.5 rounded-field px-1 py-3.5 no-underline transition-colors ${
                   active
                     ? "bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta-deep)] font-medium"
-                    : "text-[var(--color-brand-ink)] hover:bg-[var(--color-brand-hover)] font-normal"
+                    : "text-[var(--color-brand-ink)] hover:bg-[var(--color-brand-ink)]/5 font-normal"
                 }`}
               >
                 {/* YouTube keeps icons at 24px in collapsed mode */}
@@ -183,7 +183,7 @@ function NavRow({
 }) {
   const look = active
     ? "bg-[var(--color-brand-terracotta-soft)] font-medium text-[var(--color-brand-terracotta-deep)]"
-    : "font-normal text-[var(--color-brand-ink)] hover:bg-[var(--color-brand-hover)]";
+    : "font-normal text-[var(--color-brand-ink)] hover:bg-[var(--color-brand-ink)]/5";
   const className = `brand-focus my-0.5 flex h-10 items-center rounded-field no-underline transition-colors ${
     collapsed ? "justify-center" : "gap-3 px-3"
   } ${look}`;

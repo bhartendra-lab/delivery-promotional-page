@@ -120,7 +120,7 @@ export function NotificationBell() {
         {/* An 8px terracotta dot with a 2px ring in the page colour. The count is in the button's label. */}
         {badge.dot && (
           <span
-            className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[var(--color-brand-terracotta)] ring-2 ring-[var(--color-brand-bg)]"
+            className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[var(--color-brand-terracotta)] ring-2 ring-[var(--color-brand-chrome)]"
             aria-hidden
           />
         )}

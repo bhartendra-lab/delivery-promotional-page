@@ -75,7 +75,8 @@ button:disabled {
      keep asking for a cream that no longer exists in the system, and the
      whole point of this pass was that they can't. Anything that needs to
      read as "raised" or "sunken" does it with a border, not a tint. */
-  --color-brand-bg: #FAFAF8;             /* page canvas */
+  --color-brand-bg: #FAFAF8;             /* page canvas: the colour of the content panel */
+  --color-brand-chrome: #F2EFE9;         /* app frame: the sidebar and the top bar, no border between them */
   --color-brand-surface-raised: #FFFFFF; /* cards, inputs, modals, menus */
 
   /* ── Interaction fills ───────────────────────────────────────────
@@ -125,17 +126,19 @@ button:disabled {
   --font-dm-sans: var(--font-dm-sans);
   --font-nunito: var(--font-nunito);
 
-  /* Radius scale: four steps, by what the thing is, not how big it is.
+  /* Radius scale: five steps, by what the thing is, not how big it is.
      field: every control (buttons, inputs, chips, nav items, icon tiles, tooltips)
      menu:  floating menus and popovers
      card:  cards, panels, dialogs, the save bar
      sheet: the top corners of a bottom sheet on phones
+     panel: the left corners of the content panel inside the app frame (from 640px)
      rounded-full stays for badges, pills, toggles and dots; rounded-md (6px)
      and rounded (4px) only for things smaller than a 32px control. */
   --radius-field: 10px;
   --radius-menu: 12px;
   --radius-card: 16px;
   --radius-sheet: 24px;
+  --radius-panel: 20px;                  /* the content panel's left corners */
 
   /* Shadows: always tinted with ink, never neutral black. */
   --shadow-card: 0 1px 3px rgba(42, 34, 24, 0.08);     /* cards at rest */
