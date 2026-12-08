@@ -5,7 +5,10 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import type { DlpUsage } from "@/lib/types";
 import { isCountBasedPlan, isStorageBasedPlan, getUsageSeverity } from "@/lib/types";
-import { IconHome, IconCalendar, IconQrCode, IconSidebar, IconGift } from "@/components/ui/icons";
+import { IconHome, IconCalendar, IconQrCode, IconSidebar, IconGift, IconCheck } from "@/components/ui/icons";
+import { setupProgress } from "@/lib/setup-progress";
+import { useReminders } from "./RemindersProvider";
+import { useUpgradeModal } from "@/components/billing/UpgradeModalProvider";
 import { useChrome } from "./ChromeContext";
 import { AccountMenu } from "./AccountMenu";
 import { Spinner } from "@/components/ui/Spinner";
@@ -169,6 +172,7 @@ export function Sidebar({
 
       {/* Footer: usage meter + account chip (identity + Settings + Sign out) */}
       <div className={`border-t border-[var(--color-brand-border)] ${collapsed ? "px-2 py-3" : "px-3.5 py-3"}`}>
+        {!collapsed && <FinishSetupCard />}
         {referralEligible && <ReferEntry collapsed={collapsed} active={referActive} />}
         {collapsed ? (
           <CollapsedUsageMeter usage={dlpUsage} loading={dlpLoading} syncing={storageSyncing} />
@@ -178,6 +182,79 @@ export function Sidebar({
         <AccountMenu variant={collapsed ? "icon" : "chip"} />
       </div>
     </aside>
+  );
+}
+
+/** "Get more": opens the upgrade modal on the plan that matches the meter above it. */
+function GetMore({ preset }: { preset: "event" | "storage" }) {
+  const { openUpgradeModal } = useUpgradeModal();
+  return (
+    <button
+      type="button"
+      onClick={() => openUpgradeModal({ preset })}
+      className="brand-focus shrink-0 text-[12px] font-bold text-[var(--color-brand-terracotta-deep)] underline-offset-2 hover:underline"
+    >
+      Get more
+    </button>
+  );
+}
+
+/**
+ * Finish setup: "N of M", a bar and the checklist, above the plan meter. The
+ * steps and the way each one counts as done are the Settings nav's (see
+ * `lib/setup-progress.ts`). Done steps are struck through and muted; open ones
+ * are links to the page that does them. Hidden while the status loads, when
+ * every step is done, and in the collapsed rail.
+ */
+function FinishSetupCard() {
+  const { status } = useReminders();
+  const progress = setupProgress(status);
+  if (!progress || progress.complete) return null;
+  const pct = (progress.done / progress.total) * 100;
+  return (
+    <section
+      aria-label="Finish setup"
+      className="mb-2 rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] px-3 py-3"
+    >
+      <div className="flex items-baseline justify-between gap-2">
+        <h2 className="text-[13px] font-bold text-[var(--color-brand-ink)]">Finish setup</h2>
+        <span className="text-[12px] font-semibold tabular-nums text-[var(--color-brand-body-strong)]">
+          {progress.done} of {progress.total}
+        </span>
+      </div>
+      <div
+        role="progressbar"
+        aria-label="Setup progress"
+        aria-valuemin={0}
+        aria-valuemax={progress.total}
+        aria-valuenow={progress.done}
+        className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--color-brand-track)]"
+      >
+        <div className="h-full rounded-full bg-[var(--color-brand-terracotta)]" style={{ width: `${pct}%` }} />
+      </div>
+      <ul className="mt-2.5 space-y-1.5">
+        {progress.items.map((item) => (
+          <li key={item.step} className="flex items-center gap-2 text-[13px]">
+            {item.done ? (
+              <>
+                <IconCheck size={13} className="shrink-0 text-[var(--color-brand-success)]" />
+                <span className="truncate text-[var(--color-brand-muted)] line-through">{item.label}</span>
+              </>
+            ) : (
+              <>
+                <span aria-hidden className="h-[13px] w-[13px] shrink-0 rounded-full border-[1.5px] border-[var(--color-brand-terracotta-deep)]" />
+                <Link
+                  href={item.href}
+                  className="brand-focus truncate font-semibold text-[var(--color-brand-terracotta-deep)] no-underline hover:underline"
+                >
+                  {item.label}
+                </Link>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -204,8 +281,8 @@ function ReferEntry({ collapsed, active }: { collapsed: boolean; active: boolean
     <Link
       href={REFER_HREF}
       aria-current={active ? "page" : undefined}
-      className={`brand-focus mb-1.5 flex h-8 items-center gap-2 rounded-field px-2.5 text-[12.5px] no-underline transition-colors hover:bg-[var(--color-brand-hover)] ${
-        active ? "font-medium text-[var(--color-brand-terracotta-deep)]" : "text-[var(--color-brand-body)] hover:text-[var(--color-brand-ink)]"
+      className={`brand-focus mb-1.5 flex h-9 items-center gap-2 rounded-field px-2.5 text-[13px] font-semibold no-underline transition-colors hover:bg-[var(--color-brand-hover)] ${
+        active ? "text-[var(--color-brand-terracotta-deep)]" : "text-[var(--color-brand-body-strong)] hover:text-[var(--color-brand-ink)]"
       }`}
     >
       <IconGift size={16} className={active ? "text-[var(--color-brand-terracotta)]" : "text-[var(--color-brand-muted)]"} />
@@ -299,7 +376,10 @@ function EventsMeter({
             }}
           />
         </div>
-        <p className="mt-1 text-[12px] text-[var(--color-brand-body-strong)]">{remaining} left</p>
+        <div className="mt-1.5 flex items-center justify-between gap-2">
+          <p className="text-[12px] text-[var(--color-brand-body-strong)]">{remaining} left on your plan</p>
+          <GetMore preset="event" />
+        </div>
       </div>
     );
   }
@@ -330,15 +410,18 @@ function EventsMeter({
             style={{ width: `${pct}%`, background: barColor }}
           />
         </div>
-        <p className="mt-1 flex items-center gap-1.5 text-[12px] text-[var(--color-brand-body-strong)]">
-          <span>{remaining.toFixed(1)} GB left</span>
-          {syncing && (
-            <span className="inline-flex items-center gap-1 text-[var(--color-brand-body-strong)]">
-              <Spinner />
-              updating…
-            </span>
-          )}
-        </p>
+        <div className="mt-1.5 flex items-center justify-between gap-2">
+          <p className="flex items-center gap-1.5 text-[12px] text-[var(--color-brand-body-strong)]">
+            <span>{remaining.toFixed(1)} GB left</span>
+            {syncing && (
+              <span className="inline-flex items-center gap-1 text-[var(--color-brand-body-strong)]">
+                <Spinner />
+                updating…
+              </span>
+            )}
+          </p>
+          <GetMore preset="storage" />
+        </div>
       </div>
     );
   }

@@ -17,7 +17,8 @@ import {
   IconCheck,
   type IconProps,
 } from "@/components/ui/icons";
-import type { Company, ReminderStatus } from "@/lib/types";
+import type { Company } from "@/lib/types";
+import { setupDone, type SetupStep } from "@/lib/setup-progress";
 import { useReminders } from "@/components/dashboard/RemindersProvider";
 
 export type SettingsItem = {
@@ -28,21 +29,7 @@ export type SettingsItem = {
   setup?: SetupStep;
 };
 
-/** The setup steps the nav tracks, each read from the server's reminder status. */
-export type SetupStep = "watermark" | "google" | "social" | "identity";
-
-/** Done or not, per step, from `GET /onboarding/reminder-status`. Null while
- *  it loads or if it failed: the nav then shows no ticks rather than wrong ones. */
-export function setupDone(status: ReminderStatus | null): Record<SetupStep, boolean> | null {
-  if (!status) return null;
-  const cp = status.branding.checkpoints;
-  return {
-    watermark: status.watermark.preset_count > 0,
-    google: cp.google_business,
-    social: cp.social_links,
-    identity: cp.studio_logo && cp.business_email,
-  };
-}
+export type { SetupStep };
 
 export type SettingsGroup = {
   heading: string;
