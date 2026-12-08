@@ -4,15 +4,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { deleteQr, generateQrCode, getAllQrCodes, unlinkQr } from "@/lib/api";
 import type { AssignedEventSummary, QrCode } from "@/lib/types";
 import { QrColorPicker } from "@/components/dashboard/reusable-qr/QrColorPicker";
-import { QrCard } from "@/components/dashboard/reusable-qr/QrCard";
-import { QrCardSkeleton } from "@/components/dashboard/reusable-qr/QrCardSkeleton";
+import { QrRow } from "@/components/dashboard/reusable-qr/QrRow";
+import { QrRowSkeleton } from "@/components/dashboard/reusable-qr/QrRowSkeleton";
 import { IconQrCode, IconPlus } from "@/components/ui/icons";
 import { Button } from "@/components/ui/Button";
 
 /**
  * Reusable QR dashboard tab. Studios print one QR per stand and re-point it at
  * whichever event is currently live, instead of reprinting for every booking:
- * generate a colour-picked QR, view all QRs as full-width cards, link/relink
+ * make a colour-picked QR, see all of them as rows of one card, link or relink
  * each to a live event, and delete with a typed confirm.
  */
 export default function ReusableQrPage() {
@@ -58,7 +58,7 @@ export default function ReusableQrPage() {
     async (colorCode: string) => {
       const { qr } = await generateQrCode(colorCode);
       setQrs((prev) => (prev ? [qr, ...prev] : [qr]));
-      notify("QR generated — link it to a live event whenever you're ready.");
+      notify("QR created. Link it to a live event whenever you're ready.");
     },
     [notify],
   );
@@ -118,24 +118,14 @@ export default function ReusableQrPage() {
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
       <section className="dash-rise flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
-            Reusable QR · One sticker, any event
-          </p>
-          <h1 className="mt-1.5 text-3xl font-bold leading-tight text-[var(--color-brand-ink)]">
-            Print once,<br className="hidden sm:block" /> re-point forever.
-          </h1>
-          <p className="mt-1.5 max-w-lg text-sm text-[var(--color-brand-muted)]">
-            Generate a QR for a stand or signage, then re-point it at whichever event is live — no
-            reprinting between bookings.
+          <h1 className="type-page-title">Reusable QR</h1>
+          <p className="type-body mt-1.5 max-w-xl">
+            Print one QR for a stand or sign, then point it at whichever event is on. No reprinting between bookings.
           </p>
         </div>
-        <Button
-          type="button"
-          onClick={() => setGenerateOpen(true)}
-          className="shrink-0"
-        >
+        <Button type="button" onClick={() => setGenerateOpen(true)} className="shrink-0">
           <IconPlus />
-          Generate new QR
+          New QR
         </Button>
       </section>
 
@@ -164,39 +154,19 @@ export default function ReusableQrPage() {
         </div>
       )}
 
-      <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-[15px] font-bold tracking-tight text-[var(--color-brand-ink)]">
-            Your QR codes
-          </h2>
-          {qrs && qrs.length > 0 && (
-            <span className="text-xs text-[var(--color-brand-muted)]">
-              <span className="font-semibold text-[var(--color-brand-ink)]">{qrs.length}</span>{" "}
-              {qrs.length === 1 ? "QR" : "QRs"}
-            </span>
-          )}
-        </div>
-
+      <section>
         {loading && !qrs ? (
-          <QrCardSkeleton />
+          <QrRowSkeleton />
         ) : isEmpty ? (
           <EmptyState onGenerate={() => setGenerateOpen(true)} />
         ) : (
           qrs &&
           qrs.length > 0 && (
-            <div className="dash-stagger grid grid-cols-1 gap-4 2xl:grid-cols-2">
+            <ul className="divide-y divide-[var(--color-brand-border)] rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)]">
               {qrs.map((qr) => (
-                <QrCard
-                  key={qr.unique_id}
-                  qr={qr}
-                  allQrs={qrs}
-                  onLinked={handleLinked}
-                  onUnlink={handleUnlink}
-                  onDelete={handleDelete}
-                  notify={notify}
-                />
+                <QrRow key={qr.unique_id} qr={qr} allQrs={qrs} onLinked={handleLinked} onUnlink={handleUnlink} onDelete={handleDelete} notify={notify} />
               ))}
-            </div>
+            </ul>
           )
         )}
       </section>
@@ -225,8 +195,8 @@ function EmptyState({ onGenerate }: { onGenerate: () => void }) {
       <div className="space-y-1">
         <p className="text-lg font-bold text-[var(--color-brand-ink)]">No QR codes yet</p>
         <p className="max-w-sm text-sm text-[var(--color-brand-muted)]">
-          Generate your first reusable QR, pick a colour, then print it once and re-point it at
-          each live event.
+          Make your first reusable QR, pick a colour, then print it once and point it at each live
+          event.
         </p>
       </div>
       <Button
@@ -235,7 +205,7 @@ function EmptyState({ onGenerate }: { onGenerate: () => void }) {
         className="px-5"
       >
         <IconPlus />
-        Generate new QR
+        New QR
       </Button>
     </div>
   );

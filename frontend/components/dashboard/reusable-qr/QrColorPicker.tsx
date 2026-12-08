@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
 
 /**
- * F1a — the "paint style" generate modal, opened from the "Generate new QR"
+ * F1a — the "paint style" generate modal, opened from the "New QR"
  * button. This is the one place in the app allowed more than one colour on
  * screen (it's literally a colour picker); all chrome stays on the
  * terracotta/cream tokens, only the swatches carry arbitrary hues.
@@ -110,7 +110,7 @@ export function QrColorPicker({
       className="fixed inset-0 z-(--layer-overlay) flex items-end justify-center sm:items-center sm:px-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Generate a new QR code"
+      aria-label="New QR"
     >
       <button
         type="button"
@@ -123,10 +123,10 @@ export function QrColorPicker({
         <div className="flex items-start justify-between gap-4 border-b border-[var(--color-brand-border)] px-5 py-4">
           <div>
             <h2 className="text-[17px] font-bold leading-tight tracking-tight text-[var(--color-brand-ink)]">
-              Generate a new QR
+              New QR
             </h2>
             <p className="mt-0.5 text-[12.5px] text-[var(--color-brand-muted)]">
-              Pick a colour, generate once, print it — then re-point it at whichever event is live.
+              Pick a colour and print it once. You can point it at whichever event is live.
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2.5">
@@ -267,7 +267,7 @@ export function QrColorPicker({
         <div className="flex flex-col gap-3 border-t border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-5 py-4">
           {tooLight && (
             <Hint tone="danger">
-              That colour is too light to scan reliably — pick a darker, more saturated shade.
+              That colour is too light to scan reliably. Pick a darker, more saturated shade.
             </Hint>
           )}
           {atCap && (

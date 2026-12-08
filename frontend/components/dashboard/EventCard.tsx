@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import type { Booking, ServiceType } from "@/lib/types";
 import { eventDisplayStatus, isAwaitingPhotos } from "@/lib/event-status";
 import { eventMetaParts } from "@/lib/event-card";
@@ -10,8 +10,9 @@ import { StatusPill } from "./StatusPill";
 import { useGalleryShare } from "./useGalleryShare";
 import { useFirstPhoto } from "./useFirstPhoto";
 import { TypeConfirmModal } from "@/app/(dashboard)/dashboard/events/[booking_id]/TypeConfirmModal";
-import { IconLink, IconCheck, IconWhatsApp, IconArchive, IconTrash, IconRestore, IconUpload, IconDotsThree } from "@/components/ui/icons";
+import { IconLink, IconCheck, IconWhatsApp, IconArchive, IconTrash, IconRestore, IconUpload } from "@/components/ui/icons";
 import { Button } from "@/components/ui/Button";
+import { ActionMenu } from "@/components/ui/ActionMenu";
 import { Spinner } from "@/components/ui/Spinner";
 
 type Props = {
@@ -250,52 +251,22 @@ function Num({ children }: { children: React.ReactNode }) {
 
 /**
  * The "···" menu at the end of the actions row. It holds Archive, the action
- * that used to be the small icon button on the cover. Closes on an outside
- * click or Escape.
+ * that used to be the small icon button on the cover.
  */
 function MoreMenu({ locked, onArchive }: { locked: boolean; onArchive: () => void }) {
-  const [open, setOpen] = useState(false);
-  const wrapRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
   return (
-    <div className="relative shrink-0" ref={wrapRef}>
-      <Button variant="secondary" aria-haspopup="menu" aria-expanded={open} aria-label="More actions" title="More actions" className="w-10 px-0" onClick={() => setOpen((o) => !o)}>
-        <IconDotsThree size={18} />
-      </Button>
-      {open && (
-        <div role="menu" className="absolute bottom-[calc(100%+6px)] right-0 z-20 w-[200px] overflow-hidden rounded-field border border-[var(--color-brand-border)] bg-white shadow-float">
-          <button
-            type="button"
-            role="menuitem"
-            disabled={locked}
-            title={locked ? "Finish or stop this event's upload first" : undefined}
-            onClick={() => {
-              setOpen(false);
-              onArchive();
-            }}
-            className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-[13px] font-semibold text-[var(--color-brand-ink)] hover:bg-[var(--color-brand-bg)] disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <IconArchive size={15} />
-            Archive
-          </button>
-        </div>
-      )}
-    </div>
+    <ActionMenu
+      placement="above"
+      size="md"
+      items={[
+        {
+          label: "Archive",
+          icon: <IconArchive size={15} />,
+          onSelect: onArchive,
+          disabled: locked,
+          disabledReason: "Finish or stop this event's upload first",
+        },
+      ]}
+    />
   );
 }

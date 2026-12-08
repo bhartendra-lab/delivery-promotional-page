@@ -64,3 +64,21 @@ export const MAX_SCANNABLE_LUMINANCE = 0.7;
 
 /** True when a colour is too light to scan reliably (the picker's warning). */
 export const tooLightToScan = (hex: string): boolean => luminance(hex) > MAX_SCANNABLE_LUMINANCE;
+
+/** The colours a studio sees named on the Reusable QR page. Anything else is "QR 3" and so on. */
+const QR_COLOR_NAMES: Record<string, string> = { "#2a2218": "Dark", "#c25a3a": "Terracotta", "#8a5a2e": "Brown" };
+
+/**
+ * What a QR is called in the list. The backend stores no label, so the name
+ * comes from its colour: Dark, Terracotta or Brown. Any other colour is
+ * "QR n", n being its place among the studio's QRs by creation date (the first
+ * one made is QR 1), so the name does not change when a newer QR is added.
+ */
+export function qrName(qr: { unique_id: string; color_code: string; createdAt: string }, all: { unique_id: string; createdAt: string }[]): string {
+  const named = QR_COLOR_NAMES[expandHex(qr.color_code) ?? ""];
+  if (named) return named;
+  const at = (q: { createdAt: string }) => new Date(q.createdAt).getTime() || 0;
+  const oldestFirst = all.map((q, i) => ({ q, i })).sort((a, b) => at(a.q) - at(b.q) || b.i - a.i);
+  const place = oldestFirst.findIndex((x) => x.q.unique_id === qr.unique_id);
+  return `QR ${place + 1}`;
+}
