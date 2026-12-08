@@ -3,12 +3,20 @@
 import { useCallback, useState } from "react";
 import { ApiError, exportAllLeadsCsv, getDashboardStats } from "@/lib/api";
 import { trackEvent } from "@/lib/analytics";
-import { monthTiles } from "@/lib/dashboard-home";
+import { bigNumber, monthLine, monthTiles } from "@/lib/dashboard-home";
 import { BlockError, BlockShell } from "./BlockShell";
 import { useLoader } from "./useLoader";
-import { Tip } from "@/components/ui/Tip";
+import { Button } from "@/components/ui/Button";
 
-/** This month: four studio-wide numbers, each against last month where the data has a date to put it in one. */
+/** The grid every card sits in: as many 220px-or-wider columns as fit, so four across on a desktop and one on a phone. */
+const GRID = "grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3";
+const CARD = "rounded-card border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] p-4 sm:p-5";
+
+/**
+ * Your numbers: four studio-wide counts, each the all time total with this
+ * month so far underneath. There is no comparison with last month: a month
+ * that has only just begun always looks like a drop.
+ */
 export function ThisMonth() {
   const load = useCallback(() => getDashboardStats(), []);
   const { state, reload } = useLoader(load);
@@ -30,54 +38,54 @@ export function ThisMonth() {
   }
 
   return (
-    <BlockShell title="This month">
+    <BlockShell
+      title="Your numbers"
+      action={
+        // Only when the response carries all time totals: before the backend update the big number is the month's.
+        state.status === "ok" && monthTiles(state.data).some((t) => t.total !== null) ? (
+          <p className="type-meta sm:text-right">Big number: all time. Line below: this month so far, resets on the 1st.</p>
+        ) : undefined
+      }
+    >
       {state.status === "loading" ? (
-        <div className="grid grid-cols-2 gap-x-4 gap-y-5 border-y border-[var(--color-brand-border)] py-5 sm:grid-cols-4" aria-busy="true">
+        <div className={GRID} aria-busy="true">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="space-y-2">
-              <div className="skeleton h-3 w-24 rounded" />
-              <div className="skeleton h-8 w-16 rounded" />
-              <div className="skeleton h-3 w-28 rounded" />
+            <div key={i} className={`${CARD} space-y-3`}>
+              <div className="skeleton h-4 w-28 rounded" />
+              <div className="skeleton h-9 w-20 rounded" />
+              <div className="skeleton h-3.5 w-24 rounded" />
             </div>
           ))}
         </div>
       ) : state.status === "error" ? (
-        <BlockError message="Could not load this month's numbers." onRetry={reload} />
+        <BlockError message="Could not load your numbers." onRetry={reload} />
       ) : (
-        <div className="grid grid-cols-2 gap-x-4 gap-y-4 border-y border-[var(--color-brand-border)] py-4 sm:grid-cols-4 sm:gap-0">
-          {monthTiles(state.data).map((t, i) => (
-            <div key={t.key} className={i > 0 ? "sm:border-l sm:border-[var(--color-brand-border)] sm:pl-6" : ""}>
-              {/* What the number counts is behind the info icon: the label
-                  says enough to read the row at a glance. */}
-              <p className="type-stat-label flex items-center gap-1.5">
-                {t.label}
-                <Tip text={t.hint} />
-              </p>
-              <p className="type-stat mt-1.5">{t.value.toLocaleString()}</p>
-              {t.change && (
-                <p className="type-meta mt-1" style={{ color: t.up === null ? "var(--color-brand-muted)" : t.up ? "var(--color-brand-success)" : "var(--color-brand-danger)" }}>
-                  {t.change}
-                </p>
-              )}
-              {t.key === "leads" && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => void exportLeads()}
-                    disabled={exporting}
-                    className="brand-focus mt-1.5 text-[13px] font-semibold text-[var(--color-brand-terracotta-deep)] underline-offset-2 hover:underline disabled:opacity-60"
-                  >
-                    {exporting ? "Preparing the file…" : "Export all leads"}
-                  </button>
-                  {exportError && (
-                    <p role="alert" className="mt-1 text-[13px] text-[var(--color-brand-danger)]">
-                      {exportError}
-                    </p>
+        <div className={GRID}>
+          {monthTiles(state.data).map((t) => {
+            const line = monthLine(t);
+            return (
+              <div key={t.key} className={CARD}>
+                <div className="flex min-h-8 items-start justify-between gap-2">
+                  <p className="type-stat-label">{t.label}</p>
+                  {t.key === "leads" && (
+                    <Button variant="secondary" size="xs" onClick={() => void exportLeads()} disabled={exporting} className="-mt-1.5 shrink-0">
+                      {exporting ? "Preparing…" : "Export"}
+                    </Button>
                   )}
-                </>
-              )}
-            </div>
-          ))}
+                </div>
+                <p className="type-stat mt-1">{(bigNumber(t) ?? 0).toLocaleString("en-IN")}</p>
+                <p className="type-meta mt-1.5">
+                  {line.count !== null && <span className="font-bold text-[var(--color-brand-ink)]">{line.count}</span>}
+                  {line.rest}
+                </p>
+                {t.key === "leads" && exportError && (
+                  <p role="alert" className="mt-1.5 text-[13px] text-[var(--color-brand-danger)]">
+                    {exportError}
+                  </p>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
     </BlockShell>

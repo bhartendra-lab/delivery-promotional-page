@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 export function BlockShell({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   return (
     <section>
-      <div className="mb-3 flex items-baseline justify-between gap-3">
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 className="type-label">{title}</h2>
         {action}
       </div>
