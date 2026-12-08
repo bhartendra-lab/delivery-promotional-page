@@ -50,7 +50,7 @@ export default function BillingSettingsPage() {
     return (
       <div className="space-y-6">
         <SectionHeading
-          title="Plan & Billing"
+          title="Plan and billing"
           description="Manage your subscription, usage, and invoices."
         />
         <p className="text-sm text-[var(--color-brand-muted)]">
@@ -118,7 +118,7 @@ export default function BillingSettingsPage() {
   if (resumeFlow === "confirming") {
     return (
       <div className="space-y-6">
-        <SectionHeading title="Plan & Billing" description="Manage your subscription, usage, and invoices." />
+        <SectionHeading title="Plan and billing" description="Manage your subscription, usage, and invoices." />
         <ConfirmingPayment
           purpose="resume"
           targetServiceId={snapshot?.service?._id ?? ""}
@@ -132,7 +132,7 @@ export default function BillingSettingsPage() {
   return (
     <div className="space-y-6">
       <SectionHeading
-        title="Plan & Billing"
+        title="Plan and billing"
         description="Manage your subscription, usage, and invoices."
       />
 
@@ -144,11 +144,11 @@ export default function BillingSettingsPage() {
           <div>
             <UsageMeter snapshot={snapshot} loading={loading} />
             {snapshot?.current_period_end && (
-              <p className="mt-1.5 text-xs text-[var(--color-brand-muted)]">
+              <p className="mt-1.5 type-meta">
                 Resets {formatDate(snapshot.current_period_end)}
               </p>
             )}
-            {bonusDaysLine && <p className="mt-1 text-xs text-[var(--color-brand-muted)]">{bonusDaysLine}</p>}
+            {bonusDaysLine && <p className="mt-1 type-meta">{bonusDaysLine}</p>}
           </div>
         </div>
 
@@ -190,7 +190,7 @@ export default function BillingSettingsPage() {
         )}
 
         {canResume && (
-          <p className="mt-2 text-xs text-[var(--color-brand-muted)]">
+          <p className="mt-2 type-meta">
             Your plan runs to{" "}
             {snapshot?.current_period_end ? formatDate(snapshot.current_period_end) : "the end of your current period"} —
             we&apos;ll set the renewal up for after that. Nothing is charged today.

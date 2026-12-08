@@ -5,7 +5,7 @@ import type { CompanyUpdateInput, UserProfileUpdateInput } from "@/lib/api";
 import type { Company } from "@/lib/types";
 import { ownerNameOf } from "@/lib/owner-name";
 import { useSubscription } from "@/components/billing/SubscriptionProvider";
-import { ImageUpload } from "@/components/ui/ImageUpload";
+import { LogoUploadRow } from "@/components/ui/LogoUploadRow";
 import { useSettings, useSectionSave, useReportDirty } from "./SettingsContext";
 import { useReminders } from "@/components/dashboard/RemindersProvider";
 import { ChangeWhatsappModal } from "./ChangeWhatsappModal";
@@ -174,31 +174,31 @@ export default function StudioIdentityPage() {
   return (
     <form id="studio-identity-form" onSubmit={handleSubmit} className="space-y-6">
       <SectionHeading
-        title="Studio Identity"
+        title="Studio identity"
         description="Your logo and the details clients see on every delivery page."
       />
 
       <Card title="Studio logo" icon={<ImageIcon />}>
         <div id="studio-logo" className="scroll-mt-24">
-          <div className="grid gap-5 sm:grid-cols-2">
-            <ImageUpload
-              label="Business logo (dark) · default"
+          <div className="grid gap-3 lg:grid-cols-2">
+            <LogoUploadRow
+              title="For light pages"
+              helper="Used by default"
               existingUrl={company.logo ?? null}
               file={darkFile}
               onChange={setDarkFile}
             />
-            <ImageUpload
-              label="Business logo (light)"
+            <LogoUploadRow
+              title="For dark pages"
+              helper="Optional. Falls back to the default."
               existingUrl={company.logo_light ?? null}
               file={lightFile}
               onChange={setLightFile}
+              onDark
+              dashedWhenEmpty
             />
           </div>
-          <p className="mt-3 text-xs text-[var(--color-brand-muted)]">
-            Shown on every delivery page. PNG, JPG or WEBP, up to 5 MB. Add a light logo
-            too if any of your pages use a dark background; it falls back to the dark one
-            where it isn&apos;t set.
-          </p>
+          <p className="type-meta mt-3">Shown on every delivery page. PNG, JPG or WEBP, up to 5 MB.</p>
         </div>
       </Card>
 

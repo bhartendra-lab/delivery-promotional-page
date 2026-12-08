@@ -214,7 +214,7 @@ export default function CustomDomainPage() {
   return (
     <div className="space-y-6">
       <SectionHeading
-        title="Custom Domain"
+        title="Custom domain"
         description="Serve your galleries from your own domain, so every link you send carries your studio's name instead of ours."
       />
 
@@ -386,7 +386,7 @@ function PausedState({
         )}
       </p>
 
-      <p className="text-xs text-[var(--color-brand-muted)]">
+      <p className="type-meta">
         {isLive
           ? "Removing it sends new gallery links back to deliver.vyavasth.in, and links you've already shared on this domain would stop working."
           : "Upgrade to finish setting it up, or remove it if you've changed your mind."}
@@ -463,7 +463,7 @@ function ActiveState({
           https://{hostname}/event/riya-and-arjun
         </code>
       </div>
-      <p className="text-xs text-[var(--color-brand-muted)]">
+      <p className="type-meta">
         Links you shared before this was set up still work, and so do your printed QR codes — they
         follow whichever domain is live at the moment someone scans them.
       </p>
@@ -519,7 +519,7 @@ function FailedState({
         </p>
       )}
 
-      <div className="space-y-2 text-xs text-[var(--color-brand-muted)]">
+      <div className="space-y-2 type-meta">
         <p className="font-semibold text-[var(--color-brand-ink)]">What usually causes this</p>
         <ul className="list-disc space-y-1.5 pl-4">
           <li>
@@ -599,7 +599,7 @@ function RecheckRow({
               ? `Check again in 0:${String(cooldownLeft).padStart(2, "0")}`
               : "Check again"}
         </button>
-        <span className="text-xs text-[var(--color-brand-muted)]">
+        <span className="type-meta">
           We also check on our own every half hour.
         </span>
         <button
@@ -618,7 +618,7 @@ function RecheckRow({
       {checkedAt !== null && !rechecking && (
         <p
           aria-live="polite"
-          className="flex items-center gap-1.5 text-xs text-[var(--color-brand-muted)]"
+          className="flex items-center gap-1.5 type-meta"
         >
           <CheckIcon className="h-3 w-3 shrink-0 text-[var(--color-brand-success)]" />
           {pendingStatus === "pending_certificate"

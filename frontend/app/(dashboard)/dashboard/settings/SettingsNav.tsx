@@ -53,23 +53,23 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
     // (existing links land on it), even though it is no longer first here.
     heading: "Studio setup",
     items: [
-      { label: "Watermark Presets", href: "/dashboard/settings/watermarks", Icon: IconImages, setup: "watermark" },
-      { label: "Google Reviews", href: "/dashboard/settings/google", Icon: IconStar, setup: "google" },
-      { label: "Social Links", href: "/dashboard/settings/social-links", Icon: IconShareNetwork, setup: "social" },
-      { label: "Studio Identity", href: "/dashboard/settings", Icon: IconBuilding, setup: "identity" },
+      { label: "Watermark presets", href: "/dashboard/settings/watermarks", Icon: IconImages, setup: "watermark" },
+      { label: "Google reviews", href: "/dashboard/settings/google", Icon: IconStar, setup: "google" },
+      { label: "Social links", href: "/dashboard/settings/social-links", Icon: IconShareNetwork, setup: "social" },
+      { label: "Studio identity", href: "/dashboard/settings", Icon: IconBuilding, setup: "identity" },
     ],
   },
   {
-    heading: "Your Account",
+    heading: "Your account",
     items: [
-      { label: "Plan & Billing", href: "/dashboard/settings/billing", Icon: IconCreditCard },
+      { label: "Plan and billing", href: "/dashboard/settings/billing", Icon: IconCreditCard },
       { label: "Refer a Studio", href: "/dashboard/settings/referrals", Icon: IconGift },
     ],
   },
 ];
 
 const CUSTOM_DOMAIN_ITEM: SettingsItem = {
-  label: "Custom Domain",
+  label: "Custom domain",
   href: "/dashboard/settings/domain",
   Icon: IconGlobe,
 };

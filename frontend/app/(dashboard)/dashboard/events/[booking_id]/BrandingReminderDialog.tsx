@@ -26,7 +26,7 @@ const ROWS: { key: keyof BrandingCheckpoints; label: string; why: string }[] = [
   },
   {
     key: "social_links",
-    label: "Social Links",
+    label: "Social links",
     why: "Gives guests an easy way to follow and tag your studio.",
   },
 ];

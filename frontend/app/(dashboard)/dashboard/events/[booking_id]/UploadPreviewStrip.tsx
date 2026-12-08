@@ -145,7 +145,7 @@ export function UploadPreviewStrip({
   const watermarkNote = !watermark
     ? "Watermark is off for this upload."
     : preset.state === "none"
-      ? "You have no default watermark set, so these photos go without one. Set one in Settings > Watermark Presets."
+      ? "You have no default watermark set, so these photos go without one. Set one in Settings > Watermark presets."
       : preset.state === "error"
         ? "We could not load your watermark, so this preview and the upload go without it."
         : null;

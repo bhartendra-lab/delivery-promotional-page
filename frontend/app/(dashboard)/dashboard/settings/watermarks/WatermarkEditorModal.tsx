@@ -550,7 +550,7 @@ export function WatermarkEditorModal({
                 file={imageFile}
                 onChange={setImageFile}
               />
-              <p className="text-xs text-[var(--color-brand-muted)]">
+              <p className="type-meta">
                 PNG with transparency recommended. Max 5 MB. Empty space around
                 the logo is trimmed automatically.
               </p>

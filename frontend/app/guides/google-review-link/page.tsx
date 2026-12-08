@@ -28,7 +28,7 @@ const STEPS: { title: string; body: string }[] = [
   },
   {
     title: "Paste it into Vyavasth",
-    body: "Go to Settings, then Studio Identity, then Google Business integration. Paste the link into Or paste your review link, and save. Use Test this link to check that it opens your review box.",
+    body: "Go to Settings, then Studio identity, then Google Business integration. Paste the link into Or paste your review link, and save. Use Test this link to check that it opens your review box.",
   },
 ];
 

@@ -74,7 +74,7 @@ export function DeleteStudioAccountForm() {
               <b className="text-[var(--color-brand-ink)]">{STUDIO_DELETION_HEADINGS.keeps}</b> {STUDIO_DELETION_COPY.studio.keeps}
             </p>
             <p>
-              <b className="text-[var(--color-brand-ink)]">{STUDIO_DELETION_HEADINGS.howLong}</b> {STUDIO_DELETION_COPY.studio.howLong} You can also delete your account in the Vyavasth Studio app (Studio tab) or on the dashboard (Settings, Plan & Billing).
+              <b className="text-[var(--color-brand-ink)]">{STUDIO_DELETION_HEADINGS.howLong}</b> {STUDIO_DELETION_COPY.studio.howLong} You can also delete your account in the Vyavasth Studio app (Studio tab) or on the dashboard (Settings, Plan and billing).
             </p>
           </section>
           {step === "enter" ? (

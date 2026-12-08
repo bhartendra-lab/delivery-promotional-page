@@ -111,7 +111,7 @@ function WatermarkPresetsPageInner() {
   return (
     <div className="space-y-6">
       <SectionHeading
-        title="Watermark Presets"
+        title="Watermark presets"
         description="Upload watermarks to overlay on your delivered photos. Set the position, size and opacity. Up to 20 presets. Your default is used for uploads unless you pick another preset in the upload dialog. A watermark is stamped as photos upload, so changes here apply to future uploads only, not to photos already in your galleries."
       />
 
@@ -161,7 +161,7 @@ function WatermarkPresetsPageInner() {
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-[var(--color-brand-muted)]">
+                <p className="type-meta">
                   {p.position.replace("-", " ")} · {p.size}% · {p.opacity}% opacity
                 </p>
 
@@ -245,7 +245,7 @@ function EmptyState({ onAdd }: { onAdd: () => void }) {
   return (
     <div className="flex flex-col items-center gap-3 rounded-card border border-dashed border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-6 py-12 text-center">
       <p className="text-sm font-semibold text-[var(--color-brand-ink)]">No watermark presets yet</p>
-      <p className="max-w-sm text-xs text-[var(--color-brand-muted)]">
+      <p className="max-w-sm type-meta">
         Add a watermark to overlay your studio mark on delivered photos.
       </p>
       <Button size="sm"

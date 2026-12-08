@@ -162,7 +162,7 @@ export default function SocialLinksPage() {
   return (
     <form id="social-links-form" onSubmit={handleSubmit} className="space-y-6">
       <SectionHeading
-        title="Social Links"
+        title="Social links"
         description="Connect your public profiles and listings. They show on your delivery pages and galleries. Enter a username or a full URL for a social profile — we'll tidy it up. Listing portals need the full link."
       />
       <p className="-mt-3 text-xs leading-relaxed text-[var(--color-brand-muted)]">
@@ -188,12 +188,12 @@ export default function SocialLinksPage() {
                 Remove
               </button>
             </div>
-            <p className="mt-1.5 text-xs text-[var(--color-brand-muted)]">
+            <p className="mt-1.5 type-meta">
               Guests see this before their photos. Keep it to something quick.
             </p>
           </>
         ) : (
-          <p className="text-[13px] text-[var(--color-brand-muted)]">
+          <p className="type-meta">
             No required visit. Guests download straight away. Optionally pick ONE link below, from either section, that
             Guests must open once before their first download.
           </p>

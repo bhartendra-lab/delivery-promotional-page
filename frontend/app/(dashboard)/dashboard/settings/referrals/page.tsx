@@ -169,7 +169,7 @@ export default function ReferralsSettingsPage() {
                 <li key={`${referral.studio_name}-${referral.createdAt}-${i}`} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-[var(--color-brand-ink)]">{referral.studio_name ?? "A studio"}</p>
-                    <p className="mt-0.5 text-xs text-[var(--color-brand-muted)]">Joined {formatDate(referral.createdAt)}</p>
+                    <p className="mt-0.5 type-meta">Joined {formatDate(referral.createdAt)}</p>
                   </div>
                   <span className={`inline-flex max-w-full rounded-field px-2.5 py-1 text-xs font-medium ${CHIP_CLASS[chip.tone]}`}>{chip.text}</span>
                 </li>

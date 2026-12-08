@@ -230,7 +230,7 @@ export function SameAsCheckbox({
     <div className={isRow ? "lg:grid lg:grid-cols-[200px_minmax(0,440px)] lg:gap-x-6" : ""}>
       <label
         aria-disabled={disabled}
-        className={`mt-1.5 flex items-center gap-1.5 text-xs text-[var(--color-brand-muted)] ${disabled ? "cursor-not-allowed opacity-60" : ""
+        className={`mt-1.5 flex items-center gap-1.5 type-meta ${disabled ? "cursor-not-allowed opacity-60" : ""
           } ${isRow ? "lg:col-start-2" : ""}`}
       >
         <input
@@ -323,7 +323,7 @@ export function Field({
       ) : (
         hint && (
           <span
-            className={`mt-1 block text-xs text-[var(--color-brand-muted)] ${isRow ? "lg:col-start-2 lg:row-start-2" : ""
+            className={`mt-1 block type-meta ${isRow ? "lg:col-start-2 lg:row-start-2" : ""
               }`}
           >
             {hint}
@@ -514,7 +514,7 @@ export function PhoneField({
       />
       {hint && (
         <span
-          className={`mt-1 block text-xs text-[var(--color-brand-muted)] ${isRow ? "lg:col-start-2 lg:row-start-2" : ""
+          className={`mt-1 block type-meta ${isRow ? "lg:col-start-2 lg:row-start-2" : ""
             }`}
         >
           {hint}
@@ -609,12 +609,12 @@ function VerifiedFieldRow({
 
   const chip = hasValue ? (
     verified ? (
-      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--color-brand-success)]/10 px-2 py-0.5 text-[11px] font-semibold text-[var(--color-brand-success)]">
+      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--color-brand-success)]/10 px-2.5 py-0.5 text-[12px] font-bold text-[var(--color-brand-success)]">
         <CheckIcon className="h-3 w-3" />
         Verified
       </span>
     ) : (
-      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--color-brand-warning-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-brand-warning)]">
+      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--color-brand-warning-soft)] px-2.5 py-0.5 text-[12px] font-bold text-[var(--color-brand-warning)]">
         <AlertIcon className="h-3 w-3" />
         Not verified
       </span>
@@ -641,7 +641,7 @@ function VerifiedFieldRow({
           <button
             type="button"
             onClick={onActionClick}
-            className="brand-focus shrink-0 cursor-pointer text-xs font-semibold text-[var(--color-brand-terracotta-deep)] underline-offset-2 hover:underline"
+            className="brand-focus shrink-0 cursor-pointer text-[13px] font-bold text-[var(--color-brand-terracotta-deep)] underline-offset-2 hover:underline"
           >
             {actionLabel}
           </button>
@@ -666,7 +666,7 @@ function VerifiedFieldRow({
           <button
             type="button"
             onClick={onActionClick}
-            className="brand-focus text-xs font-semibold text-[var(--color-brand-terracotta-deep)] underline-offset-2 hover:underline"
+            className="brand-focus text-[13px] font-bold text-[var(--color-brand-terracotta-deep)] underline-offset-2 hover:underline"
           >
             {actionLabel}
           </button>
@@ -715,7 +715,7 @@ export function VerifiedWhatsappField({
       required
       hasValue={hasValue}
       verified={verified}
-      actionLabel={hasValue ? "Update" : "Add & verify"}
+      actionLabel={hasValue ? "Change" : "Add & verify"}
       onActionClick={onChangeClick}
       layout={layout}
       value={
@@ -737,11 +737,11 @@ export function VerifiedWhatsappField({
             Unrecognised format — re-add your number.
           </p>
         ) : hasValue ? (
-          <p className="mt-1.5 text-xs text-[var(--color-brand-muted)]">
+          <p className="mt-1.5 type-meta">
             Delivery notifications, OTPs and client replies all go to this number.
           </p>
         ) : (
-          <p className="mt-1.5 text-xs text-[var(--color-brand-muted)]">
+          <p className="mt-1.5 type-meta">
             Add a number to receive delivery notifications, OTPs and client replies.
           </p>
         )
@@ -779,7 +779,7 @@ export function VerifiedBusinessEmailField({
       label="Email"
       hasValue={hasValue}
       verified={verified}
-      actionLabel={hasValue ? "Update" : "Add & verify"}
+      actionLabel={hasValue ? "Change" : "Add & verify"}
       onActionClick={onActionClick}
       layout={layout}
       value={
@@ -793,7 +793,7 @@ export function VerifiedBusinessEmailField({
         )
       }
       helper={
-        <p className="mt-1.5 text-xs text-[var(--color-brand-muted)]">
+        <p className="mt-1.5 type-meta">
           {hasValue
             ? "You can sign in with this email too, and it is where invoices go."
             : "Add an email to sign in with when WhatsApp isn't handy, and to get your invoices."}

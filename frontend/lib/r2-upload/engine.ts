@@ -832,7 +832,7 @@ export class UploadEngineCore {
         // only notice here, since we never guess which one they meant.
         this.setWatermarkWarning(
           presets.length > 0
-            ? "None of your watermark presets is set as default, so these photos are uploading without a watermark. Set one as default in Settings → Watermark Presets."
+            ? "None of your watermark presets is set as default, so these photos are uploading without a watermark. Set one as default in Settings → Watermark presets."
             : null,
         );
         return;

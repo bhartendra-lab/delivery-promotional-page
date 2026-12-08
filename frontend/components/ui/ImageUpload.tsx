@@ -15,11 +15,11 @@ type Props = {
 // not derived. Narrowed to match every consumer's own copy (Studio Logo,
 // watermark presets): none of them ever advertised gif/svg, and the server
 // only accepts these three now too.
-const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+export const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
-function validateImageFile(candidate: File): string | null {
-  if (!ALLOWED_TYPES.has(candidate.type)) return "Please choose a PNG, JPG or WEBP image.";
+export function validateImageFile(candidate: File): string | null {
+  if (!ALLOWED_IMAGE_TYPES.has(candidate.type)) return "Please choose a PNG, JPG or WEBP image.";
   if (candidate.size > MAX_IMAGE_BYTES) return "Image is too large. Maximum size is 5 MB.";
   return null;
 }

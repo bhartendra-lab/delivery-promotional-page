@@ -153,7 +153,7 @@ export default function GoogleReviewsPage() {
               placeholder="Search for your studio"
               layout="row"
             />
-            <p className="mt-1.5 text-xs text-[var(--color-brand-muted)]">
+            <p className="mt-1.5 type-meta">
               Pick the matching listing from the list. This links your Google reviews automatically.
             </p>
           </div>
@@ -203,7 +203,7 @@ export default function GoogleReviewsPage() {
               layout="row"
               helper={
                 <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
-                  <p className="flex items-center gap-1 text-xs text-[var(--color-brand-muted)]">
+                  <p className="flex items-center gap-1 type-meta">
                     <CheckIcon className="h-3 w-3 shrink-0 text-[var(--color-brand-success)]" />
                     This is the page clients land on when they tap Leave a review.
                   </p>

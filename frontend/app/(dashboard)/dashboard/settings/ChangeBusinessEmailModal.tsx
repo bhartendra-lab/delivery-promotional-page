@@ -124,7 +124,7 @@ export function ChangeBusinessEmailModal({
             disabled={!loginEmail}
           />
           {alreadyVerified && (
-            <p className="text-xs text-[var(--color-brand-muted)]">That address is already verified.</p>
+            <p className="type-meta">That address is already verified.</p>
           )}
 
           {error && (
