@@ -1,60 +1,47 @@
-import fs from "node:fs";
-import path from "node:path";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import Markdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { LEGAL_MARKDOWN } from "@/lib/legal-content.generated";
 
 /**
- * /legal/studio-terms and /legal/extension-terms: the Terms people agree to,
- * rendered from content/legal/*.md at BUILD time (static HTML, no client JS),
- * so the Cloudflare/OpenNext deploy serves them as plain pages. Any other
- * `doc` is a 404 (dynamicParams = false).
+ * The Terms people agree to, rendered from content/legal/*.md (no client JS).
+ *
+ * On the Cloudflare/OpenNext deploy there is no incremental cache, so pages
+ * render inside the Worker on each request:
+ *  - one /legal/[doc] route with generateStaticParams + dynamicParams=false
+ *    answered 404 there, so each document has its own fixed route
+ *    (app/legal/studio-terms, app/legal/extension-terms);
+ *  - the Worker cannot read content/ from disk, so the text comes from
+ *    lib/legal-content.generated.ts (scripts/gen-legal-content.mjs; a test
+ *    fails if it is out of date).
  *
  * The wording lives in the Markdown files only, and each released version is
  * also kept in the backend (backend/legal/<doc>/<version>.md) with its hash.
  * Never edit a released version's text: a new wording is a new version.
  */
 
-const DOCS = {
+export const LEGAL_DOCS = {
   "studio-terms": {
-    file: "studio-terms.md",
     title: "Vyavasth Studio Terms of Service and Data Processing Agreement",
     description: "The terms between Vyavasth and the photography studios that use it, including the Data Processing Terms.",
   },
   "extension-terms": {
-    file: "extension-terms.md",
     title: "Vyavasth Gallery Extension Terms",
     description: "The terms that apply when a Client pays Vyavasth to keep a photo gallery online for longer.",
   },
 } as const;
 
-type DocKey = keyof typeof DOCS;
+export type LegalDocKey = keyof typeof LEGAL_DOCS;
 
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return Object.keys(DOCS).map((doc) => ({ doc }));
-}
-
-function docOf(doc: string): (typeof DOCS)[DocKey] | null {
-  return Object.prototype.hasOwnProperty.call(DOCS, doc) ? DOCS[doc as DocKey] : null;
-}
-
-export async function generateMetadata({ params }: { params: Promise<{ doc: string }> }): Promise<Metadata> {
-  const meta = docOf((await params).doc);
-  if (!meta) return {};
+export function legalDocMetadata(doc: LegalDocKey): Metadata {
+  const meta = LEGAL_DOCS[doc];
   return {
     title: `${meta.title} | Vyavasth`,
     description: meta.description,
     // Public legal text: unlike galleries and dashboards, these may be indexed.
     robots: { index: true, follow: true },
   };
-}
-
-function readDoc(file: string): string {
-  return fs.readFileSync(path.join(process.cwd(), "content", "legal", file), "utf8");
 }
 
 const link = "font-medium text-[var(--color-brand-terracotta-deep)] underline underline-offset-2 break-words print:text-black";
@@ -101,10 +88,8 @@ const components: Components = {
   ),
 };
 
-export default async function LegalDocPage({ params }: { params: Promise<{ doc: string }> }) {
-  const meta = docOf((await params).doc);
-  if (!meta) notFound();
-  const markdown = readDoc(meta.file);
+export function LegalDocument({ doc }: { doc: LegalDocKey }) {
+  const markdown = LEGAL_MARKDOWN[doc];
   return (
     <main className="min-h-screen bg-[var(--color-brand-bg)] print:bg-white">
       <article className="mx-auto w-full max-w-[72ch] px-5 py-10 sm:py-14 print:max-w-none print:px-0 print:py-0 print:text-[11pt]">
