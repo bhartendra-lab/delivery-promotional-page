@@ -14,6 +14,12 @@ import { trackEvent } from "@/lib/analytics";
 import { NOTIFY_FIRST_LINE, NOTIFY_LATER_LINE, reachableLine, uploadSuccessHeadline } from "@/lib/upload-success-copy";
 import { IconCheck, IconCopy, IconWhatsApp } from "./icons";
 import { Button } from "@/components/ui/Button";
+import { useEvent } from "./EventContext";
+import { useGalleryGettingReady } from "./useGalleryGettingReady";
+import { clientNotifyLine, gettingReadyLine, readyInLabel } from "@/lib/gallery-processing";
+import { coupleSlotsMissingNumber, eventClientsToAdd, hasClientNumber } from "@/lib/event-clients";
+import { CoupleContactsCard } from "./CoupleContactsCard";
+import { EventClientsCard } from "./EventClientsCard";
 
 /**
  * Shown when an upload run finishes, in place of the old banner (which stays
@@ -50,6 +56,16 @@ export function UploadSuccessModal({
   coverPosition?: string;
 }) {
   const company = useCompany();
+  // While the AI is still reading the photos (face search on), the dialog says
+  // the gallery is getting ready, with the time, and gets the Client's number
+  // if there is none: their WhatsApp then goes by itself once it is ready.
+  const { meta } = useEvent();
+  const { status, gettingReady } = useGalleryGettingReady();
+  const hasNumbers = hasClientNumber(meta.clients);
+  const coupleSlots = coupleSlotsMissingNumber(meta.type, meta.clients);
+  const toAdd = eventClientsToAdd(meta.type, meta.clients);
+  const clientLine = gettingReady && status ? clientNotifyLine(status, { hasClientNumbers: hasNumbers }) : null;
+  const eta = gettingReady ? readyInLabel(status) : null;
   const shareUrl = withPreviewVersion(galleryUrlFor(company, uniqueIdentifier, VYAVASTH_BASE_URL) ?? "", coverUrl, coverPosition);
   const [guests, setGuests] = useState<Guest[] | null>(null);
   const [copied, setCopied] = useState(false);
@@ -90,7 +106,7 @@ export function UploadSuccessModal({
     <Modal
       open={open}
       onClose={onClose}
-      title="Your gallery is live"
+      title={gettingReady ? "Your gallery is getting ready" : "Your gallery is live"}
       subtitle={uploadSuccessHeadline(count)}
       size="md"
       footer={
@@ -106,7 +122,40 @@ export function UploadSuccessModal({
       }
     >
       <div className="flex flex-col gap-5">
-        <p className="type-body">The new photos are now part of the gallery your guests open.</p>
+        {gettingReady && status ? (
+          <p className="type-body">{gettingReadyLine(status)}</p>
+        ) : (
+          <p className="type-body">The new photos are now part of the gallery your guests open.</p>
+        )}
+
+        {clientLine && (
+          <div
+            className="flex flex-col gap-3 rounded-field border px-4 py-3.5"
+            style={{ background: "var(--color-brand-warning-soft)", borderColor: "var(--color-brand-warning-border)" }}
+          >
+            <p className="type-body font-semibold text-[var(--color-brand-ink)]">{clientLine.text}</p>
+            {clientLine.askForNumbers &&
+              (coupleSlots.length > 0 ? (
+                <CoupleContactsCard key={JSON.stringify(meta.clients ?? [])} slots={coupleSlots} onAdded={() => {}} />
+              ) : toAdd.names.length > 0 || toAdd.room > 0 ? (
+                <div className="rounded-field border border-[var(--color-brand-border)] bg-white p-3">
+                  <EventClientsCard
+                    key={JSON.stringify(meta.clients ?? [])}
+                    knownNames={toAdd.names}
+                    room={toAdd.room}
+                    onAdded={() => {}}
+                    compact
+                  />
+                </div>
+              ) : null)}
+          </div>
+        )}
+
+        {gettingReady && (
+          <p className="type-body text-[var(--color-brand-muted)]">
+            {`Best to share the link once it is ready${eta ? `, in ${eta}` : ""}: until then guests can't find their photos with a selfie. You can still share now.`}
+          </p>
+        )}
 
         {shareUrl && (
           <div className="flex flex-wrap items-center gap-2">
@@ -130,6 +179,7 @@ export function UploadSuccessModal({
           </div>
         )}
 
+        {!gettingReady && (
         <div className="rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-4 py-3.5">
           <p className="type-label mb-2">What your guests are told</p>
           <ul className="flex flex-col gap-1.5">
@@ -138,6 +188,7 @@ export function UploadSuccessModal({
             {reachable && <li className="type-body">{reachable}</li>}
           </ul>
         </div>
+        )}
       </div>
     </Modal>
   );

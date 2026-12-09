@@ -8,6 +8,10 @@ import {
   coupleEventNamePreview,
   coupleEventNameField,
   coupleContactsNotice,
+  hasClientNumber,
+  eventClientsToAdd,
+  validateEventClients,
+  eventClientField,
   coupleField,
   coupleSlotsMissingNumber,
   validateCoupleContacts,
@@ -420,4 +424,42 @@ test("gstStateOptions: A to Z, without the two codes that are not places, unless
   assert.deepEqual([...names].sort((a, b) => a.localeCompare(b)), names);
   assert.ok(!names.includes("Other Territory") && !names.includes("Centre Jurisdiction"));
   assert.ok(gstStateOptions("97").some((s) => s.code === "97"));
+});
+
+test("coupleContactsNotice: numbers added while the gallery is getting ready are told later", () => {
+  assert.equal(
+    coupleContactsNotice(["Aanya Sharma"], { status: "after_processing", count: 1, estimate_seconds: 400 }),
+    "Aanya is now a Client. We'll send them the gallery on WhatsApp as soon as it's ready.",
+  );
+});
+
+test("hasClientNumber: anyone on the event with a number", () => {
+  assert.equal(hasClientNumber([{ role: "client", name: "A" }]), false);
+  assert.equal(hasClientNumber([{ role: "bride", name: "A", phone: "919800000001" }]), true);
+  assert.equal(hasClientNumber(null), false);
+});
+
+test("eventClientsToAdd: non-couple events only; names saved without a number first; room left of 6", () => {
+  assert.deepEqual(eventClientsToAdd("Wedding", []), { names: [], room: 0 });
+  assert.deepEqual(eventClientsToAdd("Birthday", [{ role: "client", name: " Meera  Shah " }, { role: "client", name: "Arjun", phone: "91980" }]), {
+    names: ["Meera Shah"],
+    room: 4,
+  });
+  assert.deepEqual(eventClientsToAdd("Corporate", undefined), { names: [], room: 6 });
+});
+
+test("validateEventClients: untouched rows are skipped; others need a name and a distinct 10 digit number", () => {
+  const ok = validateEventClients([{ name: "Meera", phone: "9876543210" }, { name: "", phone: "" }]);
+  assert.deepEqual(ok.errors, {});
+  assert.deepEqual(ok.contacts, [{ name: "Meera", phone: "9876543210" }]);
+  const bad = validateEventClients([
+    { name: "", phone: "9876543210" },
+    { name: "B", phone: "98765" },
+    { name: "C", phone: "9876543210" },
+  ]);
+  assert.equal(bad.errors[eventClientField.name(0)], "Enter the Client's name");
+  assert.equal(bad.errors[eventClientField.phone(1)], "Enter a 10 digit WhatsApp number");
+  assert.equal(bad.errors[eventClientField.phone(2)], "Each person needs a different number");
+  assert.equal(bad.firstInvalid, eventClientField.name(0));
+  assert.equal(validateEventClients([{ name: "", phone: "" }]).firstInvalid, eventClientField.phone(0));
 });

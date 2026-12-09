@@ -44,6 +44,7 @@ import type {
   Company,
   CreateBookingResponse,
   AddCoupleContactsResponse,
+  GalleryProcessingStatus,
   CustomFolder,
   DeliveryLandingPageData,
   DlpUsage,
@@ -1185,6 +1186,28 @@ export function addCoupleContacts(
   });
 }
 
+/**
+ * POST /bookings/add-event-clients/:booking_id — Clients with WhatsApp numbers
+ * added after setup, on any event type (the couple themselves use
+ * addCoupleContacts). Same answer shape: the updated people record and what
+ * became of the invitations ("after_processing" while photos are being read).
+ */
+export function addEventClients(
+  bookingId: string,
+  body: { contacts: Array<{ name: string; phone: string }>; notify_clients: boolean },
+) {
+  return request<AddCoupleContactsResponse>(`/bookings/add-event-clients/${encodeURIComponent(bookingId)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+/** GET /deliverables/processing-status/:booking_id — read once, never polled. */
+export function getProcessingStatus(bookingId: string) {
+  return request<GalleryProcessingStatus>(`/deliverables/processing-status/${encodeURIComponent(bookingId)}`);
+}
+
 export function createCustomFolder(bookingId: string, name: string) {
   return request<{ message: string; custom_folder_id: string }>(
     `/deliverables/create-custom-folder/${encodeURIComponent(bookingId)}`,
@@ -1311,6 +1334,9 @@ export function createMediaBatch(
   outOfSync?: { media_out_of_sync: boolean; unsynced_media_count: number },
   /** Hold these rows back from booting a GPU pump — see EMBED_DEFER_THRESHOLD. */
   deferEmbedding?: boolean,
+  /** The run's own estimate of when it finishes (uploadEtaReport): the backend
+   *  starts the GPU embedding pump a few minutes before it runs out. */
+  eta?: { etaSeconds: number; remainingPhotos: number } | null,
 ) {
   // `photo_cap` rides along the same way `storage` does: the live cap status of
   // a pay-per-event event after this chunk, absent for an uncapped event. A
@@ -1325,6 +1351,7 @@ export function createMediaBatch(
         media_metadata,
         ...(outOfSync ?? {}),
         ...(deferEmbedding ? { defer_embedding: true } : {}),
+        ...(eta ? { upload_eta_seconds: eta.etaSeconds, upload_remaining_photos: eta.remainingPhotos } : {}),
       }),
     },
   );

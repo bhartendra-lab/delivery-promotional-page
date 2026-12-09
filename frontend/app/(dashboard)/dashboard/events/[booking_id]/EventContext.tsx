@@ -1,11 +1,11 @@
 "use client";
 
 import { createContext, useContext } from "react";
-import type { AddCoupleContactsResponse, CustomFolder, EventExpiryInput, MediaItem, ServiceType } from "@/lib/types";
+import type { AddCoupleContactsResponse, CustomFolder, EventExpiryInput, GalleryProcessingStatus, MediaItem, ServiceType } from "@/lib/types";
 import type { ArchiveTier, DeliveryPreferences } from "@/lib/delivery-preferences";
 import type { UploadVariant } from "@/lib/r2-upload/compressor";
 import type { PhotoCap } from "@/lib/billing-types";
-import type { UploadOrigins, ChangeRequest, ChangeRequestType, addCoupleContacts as addCoupleContactsApi } from "@/lib/api";
+import type { UploadOrigins, ChangeRequest, ChangeRequestType, addCoupleContacts as addCoupleContactsApi, addEventClients as addEventClientsApi } from "@/lib/api";
 import type { UploadEngineHook } from "./useUploadEngine";
 import type { TabId } from "./EventTabStrip";
 
@@ -212,6 +212,19 @@ export type EventContextValue = {
    * with the server's sentence so the card can show it.
    */
   addCoupleContacts: (body: Parameters<typeof addCoupleContactsApi>[1]) => Promise<AddCoupleContactsResponse>;
+  /**
+   * Add Clients with WhatsApp numbers after setup, on any event type (Access &
+   * Sharing, or the upload dialog). Updates `meta.clients`; rejects with the
+   * server's sentence.
+   */
+  addEventClients: (body: Parameters<typeof addEventClientsApi>[1]) => Promise<AddCoupleContactsResponse>;
+  /**
+   * Whether the gallery is ready for Guests to find their photos, or still
+   * getting ready (the AI reading the photos). Read when the event opens and
+   * once after each upload; never polled, so a page refresh is what updates it.
+   * Null until the first read (or when it failed).
+   */
+  galleryStatus: GalleryProcessingStatus | null;
   /** Set the cover from an already-uploaded R2 url, optionally with a focal position. */
   setCoverFromUrl: (url: string, position?: string) => Promise<void>;
   /** Upload a new cover via the engine, then persist it (optionally with a focal position). */

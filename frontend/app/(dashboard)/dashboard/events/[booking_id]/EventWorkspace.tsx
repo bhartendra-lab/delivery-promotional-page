@@ -14,6 +14,8 @@ import {
   renameUploadDevice,
   regenerateFamilyPasscode,
   addCoupleContacts,
+  addEventClients,
+  getProcessingStatus,
   restoreBooking,
   updateBooking,
   editLockCodeOf,
@@ -24,6 +26,7 @@ import {
 import type {
   CustomFolder,
   EventExpiryInput,
+  GalleryProcessingStatus,
   GalleryPublishStatus,
   MediaItem,
 } from "@/lib/types";
@@ -69,6 +72,8 @@ import {
 import { TypeConfirmModal } from "./TypeConfirmModal";
 import { IconArchive, IconLock } from "./icons";
 import { UploadSuccessModal } from "./UploadSuccessModal";
+import { GalleryStatusChip } from "./GalleryStatusChip";
+import { galleryGettingReady } from "@/lib/gallery-processing";
 import { trackEvent } from "@/lib/analytics";
 import { photoCountBucket } from "@/lib/analytics-params";
 import { RequestChangeDialog } from "./RequestChangeDialog";
@@ -617,6 +622,36 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
     };
   }, [bookingId, somethingLocked]);
 
+  // Is the gallery ready for Guests to find their photos, or still getting
+  // ready? Read when the event opens and once after each upload (below) —
+  // deliberately never on a timer: a page refresh is what updates it.
+  const [galleryStatus, setGalleryStatus] = useState<GalleryProcessingStatus | null>(null);
+  const readGalleryStatus = useCallback(async (): Promise<GalleryProcessingStatus | null> => {
+    try {
+      const s = await getProcessingStatus(bookingId);
+      setGalleryStatus(s);
+      return s;
+    } catch {
+      // Unknown is shown as nothing: no chip, no warning. Never a false alarm.
+      setGalleryStatus(null);
+      return null;
+    }
+  }, [bookingId]);
+  useEffect(() => {
+    let cancelled = false;
+    getProcessingStatus(bookingId).then(
+      (s) => {
+        if (!cancelled) setGalleryStatus(s);
+      },
+      () => {
+        if (!cancelled) setGalleryStatus(null);
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [bookingId]);
+
   // On run completion: reconcile media + booking, then surface the post-upload
   // banner. Purely informational — the pipeline is already embedding + syncing
   // the new photos (the pill shows "Syncing" until the backend reports done).
@@ -642,6 +677,9 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
           refreshDlpUsage(),
           // A finished run can have introduced a tier the event did not hold.
           refreshArchiveTiers(),
+          // The photos just uploaded are now being read: what the dialog and
+          // the status chip say comes from this one read.
+          readGalleryStatus(),
         ]);
         // Prefer the backend's unsynced counter (photos still processing);
         // fall back to the booking-wide total from the refresh.
@@ -653,7 +691,7 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
       })();
     }
     wasActiveRef.current = isActive;
-  }, [engine.progress.isUploading, engine.progress.isSavingMetadata, engine.progress.photosDone, reload, reloadBooking, refreshDlpUsage, refreshArchiveTiers]);
+  }, [engine.progress.isUploading, engine.progress.isSavingMetadata, engine.progress.photosDone, reload, reloadBooking, refreshDlpUsage, refreshArchiveTiers, readGalleryStatus]);
 
   /* ── derived ────────────────────────────────────────────────── */
 
@@ -767,6 +805,24 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
   const doAddCoupleContacts = useCallback(
     async (body: Parameters<typeof addCoupleContacts>[1]) => {
       const res = await addCoupleContacts(bookingId, body);
+      setMeta((prev) => {
+        if (!prev) return prev;
+        const next = { ...prev, clients: res.clients };
+        try {
+          localStorage.setItem(`event_meta_${bookingId}`, JSON.stringify(next));
+        } catch {
+          /* ignore */
+        }
+        return next;
+      });
+      return res;
+    },
+    [bookingId],
+  );
+
+  const doAddEventClients = useCallback(
+    async (body: Parameters<typeof addEventClients>[1]) => {
+      const res = await addEventClients(bookingId, body);
       setMeta((prev) => {
         if (!prev) return prev;
         const next = { ...prev, clients: res.clients };
@@ -1073,9 +1129,15 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
   // mid-upload would be confusing; it re-enables once the run ends. In the
   // terminal (archived/expired) states the pill is hidden — the full-screen
   // overlay owns the Restore/Clear-data actions instead.
+  const showStatusChip = galleryGettingReady(
+    galleryStatus,
+    meta?.deliveryPreferences?.face_search_enabled ?? DELIVERY_PREFERENCE_DEFAULTS.face_search_enabled,
+  );
   const pillNode = useMemo(
     () =>
       isTerminal ? null : (
+        <span className="inline-flex items-center gap-2">
+        {showStatusChip && galleryStatus && <GalleryStatusChip status={galleryStatus} />}
         <LivePill
           state={pillState}
           disabled={engineActive}
@@ -1086,8 +1148,9 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
           validity={pillValidity}
           onExtend={openExtend}
         />
+        </span>
       ),
-    [isTerminal, pillState, engineActive, pub.serviceType, doActivate, doDeactivate, doArchive, pillValidity, openExtend],
+    [isTerminal, pillState, engineActive, pub.serviceType, doActivate, doDeactivate, doArchive, pillValidity, openExtend, showStatusChip, galleryStatus],
   );
 
   /* ── tab gating ─────────────────────────────────────────────── */
@@ -1165,6 +1228,8 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
       saveGuestTypes,
       regenerateFamilyPasscode: doRegeneratePasscode,
       addCoupleContacts: doAddCoupleContacts,
+      addEventClients: doAddEventClients,
+      galleryStatus,
       setCoverFromUrl,
       setCoverFromFile,
       setCoverPosition,
@@ -1183,7 +1248,7 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
       galleryLive: pub.status === "published" && pub.isActive,
       toast,
     }),
-    [bookingId, meta, media, folders, reload, activeFolderId, setActiveFolder, mediaSort, originFilter, uploadOrigins, renameCamera, folderCounts, likedCount, archiveTiers, uploadQualityTier, photoCap, refreshArchiveTiers, likedFilters, setLikedFilters, smartFeed, downloadedGuestIds, downloadedCount, totalCount, totalForView, hasMore, loadingMore, loadMore, engine, activeLocked, pauseUpload, pub.hasBeenPublished, pub.serviceType, pendingValidity, saveMeta, saveDeliveryPreferences, saveGuestTypes, doRegeneratePasscode, doAddCoupleContacts, setCoverFromUrl, setCoverFromFile, setCoverPosition, coverBusy, deleteMediaIds, selectAllIds, changeRequests, setLinkedQr, coverOpen, toggleCover, openEdit, uploadRequest, requestUpload, onTabChange, pub.status, pub.isActive, toast],
+    [bookingId, meta, media, folders, reload, activeFolderId, setActiveFolder, mediaSort, originFilter, uploadOrigins, renameCamera, folderCounts, likedCount, archiveTiers, uploadQualityTier, photoCap, refreshArchiveTiers, likedFilters, setLikedFilters, smartFeed, downloadedGuestIds, downloadedCount, totalCount, totalForView, hasMore, loadingMore, loadMore, engine, activeLocked, pauseUpload, pub.hasBeenPublished, pub.serviceType, pendingValidity, saveMeta, saveDeliveryPreferences, saveGuestTypes, doRegeneratePasscode, doAddCoupleContacts, doAddEventClients, galleryStatus, setCoverFromUrl, setCoverFromFile, setCoverPosition, coverBusy, deleteMediaIds, selectAllIds, changeRequests, setLinkedQr, coverOpen, toggleCover, openEdit, uploadRequest, requestUpload, onTabChange, pub.status, pub.isActive, toast],
   );
 
   const eventDateLabel = meta?.eventDate != null ? formatDate(meta.eventDate) : null;

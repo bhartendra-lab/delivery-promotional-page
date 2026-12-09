@@ -566,8 +566,32 @@ export type GuestOtpVerifyResponse = {
  * `count` is how many people that concerns. Absent from an older backend.
  */
 export type ClientInvites = {
-  status: "none" | "skipped" | "unavailable" | "sending";
+  /** "after_processing": numbers added while the photos were still being read;
+   *  each person's WhatsApp invitation goes the moment the gallery is ready. */
+  status: "none" | "skipped" | "unavailable" | "sending" | "after_processing";
   count: number;
+  /** With "after_processing": the backend's rough seconds until ready, or null. */
+  estimate_seconds?: number | null;
+};
+
+/**
+ * GET /deliverables/processing-status/:booking_id. Whether the gallery is ready
+ * for Guests to find their photos (every photo read by the AI and grouped), or
+ * still getting ready. Read when the event opens and once after an upload —
+ * never polled.
+ */
+export type GalleryProcessingStatus = {
+  state: "ready" | "processing";
+  /** Photos not read yet. */
+  photos_waiting: number;
+  /** An upload to this event is still running: no estimate until it ends. */
+  uploading: boolean;
+  /** Rough seconds until ready, as of the read, or null when unknown. */
+  estimate_seconds: number | null;
+  /** When it should be ready (ISO), or null. */
+  estimated_ready_at: string | null;
+  /** Guests and Clients have had the one "gallery is live" message. */
+  first_notification_sent: boolean;
 };
 
 /** POST /bookings/add-couple-contacts success body: the booking's updated

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { planArchivePartQueue, archiveMetadataFor, shouldDeferEmbedding } from "./archive.ts";
+import { planArchivePartQueue, archiveMetadataFor, shouldDeferEmbedding, uploadEtaReport } from "./archive.ts";
 
 // Only the pure planners are unit tested here — same convention as the backend
 // (planDeletions, planMarkMigrated) and as dedup.test.ts. The surrounding
@@ -248,4 +248,51 @@ test("shouldDeferEmbedding: a tiny run still crosses its threshold", () => {
 test("shouldDeferEmbedding: a threshold of 1 releases only when everything is resolved", () => {
   assert.equal(shouldDeferEmbedding({ threshold: 1, resolved: 99, total: 100 }), true);
   assert.equal(shouldDeferEmbedding({ threshold: 1, resolved: 100, total: 100 }), false);
+});
+
+/* ── uploadEtaReport — when this run expects to finish ──────────────────── */
+
+test("uploadEtaReport: remaining photos at this run's own pace, rounded up to a second", () => {
+  // 100 of 1,000 done in 50 s: 900 more at 0.5 s each.
+  assert.deepEqual(uploadEtaReport({ total: 1000, resolved: 100, resolvedAtRunStart: 0, elapsedMs: 50_000 }), {
+    etaSeconds: 450,
+    remainingPhotos: 900,
+  });
+  // 7 to go at 31 s per 10 photos = 21.7 s -> 22.
+  assert.deepEqual(uploadEtaReport({ total: 17, resolved: 10, resolvedAtRunStart: 0, elapsedMs: 31_000 }), {
+    etaSeconds: 22,
+    remainingPhotos: 7,
+  });
+});
+
+test("uploadEtaReport: photos done before a resume don't make the run look fast", () => {
+  // 600 were already done; this run did 20 in 60 s (3 s each) and has 380 to go.
+  const r = uploadEtaReport({ total: 1000, resolved: 620, resolvedAtRunStart: 600, elapsedMs: 60_000 });
+  assert.deepEqual(r, { etaSeconds: 1140, remainingPhotos: 380 });
+});
+
+test("uploadEtaReport: nothing until the pace means something", () => {
+  assert.equal(uploadEtaReport({ total: 500, resolved: 9, resolvedAtRunStart: 0, elapsedMs: 120_000 }), null);
+  assert.equal(uploadEtaReport({ total: 500, resolved: 50, resolvedAtRunStart: 0, elapsedMs: 29_999 }), null);
+  // A resume that sent leftovers back to pending can sit below its start.
+  assert.equal(uploadEtaReport({ total: 500, resolved: 40, resolvedAtRunStart: 45, elapsedMs: 60_000 }), null);
+});
+
+test("uploadEtaReport: nothing left to go is 0, even before the pace is known", () => {
+  assert.deepEqual(uploadEtaReport({ total: 30, resolved: 30, resolvedAtRunStart: 28, elapsedMs: 1_000 }), {
+    etaSeconds: 0,
+    remainingPhotos: 0,
+  });
+});
+
+test("uploadEtaReport: an open-ended source (a camera connection) never estimates", () => {
+  assert.equal(
+    uploadEtaReport({ total: 1000, resolved: 100, resolvedAtRunStart: 0, elapsedMs: 50_000, openEnded: true }),
+    null,
+  );
+});
+
+test("uploadEtaReport: a very slow run sends the backend's cap, 7 days", () => {
+  const r = uploadEtaReport({ total: 100_000, resolved: 10, resolvedAtRunStart: 0, elapsedMs: 3_600_000 });
+  assert.equal(r?.etaSeconds, 604800);
 });

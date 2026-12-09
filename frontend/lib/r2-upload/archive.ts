@@ -136,6 +136,58 @@ export function shouldDeferEmbedding({
   return resolved / total < threshold;
 }
 
+/** ceil(a / b) for non-negative integers, exactly (no float rounding at the
+ *  boundary), so the studio app's Long arithmetic gives the same answer. */
+function ceilDiv(a: number, b: number): number {
+  let q = Math.floor(a / b);
+  while (q * b > a) q--;
+  while ((q + 1) * b <= a) q++;
+  return q * b === a ? q : q + 1;
+}
+
+/**
+ * The run's estimate of when it finishes, for create-media's
+ * `upload_eta_seconds` / `upload_remaining_photos`. The backend starts the GPU
+ * embedding pump a few minutes before the estimate runs out, so it is up as
+ * the last photos land, rather than booting for every chunk of a slow upload.
+ *
+ * Pace is this run's own: photos resolved since the run began
+ * (`resolved - resolvedAtRunStart`) over the time since it began, applied to
+ * the photos still to go. Returns null — send nothing — until that pace means
+ * something (UPLOAD_SPEC.metadata.etaReport), and for an open-ended source (a
+ * tethered camera keeps adding photos; its end is the photographer's, not an
+ * estimate). With nothing left to go the answer is 0: the run is ending.
+ * Counts and times are whole numbers; anything else is floored.
+ */
+export function uploadEtaReport({
+  total,
+  resolved,
+  resolvedAtRunStart,
+  elapsedMs,
+  openEnded = false,
+}: {
+  /** Photos in the run (records), whatever their state. */
+  total: number;
+  /** Photos uploaded, saved or failed so far — the deferral's `resolved`. */
+  resolved: number;
+  /** `resolved` when this run began (a resumed run starts above 0). */
+  resolvedAtRunStart: number;
+  /** Milliseconds since this run began. */
+  elapsedMs: number;
+  /** True for a source with no fixed end (a camera connection). */
+  openEnded?: boolean;
+}): { etaSeconds: number; remainingPhotos: number } | null {
+  if (openEnded) return null;
+  const remaining = Math.max(0, Math.floor(total) - Math.floor(resolved));
+  if (remaining === 0) return { etaSeconds: 0, remainingPhotos: 0 };
+  const { minResolved, minElapsedMs, maxSeconds } = UPLOAD_SPEC.metadata.etaReport;
+  const done = Math.floor(resolved) - Math.floor(resolvedAtRunStart);
+  const elapsed = Math.floor(elapsedMs);
+  if (!(done >= minResolved) || !(elapsed >= minElapsedMs)) return null;
+  const etaSeconds = Math.min(ceilDiv(remaining * elapsed, done * 1000), maxSeconds);
+  return { etaSeconds, remainingPhotos: remaining };
+}
+
 /**
  * Integrity digest for an archived original, computed WITHOUT ever holding the
  * file in memory.
