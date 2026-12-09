@@ -53,6 +53,8 @@ export default function OnboardingPage() {
   const [load, setLoad] = useState<LoadState>({ status: "loading" });
   const [company, setCompanyState] = useState<Company | null>(null);
   const [step, setStep] = useState<Step>("details");
+  // Whether the OTP screen shows the Studio Terms box (the code request says so).
+  const [termsRequired, setTermsRequired] = useState(true);
   const [whatsappNumber, setWhatsappNumber] = useState("");
   const [details, setDetails] = useState<StudioDetailsInput | null>(null);
   // Signed up by WhatsApp: the number is already the Studio's, verified.
@@ -145,10 +147,11 @@ export default function OnboardingPage() {
             <StudioDetailsStep
               needsNumber={needsNumber}
               initial={details ? { details, phone: whatsappNumber } : null}
-              onSent={(answers, phone) => {
+              onSent={(answers, phone, needsTerms) => {
                 trackEvent("onboarding_step_completed", { step: "studio_details" });
                 setDetails(answers);
                 setWhatsappNumber(phone);
+                setTermsRequired(needsTerms);
                 setStep("otp");
               }}
               onSaved={(updatedCompany) => {
@@ -160,6 +163,7 @@ export default function OnboardingPage() {
             <WhatsappOtpStep
               whatsappNumber={whatsappNumber}
               details={details}
+              termsRequired={termsRequired}
               onBack={() => setStep("details")}
               onVerified={(updatedCompany) => {
                 trackEvent("onboarding_step_completed", { step: "whatsapp_verified" });

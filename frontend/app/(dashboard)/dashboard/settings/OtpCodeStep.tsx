@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ApiError } from "@/lib/api";
+import { ApiError, apiErrorCode } from "@/lib/api";
+import { StudioTermsCheckbox } from "@/components/legal/StudioTermsCheckbox";
 import { OtpCodeInput } from "@/components/onboarding/OtpCodeInput";
 import { IconWarningCircle, IconArrowLeft } from "@/components/ui/icons";
 import { Button } from "@/components/ui/Button";
@@ -34,12 +35,16 @@ export function OtpCodeStep({
   onBack,
   onVerify,
   onResend,
+  termsRequired = false,
 }: {
   /** Shown as "Code sent to {destination}" — always in full, see above. */
   destination: string;
   onBack: () => void;
-  /** Verify the code against the backend; throw (with a user-facing message) on failure. */
-  onVerify: (code: string) => Promise<void>;
+  /** Verify the code against the backend; throw (with a user-facing message) on failure.
+   *  `termsAccepted` is the Studio Terms box (sign-up only; false when not shown). */
+  onVerify: (code: string, opts: { termsAccepted: boolean }) => Promise<void>;
+  /** WhatsApp sign-up: the Studio Terms are accepted on this screen (the box under the code). */
+  termsRequired?: boolean;
   /** Request a fresh code. The caller already closes over its own explicit
    *  target (see the resend-target-mismatch fix in the request layer). */
   onResend: () => Promise<{ message: string }>;
@@ -58,6 +63,13 @@ export function OtpCodeStep({
   const [deadline, setDeadline] = useState(() => Date.now() + RESEND_SECONDS * 1000);
   const [secondsLeft, setSecondsLeft] = useState(RESEND_SECONDS);
   const codeInputRef = useRef<HTMLInputElement>(null);
+  // The terms box: shown when the caller says so, or when the server answers
+  // TERMS_NOT_ACCEPTED (e.g. the code request's answer was never seen).
+  const [showTerms, setShowTerms] = useState(termsRequired);
+  const [termsTicked, setTermsTicked] = useState(false);
+  const [termsInvalid, setTermsInvalid] = useState(false);
+  const termsRef = useRef<HTMLInputElement>(null);
+  const termsOk = !showTerms || termsTicked;
   // One check at a time. Auto-submit at 6 digits and a Verify tap (or an
   // autofill that fires twice) would otherwise send the same code twice; the
   // second loses the race and shows an error over a sign-in that worked.
@@ -78,8 +90,18 @@ export function OtpCodeStep({
     setSubmitting(true);
     setError(null);
     try {
-      await onVerify(value);
+      await onVerify(value, { termsAccepted: showTerms && termsTicked });
     } catch (err) {
+      // The code was right but the terms box was not ticked: the code stays,
+      // the box gets the focus.
+      if (apiErrorCode(err) === "TERMS_NOT_ACCEPTED") {
+        setShowTerms(true);
+        setTermsInvalid(true);
+        setError(err instanceof Error ? err.message : "Please accept the Vyavasth Studio Terms to continue.");
+        setTimeout(() => termsRef.current?.focus(), 0);
+        return;
+      }
+      // A wrong code: only the code is cleared; a tick stays.
       setShake(true);
       setTimeout(() => setShake(false), 500);
       setCode("");
@@ -93,7 +115,16 @@ export function OtpCodeStep({
 
   function onCodeChange(v: string) {
     setCode(v);
-    if (v.length === CODE_LEN) void submitCode(v);
+    // A full code auto-submits only once the terms box (when shown) is ticked.
+    if (v.length === CODE_LEN && termsOk) void submitCode(v);
+  }
+
+  function onTermsChange(ticked: boolean) {
+    setTermsTicked(ticked);
+    if (ticked && termsInvalid) {
+      setTermsInvalid(false);
+      setError(null);
+    }
   }
 
   async function resend() {
@@ -133,6 +164,8 @@ export function OtpCodeStep({
 
       <OtpCodeInput ref={codeInputRef} value={code} onChange={onCodeChange} shake={shake} autoFocus length={CODE_LEN} />
 
+      {showTerms && <StudioTermsCheckbox ref={termsRef} checked={termsTicked} onChange={onTermsChange} invalid={termsInvalid} />}
+
       {error && (
         <p
           role="alert"
@@ -146,7 +179,7 @@ export function OtpCodeStep({
 
       <Button size="touch"
         type="button"
-        disabled={code.length !== CODE_LEN || submitting}
+        disabled={code.length !== CODE_LEN || !termsOk || submitting}
         onClick={() => submitCode(code)}
         className="mt-4 w-full"
       >

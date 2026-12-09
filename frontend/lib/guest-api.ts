@@ -185,13 +185,23 @@ export function searchSelfie(uid: string, body: { selfie_id: string; booking_id:
  */
 export function recordConsent(
   uid: string,
-  body: { policy_version: string; purpose?: string; consent_method?: string },
+  // age_confirmed: the "I'm 18 or older" box, required by the API for v1.5/v1.6.
+  body: { policy_version: string; purpose?: string; consent_method?: string; age_confirmed?: boolean },
 ) {
   return guestFetch<{ message: string }>(uid, "/auth/record-consent", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
+}
+
+/**
+ * DELETE /auth/guest/face-data — "Remove my face data": deletes this guest's
+ * face template (unless their app account still holds it) and the photos
+ * matched to them, and logs the withdrawal. Idempotent.
+ */
+export function removeGuestFaceData(uid: string) {
+  return guestFetch<{ message: string }>(uid, "/auth/guest/face-data", { method: "DELETE" });
 }
 
 /* ── gallery media + likes + passcode ───────────────────────────────────── */

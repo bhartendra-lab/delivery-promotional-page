@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { CLIENT_EXTENSION_TERMS_VERSION, LEGAL_PATHS } from "@/lib/legal";
 import { ApiError, confirmValidityPayment, getApiErrorCode, getApiFieldErrors, startValidityCheckout, validityReceiptUrl } from "@/lib/api";
 import { PLATFORM_SKIN, type ClientTheme } from "@/lib/client-theme";
 import { gstStateOptions } from "@/lib/gst-state-codes";
@@ -92,6 +93,12 @@ export function ValidityQuestion({
   const [email, setEmail] = useState(view.billing.email ?? "");
   const [stateCode, setStateCode] = useState(view.billing.state_code ?? "");
   const [again, setAgain] = useState(false);
+  // The Gallery Extension Terms box: unticked, required to pay.
+  const [termsAgreed, setTermsAgreed] = useState(false);
+  const [termsError, setTermsError] = useState(false);
+  const termsRef = useRef<HTMLInputElement | null>(null);
+  const termsId = useId();
+  const termsVersion = view.terms?.version ?? CLIENT_EXTENSION_TERMS_VERSION;
   const [errors, setErrors] = useState<FieldErrors>({});
   const [notice, setNotice] = useState<string | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
@@ -189,7 +196,19 @@ export function ValidityQuestion({
 
     setPhase("opening");
     try {
-      const order = await startValidityCheckout(token, { months: picked.months, email: cleanEmail, state_code: stateCode });
+      if (!termsAgreed) {
+        setPhase("idle");
+        setTermsError(true);
+        termsRef.current?.focus();
+        return;
+      }
+      const order = await startValidityCheckout(token, {
+        months: picked.months,
+        email: cleanEmail,
+        state_code: stateCode,
+        terms_accepted: true,
+        terms_version: termsVersion,
+      });
       setOrderRef(order.order_ref);
       await openCheckout({
         keyId: order.key_id,
@@ -219,6 +238,11 @@ export function ValidityQuestion({
         void onRefresh();
         return;
       }
+      if (code === "EXTENSION_TERMS_REQUIRED") {
+        setTermsError(true);
+        termsRef.current?.focus();
+        return;
+      }
       const fields = getApiFieldErrors(err);
       if (fields) {
         const fromServer: FieldErrors = {};
@@ -238,7 +262,7 @@ export function ValidityQuestion({
           : "The payment window could not open. Check your connection and try again.",
       );
     }
-  }, [picked, phase, email, stateCode, token, eventName, view.client_first_name, onRefresh]);
+  }, [picked, phase, email, stateCode, token, eventName, view.client_first_name, termsVersion, termsAgreed, onRefresh]);
 
   const checkAgain = useCallback(async () => {
     setChecking(true);
@@ -295,7 +319,7 @@ export function ValidityQuestion({
   /* ── asking ───────────────────────────────────────────────────── */
 
   const waiting = phase === "confirming" || phase === "slow";
-  const canPay = Boolean(picked) && !locked && phase === "idle" && (!needsAgain || again);
+  const canPay = Boolean(picked) && !locked && phase === "idle" && (!needsAgain || again) && termsAgreed;
 
   return (
     <section id="keep" ref={sectionRef} className={styles.note} aria-labelledby={headingId}>
@@ -578,9 +602,38 @@ export function ValidityQuestion({
                       <>
                         <p className="mb-2.5 text-[11.5px] leading-snug" style={{ color: P.muted }}>
                           Payment by Razorpay, for Vyavasth, the platform your photographer uses.{" "}
-                          {gstInclusive ? "GST included." : `${paidOf(picked)} includes GST.`} Extensions are not
-                          refundable.
+                          {gstInclusive ? "GST included." : `${paidOf(picked)} includes GST.`} Not refundable once applied,
+                          except as the terms say.
                         </p>
+                        <label htmlFor={termsId} className="mb-3 flex min-h-[44px] cursor-pointer items-start gap-3">
+                          <input
+                            ref={termsRef}
+                            id={termsId}
+                            type="checkbox"
+                            checked={termsAgreed}
+                            onChange={(e) => {
+                              setTermsAgreed(e.target.checked);
+                              if (e.target.checked) setTermsError(false);
+                            }}
+                            aria-invalid={termsError || undefined}
+                            className="mt-0.5 h-5 w-5 shrink-0"
+                            style={{ accentColor: P.brand }}
+                          />
+                          <span className="text-[13px] leading-snug" style={{ color: termsError ? P.error : P.text }}>
+                            I agree to the{" "}
+                            <a
+                              href={view.terms?.url || LEGAL_PATHS.extensionTerms}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-bold underline underline-offset-2"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              Gallery Extension Terms
+                            </a>
+                            . I understand I&apos;m buying this from Vyavasth, not my photographer, and that it can&apos;t be refunded once
+                            applied.
+                          </span>
+                        </label>
                         <button
                           type="button"
                           onClick={pay}

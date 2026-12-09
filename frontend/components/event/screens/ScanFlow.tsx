@@ -61,6 +61,10 @@ export function ScanFlow({
 
   const [phase, setPhase] = useState<Phase>("consent");
   const [agreed, setAgreed] = useState(false);
+  // "I'm 18 or older": a separate box above the consent (v1.5/v1.6). The camera
+  // starts, and consent is logged, only once BOTH are ticked.
+  const [ageOk, setAgeOk] = useState(false);
+  const consented = agreed && ageOk;
   const [pct, setPct] = useState(0);
   const [target, setTarget] = useState(0);
   const [status, setStatus] = useState("Uploading your selfie…");
@@ -105,8 +109,8 @@ export function ScanFlow({
   const [faceFilterNotice, setFaceFilterNotice] = useState(false);
   const agreedRef = useRef(false);
   useEffect(() => {
-    agreedRef.current = agreed;
-  }, [agreed]);
+    agreedRef.current = consented;
+  }, [consented]);
   useEffect(() => {
     let cancelled = false;
     // "mine": a Guest with no selfie gets a cheap answer (no chips are built),
@@ -138,7 +142,7 @@ export function ScanFlow({
   // on each retry (camAttempt) so the gate's "try again" can re-request, and
   // again on a retake (phase drops back to "consent" with `agreed` still true).
   useEffect(() => {
-    if (!agreed || phase !== "consent") return;
+    if (!consented || phase !== "consent") return;
     let cancelled = false;
     let stream: MediaStream | null = null;
 
@@ -186,7 +190,7 @@ export function ScanFlow({
       if (stream) stream.getTracks().forEach((tr) => tr.stop());
       streamRef.current = null;
     };
-  }, [agreed, phase, camAttempt]);
+  }, [consented, phase, camAttempt]);
 
   function resetProgress() {
     setPct(0);
@@ -209,7 +213,7 @@ export function ScanFlow({
         await whenVisible();
       }
       try {
-        await recordConsent(uniqueIdentifier, { policy_version: policyVersion });
+        await recordConsent(uniqueIdentifier, { policy_version: policyVersion, age_confirmed: true });
         pendingConsent.current = null;
         return;
       } catch (err) {
@@ -364,11 +368,20 @@ export function ScanFlow({
     // React may call an updater more than once, and each call was a POST.
     const next = !agreed;
     setAgreed(next);
-    if (next) {
-      // A failure here is not reported yet: it stays pending and is retried
-      // before the selfie is uploaded (see `pendingConsent`).
-      consentInFlight.current = logConsent(faceFilterNotice ? POLICY_VERSION_FACE_FILTER : POLICY_VERSION).catch(() => {});
-    }
+    if (next && ageOk) recordBothTicked();
+  }
+
+  function toggleAge() {
+    const next = !ageOk;
+    setAgeOk(next);
+    if (next && agreed) recordBothTicked();
+  }
+
+  /** Both boxes are now ticked: that is the consent (v1.5, or v1.6 with the face filter sentence). */
+  function recordBothTicked() {
+    // A failure here is not reported yet: it stays pending and is retried
+    // before the selfie is uploaded (see `pendingConsent`).
+    consentInFlight.current = logConsent(faceFilterNotice ? POLICY_VERSION_FACE_FILTER : POLICY_VERSION).catch(() => {});
   }
 
   /* ── views ──────────────────────────────────────────────────────────── */
@@ -379,9 +392,9 @@ export function ScanFlow({
         <div className="flex flex-1 flex-col items-center justify-center gap-5 px-7">
           {/* viewfinder — inert placeholder pre-consent, live once agreed */}
           <div className="relative">
-            {agreed && <span className="fx-glow-pulse absolute -inset-3 rounded-[32px]" style={{ background: t.accentWash, filter: "blur(22px)" }} />}
+            {consented && <span className="fx-glow-pulse absolute -inset-3 rounded-[32px]" style={{ background: t.accentWash, filter: "blur(22px)" }} />}
             <div className="relative overflow-hidden" style={{ width: 248, height: 300, borderRadius: 26, background: t.viewer, boxShadow: t.shadow }}>
-              {agreed ? (
+              {consented ? (
                 <>
                   <video ref={videoRef} autoPlay playsInline muted className="h-full w-full object-cover" style={{ transform: "scaleX(-1)" }} />
                   <Brackets />
@@ -399,13 +412,25 @@ export function ScanFlow({
               Let’s find you in the photos
             </h1>
             <p className="text-[13px] font-semibold leading-[1.5]" style={{ color: t.muted }}>
-              {agreed ? "Center your face in the frame, then capture." : "Good light, face centered, no sunglasses."}
+              {consented ? "Center your face in the frame, then capture." : "Good light, face centered, no sunglasses."}
             </p>
           </div>
         </div>
 
         <div className="flex flex-col gap-3 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-          {/* consent checkbox — directly under the viewfinder; ticking it starts the camera */}
+          {/* 18+ box, then the consent box — directly under the viewfinder; ticking both starts the camera */}
+          <button
+            type="button"
+            onClick={toggleAge}
+            aria-pressed={ageOk}
+            className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-2xl p-3.5 text-left transition-colors"
+            style={{ background: ageOk ? t.accentWash : t.card, border: `1px solid ${ageOk ? t.brand : t.border}` }}
+          >
+            <Checkbox checked={ageOk} />
+            <span className="text-[12.5px] font-semibold leading-[1.45]" style={{ color: t.text }}>
+              I&rsquo;m 18 or older.
+            </span>
+          </button>
           <button
             type="button"
             onClick={toggleAgreed}
@@ -416,14 +441,22 @@ export function ScanFlow({
             {/* ONE paragraph, one colour and weight: the face filter sentence
                 continues the consent rather than sitting under it as a muted
                 aside, because it is part of what the Guest agrees to. The
-                exact words are versioned (v1.2 / v1.4, see PolicyContext), so
+                exact words are versioned (v1.5 / v1.6, see PolicyContext), so
                 any edit here is a new version. */}
             <span className="text-[12.5px] font-semibold leading-[1.45]" style={{ color: t.text }}>
-              I agree to let Vyavasth use my selfie to find my photos and save it to my profile.
+              I agree to let Vyavasth use my selfie to find my photos in this gallery. My selfie is deleted right after matching, and the face
+              template made from it is kept until this gallery is deleted or I remove it.
               {faceFilterNotice &&
-                " Faces in this gallery’s photos, including mine, can be used to filter the photos each guest can already see."}
+                " Faces in this gallery’s photos, including mine, are also used to let guests filter the photos they can already see."}
             </span>
           </button>
+
+          {/* Agreed but not 18+: face search is not for them; browsing is. */}
+          {agreed && !ageOk && (
+            <p role="status" className="px-1 text-center text-[12px] font-bold leading-[1.45]" style={{ color: t.text }}>
+              Face search is for guests 18 and over. You can still browse every photo.
+            </p>
+          )}
 
           {/* Consent moment: the three policies, inline + underlined. */}
           <p className="px-1 text-center text-[11px] font-semibold leading-[1.5]" style={{ color: t.faint }}>
@@ -445,12 +478,12 @@ export function ScanFlow({
           <button
             type="button"
             onClick={() => void capture()}
-            disabled={!agreed || capturing}
+            disabled={!consented || capturing}
             className="cta-shine flex w-full cursor-pointer items-center justify-center gap-2 rounded-full py-4 text-[15px] font-extrabold transition-transform hover:-translate-y-0.5 active:scale-[0.99]"
             style={{
-              background: agreed ? t.brand : t.sunken,
-              color: agreed ? t.onBrand : t.faint,
-              cursor: agreed ? "pointer" : "not-allowed",
+              background: consented ? t.brand : t.sunken,
+              color: consented ? t.onBrand : t.faint,
+              cursor: consented ? "pointer" : "not-allowed",
             }}
           >
             <IconScanFace size={18} /> Capture selfie
@@ -466,7 +499,7 @@ export function ScanFlow({
               type="button"
               onClick={secondary.onSelect}
               className="cursor-pointer px-4 py-2.5 text-center text-[13px] font-bold"
-              style={{ color: t.muted }}
+              style={{ color: agreed && !ageOk ? t.brand : t.muted }}
             >
               {secondary.label}
             </button>

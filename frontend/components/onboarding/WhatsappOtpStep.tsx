@@ -8,6 +8,7 @@ import type { Company } from "@/lib/types";
 import { IconWarningCircle, IconArrowLeft } from "@/components/ui/icons";
 import { OtpCodeInput } from "@/components/onboarding/OtpCodeInput";
 import { Button } from "@/components/ui/Button";
+import { StudioTermsCheckbox } from "@/components/legal/StudioTermsCheckbox";
 
 const CODE_LEN = 6;
 const RESEND_SECONDS = 30;
@@ -22,14 +23,21 @@ const RESEND_SECONDS = 30;
 export function WhatsappOtpStep({
   whatsappNumber,
   details,
+  termsRequired = true,
   onBack,
   onVerified,
 }: {
   whatsappNumber: string;
   details: StudioDetailsInput;
+  /** A sign-up that has not accepted the current Studio Terms: they are accepted on this screen. */
+  termsRequired?: boolean;
   onBack: () => void;
   onVerified: (company: Company) => void;
 }) {
+  const [termsTicked, setTermsTicked] = useState(false);
+  const [termsInvalid, setTermsInvalid] = useState(false);
+  const termsRef = useRef<HTMLInputElement>(null);
+  const termsOk = !termsRequired || termsTicked;
   const [numberTaken, setNumberTaken] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [code, setCode] = useState("");
@@ -50,16 +58,24 @@ export function WhatsappOtpStep({
     setSubmitting(true);
     setError(null);
     try {
-      const res = await verifyWhatsappOtp({ code: value, ...details });
+      const res = await verifyWhatsappOtp({ code: value, ...details, ...(termsRequired ? { termsAccepted: termsTicked } : {}) });
       onVerified(res.company);
     } catch (err) {
       const errCode = apiErrorCode(err);
+      // The code was right but the box was not ticked: keep the code, point at the box.
+      if (errCode === "TERMS_NOT_ACCEPTED") {
+        setTermsInvalid(true);
+        setError(err instanceof Error ? err.message : "Please accept the Vyavasth Studio Terms to continue.");
+        termsRef.current?.focus();
+        return;
+      }
       if (errCode === "WHATSAPP_NUMBER_IN_USE") setNumberTaken(true);
       // The city could not be placed after all: back to the first step, which now asks the state.
       if (errCode === "STATE_REQUIRED") {
         onBack();
         return;
       }
+      // A wrong code: clear only the code; the tick stays.
       setShake(true);
       setTimeout(() => setShake(false), 500);
       setCode("");
@@ -72,7 +88,16 @@ export function WhatsappOtpStep({
 
   function onCodeChange(v: string) {
     setCode(v);
-    if (v.length === CODE_LEN) void submit(v);
+    // Auto-submits a full code only once the terms box (when shown) is ticked.
+    if (v.length === CODE_LEN && termsOk) void submit(v);
+  }
+
+  function onTermsChange(ticked: boolean) {
+    setTermsTicked(ticked);
+    if (ticked) {
+      setTermsInvalid(false);
+      if (error && termsInvalid) setError(null);
+    }
   }
 
   async function resend() {
@@ -134,6 +159,8 @@ export function WhatsappOtpStep({
 
       <OtpCodeInput ref={inputRef} value={code} onChange={onCodeChange} shake={shake} autoFocus length={CODE_LEN} />
 
+      {termsRequired && <StudioTermsCheckbox ref={termsRef} checked={termsTicked} onChange={onTermsChange} invalid={termsInvalid} />}
+
       {error && (
         <p
           role="alert"
@@ -158,7 +185,7 @@ export function WhatsappOtpStep({
 
       <Button size="touch"
         type="button"
-        disabled={code.length !== CODE_LEN || submitting}
+        disabled={code.length !== CODE_LEN || !termsOk || submitting}
         onClick={() => submit(code)}
         className="mt-4 w-full"
       >

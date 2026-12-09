@@ -142,6 +142,8 @@ export type ValidityLinkView = {
   gallery_url: string | null;
   /** The Razorpay key a renewal pays with. Null on a keepsake, which takes no payment. */
   key_id: string | null;
+  /** The Gallery Extension Terms the checkout box links to and sends back. Absent from older APIs. */
+  terms?: { version: string; url: string };
   /** "Wedding", "Birthday" and so on, as the Studio set it. The page takes its
    *  words, colours and music from it (lib/memory-lane.ts). Null or absent
    *  when it was never set, or from an API that does not send it yet. */

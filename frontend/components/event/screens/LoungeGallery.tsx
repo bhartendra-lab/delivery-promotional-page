@@ -12,8 +12,8 @@ import { resolveWelcomeBand } from "@/lib/welcome-band";
 import { resolveSocialVisitGate, type SocialPlatformKey } from "@/lib/social-platforms";
 import { resolveGoogleReviewUrl } from "@/lib/google-review";
 import { SIGNAL } from "@/lib/client-theme";
-import { type DownloadSessionOutcome, type DownloadSessionType, catchGuestBehavior, GuestAuthError, getArchiveDownloadUrls, getGuestMedia, getGuestSession, likePhoto, finishDownloadSession, recordDownloadSession, recordSocialVisit, saveIntake, searchSelfie, unlikePhoto } from "@/lib/guest-api";
-import { getCachedMediaIds, setCachedMediaIds } from "@/lib/guest-auth";
+import { type DownloadSessionOutcome, type DownloadSessionType, catchGuestBehavior, GuestAuthError, getArchiveDownloadUrls, getGuestMedia, getGuestSession, likePhoto, finishDownloadSession, recordDownloadSession, recordSocialVisit, removeGuestFaceData, saveIntake, searchSelfie, unlikePhoto } from "@/lib/guest-api";
+import { clearCachedMediaIds, getCachedMediaIds, setCachedMediaIds } from "@/lib/guest-auth";
 import { guestPhotoUrl, PROFILE_FACE_RECHECK_MS, profileFaceServed } from "@/lib/profile-face";
 import { failedPhotoUrl, nameFromUrl, shareImage } from "@/lib/media-actions";
 import { poweredByUrl } from "@/lib/powered-by";
@@ -2770,6 +2770,14 @@ export function LoungeGallery({
             onRescan();
           }}
           onSignOut={onSignOut}
+          onRemoveFaceData={async () => {
+            await removeGuestFaceData(uniqueIdentifier);
+            // Back to the unmatched lounge: no cached match set, no selfie.
+            clearCachedMediaIds(uniqueIdentifier);
+            onSessionChange({ selfie_id: null, selfie_url: null, has_selfie: false, profile_face_url: null });
+            setProfileOpen(false);
+            setToast("Your face data was removed.");
+          }}
           onOpenGuestControl={
             caps.canSend
               ? () => {

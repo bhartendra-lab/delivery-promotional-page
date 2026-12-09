@@ -1,4 +1,5 @@
 import type { EventsFilter } from "./event-status.ts";
+import { CHANGE_REQUEST_CONFIRM_VERSION, CLIENT_EXTENSION_TERMS_VERSION, STUDIO_TERMS_REQUIRED_EVENT, STUDIO_TERMS_VERSION, type StudioTermsState } from "./legal.ts";
 import type { ChangeRequest, ChangeRequestType } from "./change-request.ts";
 import type { AttentionResponse, MonthStatsResponse } from "./dashboard-home.ts";
 import { getToken, setToken, clearToken, getCompany, tokenIssuedAt, isSignedInFlagMissing, SESSION_REFRESH_AFTER_MS } from "./auth";
@@ -128,6 +129,17 @@ async function request<T>(
 
   if (!res.ok) {
     if (res.status === 401 && auth) clearToken();
+    // The Studio Terms gate refused a write: the dashboard shows the blocking
+    // notice wherever the call came from (StudioTermsGate listens).
+    if (
+      res.status === 403 &&
+      typeof window !== "undefined" &&
+      body &&
+      typeof body === "object" &&
+      (body as { code?: unknown }).code === "STUDIO_TERMS_REQUIRED"
+    ) {
+      window.dispatchEvent(new CustomEvent(STUDIO_TERMS_REQUIRED_EVENT));
+    }
     const fieldErrors = fieldErrorsFrom(body);
     const message =
       (body && typeof body === "object" && "message" in body && typeof (body as { message: unknown }).message === "string"
@@ -193,7 +205,25 @@ function isPhotoCap(value: unknown): value is PhotoCap {
 }
 
 export function getCompanyDetails() {
-  return request<{ company: Company }>("/onboarding/get-company-details");
+  // studio_terms: whether THIS user must still accept the Studio Terms (older APIs leave it out).
+  return request<{ company: Company; studio_terms?: StudioTermsState }>("/onboarding/get-company-details");
+}
+
+/** The Studio Terms fields a sign-up verify request carries, only when ticked. */
+function termsBody(terms?: { accepted: boolean }) {
+  return terms?.accepted ? { terms_accepted: true, terms_version: STUDIO_TERMS_VERSION } : {};
+}
+
+/**
+ * POST /onboarding/studio-terms/accept — the signed-in studio user accepts
+ * the current Studio Terms (the blocking notice). Answers the new state.
+ */
+export function acceptStudioTerms() {
+  return request<{ message: string; studio_terms: StudioTermsState }>("/onboarding/studio-terms/accept", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ version: STUDIO_TERMS_VERSION, method: "update_notice_web" }),
+  });
 }
 
 /** PUT /onboarding/guest-message: the Studio's own invite for one language; "" goes back to the default. */
@@ -253,7 +283,9 @@ export function apiErrorCode(err: unknown): string | null {
  * WhatsApp), WHATSAPP_SEND_FAILED, WHATSAPP_NUMBER_AMBIGUOUS, OTP_COOLDOWN.
  */
 export function requestStudioWhatsappOtp(phone: string) {
-  return request<{ message: string }>("/auth/studio/whatsapp/request-otp", {
+  // terms_required: a number with no studio signs UP on this code, so the OTP
+  // screen shows the Studio Terms box (older APIs leave it out).
+  return request<{ message: string; terms_required?: boolean }>("/auth/studio/whatsapp/request-otp", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ phone }),
@@ -261,12 +293,16 @@ export function requestStudioWhatsappOtp(phone: string) {
   });
 }
 
-/** POST /auth/studio/whatsapp/verify-otp — signs in (creating the studio for a new number). */
-export function verifyStudioWhatsappOtp(phone: string, code: string) {
+/**
+ * POST /auth/studio/whatsapp/verify-otp — signs in (creating the studio for a
+ * new number). A new number must send the Studio Terms acceptance; without it
+ * the right code answers 400 TERMS_NOT_ACCEPTED and stays valid for a retry.
+ */
+export function verifyStudioWhatsappOtp(phone: string, code: string, terms?: { accepted: boolean }) {
   return request<LoginResponse>("/auth/studio/whatsapp/verify-otp", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ phone, code }),
+    body: JSON.stringify({ phone, code, ...termsBody(terms) }),
     auth: false,
   });
 }
@@ -347,7 +383,9 @@ export async function refreshSessionIfStale(): Promise<void> {
 
 /** POST /onboarding/whatsapp/request-otp — sends the first code. 429 on cooldown. */
 export function requestWhatsappOtp(input: { whatsappNumber: string }) {
-  return request<{ message: string }>("/onboarding/whatsapp/request-otp", {
+  // terms_required: this user has not accepted the current Studio Terms, so
+  // the OTP screen shows the box.
+  return request<{ message: string; terms_required?: boolean }>("/onboarding/whatsapp/request-otp", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ whatsapp_number: input.whatsappNumber }),
@@ -382,11 +420,15 @@ const studioDetailsBody = (input: StudioDetailsInput) => ({
  * the place of supply from the city, and finishes onboarding.
  * 400 STATE_REQUIRED when the city can't be placed; 409 WHATSAPP_NUMBER_IN_USE.
  */
-export function verifyWhatsappOtp(input: StudioDetailsInput & { code: string }) {
+export function verifyWhatsappOtp(input: StudioDetailsInput & { code: string; termsAccepted?: boolean }) {
   return request<CompanyMutationResponse>("/onboarding/whatsapp/verify-otp", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ code: input.code, ...studioDetailsBody(input) }),
+    body: JSON.stringify({
+      code: input.code,
+      ...studioDetailsBody(input),
+      ...termsBody(input.termsAccepted === undefined ? undefined : { accepted: input.termsAccepted }),
+    }),
   });
 }
 
@@ -922,11 +964,19 @@ export function getValidityLink(token: string) {
  * 409 { code: "EXTENSION_IN_PROGRESS" } while someone else is paying for the
  * same event; 409 { code: "EVENT_EXPIRED" } once the event has closed.
  */
-export function startValidityCheckout(token: string, input: { months: number; email: string; state_code: string }) {
+/**
+ * POST /billing/validity/:token/checkout — opens the Client's order. The
+ * Gallery Extension Terms box must be ticked: without it the API answers a
+ * field error on `terms_accepted` with code EXTENSION_TERMS_REQUIRED.
+ */
+export function startValidityCheckout(
+  token: string,
+  input: { months: number; email: string; state_code: string; terms_accepted: boolean; terms_version?: string },
+) {
   return request<ValidityCheckoutResponse>(`${validityLinkPath(token)}/checkout`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(input),
+    body: JSON.stringify({ ...input, terms_version: input.terms_version ?? CLIENT_EXTENSION_TERMS_VERSION }),
     auth: false,
   });
 }
@@ -2309,11 +2359,18 @@ export function getChangeRequests(bookingId: string) {
  */
 export function createChangeRequest(
   bookingId: string,
-  body: { type: ChangeRequestType; value?: string; mediaId?: string; reason?: string },
+  body: { type: ChangeRequestType; value?: string; mediaId?: string; reason?: string; sameClientConfirmed: boolean },
 ) {
   return request<{ request: ChangeRequest }>(`/bookings/change-requests/${encodeURIComponent(bookingId)}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ type: body.type, value: body.value, media_id: body.mediaId, reason: body.reason }),
+    body: JSON.stringify({
+      type: body.type,
+      value: body.value,
+      media_id: body.mediaId,
+      reason: body.reason,
+      // One event, one client: the "same client and occasion" box (change-v1.0).
+      ...(body.sameClientConfirmed ? { same_client_confirmed: true, confirm_version: CHANGE_REQUEST_CONFIRM_VERSION } : {}),
+    }),
   });
 }

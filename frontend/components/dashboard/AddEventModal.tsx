@@ -680,6 +680,7 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
                     Shown on your gallery and in your dashboard. It follows the couple&apos;s names until you change it.
                     {payPerEvent && " It can't be changed after you create it."}
                   </p>
+                  <p className={`mt-1 ${HINT_CLASS}`}>One event is for one client and one occasion.</p>
                 </div>
                 {extras.length > 0 && (
                   <div className="flex flex-col gap-2.5">
@@ -725,6 +726,7 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
                   {payPerEvent && (
                     <p className={`mt-1.5 ${HINT_CLASS}`}>The event name can&apos;t be changed after you create it.</p>
                   )}
+                  <p className={`mt-1 ${HINT_CLASS}`}>One event is for one client and one occasion.</p>
                 </div>
                 <div className="flex flex-col gap-2.5">
                   <span className={`${LABEL_CLASS} mb-0`}>Clients</span>

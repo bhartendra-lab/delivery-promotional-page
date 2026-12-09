@@ -559,6 +559,8 @@ function LoginForm() {
   const [emailOpen, setEmailOpen] = useState(oauthFailed);
   const [submitting, setSubmitting] = useState<"phone" | "email" | null>(null);
   const [phoneError, setPhoneError] = useState<string | null>(null);
+  // Whether the WhatsApp code screen shows the Studio Terms box (a new number signing up).
+  const [phoneTermsRequired, setPhoneTermsRequired] = useState(false);
   const [emailError, setEmailError] = useState<string | null>(null);
 
   const googleHref = `${process.env.NEXT_PUBLIC_API_BASE_URL ?? ""}/auth/google/studio-login`;
@@ -574,10 +576,14 @@ function LoginForm() {
     setSubmitting("phone");
     setPhoneError(null);
     try {
-      await requestStudioWhatsappOtp(phone);
+      const sent = await requestStudioWhatsappOtp(phone);
+      // A number with no studio signs up on this code: the Terms box shows.
+      setPhoneTermsRequired(sent?.terms_required === true);
       setStep("phone-code");
     } catch (err) {
       if (isCooldown(err)) {
+        // Unknown here; the screen reveals the box if the server asks for it.
+        setPhoneTermsRequired(false);
         setStep("phone-code");
       } else {
         setPhoneError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
@@ -766,7 +772,10 @@ function LoginForm() {
             <OtpCodeStep
               destination={displayNumber(phone)}
               onBack={() => backToStart()}
-              onVerify={async (code) => signedIn(await verifyStudioWhatsappOtp(phone, code), "whatsapp_otp")}
+              termsRequired={phoneTermsRequired}
+              onVerify={async (code, { termsAccepted }) =>
+                signedIn(await verifyStudioWhatsappOtp(phone, code, { accepted: termsAccepted }), "whatsapp_otp")
+              }
               onResend={() => requestStudioWhatsappOtp(phone)}
             />
             <p className="pt-4 text-center text-xs text-[var(--color-brand-muted)]">

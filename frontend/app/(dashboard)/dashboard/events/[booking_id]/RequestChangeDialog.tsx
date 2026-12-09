@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Modal } from "@/components/ui/Modal";
-import { ApiError, createChangeRequest, type ChangeRequest, type ChangeRequestType } from "@/lib/api";
+import { ApiError, apiErrorCode, createChangeRequest, type ChangeRequest, type ChangeRequestType } from "@/lib/api";
 import { requestFormError } from "@/lib/change-request";
 import type { MediaItem } from "@/lib/types";
 import { IconCheck, IconUpload } from "./icons";
@@ -52,6 +52,10 @@ export function RequestChangeDialog({
   const [uploadedPreview, setUploadedPreview] = useState<string | null>(null);
   const [busy, setBusy] = useState<"uploading" | "sending" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // One event, one client: required, unticked each time the dialog opens.
+  const [sameClient, setSameClient] = useState(false);
+  const [sameClientInvalid, setSameClientInvalid] = useState(false);
+  const sameClientRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   // A fresh form each time it opens, on the type the studio came from.
@@ -66,6 +70,8 @@ export function RequestChangeDialog({
     setUploadedPreview(null);
     setBusy(null);
     setError(null);
+    setSameClient(false);
+    setSameClientInvalid(false);
     /* eslint-enable react-hooks/set-state-in-effect */
     // Only on the open transition: a refetch of the requests must not wipe what is typed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -92,7 +98,7 @@ export function RequestChangeDialog({
   }
 
   async function submit() {
-    if (!type || formError || busy) return;
+    if (!type || formError || busy || !sameClient) return;
     setError(null);
     setBusy("sending");
     try {
@@ -100,10 +106,15 @@ export function RequestChangeDialog({
         type,
         ...(type === "event_name" ? { value: name.trim() } : mediaId ? { mediaId } : { value: uploadedUrl ?? "" }),
         reason: reason.trim() || undefined,
+        sameClientConfirmed: sameClient,
       });
       onSubmitted(res.request);
       onClose();
     } catch (err) {
+      if (apiErrorCode(err) === "SAME_CLIENT_CONFIRMATION_REQUIRED") {
+        setSameClientInvalid(true);
+        sameClientRef.current?.focus();
+      }
       setError(err instanceof ApiError || err instanceof Error ? err.message : "Could not send your request.");
     } finally {
       setBusy(null);
@@ -128,8 +139,8 @@ export function RequestChangeDialog({
           <Button
             type="button"
             onClick={() => void submit()}
-            disabled={!!formError || !!busy}
-            title={formError ?? undefined}
+            disabled={!!formError || !!busy || !sameClient}
+            title={formError ?? (!sameClient ? "Confirm this change is for the same client and occasion." : undefined)}
           >
             {busy === "sending" ? "Sending…" : "Send request"}
           </Button>
@@ -244,6 +255,32 @@ export function RequestChangeDialog({
             className="brand-focus block w-full resize-none rounded-field border border-[var(--color-brand-control)] bg-white px-3 py-2 text-[13px] text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]"
           />
         </label>
+
+        <div className="space-y-2.5">
+          <p className="text-[13px] leading-relaxed text-[var(--color-brand-body)]">
+            One event is for one client and one occasion. Name and cover changes are for fixing mistakes or changes for the same client.
+          </p>
+          <label
+            className={`flex min-h-[44px] cursor-pointer items-start gap-3 rounded-field border px-3 py-2.5 ${
+              sameClientInvalid ? "border-[var(--color-brand-danger)] bg-[var(--color-brand-danger-soft)]" : "border-[var(--color-brand-border)] bg-white"
+            }`}
+          >
+            <input
+              ref={sameClientRef}
+              type="checkbox"
+              checked={sameClient}
+              onChange={(e) => {
+                setSameClient(e.target.checked);
+                if (e.target.checked) setSameClientInvalid(false);
+              }}
+              aria-invalid={sameClientInvalid || undefined}
+              className="brand-focus mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[var(--color-brand-terracotta-deep)]"
+            />
+            <span className="text-[13px] leading-relaxed text-[var(--color-brand-ink)]">
+              This change is for the same client and occasion. I understand one event can&apos;t be reused for another client.
+            </span>
+          </label>
+        </div>
 
         {error && (
           <p role="alert" className="rounded-field border border-[var(--color-brand-danger)]/30 bg-[var(--color-brand-danger-soft)] px-3 py-2 text-[13px] text-[var(--color-brand-danger)]">

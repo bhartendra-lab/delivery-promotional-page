@@ -61,7 +61,8 @@ export function StudioDetailsStep({
   needsNumber: boolean;
   /** Answers to start from (coming back from the code step). */
   initial?: { details: StudioDetailsInput; phone: string } | null;
-  onSent: (details: StudioDetailsInput, whatsappNumber: string) => void;
+  /** termsRequired: the server says the OTP screen must show the Studio Terms box. */
+  onSent: (details: StudioDetailsInput, whatsappNumber: string, termsRequired: boolean) => void;
   onSaved: (company: Company) => void;
 }) {
   const [studioName, setStudioName] = useState(initial?.details.studioName ?? "");
@@ -159,8 +160,9 @@ export function StudioDetailsStep({
     try {
       if (!(await attachReferralCode())) return;
       if (needsNumber) {
-        await requestWhatsappOtp({ whatsappNumber: phone });
-        onSent(details, phone);
+        const sent = await requestWhatsappOtp({ whatsappNumber: phone });
+        // An API without the flag: show the box (every sign-up must accept).
+        onSent(details, phone, sent?.terms_required !== false);
       } else {
         const res = await saveStudioDetails(details);
         onSaved(res.company);

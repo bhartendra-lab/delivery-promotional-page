@@ -4,14 +4,14 @@ import { useEffect } from "react";
 import { useEventTheme } from "../EventThemeContext";
 import { usePolicy, type PolicyView } from "./PolicyContext";
 import { IconX } from "@/components/ui/icons";
+// SUPPORT_EMAIL and GRIEVANCE_EMAIL live side by side in lib/legal.ts (both support@vyavasth.in).
+import { GRIEVANCE_EMAIL, GRIEVANCE_OFFICER } from "@/lib/legal";
 
 const FULL_DOC: Record<PolicyView, { title: string; href: string; label: string }> = {
-  terms: { title: "Terms", href: "https://vyavasth.in/terms", label: "full Terms" },
-  privacy: { title: "Privacy", href: "https://vyavasth.in/privacy-policy", label: "full Privacy Policy" },
-  cookies: { title: "Cookies", href: "https://vyavasth.in/cookie-policy", label: "full Cookie Policy" },
+  terms: { title: "Terms", href: "https://vyavasth.in/terms", label: "Terms" },
+  privacy: { title: "Privacy", href: "https://vyavasth.in/privacy-policy", label: "Privacy Policy" },
+  cookies: { title: "Cookies", href: "https://vyavasth.in/cookie-policy", label: "Cookie Policy" },
 };
-
-const SUPPORT_EMAIL = "support@vyavasth.in";
 
 /**
  * Theme-aware, in-SPA policy sheet. Shows the Guest-specific Terms / Privacy /
@@ -93,7 +93,7 @@ export function PolicyOverlay() {
         {view === "cookies" && <CookiesDoc link={link} muted={t.muted} text={t.text} />}
 
         <p className="mt-8 text-[13px] font-semibold" style={{ color: t.faint }}>
-          This is a short, gallery-specific summary. Read the{" "}
+          This is a short summary for this gallery. Read the full{" "}
           <a href={doc.href} target="_blank" rel="noopener noreferrer" style={link}>
             {doc.label}
           </a>{" "}
@@ -120,70 +120,112 @@ function P({ children, color }: { children: React.ReactNode; color: string }) {
   return <p className="mb-3 text-[14px] font-semibold leading-[1.6]" style={{ color }}>{children}</p>;
 }
 
+function L({ children, color }: { children: React.ReactNode; color: string }) {
+  return (
+    <ul className="mb-3 list-disc space-y-1.5 pl-5 text-[14px] font-semibold leading-[1.6]" style={{ color }}>
+      {children}
+    </ul>
+  );
+}
+
+function Grievance({ link }: { link: React.CSSProperties }) {
+  return (
+    <>
+      Grievance Officer: {GRIEVANCE_OFFICER},{" "}
+      <a href={`mailto:${GRIEVANCE_EMAIL}`} style={link}>
+        {GRIEVANCE_EMAIL}
+      </a>
+      .
+    </>
+  );
+}
+
+/* The Terms and Privacy text below is reviewed wording: keep it exact, and
+ * keep every sentence true against the code (selfie deleted after matching
+ * depends on SELFIE_DELETE_AFTER_MATCH, on by default in the backend). */
+
 function TermsDoc({ studio, link, muted, text }: DocProps) {
+  const b = (s: string) => <strong style={{ color: text }}>{s}</strong>;
   return (
     <>
       <H color={text}>Gallery Terms</H>
       <P color={muted}>
-        These Terms govern your access to the gallery published by{" "}
-        <strong style={{ color: text }}>{studio}</strong>, operated via Vyavasth as the platform
-        operator. The gallery hosts event photos and is browsable without an account.
+        This gallery is published by {b(studio)}, who took these photos and decides who can see them. Vyavasth runs the platform for{" "}
+        {studio}.
       </P>
-      <H color={text}>Face search consent</H>
       <P color={muted}>
-        By submitting a selfie, you consent to it being processed in-session into a one-time
-        embedding used to match you to photos. The selfie is discarded after matching. The embedding
-        is retained for this gallery&rsquo;s lifetime and used solely to return your photos. You are
-        not required to use face search to access the gallery. Faces in this gallery&rsquo;s photos,
-        including mine, can be used to filter the photos each guest can already see.
+        {b("Using the gallery.")} You may view and download photos for your personal use, as {studio} allows. Please do not publish or share
+        other people&rsquo;s photos without their permission, and do not try to get into parts of the gallery you were not given access to.
       </P>
-      <H color={text}>Content &amp; law</H>
       <P color={muted}>
-        {studio} is responsible for the content of this gallery. These Terms are governed by the laws
-        of India. For full details, see the{" "}
-        <a href="https://vyavasth.in/terms" target="_blank" rel="noopener noreferrer" style={link}>
-          full Terms
-        </a>
-        .
+        {b("Face search is optional.")} You can browse without it. If you use it, you must be 18 or older. The Privacy tab explains what
+        happens to your selfie.
+      </P>
+      <P color={muted}>
+        {b("The photos.")} {studio} is responsible for the photos in this gallery. Questions or requests about a photo, including asking for
+        one to be removed, go to {studio} first. You can also write to our Grievance Officer, below.
+      </P>
+      <P color={muted}>
+        {b("How long it stays.")} The gallery stays online for the period {studio} has chosen or paid for. It can close, and its photos can be
+        deleted, when that period ends, or earlier if {studio} removes it. Download what you want to keep.
+      </P>
+      <P color={muted}>
+        {b("Complaints.")} <Grievance link={link} /> These terms are governed by the laws of India.
       </P>
     </>
   );
 }
 
 function PrivacyDoc({ studio, link, muted, text }: DocProps) {
+  const b = (s: string) => <strong style={{ color: text }}>{s}</strong>;
   return (
     <>
       <H color={text}>Gallery Privacy</H>
       <P color={muted}>
-        <strong style={{ color: text }}>If you use face search:</strong> a temporary embedding is
-        created to match you to photos. Your selfie is not stored. Faces in this gallery&rsquo;s
-        photos, including mine, can be used to filter the photos each guest can already see.
+        {b("Who is responsible.")} {studio} decides who can see this gallery and is responsible for its photos and guest list. Vyavasth runs
+        the gallery and face search for {studio}. If you create an account in the Vyavasth app, Vyavasth is responsible for that account and
+        the selfie you save to it.
+      </P>
+      <P color={muted}>{b("What we collect.")}</P>
+      <L color={muted}>
+        <li>Your WhatsApp number, if you sign in with a code sent on WhatsApp; or your name and email, if you sign in with Google.</li>
+        <li>The name you give us.</li>
+        <li>Your selfie and a face template made from it, if you use face search.</li>
+        <li>What you do in the gallery: photos you like, download or add to collections.</li>
+        <li>Technical data such as your IP address and browser, to keep the gallery secure and fix errors.</li>
+      </L>
+      <P color={muted}>
+        {b("Face search (optional, 18+).")} Your selfie is used to make a face template that finds photos of you.{" "}
+        {b("The selfie itself is deleted right after matching.")} The face template is kept until this gallery is deleted, or until you
+        remove it. Where {studio} has turned on the face filter, faces in this gallery&rsquo;s photos are also grouped, so guests can filter
+        the photos they can already see by person. Your face is never used for anything except finding photos in this gallery.
       </P>
       <P color={muted}>
-        <strong style={{ color: text }}>If you sign in with Google:</strong> we collect your name and
-        email to identify you as the Host.
+        {b("Messages.")} We may send you WhatsApp messages about this gallery: sign-in codes, new photos, and a reminder before it closes. The
+        event&rsquo;s main clients may also get a link to keep the gallery online for longer.
       </P>
       <P color={muted}>
-        <strong style={{ color: text }}>Never collected:</strong> advertising identifiers, cross-event
-        tracking, your phone number, or your location.
+        {b("How long we keep it.")} Until the gallery is deleted. For most galleries this is about a day after its validity ends; {studio} may
+        delete it earlier. We keep records of consents and messages sent for as long as the law requires; they contain no photos or face
+        data.
       </P>
-      <H color={text}>Sub-processors</H>
       <P color={muted}>
-        Face matching uses AWS Batch (embedding computation) and Qdrant (embedding storage).
+        {b("Where it is stored.")} With our cloud providers, in India and abroad: Amazon Web Services (India), Cloudflare (global), Backblaze
+        (United States), Meta&rsquo;s WhatsApp platform and Google sign-in. We never sell your data, and we never use this gallery for
+        advertising.
       </P>
-      <H color={text}>Deletion &amp; your rights</H>
+      <P color={muted}>{b("Your choices and rights.")}</P>
+      <L color={muted}>
+        <li>
+          Remove your face data at any time with {b("Remove my face data")} in your gallery profile. Your selfie&rsquo;s face template and the
+          list of photos matched to you are deleted within 24 hours.
+        </li>
+        <li>Ask us to access, correct or erase your personal data, or to withdraw a consent, by writing to the Grievance Officer.</li>
+        <li>Ask {studio} about the photos themselves.</li>
+        <li>If you are not satisfied, you may complain to the Data Protection Board of India once it is accepting complaints.</li>
+      </L>
       <P color={muted}>
-        You can request deletion of your face embedding by emailing{" "}
-        <a href={`mailto:${SUPPORT_EMAIL}`} style={link}>
-          {SUPPORT_EMAIL}
-        </a>
-        . Requests are handled manually and {studio} is notified. For individuals located in India,
-        processing is carried out in accordance with applicable Indian law, including the Digital
-        Personal Data Protection Act, 2023 (DPDPA). See the{" "}
-        <a href="https://vyavasth.in/privacy-policy" target="_blank" rel="noopener noreferrer" style={link}>
-          full Privacy Policy
-        </a>
-        .
+        {b("Contact.")} <Grievance link={link} /> We acknowledge within 24 hours and resolve within 15 days.
       </P>
     </>
   );
