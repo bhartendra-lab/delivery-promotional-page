@@ -721,11 +721,21 @@ export function deleteWatermarkPreset(id: string) {
  * logo-overlaid PNG for the picked hex and uploads it to public R2. Can take a
  * couple of seconds. 400s (with a message) when the plan's QR limit is reached.
  */
-export function generateQrCode(colorCode: string) {
+/** What sits in the middle of a new QR: the studio's logo (the default), nothing, or another image. */
+export type QrCenter = { kind: "logo" } | { kind: "none" } | { kind: "custom"; image: File };
+
+export function generateQrCode(colorCode: string, center: QrCenter = { kind: "logo" }) {
+  if (center.kind === "custom") {
+    const fd = new FormData();
+    fd.append("color_code", colorCode);
+    fd.append("center", "custom");
+    fd.append("center_image", center.image);
+    return request<{ qr: QrCode }>("/deliverables/generate-qr", { method: "POST", body: fd });
+  }
   return request<{ qr: QrCode }>("/deliverables/generate-qr", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ color_code: colorCode }),
+    body: JSON.stringify({ color_code: colorCode, center: center.kind }),
   });
 }
 

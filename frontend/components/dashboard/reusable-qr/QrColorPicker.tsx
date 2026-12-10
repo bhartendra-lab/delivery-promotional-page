@@ -4,10 +4,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import type { QrCode } from "@/lib/types";
+import type { QrCenter } from "@/lib/api";
 import { DEFAULT_HEX, expandHex, luminance, MAX_SCANNABLE_LUMINANCE, PRESETS } from "@/lib/qr-color";
 import { useCompany } from "@/lib/useCompany";
-import { IconX, IconPlus, IconCheck, IconPalette } from "@/components/ui/icons";
-import { Button } from "@/components/ui/Button";
+import { IconX, IconPlus, IconCheck, IconPalette, IconImage } from "@/components/ui/icons";
+import { Button, buttonClass } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
 
 /**
@@ -20,6 +21,10 @@ import { Spinner } from "@/components/ui/Spinner";
  * scannable), plus a Custom swatch (native colour input + validated hex field)
  * and a "colours you've already used" row derived from the existing QRs. Guards
  * against near-white customs that won't scan, and against the plan's QR cap.
+ *
+ * "Centre of the QR": the studio logo (pre-selected), no logo, or another
+ * image. Generating with the logo picked while none is uploaded asks first:
+ * upload it in Settings, or generate without a logo.
  *
  * Portaled to `document.body` (like `LinkEventModal`) rather than rendered
  * where it's triggered from, so its `fixed inset-0` overlay isn't trapped by a
@@ -35,15 +40,29 @@ export function QrColorPicker({
   qrLimit,
   onGenerate,
   onClose,
+  forEventName,
 }: {
   qrs: QrCode[];
   qrLimit: number | null;
+  /** Opened from an event's Link a QR: the new QR is linked to this event as soon as it's made. */
+  forEventName?: string;
   /** Resolves when the new QR is in the grid; rejects (message shown) on failure. */
-  onGenerate: (colorCode: string) => Promise<void>;
+  onGenerate: (colorCode: string, center: QrCenter) => Promise<void>;
   onClose: () => void;
 }) {
   const company = useCompany();
   const hasLogo = Boolean(company?.logo);
+  // Known only once the company has loaded: never ask about a logo we can't see yet.
+  const logoMissing = company != null && !hasLogo;
+
+  const [centerKind, setCenterKind] = useState<QrCenter["kind"]>("logo");
+  const [centerFile, setCenterFile] = useState<File | null>(null);
+  const [askLogo, setAskLogo] = useState(false);
+  const centerInputRef = useRef<HTMLInputElement>(null);
+  const centerPreview = useMemo(() => (centerFile ? URL.createObjectURL(centerFile) : null), [centerFile]);
+  useEffect(() => () => {
+    if (centerPreview) URL.revokeObjectURL(centerPreview);
+  }, [centerPreview]);
 
   const [selected, setSelected] = useState<string | null>(null);
   const [customHex, setCustomHex] = useState("");
@@ -56,6 +75,7 @@ export function QrColorPicker({
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || generating) return;
+      if (askLogo) return setAskLogo(false);
       onClose();
     };
     document.addEventListener("keydown", onKey);
@@ -63,7 +83,7 @@ export function QrColorPicker({
       document.body.style.overflow = "";
       document.removeEventListener("keydown", onKey);
     };
-  }, [generating, onClose]);
+  }, [generating, onClose, askLogo]);
 
   const usedColors = useMemo(
     () => Array.from(new Set(qrs.map((q) => q.color_code).filter(Boolean))),
@@ -74,7 +94,8 @@ export function QrColorPicker({
   const tooLight = selected != null && luminance(selected) > MAX_SCANNABLE_LUMINANCE;
   const customValid = expandHex(customHex) != null;
 
-  const canGenerate = selected != null && !tooLight && !atCap && !generating;
+  const centerReady = centerKind !== "custom" || centerFile != null;
+  const canGenerate = selected != null && !tooLight && !atCap && !generating && centerReady;
 
   function pick(hex: string) {
     setSelected(expandHex(hex) ?? hex.toLowerCase());
@@ -90,12 +111,20 @@ export function QrColorPicker({
     }
   }
 
-  async function generate() {
+  async function generate(override?: QrCenter) {
     if (!selected || !canGenerate) return;
+    // The logo is the default; with none uploaded, ask before making a QR without it.
+    if (!override && centerKind === "logo" && logoMissing) {
+      setAskLogo(true);
+      return;
+    }
+    const center: QrCenter =
+      override ?? (centerKind === "custom" && centerFile ? { kind: "custom", image: centerFile } : { kind: centerKind === "custom" ? "logo" : centerKind });
+    setAskLogo(false);
     setGenerating(true);
     setError(null);
     try {
-      await onGenerate(selected);
+      await onGenerate(selected, center);
       onClose();
     } catch (e) {
       // Surface the backend message (e.g. the hard 400 cap) without losing the pick.
@@ -126,7 +155,9 @@ export function QrColorPicker({
               New QR
             </h2>
             <p className="mt-0.5 text-[12.5px] text-[var(--color-brand-muted)]">
-              Pick a colour and print it once. You can point it at whichever event is live.
+              {forEventName
+                ? `Pick a colour. The new QR is linked to ${forEventName} as soon as it's made.`
+                : "Pick a colour and print it once. You can point it at whichever event is live."}
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2.5">
@@ -259,6 +290,75 @@ export function QrColorPicker({
                   </div>
                 </div>
               )}
+
+              <div>
+                <Label>Centre of the QR</Label>
+                <div className="mt-2 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Centre of the QR">
+                  {(
+                    [
+                      { kind: "logo", label: "Studio logo", note: logoMissing ? "Not uploaded yet" : "From Settings" },
+                      { kind: "none", label: "No logo", note: "Just the code" },
+                      { kind: "custom", label: "Other image", note: centerFile ? "Tap to change" : "Upload one" },
+                    ] as const
+                  ).map((o) => {
+                    const on = centerKind === o.kind;
+                    return (
+                      <button
+                        key={o.kind}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        onClick={() => {
+                          setCenterKind(o.kind);
+                          setError(null);
+                          if (o.kind === "custom" && (!centerFile || on)) centerInputRef.current?.click();
+                        }}
+                        className={`brand-focus flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-field border px-2 py-2 text-center transition-colors ${
+                          on
+                            ? "border-[var(--color-brand-terracotta)] bg-[var(--color-brand-terracotta-soft)]"
+                            : "border-[var(--color-brand-border)] bg-white hover:bg-[var(--color-brand-hover)]"
+                        }`}
+                      >
+                        {o.kind === "logo" && company?.logo ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={company.logo} alt="" className="h-6 w-6 rounded object-contain" />
+                        ) : o.kind === "custom" && centerPreview ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={centerPreview} alt="" className="h-6 w-6 rounded object-contain" />
+                        ) : o.kind === "custom" ? (
+                          <IconImage size={18} className="text-[var(--color-brand-muted)]" />
+                        ) : o.kind === "none" ? (
+                          <IconX size={18} className="text-[var(--color-brand-muted)]" />
+                        ) : (
+                          <IconPalette size={18} className="text-[var(--color-brand-muted)]" />
+                        )}
+                        <span className="text-[12.5px] font-semibold text-[var(--color-brand-ink)]">{o.label}</span>
+                        <span
+                          className={`text-[11px] ${o.kind === "logo" && logoMissing ? "text-[var(--color-brand-warning)]" : "text-[var(--color-brand-muted)]"}`}
+                        >
+                          {o.note}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <input
+                  ref={centerInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  className="sr-only"
+                  aria-hidden
+                  tabIndex={-1}
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = "";
+                    if (!f) return;
+                    setCenterFile(f);
+                    setCenterKind("custom");
+                    setError(null);
+                  }}
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -275,20 +375,22 @@ export function QrColorPicker({
               You&apos;ve used every QR on your plan. Relink or delete an existing QR to make room for a new colour.
             </Hint>
           )}
-          {!hasLogo && (
-            <Hint tone="info">
+          {centerKind === "logo" && logoMissing && (
+            <Hint tone="warning">
+              Your studio logo isn&apos;t uploaded yet.{" "}
               <Link href="/dashboard/settings#studio-logo" className="font-semibold underline">
-                Add your studio logo
-              </Link>{" "}
-              to have it appear in the centre of new QR codes.
+                Upload it in Settings
+              </Link>
+              , or pick No logo or Other image.
             </Hint>
           )}
+          {centerKind === "custom" && !centerFile && <Hint tone="info">Upload an image to put in the centre of the QR.</Hint>}
           {error && <Hint tone="danger">{error}</Hint>}
 
           <div className="flex items-center justify-end">
             <Button
               type="button"
-              onClick={generate}
+              onClick={() => void generate()}
               disabled={!canGenerate}
               className="px-5"
             >
@@ -300,13 +402,34 @@ export function QrColorPicker({
               ) : (
                 <>
                   <IconPlus size={15} />
-                  Generate QR
+                  {forEventName ? "Generate and link" : "Generate QR"}
                 </>
               )}
             </Button>
           </div>
         </div>
       </div>
+      {askLogo && (
+        <div className="fixed inset-0 z-(--layer-nested) flex items-center justify-center px-4" role="alertdialog" aria-modal="true" aria-labelledby="qr-ask-logo-title">
+          <button type="button" aria-label="Close" onClick={() => setAskLogo(false)} className="drawer-fade absolute inset-0 bg-[var(--color-brand-ink)]/40" />
+          <div className="dash-rise relative w-full max-w-[400px] rounded-card border border-[var(--color-brand-border)] bg-white p-5 shadow-menu">
+            <h3 id="qr-ask-logo-title" className="text-[16px] font-bold text-[var(--color-brand-ink)]">
+              Upload your logo first?
+            </h3>
+            <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--color-brand-body)]">
+              Your studio logo isn&apos;t uploaded yet, so this QR would have nothing in the centre. A printed QR can&apos;t be changed later.
+            </p>
+            <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button type="button" variant="secondary" onClick={() => void generate({ kind: "none" })}>
+                Generate without logo
+              </Button>
+              <Link href="/dashboard/settings#studio-logo" onClick={onClose} className={buttonClass({ variant: "primary", size: "md" })}>
+                Upload logo
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
     </div>,
     document.body,
   );

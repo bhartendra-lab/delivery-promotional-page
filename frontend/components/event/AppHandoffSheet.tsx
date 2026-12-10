@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { APP_PACKAGE, buildIntentUrl, buildPlayUrl, handoffPlatform, handoffUrl, installRoute, itmsServicesUrl, SESSION_KEY_PREFIX, shouldOfferAppHandoff, type HandoffEnv } from "@/lib/app-handoff";
+import { APP_PACKAGE, buildIntentUrl, buildPlayUrl, handoffPlatform, handoffUrl, installRoute, itmsServicesUrl, SESSION_KEY_PREFIX, shouldOfferAppHandoff, type HandoffEnv, type HandoffPlatform } from "@/lib/app-handoff";
 import { detectInAppBrowser, escapeUrl, shouldAutoEscape } from "@/lib/in-app-browser";
 import type { DeliveryLandingPageData } from "@/lib/types";
 import { useEventTheme } from "./EventThemeContext";
@@ -45,14 +45,16 @@ import { useEventTheme } from "./EventThemeContext";
  * Studio custom domains show it too (D9, default on).
  */
 /**
- * ON HOLD: the whole "Get your photos in the app" sheet is switched off for
- * now, whatever NEXT_PUBLIC_GUEST_APP_ENABLED says. Guests go straight into
- * the gallery in the browser. Set to true to bring the sheet back.
+ * Which phones are asked. iPhones/iPads only for now: the app is live on the
+ * App Store. Android stays in the browser until the Play listing is approved;
+ * add "android" then (and set NEXT_PUBLIC_PLAY_STORE_LIVE=1 / drop the APK
+ * URL). An empty list switches the sheet off everywhere.
  */
-const APP_HANDOFF_ON = false;
+const APP_HANDOFF_PLATFORMS: readonly HandoffPlatform[] = ["ios"];
 
 const ENV: HandoffEnv = {
-  enabled: APP_HANDOFF_ON && process.env.NEXT_PUBLIC_GUEST_APP_ENABLED === "1",
+  enabled: APP_HANDOFF_PLATFORMS.length > 0 && process.env.NEXT_PUBLIC_GUEST_APP_ENABLED === "1",
+  platforms: APP_HANDOFF_PLATFORMS,
   appStoreId: process.env.NEXT_PUBLIC_APP_STORE_ID,
   playPackage: process.env.NEXT_PUBLIC_PLAY_PACKAGE,
   playStoreLive: process.env.NEXT_PUBLIC_PLAY_STORE_LIVE === "1",

@@ -36,6 +36,9 @@ export const SESSION_KEY_PREFIX = "vy-app-handoff:";
  */
 export type HandoffEnv = {
   enabled: boolean;
+  /** Only these platforms are asked (unset: every platform with an install
+   *  route). Lets the sheet go live on iPhones while Android waits for Play. */
+  platforms?: readonly HandoffPlatform[];
   appStoreId?: string | null;
   playPackage?: string | null;
   playStoreLive?: boolean;
@@ -81,7 +84,9 @@ export function shouldOfferAppHandoff({
   if (!env.enabled) return false;
   if (sessionChoice) return false;
   if (event.is_active === false || event.gallery_publish_status === "expired") return false;
-  return installRoute(handoffPlatform({ ua, uaMobile, maxTouchPoints }), env) !== null;
+  const platform = handoffPlatform({ ua, uaMobile, maxTouchPoints });
+  if (platform && env.platforms && !env.platforms.includes(platform)) return false;
+  return installRoute(platform, env) !== null;
 }
 
 export const handoffUrl = (uid: string, src = "web") => `https://${HANDOFF_HOST}/e/${encodeURIComponent(uid)}${src ? `?src=${src}` : ""}`;

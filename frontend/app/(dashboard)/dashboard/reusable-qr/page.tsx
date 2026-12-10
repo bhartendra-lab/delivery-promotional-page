@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { deleteQr, generateQrCode, getAllQrCodes, unlinkQr } from "@/lib/api";
+import type { QrCenter } from "@/lib/api";
 import type { AssignedEventSummary, QrCode } from "@/lib/types";
 import { QrColorPicker } from "@/components/dashboard/reusable-qr/QrColorPicker";
 import { QrRow } from "@/components/dashboard/reusable-qr/QrRow";
@@ -56,8 +57,8 @@ export default function ReusableQrPage() {
   // appears immediately. Rethrows so the picker can show an inline error (e.g.
   // the hard 400 cap) without losing the picked colour.
   const handleGenerate = useCallback(
-    async (colorCode: string) => {
-      const { qr } = await generateQrCode(colorCode);
+    async (colorCode: string, center: QrCenter) => {
+      const { qr } = await generateQrCode(colorCode, center);
       setQrs((prev) => (prev ? [qr, ...prev] : [qr]));
       notify("QR created. Link it to a live event whenever you're ready.");
     },
