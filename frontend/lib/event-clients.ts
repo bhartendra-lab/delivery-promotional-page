@@ -595,3 +595,54 @@ export function validateEventClients(drafts: EventClientDraft[]): {
   if (contacts.length === 0 && drafts.length > 0) flag(eventClientField.phone(0), "Enter a 10 digit WhatsApp number");
   return { errors, firstInvalid: order[0] ?? null, contacts };
 }
+
+/* ── one person added by the Studio, at the access level it picks ──────── */
+
+/** The level a person is added at. The same three as the Guest list. */
+export type AddPersonAccess = "guest" | "host" | "client";
+
+/**
+ * The three choices, least access first. "guest" is the default: adding
+ * someone never hands out the whole gallery unless the Studio picks it.
+ * A Guest's note depends on the event (describeGuestAccess), so the list
+ * passes that in; these are the fallback words.
+ */
+export const ADD_PERSON_LEVELS: ReadonlyArray<{ value: AddPersonAccess; label: string; note: string }> = [
+  { value: "guest", label: "Guest", note: "Their own photos and public folders" },
+  { value: "host", label: "Full access", note: "Every photo in the gallery" },
+  { value: "client", label: "Client", note: "Every photo, always. Kept when the passcode changes" },
+];
+
+export const DEFAULT_ADD_PERSON_ACCESS: AddPersonAccess = "guest";
+
+/**
+ * Check the Add person form on submit: a name and a ten digit number. Mirrors
+ * the backend's planStudioAddedGuest / planEventClientContacts, which decide.
+ */
+export function validateAddPerson(draft: EventClientDraft): {
+  errors: { name?: string; phone?: string };
+  name: string;
+  ok: boolean;
+} {
+  const name = collapseWhitespace(draft.name).slice(0, EVENT_CLIENT_NAME_MAX).trim();
+  const errors: { name?: string; phone?: string } = {};
+  if (!name) errors.name = "Enter their name";
+  if (draft.phone.length !== PHONE_DIGITS) errors.phone = "Enter a 10 digit WhatsApp number";
+  return { errors, name, ok: !errors.name && !errors.phone };
+}
+
+/** The toast after add-event-guest, in the voice of coupleContactsNotice. */
+export function addedPersonNotice(name: string, access: AddPersonAccess, invite: ClientInvites | null | undefined): string {
+  const first = firstNameOf(name) || name || "They";
+  const who =
+    access === "client"
+      ? `${first} is now a Client.`
+      : access === "host"
+        ? `${first} was added with full access.`
+        : `${first} was added as a Guest.`;
+  if (invite?.status === "after_processing" && invite.count > 0) return `${who} We'll send them the gallery on WhatsApp as soon as it's ready.`;
+  if (invite?.status === "sending" && invite.count > 0) return `${who} Sending the gallery link on WhatsApp.`;
+  if (invite?.status === "skipped") return `${who} Not messaged on WhatsApp.`;
+  if (invite?.status === "unavailable") return `${who} They can sign in with this number.`;
+  return who;
+}

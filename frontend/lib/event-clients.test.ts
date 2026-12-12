@@ -463,3 +463,21 @@ test("validateEventClients: untouched rows are skipped; others need a name and a
   assert.equal(bad.firstInvalid, eventClientField.name(0));
   assert.equal(validateEventClients([{ name: "", phone: "" }]).firstInvalid, eventClientField.phone(0));
 });
+
+test("validateAddPerson: a name and a ten digit number", async () => {
+  const { validateAddPerson } = await import("./event-clients.ts");
+  assert.deepEqual(validateAddPerson({ name: "  Riya  Shah ", phone: "9876543210" }), { errors: {}, name: "Riya Shah", ok: true });
+  const bad = validateAddPerson({ name: " ", phone: "98765" });
+  assert.equal(bad.ok, false);
+  assert.equal(bad.errors.name, "Enter their name");
+  assert.equal(bad.errors.phone, "Enter a 10 digit WhatsApp number");
+});
+
+test("addedPersonNotice: level, then what became of the invitation", async () => {
+  const { addedPersonNotice, DEFAULT_ADD_PERSON_ACCESS, ADD_PERSON_LEVELS } = await import("./event-clients.ts");
+  assert.equal(DEFAULT_ADD_PERSON_ACCESS, "guest");
+  assert.deepEqual(ADD_PERSON_LEVELS.map((l) => l.value), ["guest", "host", "client"]);
+  assert.equal(addedPersonNotice("Riya Shah", "guest", { status: "sending", count: 1 }), "Riya was added as a Guest. Sending the gallery link on WhatsApp.");
+  assert.equal(addedPersonNotice("Amit", "host", { status: "skipped", count: 1 }), "Amit was added with full access. Not messaged on WhatsApp.");
+  assert.equal(addedPersonNotice("Neha", "client", { status: "after_processing", count: 1 }), "Neha is now a Client. We'll send them the gallery on WhatsApp as soon as it's ready.");
+});

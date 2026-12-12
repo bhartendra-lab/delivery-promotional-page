@@ -6,6 +6,7 @@ import { getToken, setToken, clearToken, getCompany, tokenIssuedAt, isSignedInFl
 import type { DeliveryPreferences } from "./delivery-preferences";
 import type { ValidityCheckoutResponse, ValidityConfirmResponse, ValidityLinkView } from "./event-validity";
 import type { GuestAccessLevel } from "./guest-access";
+import type { AddPersonAccess } from "./event-clients";
 import type {
   CollectionList,
   CuratorFeedPage,
@@ -45,6 +46,7 @@ import type {
   Company,
   CreateBookingResponse,
   AddCoupleContactsResponse,
+  ClientInvites,
   GalleryProcessingStatus,
   CustomFolder,
   DeliveryLandingPageData,
@@ -1261,6 +1263,22 @@ export function addEventClients(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
+}
+
+/**
+ * POST /bookings/add-event-guest/:booking_id — one person the Studio adds from
+ * Access & Sharing, at the level it picks ("client" takes add-event-clients'
+ * path). `invite` is what became of their WhatsApp invitation, the same shape
+ * as client_invites.
+ */
+export function addEventGuest(
+  bookingId: string,
+  body: { name: string; phone: string; access: AddPersonAccess; notify_guest: boolean },
+) {
+  return request<{ message: string; guest_id: string | null; invite?: ClientInvites }>(
+    `/bookings/add-event-guest/${encodeURIComponent(bookingId)}`,
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) },
+  );
 }
 
 /** GET /deliverables/processing-status/:booking_id — read once, never polled. */

@@ -1549,8 +1549,8 @@ function DropZone({
  * — neither of which mobile browsers give us. The entry points are already
  * desktop-only, so this is the belt to that pair of braces: if the dialog is
  * ever opened on an unsupported device, it says so instead of offering a drop
- * zone and file input that would half-work. Where MOBILE_UPLOAD_ENABLED (dev
- * builds) both are lifted, and the dialog falls back to the photo picker.
+ * zone and file input that would half-work. Where MOBILE_UPLOAD_ENABLED (on in
+ * every build now) both are lifted, and the dialog falls back to the photo picker.
  */
 function DesktopOnlyNotice({ onClose }: { onClose: () => void }) {
   return (
