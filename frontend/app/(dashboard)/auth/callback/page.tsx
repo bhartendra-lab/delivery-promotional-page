@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
-import { setToken, setCompany, needsOnboarding, takePostLoginRedirect } from "@/lib/auth";
+import { setToken, setCompany, needsOnboarding, takePostLoginRedirect, isAuthenticated } from "@/lib/auth";
+import { callbackRestoreTarget } from "@/lib/back-guard";
+import { useLeaveOnRestore } from "@/components/auth/useLeaveOnRestore";
 import { getCompanyDetails } from "@/lib/api";
 import { trackEvent } from "@/lib/analytics";
 import { markSignup, sendPendingSignupBeforeLeaving } from "@/lib/signup-attribution";
@@ -15,6 +17,8 @@ import { Spinner } from "@/components/ui/Spinner";
  * different token store (localStorage vs. this cookie-based one).
  */
 export default function StudioAuthCallbackPage() {
+  // Back to this page after it handed off: never sign in again with an old token.
+  useLeaveOnRestore(() => callbackRestoreTarget({ signedIn: isAuthenticated() }));
   useEffect(() => {
     const token = new URLSearchParams(window.location.search).get("token");
     if (!token) {

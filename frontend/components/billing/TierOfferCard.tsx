@@ -7,7 +7,7 @@ import { moreTiersLine, offerTiers } from "@/lib/offer-audience";
 import { CopyCouponCode } from "./FirstPurchaseNotice";
 import { TierLadder } from "./TierLadder";
 import { useUpgradeModal } from "./UpgradeModalProvider";
-import { useTierOffer } from "./useFirstPurchase";
+import { useAwaitingFirstPayment, useTierOffer } from "./useFirstPurchase";
 
 /** Session flag: the card was closed this visit. It comes back on the next one. */
 const TIER_CARD_CLOSED_KEY = "vyv.tierOfferClosed";
@@ -25,6 +25,9 @@ const TIER_CARD_CLOSED_KEY = "vyv.tierOfferClosed";
  */
 export function TierOfferCard({ hidden = false }: { hidden?: boolean }) {
   const { coupon } = useTierOffer(!hidden);
+  // Before the first payment this card is also the dashboard's "buy an event
+  // first" notice (FirstPurchaseNotice yields to it), so it says so and cannot be closed.
+  const awaitingFirstPayment = useAwaitingFirstPayment();
   const { openUpgradeModal } = useUpgradeModal();
   const [closed, setClosed] = useState(false);
 
@@ -37,7 +40,7 @@ export function TierOfferCard({ hidden = false }: { hidden?: boolean }) {
     }
   }, []);
 
-  if (hidden || closed || !coupon) return null;
+  if (hidden || (closed && !awaitingFirstPayment) || !coupon) return null;
   const tiers = offerTiers(coupon, 3);
   if (!tiers.length) return null;
   const more = moreTiersLine(coupon, tiers.length);
@@ -61,14 +64,16 @@ export function TierOfferCard({ hidden = false }: { hidden?: boolean }) {
       <span aria-hidden className="exclusive-twinkle pointer-events-none absolute right-10 top-8 text-[var(--color-offer-gold)]">✦</span>
       <span aria-hidden className="exclusive-twinkle pointer-events-none absolute bottom-8 right-1/3 text-xs text-[var(--color-offer-gold)] [animation-delay:1.2s]">✦</span>
 
+      {!awaitingFirstPayment && (
       <button
         type="button"
         onClick={close}
         aria-label="Close offer"
-        className="brand-focus absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full text-white/60 transition-colors hover:bg-white/10 hover:text-white"
+        className="brand-focus absolute right-1.5 top-1.5 flex h-10 w-10 items-center justify-center rounded-full text-white/60 transition-colors hover:bg-white/10 hover:text-white"
       >
         <IconX size={13} />
       </button>
+      )}
 
       <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
         <div className="min-w-0">
@@ -81,6 +86,9 @@ export function TierOfferCard({ hidden = false }: { hidden?: boolean }) {
           </div>
           {(more || coupon.subline) && (
             <p className="mt-3 max-w-md text-sm leading-relaxed text-white/75">{more ?? coupon.subline}</p>
+          )}
+          {awaitingFirstPayment && (
+            <p className="mt-1.5 max-w-md text-sm font-semibold leading-relaxed text-white">Buy your first events to start creating galleries.</p>
           )}
         </div>
 

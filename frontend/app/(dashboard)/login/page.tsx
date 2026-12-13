@@ -27,7 +27,10 @@ import {
   rememberPostLoginRedirect,
   hasNoOffers,
   rememberedOfferCodes,
+  getCompany,
 } from "@/lib/auth";
+import { loginRestoreTarget } from "@/lib/back-guard";
+import { useLeaveOnRestore } from "@/components/auth/useLeaveOnRestore";
 import {
   isTierOffer,
   loginOfferMode,
@@ -36,7 +39,6 @@ import {
   onlyOfferCodes,
   referralInvitedTitle,
   referralRewardLine,
-  tierLabel,
   type LoginOfferMode,
   type OfferTier,
 } from "@/lib/offer-audience";
@@ -120,10 +122,14 @@ function useResumeSession(skip: boolean, redirectTo: string): boolean {
 function LoginShell() {
   const offers = useLoginOffers();
   const search = useSearchParams();
-  const resuming = useResumeSession(
-    search.get("error") === "auth_failed",
-    sanitizeRedirectPath(search.get("next") ?? search.get("redirect")),
-  );
+  const redirectTo = sanitizeRedirectPath(search.get("next") ?? search.get("redirect"));
+  const resuming = useResumeSession(search.get("error") === "auth_failed", redirectTo);
+  // Back from the dashboard to a login page the browser kept as it was (the
+  // code step, after a Google round trip): a signed-in studio goes on instead.
+  useLeaveOnRestore(() => {
+    const company = getCompany();
+    return loginRestoreTarget({ signedIn: isAuthenticated(), onboardingOwed: !!company && needsOnboarding(company), redirectTo });
+  });
   if (resuming) {
     return (
       <main className="flex min-h-dvh flex-1 items-center justify-center bg-[#4A2618]">
@@ -287,6 +293,27 @@ function MobileOfferStrip({ offers }: { offers: LoginOffers }) {
   const coupon = offers.mode === "offers" ? (offers.coupons.find((c) => c.exclusive) ?? offers.coupons[0]) : undefined;
   if (!coupon) return null;
   const validity = coupon.exclusive ? exclusiveValidity(coupon.valid_until, now) : null;
+  // The tiered offer gets the staircase here too, small, with its code beside it.
+  if (!coupon.exclusive && isTierOffer(coupon)) {
+    return (
+      <div className="relative overflow-hidden bg-[linear-gradient(110deg,#2b140d_0%,#5a2416_45%,#9b482e_100%)] px-5 py-3.5 text-white lg:hidden">
+        <div className="flex items-end justify-between gap-3">
+          <div className="min-w-0">
+            <p className="mb-1.5 truncate text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#f6c66a]">
+              {coupon.headline || "Bulk offer"}
+            </p>
+            <TierLadder tiers={offerTiers(coupon, 3)} size="strip" />
+          </div>
+          <p className="shrink-0 pb-0.5 text-right text-xs leading-snug text-white/75">
+            Code <span className="font-extrabold tracking-wide text-[#f6c66a]">{coupon.code}</span>
+            <br />
+            {/* Not "applied for you": checkout lists it under Offers for you but does not apply it by itself. */}
+            <span className="text-white/60">on {offerTiers(coupon, 1)[0]?.buy ?? 1}+ events</span>
+          </p>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="relative overflow-hidden bg-[linear-gradient(110deg,#2b140d_0%,#5a2416_45%,#9b482e_100%)] px-5 py-3.5 text-white lg:hidden">
       <div className="flex items-center gap-2">
@@ -296,7 +323,7 @@ function MobileOfferStrip({ offers }: { offers: LoginOffers }) {
           </span>
         )}
         <p className="min-w-0 truncate text-sm font-bold">
-          {!coupon.exclusive && isTierOffer(coupon) ? offerTiers(coupon, 2).map(tierLabel).join(" · ") : coupon.headline}
+          {coupon.headline}
         </p>
       </div>
       <p className="mt-1 text-xs text-white/75">

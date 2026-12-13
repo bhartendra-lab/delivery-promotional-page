@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { trackEvent } from "@/lib/analytics";
 import { isAuthenticated, getCompany, setCompany, needsOnboarding } from "@/lib/auth";
 import { getCompanyDetails } from "@/lib/api";
+import { onboardingRestoreTarget } from "@/lib/back-guard";
+import { useLeaveOnRestore } from "@/components/auth/useLeaveOnRestore";
 import type { Company } from "@/lib/types";
 import { StudioDetailsStep } from "@/components/onboarding/StudioDetailsStep";
 import { WhatsappOtpStep } from "@/components/onboarding/WhatsappOtpStep";
@@ -50,6 +52,12 @@ function OnboardingProgress({ step, total }: { step: Step; total: number }) {
 
 export default function OnboardingPage() {
   const router = useRouter();
+  // Back from the dashboard to an onboarding the browser kept as it was: once
+  // it is finished, the dashboard instead of its first step.
+  useLeaveOnRestore(() => {
+    const cached = getCompany();
+    return onboardingRestoreTarget({ signedIn: isAuthenticated(), onboardingOwed: cached ? needsOnboarding(cached) : null });
+  });
   const [load, setLoad] = useState<LoadState>({ status: "loading" });
   const [company, setCompanyState] = useState<Company | null>(null);
   const [step, setStep] = useState<Step>("details");

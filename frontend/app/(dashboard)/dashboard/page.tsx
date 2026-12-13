@@ -131,7 +131,7 @@ export default function DashboardHomePage() {
 
       {/* Before the first payment the studio has not run out of anything: it is
           told about its first purchase instead of a used-up limit. */}
-      <FirstPurchaseNotice yieldToReferralCard />
+      <FirstPurchaseNotice yieldToReferralCard yieldToTierCard />
 
       {/* Limit exhausted disclaimer (count-based plans only) */}
       {!dlpLoading && createBlocked && !awaitingFirstPayment && (

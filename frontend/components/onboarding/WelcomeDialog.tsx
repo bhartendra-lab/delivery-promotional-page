@@ -188,7 +188,10 @@ export function WelcomeDialog({ onCreateEvent }: { onCreateEvent?: () => void } 
               onClick={choosePlan}
               className="w-full"
             >
-              Buy events
+              {/* With the tiered offer on screen the button opens at its first tier, so it says what that gets. */}
+              {isTierOffer(coupon) && offerTiers(coupon, 1)[0]
+                ? `Buy ${offerTiers(coupon, 1)[0].buy} event${offerTiers(coupon, 1)[0].buy === 1 ? "" : "s"}, get ${offerTiers(coupon, 1)[0].free} free`
+                : "Buy events"}
             </Button>
             <button
               type="button"
