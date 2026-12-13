@@ -6,6 +6,7 @@ import { useUpgradeModal } from "./UpgradeModalProvider";
 import { useAwaitingFirstPayment, useOfferAudience, useShowcasedEventCoupon } from "./useFirstPurchase";
 import { useReferredOffer } from "./useReferredOffer";
 import { isFreeFirstEventOffer } from "@/lib/checkout-summary";
+import { isTierOffer } from "@/lib/offer-audience";
 import { Button } from "@/components/ui/Button";
 
 /**
@@ -16,7 +17,10 @@ import { Button } from "@/components/ui/Button";
  */
 export function FirstPurchaseNotice({ yieldToReferralCard = false }: { yieldToReferralCard?: boolean }) {
   const awaiting = useAwaitingFirstPayment();
-  const { coupon } = useShowcasedEventCoupon(awaiting);
+  const { coupon: showcased } = useShowcasedEventCoupon(awaiting);
+  // A tiered offer has its own card (TierOfferCard): this notice then just
+  // says an event has to be bought first.
+  const coupon = isTierOffer(showcased) ? null : showcased;
   const { openUpgradeModal } = useUpgradeModal();
   // Where ReferredOfferCard is on the page it is the one card for a referred
   // studio, so this stays out of its way (and out of the way while that card

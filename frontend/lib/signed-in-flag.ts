@@ -49,3 +49,43 @@ export function noOffersFlagCookie(appHostname: string, secure: boolean): string
 export function hasNoOffersFlag(cookies: string, appHostname: string): boolean {
   return cookies.split("; ").includes(`${noOffersFlagName(appHostname)}=1`);
 }
+
+/* ── Which offers: the third cookie ───────────────────────────────────────
+ * The codes of the offers this studio may be shown (company.offer_codes,
+ * worked out per studio by the API's showcaseVisibleTo), so the login page,
+ * which cannot know who is looking, shows a signed-out studio only those. It
+ * is rewritten with every company the dashboard learns of, so it follows the
+ * database: an offer switched on for customers appears, one the studio has
+ * redeemed goes. Like the offers-off flag it stays after sign-out. While it is
+ * present it decides; the offers-off flag is only read when it is not. */
+
+/** Dev has its own name, as the other two flags do. */
+export function offerCodesFlagName(appHostname: string): string {
+  return appHostname === "dev.deliver.vyavasth.in" ? "vy_offer_codes_dev" : "vy_offer_codes";
+}
+
+/** The Set-Cookie / document.cookie value. Each code is URI-encoded ("+" is a code character); an empty list is a valid value. */
+export function offerCodesFlagCookie(appHostname: string, codes: readonly string[], secure: boolean): string {
+  const domain = signedInFlagDomain(appHostname);
+  const value = codes.map((code) => encodeURIComponent(code)).join(",");
+  return `${offerCodesFlagName(appHostname)}=${value}; Max-Age=${NO_OFFERS_FLAG_MAX_AGE_SECONDS}; Path=/;${domain ? ` Domain=${domain};` : ""} SameSite=Lax${secure ? "; Secure" : ""}`;
+}
+
+/** The codes the cookie holds (possibly none), or null when this browser has no such cookie. */
+export function readOfferCodesFlag(cookies: string, appHostname: string): string[] | null {
+  const prefix = `${offerCodesFlagName(appHostname)}=`;
+  const entry = cookies.split("; ").find((part) => part.startsWith(prefix));
+  if (entry == null) return null;
+  const value = entry.slice(prefix.length);
+  if (!value) return [];
+  return value
+    .split(",")
+    .map((part) => {
+      try {
+        return decodeURIComponent(part).trim().toUpperCase();
+      } catch {
+        return "";
+      }
+    })
+    .filter(Boolean);
+}

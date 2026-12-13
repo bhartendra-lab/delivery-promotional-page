@@ -8,7 +8,7 @@ import { useSubscription } from "@/components/billing/SubscriptionProvider";
 import { useUpgradeModal } from "@/components/billing/UpgradeModalProvider";
 import { useOfferAudience, useShowcasedEventCoupon } from "@/components/billing/useFirstPurchase";
 import { useReferredOffer } from "@/components/billing/useReferredOffer";
-import { referralWelcomeCopy } from "@/lib/offer-audience";
+import { referralWelcomeCopy, isTierOffer, offerTiers, tierLabel } from "@/lib/offer-audience";
 import { CopyCouponCode } from "@/components/billing/FirstPurchaseNotice";
 import { isStorageSnapshot } from "@/lib/billing-types";
 import { isFreeFirstEventOffer } from "@/lib/checkout-summary";
@@ -116,7 +116,9 @@ export function WelcomeDialog({ onCreateEvent }: { onCreateEvent?: () => void } 
 
   function choosePlan() {
     handleClose();
-    openUpgradeModal({ preset: "event" });
+    // With the tiered offer on screen, the purchase starts at its first tier with it applied.
+    const firstTier = isTierOffer(coupon) ? offerTiers(coupon, 1)[0] : null;
+    openUpgradeModal(firstTier && coupon ? { preset: "event", quantity: firstTier.buy, coupon: coupon.code } : { preset: "event" });
   }
 
   /** The referred studio's one button: Add event, in pay mode, with its referral offer applied. */
@@ -162,7 +164,18 @@ export function WelcomeDialog({ onCreateEvent }: { onCreateEvent?: () => void } 
           {coupon && (
             <div className="flex w-full flex-col items-center gap-2 rounded-field bg-[var(--color-brand-terracotta-soft)] px-4 py-3">
               <p className="text-base font-bold text-[var(--color-brand-ink)]">{coupon.headline}</p>
-              {coupon.subline && <p className="text-xs text-[var(--color-brand-muted)]">{coupon.subline}</p>}
+              {isTierOffer(coupon) ? (
+                // The tiered offer, a size bigger at each step, as on the login page.
+                <ul className="flex flex-col items-center gap-0.5 font-extrabold tracking-[-0.02em] text-[var(--color-brand-terracotta-deep)]">
+                  {offerTiers(coupon, 3).map((tier, i) => (
+                    <li key={tier.buy} className={["text-sm", "text-base", "text-xl"][i]}>
+                      {tierLabel(tier)}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                coupon.subline && <p className="text-xs text-[var(--color-brand-muted)]">{coupon.subline}</p>
+              )}
               <CopyCouponCode code={coupon.code} />
               {coupon.valid_until != null && (
                 <p className="text-xs text-[var(--color-brand-muted)]">Valid till {formatOfferDate(coupon.valid_until)}</p>

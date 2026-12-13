@@ -30,6 +30,7 @@ export function UpgradeModal({
   plans,
   preset,
   initialCoupon,
+  initialQuantity,
   loaded,
   loadFailed,
   onRetryLoad,
@@ -41,6 +42,8 @@ export function UpgradeModal({
   preset?: "event" | "storage";
   /** Applied as the modal opens, e.g. the free first event on a studio's first visit. */
   initialCoupon?: string;
+  /** Events the event purchase starts at. */
+  initialQuantity?: number;
   /**
    * False until the plans fetch has resolved at least once. Gates the
    * chooser's very first mount: against an empty `plans` array it would
@@ -154,6 +157,7 @@ export function UpgradeModal({
           snapshot={snapshot}
           initialMode={preset}
           initialCouponCode={initialCoupon}
+          initialQuantity={initialQuantity}
           paying={state.phase === "processing"}
           onPay={handlePay}
         />

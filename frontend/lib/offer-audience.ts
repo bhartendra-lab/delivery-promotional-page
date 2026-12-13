@@ -41,13 +41,80 @@ export type LoginOfferMode = "offers" | "referral" | "brand";
 
 /**
  * What the login page's left panel shows, decided before any slide renders:
- * a kept referral wins (one referral slide), then the offers-off flag (the
- * plain brand slide), else the showcased offers.
+ * a kept referral wins (one referral slide). Then, when this browser knows
+ * which offers its studio may see (the offer codes cookie), those offers, or
+ * the plain brand slide when there are none. Only a browser without that
+ * cookie falls back to the offers-off flag (brand) or every showcased offer.
  */
-export function loginOfferMode({ hasStoredReferral, noOffersFlag }: { hasStoredReferral: boolean; noOffersFlag: boolean }): LoginOfferMode {
+export function loginOfferMode({
+  hasStoredReferral,
+  noOffersFlag,
+  offerCodes = null,
+}: {
+  hasStoredReferral: boolean;
+  noOffersFlag: boolean;
+  offerCodes?: readonly string[] | null;
+}): LoginOfferMode {
   if (hasStoredReferral) return "referral";
+  if (offerCodes != null) return offerCodes.length ? "offers" : "brand";
   if (noOffersFlag) return "brand";
   return "offers";
+}
+
+/* ── Which offers this studio may be shown ─────────────────────────────── */
+
+/**
+ * company.offer_codes: the codes of the showcased offers the API says this
+ * studio may be shown, or null from an older API (callers then keep their
+ * older rule).
+ */
+export function offerCodesOf(company: { offer_codes?: unknown } | null | undefined): string[] | null {
+  const codes = company?.offer_codes;
+  if (!Array.isArray(codes)) return null;
+  return codes.filter((c): c is string => typeof c === "string").map((c) => c.trim().toUpperCase());
+}
+
+/** The coupons whose code is in `codes`, in the list's own order. A null `codes` filters nothing. */
+export function onlyOfferCodes<T extends { code: string }>(coupons: readonly T[], codes: readonly string[] | null): T[] {
+  if (codes == null) return [...coupons];
+  const allowed = new Set(codes.map((c) => c.toUpperCase()));
+  return coupons.filter((c) => allowed.has(c.code.toUpperCase()));
+}
+
+/* ── The tiered offer ("Buy 5 get 2 free") ─────────────────────────────── */
+
+export type OfferTier = { buy: number; free: number };
+
+type TierSource = { reward_type?: string | null; bonus_tiers?: readonly { min_quantity: number; bonus_events: number }[] | null };
+
+/** Whether a coupon is a tiered bulk offer: free events by quantity bought. */
+export function isTierOffer(coupon: TierSource | null | undefined): boolean {
+  return coupon?.reward_type === "bonus_events" && offerTiers(coupon).length > 0;
+}
+
+/**
+ * Its tiers, smallest first, at most `max` of them (the login graphic and the
+ * dashboard card show three). Every figure is the coupon's own.
+ */
+export function offerTiers(coupon: TierSource | null | undefined, max = Infinity): OfferTier[] {
+  const tiers = (coupon?.bonus_tiers ?? [])
+    .filter((t) => Number.isFinite(t?.min_quantity) && Number.isFinite(t?.bonus_events) && t.min_quantity > 0 && t.bonus_events > 0)
+    .map((t) => ({ buy: t.min_quantity, free: t.bonus_events }))
+    .sort((a, b) => a.buy - b.buy);
+  return tiers.slice(0, max);
+}
+
+/** "Buy 5 get 2 free" / "Buy 1 get 1 free". */
+export function tierLabel(tier: OfferTier): string {
+  return `Buy ${tier.buy} get ${tier.free} free`;
+}
+
+/** How many tiers there are beyond the first `shown`, for "and more" under the graphic. */
+export function moreTiersLine(coupon: TierSource | null | undefined, shown: number): string | null {
+  const all = offerTiers(coupon);
+  if (all.length <= shown) return null;
+  const top = all[all.length - 1];
+  return `Up to ${top.free} free events when you buy ${top.buy}`;
 }
 
 /* ── Words for the referred studio ─────────────────────────────────────── */

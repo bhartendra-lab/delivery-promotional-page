@@ -26,8 +26,21 @@ import {
   isAuthenticated,
   rememberPostLoginRedirect,
   hasNoOffers,
+  rememberedOfferCodes,
 } from "@/lib/auth";
-import { loginOfferMode, referralInvitedTitle, referralRewardLine, type LoginOfferMode } from "@/lib/offer-audience";
+import {
+  isTierOffer,
+  loginOfferMode,
+  moreTiersLine,
+  offerTiers,
+  onlyOfferCodes,
+  referralInvitedTitle,
+  referralRewardLine,
+  tierLabel,
+  type LoginOfferMode,
+  type OfferTier,
+} from "@/lib/offer-audience";
+import { TierLadder } from "@/components/billing/TierLadder";
 import {
   IconMail,
   IconWarningCircle,
@@ -184,7 +197,9 @@ function useLoginOffers(): LoginOffers {
   useEffect(() => {
     captureReferralFromUrl();
     const stored = getStoredReferral();
-    const next = loginOfferMode({ hasStoredReferral: stored != null, noOffersFlag: hasNoOffers() });
+    // The offers this browser's studio may see, when the dashboard has said (lib/signed-in-flag.ts).
+    const offerCodes = rememberedOfferCodes();
+    const next = loginOfferMode({ hasStoredReferral: stored != null, noOffersFlag: hasNoOffers(), offerCodes });
     // eslint-disable-next-line react-hooks/set-state-in-effect -- cookies and localStorage are only readable after mount; reading them in the initializer would mismatch the server render
     setMode(next);
     let cancelled = false;
@@ -202,7 +217,7 @@ function useLoginOffers(): LoginOffers {
         .then((res) => {
           // An older API also lists coupons that are not showcased, with no
           // headline: those are never shown.
-          if (!cancelled) setCoupons((res.coupons ?? []).filter((c) => c.headline));
+          if (!cancelled) setCoupons(onlyOfferCodes((res.coupons ?? []).filter((c) => c.headline), offerCodes));
         })
         .catch(() => {
           /* The brand slide stays. */
@@ -246,6 +261,10 @@ type OfferSlide = {
   until: string | null;
   /** The exclusive offer: first, dressed apart, and held on screen longer. */
   exclusive: { urgency: string; ends: string } | null;
+  /** A tiered bulk offer ("Buy 5 get 2 free"): drawn as a growing staircase (TierSlide). */
+  tiers?: OfferTier[] | null;
+  /** Under the staircase: how far the tiers go beyond the ones drawn. */
+  more?: string | null;
 };
 
 /** Shown when nothing is showcased or the offers could not load: no code, nothing to go stale. */
@@ -276,7 +295,9 @@ function MobileOfferStrip({ offers }: { offers: LoginOffers }) {
             Exclusive
           </span>
         )}
-        <p className="min-w-0 truncate text-sm font-bold">{coupon.headline}</p>
+        <p className="min-w-0 truncate text-sm font-bold">
+          {!coupon.exclusive && isTierOffer(coupon) ? offerTiers(coupon, 2).map(tierLabel).join(" · ") : coupon.headline}
+        </p>
       </div>
       <p className="mt-1 text-xs text-white/75">
         Code <span className="font-extrabold tracking-wide text-[#f6c66a]">{coupon.code}</span>
@@ -319,9 +340,13 @@ function OfferPanel({ offers }: { offers: LoginOffers }) {
       exclusive: coupon.exclusive
         ? (exclusiveValidity(coupon.valid_until, now) ?? { urgency: "Limited time", ends: "" })
         : null,
+      tiers: !coupon.exclusive && isTierOffer(coupon) ? offerTiers(coupon, 3) : null,
+      more: !coupon.exclusive && isTierOffer(coupon) ? moreTiersLine(coupon, 3) : null,
     }))
     : [BRAND_SLIDE];
-  const exclusiveActive = Boolean(slides[Math.min(index, slides.length - 1)]?.exclusive);
+  const activeSlide = slides[Math.min(index, slides.length - 1)];
+  // The gold light is on for the exclusive offer and the tiered one alike.
+  const exclusiveActive = Boolean(activeSlide?.exclusive || activeSlide?.tiers?.length);
   const autoplay = !reducedMotion && slides.length > 1;
   const current = Math.min(index, slides.length - 1);
 
@@ -365,6 +390,8 @@ function OfferPanel({ offers }: { offers: LoginOffers }) {
             >
               {slide.exclusive ? (
                 <ExclusiveSlide slide={slide} validity={slide.exclusive} />
+              ) : slide.tiers?.length ? (
+                <TierSlide slide={slide} tiers={slide.tiers} />
               ) : (
               <>
               <p className="text-[28px] font-extrabold leading-[1.08] tracking-[-0.03em] sm:text-[50px] lg:text-[54px]">
@@ -434,6 +461,35 @@ function OfferPanel({ offers }: { offers: LoginOffers }) {
         </div>
       )}
     </aside>
+  );
+}
+
+/**
+ * The tiered bulk offer's slide: its headline as a small gold seal, then the
+ * tiers as a staircase that grows at each step ("Buy 5 get 2 free", "Buy 10
+ * get 3 free", "Buy 15 get 4 free"), then its code. Every figure and word is
+ * the coupon's own (bonus_tiers, showcase headline).
+ */
+function TierSlide({ slide, tiers }: { slide: OfferSlide; tiers: OfferTier[] }) {
+  return (
+    <>
+      <span className="exclusive-seal inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#2B140D] sm:text-xs">
+        <span aria-hidden className="exclusive-twinkle">✦</span>
+        {slide.headline || "Bulk offer"}
+      </span>
+      <div className="mt-4">
+        <TierLadder tiers={tiers} size="hero" />
+      </div>
+      {(slide.more || slide.subline) && (
+        <p className="mt-3 text-sm font-medium leading-snug text-white/80 sm:text-base">{slide.more ?? slide.subline}</p>
+      )}
+      {(slide.code || slide.until) && (
+        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+          {slide.code && <CopyCode code={slide.code} gold />}
+          {slide.until && <span className="text-xs text-white/65">Valid till {slide.until}</span>}
+        </div>
+      )}
+    </>
   );
 }
 

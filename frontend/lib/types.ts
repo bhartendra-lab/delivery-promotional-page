@@ -239,6 +239,12 @@ export type Company = {
    * Read through offerAudienceOf() in lib/offer-audience.ts.
    */
   offer_audience?: "new" | "referred" | "customer";
+  /**
+   * The codes of the showcased offers this studio may be shown (the API's
+   * showcaseVisibleTo, from switches on the coupon documents). Absent from an
+   * older API. Read it through offerCodesOf() in lib/offer-audience.ts.
+   */
+  offer_codes?: string[];
   /* ── Custom gallery domain ────────────────────────────────────────────
    * Mirrors the pending/verified shape of business_email above. The backend
    * deliberately never sends `cloudflare_custom_hostname_id` (stripped in

@@ -1,6 +1,6 @@
 import type { Company } from "./types";
-import { hasNoOffersFlag, hasSignedInFlag, noOffersFlagCookie, signedInFlagCookie } from "./signed-in-flag";
-import { offerAudienceOf, shouldSetNoOffersFlag } from "./offer-audience";
+import { hasNoOffersFlag, hasSignedInFlag, noOffersFlagCookie, offerCodesFlagCookie, readOfferCodesFlag, signedInFlagCookie } from "./signed-in-flag";
+import { offerAudienceOf, offerCodesOf, shouldSetNoOffersFlag } from "./offer-audience";
 
 /** Shared with app/api/session/route.ts, which re-issues the same cookie. */
 export const TOKEN_KEY = "dlp_token";
@@ -73,6 +73,18 @@ function writeSignedInFlag(maxAge: number) {
 export function markNoOffers(): void {
   if (typeof document === "undefined") return;
   document.cookie = noOffersFlagCookie(window.location.hostname, window.location.protocol === "https:");
+}
+
+/** Remembers which offers this studio may be shown, for the login page after sign-out (lib/signed-in-flag.ts). */
+export function rememberOfferCodes(codes: readonly string[]): void {
+  if (typeof document === "undefined") return;
+  document.cookie = offerCodesFlagCookie(window.location.hostname, codes, window.location.protocol === "https:");
+}
+
+/** The offer codes this browser remembers, or null when it has none (see rememberOfferCodes). */
+export function rememberedOfferCodes(): string[] | null {
+  if (typeof document === "undefined") return null;
+  return readOfferCodesFlag(document.cookie, window.location.hostname);
 }
 
 /** True when this browser has been told to show no offers (see markNoOffers). */
@@ -201,6 +213,9 @@ export function setCompany(company: Company): void {
   // Every company the dashboard learns of passes here (login, the layout's
   // refresh, settings saves), so this is the one place the offers-off flag is set.
   if (shouldSetNoOffersFlag(offerAudienceOf(company))) markNoOffers();
+  // And which offers it may see, while the API says (an older one does not).
+  const offerCodes = offerCodesOf(company);
+  if (offerCodes) rememberOfferCodes(offerCodes);
   emitCompanyChange();
 }
 

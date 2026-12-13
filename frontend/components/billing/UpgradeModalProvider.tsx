@@ -9,6 +9,8 @@ type OpenOptions = {
   preset?: "event" | "storage";
   /** A coupon to apply as the modal opens (the first visit's free event). */
   coupon?: string;
+  /** Events to start at (the tiered offer's first tier, so its free events show at once). */
+  quantity?: number;
 };
 
 const UpgradeModalCtx = createContext<{ openUpgradeModal: (opts?: OpenOptions) => void }>({
@@ -25,6 +27,7 @@ export function UpgradeModalProvider({ children }: { children: React.ReactNode }
   const [open, setOpen] = useState(false);
   const [preset, setPreset] = useState<"event" | "storage" | undefined>(undefined);
   const [coupon, setCoupon] = useState<string | undefined>(undefined);
+  const [quantity, setQuantity] = useState<number | undefined>(undefined);
   const [plans, setPlans] = useState<Plan[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -32,6 +35,7 @@ export function UpgradeModalProvider({ children }: { children: React.ReactNode }
   const openUpgradeModal = useCallback((opts?: OpenOptions) => {
     setPreset(opts?.preset);
     setCoupon(opts?.coupon);
+    setQuantity(opts?.quantity);
     setOpen(true);
   }, []);
 
@@ -71,6 +75,7 @@ export function UpgradeModalProvider({ children }: { children: React.ReactNode }
         plans={plans}
         preset={preset}
         initialCoupon={coupon}
+        initialQuantity={quantity}
         loaded={loaded}
         loadFailed={loadFailed}
         onRetryLoad={loadCatalog}
