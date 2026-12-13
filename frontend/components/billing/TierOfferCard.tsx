@@ -8,6 +8,7 @@ import { CopyCouponCode } from "./FirstPurchaseNotice";
 import { TierLadder } from "./TierLadder";
 import { useUpgradeModal } from "./UpgradeModalProvider";
 import { useAwaitingFirstPayment, useTierOffer } from "./useFirstPurchase";
+import { useOneEventPrice } from "./useOneEventPrice";
 
 /** Session flag: the card was closed this visit. It comes back on the next one. */
 const TIER_CARD_CLOSED_KEY = "vyv.tierOfferClosed";
@@ -23,11 +24,13 @@ const TIER_CARD_CLOSED_KEY = "vyv.tierOfferClosed";
  * "Buy N events" opens the purchase at the first tier's quantity with the code
  * applied, so the free events show in the total straight away.
  */
-export function TierOfferCard({ hidden = false }: { hidden?: boolean }) {
+export function TierOfferCard({ hidden = false, onCreateEvent }: { hidden?: boolean; onCreateEvent?: () => void }) {
   const { coupon } = useTierOffer(!hidden);
   // Before the first payment this card is also the dashboard's "buy an event
   // first" notice (FirstPurchaseNotice yields to it), so it says so and cannot be closed.
   const awaitingFirstPayment = useAwaitingFirstPayment();
+  // What one event costs, so the free events have a price to be measured against.
+  const oneEvent = useOneEventPrice(!hidden && coupon != null);
   const { openUpgradeModal } = useUpgradeModal();
   const [closed, setClosed] = useState(false);
 
@@ -84,11 +87,14 @@ export function TierOfferCard({ hidden = false }: { hidden?: boolean }) {
           <div className="mt-4">
             <TierLadder tiers={tiers} size="card" />
           </div>
+          {oneEvent && (
+            <p className="mt-3 inline-flex rounded-full bg-white/12 px-3 py-1 text-[13px] font-semibold text-white ring-1 ring-white/20">{oneEvent}</p>
+          )}
           {(more || coupon.subline) && (
             <p className="mt-3 max-w-md text-sm leading-relaxed text-white/75">{more ?? coupon.subline}</p>
           )}
           {awaitingFirstPayment && (
-            <p className="mt-1.5 max-w-md text-sm font-semibold leading-relaxed text-white">Buy your first events to start creating galleries.</p>
+            <p className="mt-1.5 max-w-md text-sm font-semibold leading-relaxed text-white">Start with one event and pay for just that one.</p>
           )}
         </div>
 
@@ -99,14 +105,37 @@ export function TierOfferCard({ hidden = false }: { hidden?: boolean }) {
               <span className="text-xs text-white/60">till {formatOfferDate(coupon.valid_until)}</span>
             )}
           </div>
-          <button
-            type="button"
-            onClick={() => openUpgradeModal({ preset: "event", quantity: first.buy, coupon: coupon.code })}
-            className="brand-focus inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-6 text-[15px] font-bold text-[var(--color-offer-ink)] shadow-[0_10px_26px_rgba(246,198,106,0.35)] transition-transform hover:-translate-y-0.5"
-          >
-            Buy {first.buy} event{first.buy === 1 ? "" : "s"}, get {first.free} free
-            <IconArrowRight size={16} />
-          </button>
+          {/* Before the first payment the one big step is one event (Add event,
+              then "Continue to pay"): a bulk pack is offered, never pre-applied
+              as the main way in. After it, the bulk offer is the main button. */}
+          {awaitingFirstPayment && onCreateEvent ? (
+            <>
+              <button
+                type="button"
+                onClick={onCreateEvent}
+                className="brand-focus inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-6 text-[15px] font-bold text-[var(--color-offer-ink)] shadow-[0_10px_26px_rgba(246,198,106,0.35)] transition-transform hover:-translate-y-0.5"
+              >
+                Create your first event
+                <IconArrowRight size={16} />
+              </button>
+              <button
+                type="button"
+                onClick={() => openUpgradeModal({ preset: "event", quantity: first.buy, coupon: coupon.code })}
+                className="brand-focus inline-flex min-h-10 items-center justify-center self-center rounded-full px-3 text-sm font-semibold text-white/85 underline-offset-4 hover:text-white hover:underline sm:self-end"
+              >
+                or buy {first.buy} event{first.buy === 1 ? "" : "s"}, get {first.free} free
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => openUpgradeModal({ preset: "event", quantity: first.buy, coupon: coupon.code })}
+              className="brand-focus inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-6 text-[15px] font-bold text-[var(--color-offer-ink)] shadow-[0_10px_26px_rgba(246,198,106,0.35)] transition-transform hover:-translate-y-0.5"
+            >
+              Buy {first.buy} event{first.buy === 1 ? "" : "s"}, get {first.free} free
+              <IconArrowRight size={16} />
+            </button>
+          )}
         </div>
       </div>
     </section>

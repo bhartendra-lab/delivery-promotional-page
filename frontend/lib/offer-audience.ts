@@ -42,9 +42,10 @@ export type LoginOfferMode = "offers" | "referral" | "brand";
 /**
  * What the login page's left panel shows, decided before any slide renders:
  * a kept referral wins (one referral slide). Then, when this browser knows
- * which offers its studio may see (the offer codes cookie), those offers, or
- * the plain brand slide when there are none. Only a browser without that
- * cookie falls back to the offers-off flag (brand) or every showcased offer.
+ * which offers its studio may see (the offer codes cookie), the showcased
+ * offers narrowed by loginVisibleCoupons (the brand slide stands in when none
+ * is left). Only a browser without that cookie falls back to the offers-off
+ * flag (brand) or every showcased offer.
  */
 export function loginOfferMode({
   hasStoredReferral,
@@ -56,7 +57,7 @@ export function loginOfferMode({
   offerCodes?: readonly string[] | null;
 }): LoginOfferMode {
   if (hasStoredReferral) return "referral";
-  if (offerCodes != null) return offerCodes.length ? "offers" : "brand";
+  if (offerCodes != null) return "offers";
   if (noOffersFlag) return "brand";
   return "offers";
 }
@@ -72,6 +73,23 @@ export function offerCodesOf(company: { offer_codes?: unknown } | null | undefin
   const codes = company?.offer_codes;
   if (!Array.isArray(codes)) return null;
   return codes.filter((c): c is string => typeof c === "string").map((c) => c.trim().toUpperCase());
+}
+
+/**
+ * The login page's slides from the showcased coupons. The offer codes cookie
+ * narrows only the event offers (the bulk offer, the free first event): they
+ * are kept from a storage plan studio, one that already redeemed them, and,
+ * for the free event, any studio that is not new. Every other showcased slide
+ * (a storage plan discount such as STORAGE5) is shown as it always was.
+ * A null `codes` (no cookie) filters nothing.
+ */
+export function loginVisibleCoupons<T extends { code: string; audience?: string | null; exclusive?: boolean }>(
+  coupons: readonly T[],
+  codes: readonly string[] | null,
+): T[] {
+  if (codes == null) return [...coupons];
+  const allowed = new Set(codes.map((c) => c.toUpperCase()));
+  return coupons.filter((c) => (c.audience === "event" || c.exclusive === true ? allowed.has(c.code.toUpperCase()) : true));
 }
 
 /** The coupons whose code is in `codes`, in the list's own order. A null `codes` filters nothing. */
@@ -181,4 +199,21 @@ export function referralThanksLine({ wasReferred, thanked, studioName }: { wasRe
   if (!wasReferred || thanked !== true) return null;
   const name = studioName?.trim();
   return `Your referral offer was applied. ${name || "Your referrer"} has been thanked for inviting you.`;
+}
+
+/* ── One event's price, beside the bulk offer ──────────────────────────── */
+
+type PricedPlan = { service_type?: string | null; event_unit_price?: number | null; gst_inclusive?: boolean | null };
+
+/**
+ * "1 event: ₹399 + GST" (or "1 event: ₹471" on a GST-inclusive plan), from the
+ * pay per event plan the plans API sent, worded as the pricing pages word it.
+ * Null when there is no such plan or price: the line is then left out, never
+ * filled with a figure of our own.
+ */
+export function oneEventPriceLine(plans: readonly PricedPlan[] | null | undefined): string | null {
+  const plan = (plans ?? []).find((p) => p.service_type === "Event-based" && typeof p.event_unit_price === "number" && p.event_unit_price > 0);
+  if (!plan || typeof plan.event_unit_price !== "number") return null;
+  const price = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(plan.event_unit_price);
+  return `1 event: ${plan.gst_inclusive === false ? `${price} + GST` : price}`;
 }

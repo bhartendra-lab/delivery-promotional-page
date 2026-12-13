@@ -122,7 +122,7 @@ export default function DashboardHomePage() {
 
       {/* The tiered bulk offer ("Buy 5 get 2 free"), for whoever the API says may
           see it. Out of the way while the free first event is the offer on screen. */}
-      <TierOfferCard hidden={freeEventOffer} />
+      <TierOfferCard hidden={freeEventOffer} onCreateEvent={openCreate} />
 
       {/* A referred studio is never offered the free event (its referrer would
           not be rewarded for a ₹0 purchase): its own invitation takes the

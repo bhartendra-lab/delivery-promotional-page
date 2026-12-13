@@ -104,7 +104,7 @@ test("none of the copy uses a dash or the word coupon", () => {
 test("the login page: the offer codes cookie decides while it is there", async () => {
   const { loginOfferMode: mode } = await import("./offer-audience.ts");
   assert.equal(mode({ hasStoredReferral: false, noOffersFlag: true, offerCodes: ["TIER"] }), "offers", "a pay per event customer sees TIER");
-  assert.equal(mode({ hasStoredReferral: false, noOffersFlag: false, offerCodes: [] }), "brand", "a storage customer sees no offer");
+  assert.equal(mode({ hasStoredReferral: false, noOffersFlag: false, offerCodes: [] }), "offers", "the slides are narrowed per coupon (loginVisibleCoupons)");
   assert.equal(mode({ hasStoredReferral: true, noOffersFlag: false, offerCodes: ["TIER"] }), "referral");
   assert.equal(mode({ hasStoredReferral: false, noOffersFlag: true, offerCodes: null }), "brand", "no cookie: the old flag");
 });
@@ -139,4 +139,27 @@ test("the tiered offer: its own tiers, smallest first, worded as Buy N get M fre
   assert.equal(moreTiersLine(tier, 3), "Up to 6 free events when you buy 25");
   assert.equal(moreTiersLine(tier, 5), null);
   for (const line of offerTiers(tier).map(tierLabel)) assert.doesNotMatch(line, /[–—]/);
+});
+
+test("login slides: the cookie narrows event offers only; STORAGE5 shows as it always did", async () => {
+  const { loginVisibleCoupons } = await import("./offer-audience.ts");
+  const list = [
+    { code: "TIER", audience: "event", exclusive: false },
+    { code: "STORAGE5", audience: "storage", exclusive: false },
+    { code: "FIRSTONUS", audience: "event", exclusive: true },
+  ];
+  const codes = (c: string[] | null) => loginVisibleCoupons(list, c).map((x) => x.code);
+  assert.deepEqual(codes(null), ["TIER", "STORAGE5", "FIRSTONUS"], "no cookie: everything showcased");
+  assert.deepEqual(codes(["TIER"]), ["TIER", "STORAGE5"], "a pay per event studio");
+  assert.deepEqual(codes([]), ["STORAGE5"], "a storage studio, or one that redeemed TIER");
+  assert.deepEqual(codes(["TIER", "FIRSTONUS"]), ["TIER", "STORAGE5", "FIRSTONUS"], "a new studio while the free event is on");
+});
+
+test("one event's price beside the bulk offer comes from the plan, worded with its GST switch", async () => {
+  const { oneEventPriceLine } = await import("./offer-audience.ts");
+  assert.equal(oneEventPriceLine([{ service_type: "Event-based", event_unit_price: 399, gst_inclusive: false }]), "1 event: ₹399 + GST");
+  assert.equal(oneEventPriceLine([{ service_type: "Event-based", event_unit_price: 471 }]), "1 event: ₹471", "absent switch = GST included");
+  assert.equal(oneEventPriceLine([{ service_type: "Monthly", event_unit_price: null }]), null);
+  assert.equal(oneEventPriceLine([{ service_type: "Event-based", event_unit_price: 0 }]), null);
+  assert.equal(oneEventPriceLine(null), null);
 });

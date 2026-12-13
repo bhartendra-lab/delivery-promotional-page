@@ -36,13 +36,14 @@ import {
   loginOfferMode,
   moreTiersLine,
   offerTiers,
-  onlyOfferCodes,
+  loginVisibleCoupons,
   referralInvitedTitle,
   referralRewardLine,
   type LoginOfferMode,
   type OfferTier,
 } from "@/lib/offer-audience";
 import { TierLadder } from "@/components/billing/TierLadder";
+import { useOneEventPrice } from "@/components/billing/useOneEventPrice";
 import {
   IconMail,
   IconWarningCircle,
@@ -223,7 +224,7 @@ function useLoginOffers(): LoginOffers {
         .then((res) => {
           // An older API also lists coupons that are not showcased, with no
           // headline: those are never shown.
-          if (!cancelled) setCoupons(onlyOfferCodes((res.coupons ?? []).filter((c) => c.headline), offerCodes));
+          if (!cancelled) setCoupons(loginVisibleCoupons((res.coupons ?? []).filter((c) => c.headline), offerCodes));
         })
         .catch(() => {
           /* The brand slide stays. */
@@ -291,6 +292,7 @@ const BRAND_SLIDE: OfferSlide = {
 function MobileOfferStrip({ offers }: { offers: LoginOffers }) {
   const [now] = useState(() => Date.now());
   const coupon = offers.mode === "offers" ? (offers.coupons.find((c) => c.exclusive) ?? offers.coupons[0]) : undefined;
+  const oneEvent = useOneEventPrice(!!coupon && !coupon.exclusive && isTierOffer(coupon));
   if (!coupon) return null;
   const validity = coupon.exclusive ? exclusiveValidity(coupon.valid_until, now) : null;
   // The tiered offer gets the staircase here too, small, with its code beside it.
@@ -305,6 +307,12 @@ function MobileOfferStrip({ offers }: { offers: LoginOffers }) {
             <TierLadder tiers={offerTiers(coupon, 3)} size="strip" />
           </div>
           <p className="shrink-0 pb-0.5 text-right text-xs leading-snug text-white/75">
+            {oneEvent && (
+              <>
+                <span className="font-semibold text-white">{oneEvent}</span>
+                <br />
+              </>
+            )}
             Code <span className="font-extrabold tracking-wide text-[#f6c66a]">{coupon.code}</span>
             <br />
             {/* Not "applied for you": checkout lists it under Offers for you but does not apply it by itself. */}
@@ -498,6 +506,8 @@ function OfferPanel({ offers }: { offers: LoginOffers }) {
  * the coupon's own (bonus_tiers, showcase headline).
  */
 function TierSlide({ slide, tiers }: { slide: OfferSlide; tiers: OfferTier[] }) {
+  // What one event costs (GET /billing/plans), beside what buying more gives.
+  const oneEvent = useOneEventPrice();
   return (
     <>
       <span className="exclusive-seal inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#2B140D] sm:text-xs">
@@ -507,6 +517,9 @@ function TierSlide({ slide, tiers }: { slide: OfferSlide; tiers: OfferTier[] }) 
       <div className="mt-4">
         <TierLadder tiers={tiers} size="hero" />
       </div>
+      {oneEvent && (
+        <p className="mt-4 inline-flex rounded-full bg-black/20 px-3 py-1 text-sm font-semibold text-white ring-1 ring-white/25">{oneEvent}</p>
+      )}
       {(slide.more || slide.subline) && (
         <p className="mt-3 text-sm font-medium leading-snug text-white/80 sm:text-base">{slide.more ?? slide.subline}</p>
       )}
