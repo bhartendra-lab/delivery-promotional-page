@@ -2306,8 +2306,23 @@ type FsEntry = {
   isFile: boolean;
   name: string;
   file?: (cb: (f: File) => void, errCb?: (e: unknown) => void) => void;
-  createReader?: () => { readEntries: (cb: (entries: FsEntry[]) => void) => void };
+  createReader?: () => { readEntries: (cb: (entries: FsEntry[]) => void, errCb?: (e: unknown) => void) => void };
 };
+
+/**
+ * `readEntries` returns a directory's children in batches (Chrome caps each
+ * batch at 100) and must be called again until it hands back an empty array.
+ * Reading it once silently truncates every dropped folder to its first 100 files.
+ */
+async function readAllEntries(entry: FsEntry): Promise<FsEntry[]> {
+  const reader = entry.createReader!();
+  const all: FsEntry[] = [];
+  for (;;) {
+    const batch: FsEntry[] = await new Promise((resolve, reject) => reader.readEntries(resolve, reject));
+    if (batch.length === 0) return all;
+    all.push(...batch);
+  }
+}
 
 async function walkEntry(entry: FsEntry, out: File[], prefix: string): Promise<void> {
   if (entry.isFile && entry.file) {
@@ -2323,8 +2338,7 @@ async function walkEntry(entry: FsEntry, out: File[], prefix: string): Promise<v
     });
   }
   if (entry.isDirectory && entry.createReader) {
-    const reader = entry.createReader();
-    const children: FsEntry[] = await new Promise((resolve) => reader.readEntries((ents) => resolve(ents)));
+    const children = await readAllEntries(entry);
     for (const c of children) {
       await walkEntry(c, out, prefix ? `${prefix}/${entry.name}` : entry.name);
     }
