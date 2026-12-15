@@ -344,6 +344,22 @@ export function unlikePhoto(uid: string, mediaId: string) {
   });
 }
 
+/** "Ask for the passcode": who would be asked — the event's first Client with
+ *  a number ("host"), else the Studio — with no number in the answer. */
+export function getPasscodeAsk(uid: string) {
+  return guestFetch<{ target: "host" | "studio" | null }>(uid, "/deliverables/passcode-ask");
+}
+
+/** Saves who the Guest says they are (guests.claimed_relationship) and returns
+ *  the WhatsApp link with the drafted message. */
+export function askForPasscode(uid: string, relation: string) {
+  return guestFetch<{ target: "host" | "studio"; whatsapp_url: string }>(uid, "/deliverables/passcode-ask", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ relation }),
+  });
+}
+
 /** Verify the family passcode → unlocks All Photos (promotes the guest to host). */
 export function verifyFamilyPasscode(uid: string, deliveryLandingPageId: string, passcode: string) {
   return guestFetch<{ message: string }>(uid, "/deliverables/verify-family-passcode", {

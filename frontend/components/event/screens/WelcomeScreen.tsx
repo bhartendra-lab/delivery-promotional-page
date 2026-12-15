@@ -1,5 +1,6 @@
 "use client";
 
+import { normalizePos as coverPos } from "@/lib/cover-position";
 import { useMemo } from "react";
 import { normalizeDeliveryPreferences } from "@/lib/delivery-preferences";
 import { AmbientBackdrop } from "../AmbientBackdrop";
@@ -53,7 +54,7 @@ export function WelcomeScreen({ onContinue }: { onContinue: () => void }) {
   );
 
   const cover = event.background_image
-    ? { backgroundImage: `url(${event.background_image})`, backgroundSize: "cover", backgroundPosition: event.background_position || "center" }
+    ? { backgroundImage: `url(${event.background_image})`, backgroundSize: "cover", backgroundPosition: coverPos(event.background_position), transformOrigin: coverPos(event.background_position) }
     : { backgroundImage: `linear-gradient(150deg, ${t.cover[0]}, ${t.cover[1]})` };
 
   return (

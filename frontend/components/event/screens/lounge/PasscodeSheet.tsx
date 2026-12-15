@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ApiError } from "@/lib/api";
-import { verifyFamilyPasscode } from "@/lib/guest-api";
+import { askForPasscode, getPasscodeAsk, verifyFamilyPasscode } from "@/lib/guest-api";
 import { useEventTheme } from "../../EventThemeContext";
 import { IconX } from "@/components/ui/icons";
 
@@ -56,15 +56,57 @@ export function PasscodeSheet({
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  /**
+   * "Ask for the code" (backend passcode-ask): who would be asked — the
+   * event's first Client with a number ("host"), else the Studio. "legacy":
+   * the server has no such endpoint yet, so the old Studio link stays.
+   */
+  const [askTarget, setAskTarget] = useState<"host" | "studio" | "legacy" | null | undefined>(undefined);
+  const [step, setStep] = useState<"code" | "ask">("code");
+  const [relation, setRelation] = useState("");
+  const [asking, setAsking] = useState(false);
+  const [askError, setAskError] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    getPasscodeAsk(uniqueIdentifier)
+      .then((r) => alive && setAskTarget(r.target ?? null))
+      .catch(() => alive && setAskTarget("legacy"));
+    return () => {
+      alive = false;
+    };
+  }, [uniqueIdentifier]);
+  const askLabel = askTarget === "host" ? "Ask the host" : `Ask ${studioName || "the studio"}`;
+
+  async function sendAsk() {
+    const value = relation.replace(/\s+/g, " ").trim();
+    if (!value || asking) return;
+    // Opened inside the click, so no pop-up blocker stops it; pointed at
+    // WhatsApp once the server has the drafted message.
+    const tab = window.open("", "_blank");
+    setAsking(true);
+    setAskError(null);
+    try {
+      const r = await askForPasscode(uniqueIdentifier, value);
+      onContactClick?.();
+      if (tab) tab.location.href = r.whatsapp_url;
+      else window.location.href = r.whatsapp_url;
+      setStep("code");
+    } catch (err) {
+      tab?.close();
+      setAskError(err instanceof ApiError && err.status < 500 && err.message ? err.message : "Couldn’t open WhatsApp. Check your connection and try again.");
+    } finally {
+      setAsking(false);
+    }
+  }
 
   useEffect(() => {
     if (required) return; // no Escape out of a sheet that is the only way in
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !busy) onClose();
+      if (e.key === "Escape" && !busy && !asking) onClose();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [busy, onClose, required]);
+  }, [busy, asking, onClose, required]);
 
   async function submit(value: string) {
     setBusy(true);
@@ -123,6 +165,56 @@ export function PasscodeSheet({
         className="popup-pop m-auto w-full max-w-[420px] rounded-3xl p-7 sm:p-8"
         style={{ background: t.card, fontFamily: t.font, boxShadow: t.shadow }}
       >
+        {step === "ask" ? (
+          <div>
+            <div className="text-[19px] font-extrabold" style={{ color: t.text }}>
+              {askLabel} for the code
+            </div>
+            <div className="mt-1 text-[12.5px] font-semibold leading-[1.5]" style={{ color: t.muted }}>
+              Who are you to the family? We&rsquo;ll add it to your WhatsApp message so they know who&rsquo;s asking.
+            </div>
+            <input
+              value={relation}
+              onChange={(e) => {
+                setRelation(e.target.value);
+                setAskError(null);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") void sendAsk();
+              }}
+              placeholder="e.g. Bride’s cousin"
+              maxLength={60}
+              autoFocus
+              aria-label="Your relation to the family"
+              className="mt-5 h-12 w-full rounded-xl px-4 text-[15px] font-semibold outline-none"
+              style={{ background: t.sunken, color: t.text, border: `1px solid ${t.border}` }}
+            />
+            <div className="mt-3 min-h-5 text-center text-[12.5px] font-semibold" style={{ color: t.error }} aria-live="polite">
+              {askError ?? ""}
+            </div>
+            <div className="mt-2 flex flex-col items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void sendAsk()}
+                disabled={!relation.trim() || asking}
+                className="w-full cursor-pointer rounded-full py-3 text-center text-[13.5px] font-extrabold disabled:cursor-default disabled:opacity-50"
+                style={{ background: t.brand, color: t.onBrand }}
+              >
+                {asking ? "Opening WhatsApp…" : askLabel}
+              </button>
+              <button
+                type="button"
+                onClick={() => setStep("code")}
+                disabled={asking}
+                className="cursor-pointer px-4 py-2.5 text-[12.5px] font-bold"
+                style={{ color: t.faint }}
+              >
+                Back
+              </button>
+            </div>
+          </div>
+        ) : (
+        <>
         <div className="mb-6 flex items-start justify-between">
           <div>
             {/* Required mode is a Guest's first sight of the gallery, so it
@@ -186,16 +278,26 @@ export function PasscodeSheet({
           </div>
         )}
 
-        {/* Only in required mode. Optional mode is opened deliberately by a
-            Guest who came looking for it, and already has the whole gallery
-            behind it to fall back on. */}
-        {required && !done && (
+        {/* How to get the code. In required mode it is the Guest's only way
+            forward, so it is always there; otherwise it shows once there is
+            someone to ask. */}
+        {!done && (required || askTarget === "host" || askTarget === "studio" || (askTarget === "legacy" && contactUrl)) && (
           <div className="mt-5 border-t pt-4 text-center" style={{ borderColor: t.border }}>
             <p className="text-[12.5px] font-semibold leading-[1.5]" style={{ color: t.muted }}>
-              Don&rsquo;t have it? Ask the family who invited you, or ask the Studio to give you access.
+              {askTarget === "host" ? "Don’t have it? Ask the family for it." : "Don’t have it? Ask the family who invited you, or ask the Studio to give you access."}
             </p>
             <div className="mt-3 flex flex-col items-center gap-2">
-              {contactUrl && (
+              {(askTarget === "host" || askTarget === "studio") && (
+                <button
+                  type="button"
+                  onClick={() => setStep("ask")}
+                  className="w-full cursor-pointer rounded-full py-3 text-center text-[13px] font-extrabold"
+                  style={{ background: t.sunken, color: t.text, border: `1px solid ${t.border}` }}
+                >
+                  {askLabel} for the code
+                </button>
+              )}
+              {askTarget === "legacy" && contactUrl && (
                 <a
                   href={contactUrl}
                   target="_blank"
@@ -222,6 +324,8 @@ export function PasscodeSheet({
               )}
             </div>
           </div>
+        )}
+        </>
         )}
       </div>
     </div>

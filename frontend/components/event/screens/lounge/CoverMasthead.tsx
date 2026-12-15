@@ -1,5 +1,6 @@
 "use client";
 
+import { normalizePos as coverPos } from "@/lib/cover-position";
 import type { DeliveryLandingPageData } from "@/lib/types";
 import type { ClientTheme } from "@/lib/client-theme";
 import type { WelcomeBand } from "@/lib/welcome-band";
@@ -45,7 +46,9 @@ export function CoverMasthead({
     ? {
         backgroundImage: `url(${event.background_image})`,
         backgroundSize: "cover",
-        backgroundPosition: event.background_position || "center",
+        backgroundPosition: coverPos(event.background_position),
+        // Ken Burns grows from the focal point, so the zoom never pushes it out.
+        transformOrigin: coverPos(event.background_position),
       }
     : { backgroundImage: `linear-gradient(150deg, ${t.cover[0]}, ${t.cover[1]})` };
 

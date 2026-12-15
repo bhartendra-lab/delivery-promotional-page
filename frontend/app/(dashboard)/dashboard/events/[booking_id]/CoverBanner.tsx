@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { IconUpload, IconDownload, IconX, IconMove, IconExpand, IconLock } from "./icons";
 import { useTip } from "@/components/ui/Tip";
-import { clamp, parsePosNums } from "./coverPosition";
+import { CoverPositionModal } from "./CoverPositionModal";
 import { downloadImage } from "@/lib/media-actions";
 import { useDialogLayer } from "@/components/ui/useDialogLayer";
 import { Spinner } from "@/components/ui/Spinner";
@@ -49,37 +49,14 @@ export function CoverBanner({
   onSetFromFile: (file: File) => void | Promise<void>;
   onSavePosition: (position: string) => void | Promise<void>;
 }) {
+  // Reframing opens the two-device modal: this banner is ~5:1, a shape no
+  // guest ever sees, so dragging inside it framed the wrong crop.
   const [repositioning, setRepositioning] = useState(false);
-  const [dragPos, setDragPos] = useState("50% 50%");
   const [fullscreen, setFullscreen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-  const bannerRef = useRef<HTMLDivElement>(null);
-  const dragRef = useRef<{ x: number; y: number; bx: number; by: number } | null>(null);
   const filled = !!coverUrl;
 
-  const shownPos = repositioning ? dragPos : coverPosition || "center";
-
-  const startReposition = () => {
-    setDragPos(parsePos(coverPosition));
-    setRepositioning(true);
-  };
-  const onPointerDown = (e: React.PointerEvent) => {
-    if (!repositioning) return;
-    const [bx, by] = parsePosNums(dragPos);
-    dragRef.current = { x: e.clientX, y: e.clientY, bx, by };
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-  };
-  const onPointerMove = (e: React.PointerEvent) => {
-    if (!repositioning || !dragRef.current || !bannerRef.current) return;
-    const rect = bannerRef.current.getBoundingClientRect();
-    // Drag the image: moving right reveals the left edge → x% decreases.
-    const nx = clamp(dragRef.current.bx - ((e.clientX - dragRef.current.x) / rect.width) * 100);
-    const ny = clamp(dragRef.current.by - ((e.clientY - dragRef.current.y) / rect.height) * 100);
-    setDragPos(`${nx.toFixed(1)}% ${ny.toFixed(1)}%`);
-  };
-  const onPointerUp = () => {
-    dragRef.current = null;
-  };
+  const startReposition = () => setRepositioning(true);
 
   function handleDownload() {
     if (!coverUrl) return;
@@ -89,14 +66,10 @@ export function CoverBanner({
   return (
     <>
       <div
-        ref={bannerRef}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        className={`group relative h-40 w-full shrink-0 overflow-hidden sm:h-52 md:h-60 ${repositioning ? "cursor-grab touch-none select-none active:cursor-grabbing" : ""}`}
+        className="group relative h-40 w-full shrink-0 overflow-hidden sm:h-52 md:h-60"
         style={{
           ...(filled
-            ? { backgroundImage: `url(${coverUrl})`, backgroundSize: "cover", backgroundPosition: shownPos }
+            ? { backgroundImage: `url(${coverUrl})`, backgroundSize: "cover", backgroundPosition: coverPosition || "center" }
             : {
                 backgroundImage:
                   "repeating-linear-gradient(45deg, #C9AFA0 0 18px, #9E8475 18px 36px)",
@@ -108,43 +81,7 @@ export function CoverBanner({
           style={{ background: "linear-gradient(to bottom, rgba(42,34,24,0) 45%, rgba(42,34,24,0.4) 100%)" }}
         />
 
-        {repositioning ? (
-          <>
-            {/* Hint — centered over the image, a subtle scrim behind the text
-                only (Notion layout), not a full bottom bar. */}
-            <div className="pointer-events-none absolute inset-x-0 top-1/2 z-20 flex -translate-y-1/2 justify-center px-4">
-              <span className="rounded-md bg-[rgba(42,34,24,0.55)] px-3 py-1.5 text-center text-[12.5px] font-semibold text-white backdrop-blur-sm">
-                Drag the photo to choose what guests see
-              </span>
-            </div>
-
-            {/* Actions — top-right, same corner as the hover cluster below.
-                Stop pointer-down here so it doesn't reach the banner's drag
-                handler and start a drag from the controls themselves. */}
-            <div
-              onPointerDown={(e) => e.stopPropagation()}
-              className="absolute right-4 top-4 z-30 flex shrink-0 items-center gap-2 sm:right-6"
-            >
-              <button
-                type="button"
-                onClick={() => setRepositioning(false)}
-                className="brand-focus cursor-pointer rounded-md bg-white/15 px-3 py-1.5 text-[12.5px] font-semibold text-white backdrop-blur-sm hover:bg-white/25"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  void onSavePosition(dragPos);
-                  setRepositioning(false);
-                }}
-                className="brand-focus cursor-pointer rounded-md bg-white px-3 py-1.5 text-[12.5px] font-semibold text-[var(--color-brand-ink)] hover:bg-white/90"
-              >
-                Save position
-              </button>
-            </div>
-          </>
-        ) : filled ? (
+        {filled ? (
           <>
           {coverLocked && (
             <div className="absolute left-4 top-4 z-20 flex flex-wrap items-center gap-2 sm:left-6">
@@ -236,6 +173,20 @@ export function CoverBanner({
           }}
         />
       </div>
+
+      {repositioning && coverUrl && (
+        <CoverPositionModal
+          imageUrl={coverUrl}
+          initialPosition={coverPosition}
+          busy={busy}
+          saveLabel="Save position"
+          onCancel={() => setRepositioning(false)}
+          onSave={async (position) => {
+            await onSavePosition(position);
+            setRepositioning(false);
+          }}
+        />
+      )}
 
       {fullscreen && coverUrl && (
         <FullscreenPreview url={coverUrl} onClose={() => setFullscreen(false)} />
@@ -338,11 +289,3 @@ function FullscreenPreview({ url, onClose }: { url: string; onClose: () => void 
     </div>
   );
 }
-
-/** Normalise an object-position string, defaulting to centre. */
-function parsePos(p?: string): string {
-  if (!p) return "50% 50%";
-  const [x, y] = parsePosNums(p);
-  return `${x}% ${y}%`;
-}
-
