@@ -15,6 +15,7 @@ import {
   IconOpen,
 } from "@/components/ui/icons";
 import { PhoneInput } from "@/components/ui/PhoneInput";
+import { formatPhone, isValidPhone } from "@/lib/phone";
 import { Button } from "@/components/ui/Button";
 import { Spinner as SharedSpinner } from "@/components/ui/Spinner";
 
@@ -467,16 +468,16 @@ export function RequiredVisitMarker({
 }
 
 /**
- * India-only (+91) phone number input. Strips non-digits and caps at 10 as
- * the user types; the +91 prefix is a fixed, non-editable chip rather than
- * part of the value, so `onChange` always receives bare digits (0-10 long).
- * Used by the WhatsApp number change flow, which owns the verification around it.
+ * A labelled phone number field around the shared PhoneInput (country picker,
+ * India +91 by default). `onChange` receives the PhoneInput value: "" or
+ * "+<dial code><number>". Used by the WhatsApp number change flow, which owns
+ * the verification around it.
  */
 export function PhoneField({
   label,
   value,
   onChange,
-  placeholder = "98765 43210",
+  placeholder,
   required,
   className = "",
   hint,
@@ -493,19 +494,24 @@ export function PhoneField({
   layout?: "stacked" | "row";
 }) {
   const isRow = layout === "row";
+  const inputId = useId();
+  // A <div>, not a <label>: a label would turn every click in the country
+  // list into a click on the country button. The label names the input by id.
   return (
-    <label
+    <div
       className={`block ${isRow ? "lg:grid lg:grid-cols-[200px_minmax(0,440px)] lg:items-start lg:gap-x-6" : ""} ${className}`}
     >
-      <span
+      <label
+        htmlFor={inputId}
         className={`mb-1.5 block text-[13px] font-medium text-[var(--color-brand-ink)] ${isRow ? "lg:col-start-1 lg:row-start-1 lg:mb-0 lg:pt-2.5" : ""
           }`}
       >
         {label}
         {required && <span className="ml-1 text-[var(--color-brand-danger)]">*</span>}
-      </span>
-      {/* The +91 control itself is shared with the "Add new event" modal. */}
+      </label>
+      {/* The control itself is shared with every other phone field. */}
       <PhoneInput
+        id={inputId}
         value={value}
         onChange={onChange}
         placeholder={placeholder}
@@ -520,33 +526,19 @@ export function PhoneField({
           {hint}
         </span>
       )}
-    </label>
+    </div>
   );
 }
 
 /**
- * Extracts the bare 10-digit national number from a stored phone value, only
- * when it unambiguously is one: bare 10 digits, or the canonical
- * `91`-prefixed 12-digit form every write path in this codebase normalizes
- * to (see `normalizePhoneNumber` in the backend's whatsapp.utils.js — its
- * output is also relied on elsewhere, e.g. public wa.me links, so it is NOT
- * being changed to bare-10 here). Anything else (wrong length, a genuinely
- * different country code) returns null rather than guessing — slicing the
- * last 10 digits of a longer/foreign number would fabricate a number that
- * was never entered. This is the one function on the frontend that knows
- * this storage shape; every other comparison against a stored
- * `whatsapp_number` should go through it rather than re-deriving digits.
+ * A stored WhatsApp number ("919876543210", "447400123456", or a bare
+ * 10-digit Indian mobile) as "+91 98765 43210", or null when it is not a
+ * complete number for a country we list: never reformatted into a number that
+ * was never entered. Reading and comparing stored numbers goes through
+ * lib/phone; this is the settings pages' name for it.
  */
-export function extractIndianNational(raw: string | undefined): string | null {
-  const digits = (raw ?? "").trim().replace(/\D/g, "");
-  if (digits.length === 10) return digits;
-  if (digits.length === 12 && digits.startsWith("91")) return digits.slice(2);
-  return null;
-}
-
-export function formatIndianMobile(raw: string | undefined): string | null {
-  const national = extractIndianNational(raw);
-  return national ? `+91 ${national.slice(0, 5)} ${national.slice(5)}` : null;
+export function formatWhatsappNumber(raw: string | undefined): string | null {
+  return isValidPhone(raw) ? formatPhone(raw) : null;
 }
 
 /**
@@ -702,8 +694,8 @@ export function VerifiedWhatsappField({
 }) {
   const raw = (whatsappNumber ?? "").trim();
   const hasValue = raw.length > 0;
-  const formatted = formatIndianMobile(raw);
-  // A value is stored but doesn't parse as an Indian mobile number — legacy
+  const formatted = formatWhatsappNumber(raw);
+  // A value is stored but doesn't parse as a number we can place — legacy
   // data from before normalization, or something else entirely. Show it
   // as-is with a warning, never silently as "Not set yet" (it isn't empty)
   // and never reformatted into a number that was never entered.

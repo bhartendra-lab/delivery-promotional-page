@@ -6,16 +6,12 @@ import { ApiError, requestGuestOtp, resendGuestOtp, verifyGuestOtp } from "@/lib
 import { setGuestToken } from "@/lib/guest-auth";
 import { getDeviceLang, useDeviceLang } from "@/lib/guest-language-store";
 import { LockIcon, GoogleG } from "./loginIcons";
+import { PhoneInput } from "@/components/ui/PhoneInput";
+import { isValidPhone, maskPhone } from "@/lib/phone";
 
 const CODE_LEN = 6;
 const RESEND_SECONDS = 30;
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
-
-/** "9876543210" -> "98••• ••210" */
-function maskPhone(phone: string): string {
-  if (phone.length !== 10) return phone;
-  return `${phone.slice(0, 2)}${"•".repeat(3)} ${"•".repeat(2)}${phone.slice(-3)}`;
-}
 
 /**
  * Merged sign-in step — phone entry and OTP verification on one screen. The
@@ -67,10 +63,9 @@ export function SignInStep({
   const [error, setError] = useState<string | null>(null);
   const [shake, setShake] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(0);
-  const [focused, setFocused] = useState(false);
   const codeInputRef = useRef<HTMLInputElement>(null);
 
-  const formValid = phone.length === 10;
+  const formValid = isValidPhone(phone);
   const otpVisible = sentPhone !== null && phone === sentPhone;
 
   useEffect(() => {
@@ -79,12 +74,12 @@ export function SignInStep({
     return () => clearInterval(id);
   }, [secondsLeft]);
 
-  function onPhoneChange(raw: string) {
-    const digits = raw.replace(/\D/g, "").slice(0, 10);
-    setPhone(digits);
+  /** `next` is the PhoneInput value: "" or "+<dial code><number>". */
+  function onPhoneChange(next: string) {
+    setPhone(next);
     // Only an actual divergence from the sent-to number collapses the OTP
     // view — editing back to that same number restores it for free below.
-    if (sentPhone !== null && digits !== sentPhone) {
+    if (sentPhone !== null && next !== sentPhone) {
       setCode("");
       setSecondsLeft(0);
       setError(null);
@@ -230,44 +225,34 @@ export function SignInStep({
       {/* The studio line spaces the heading from the form when it is there;
           without it the form keeps the same distance on its own. */}
       <div className={`flex flex-col gap-3.5 ${studio ? "" : "mt-7"}`}>
-        <label className="flex flex-col gap-1.5">
-          <span className="text-[12px] font-bold uppercase tracking-[0.06em]" style={{ color: t.muted }}>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="guest-signin-phone" className="text-[12px] font-bold uppercase tracking-[0.06em]" style={{ color: t.muted }}>
             WhatsApp number
-          </span>
-          <div
-            className="flex w-full min-h-[52px] items-center gap-2.5"
-            style={{
-              background: t.sunken,
-              border: `1.5px solid ${focused ? t.brand : t.border}`,
-              borderRadius: t.rField,
-              padding: "0 16px",
+          </label>
+          <PhoneInput
+            id="guest-signin-phone"
+            size="xl"
+            value={phone}
+            onChange={onPhoneChange}
+            theme={{
+              field: t.sunken,
+              border: t.border,
+              focus: t.brand,
+              text: t.text,
+              muted: t.muted,
+              panel: t.card,
+              hover: t.sunken,
+              accent: t.brandDeep,
+              radius: t.rField,
+              font: t.font,
             }}
-          >
-            <span className="flex-none select-none text-[15.5px] font-extrabold" style={{ color: t.muted }} aria-hidden>
-              +91
-            </span>
-            <span className="h-5 w-px flex-none" style={{ background: t.border }} aria-hidden />
-            <input
-              type="tel"
-              inputMode="numeric"
-              maxLength={10}
-              value={phone}
-              onChange={(e) => onPhoneChange(e.target.value)}
-              onFocus={() => setFocused(true)}
-              onBlur={() => setFocused(false)}
-              placeholder="98765 43210"
-              autoComplete="tel-national"
-              aria-label="WhatsApp number, 10 digits"
-              className="w-full min-w-0 flex-1 bg-transparent"
-              style={{ fontSize: 15.5, fontWeight: 700, color: t.text, fontFamily: t.font }}
-            />
-          </div>
-        </label>
+          />
+        </div>
 
         {otpVisible && (
           <div className="fx-rise flex flex-col gap-2">
             <span className="text-[12px] font-bold uppercase tracking-[0.06em]" style={{ color: t.muted }}>
-              Code sent to +91 {maskPhone(sentPhone)}
+              Code sent to {maskPhone(sentPhone)}
             </span>
             <label className={`relative block ${shake ? "guest-shake" : ""}`}>
               <span className="sr-only">Enter the 6-digit code sent to your WhatsApp</span>

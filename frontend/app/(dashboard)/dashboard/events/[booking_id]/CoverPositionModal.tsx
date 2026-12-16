@@ -1,9 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { IconX } from "./icons";
 import { clamp, formatPos, parsePosNums } from "./coverPosition";
 import { COVER_FRAMES, panPos } from "@/lib/cover-position";
+import { GalleryCoverLanding } from "@/components/event/GalleryCoverLanding";
+import { resolveTheme, type ClientTheme } from "@/lib/client-theme";
+import { useCompany } from "@/lib/useCompany";
+import type { DeliveryLandingPageData } from "@/lib/types";
+import { useEvent } from "./EventContext";
 import { Button } from "@/components/ui/Button";
 import { useDialogLayer } from "@/components/ui/useDialogLayer";
 import { Spinner } from "@/components/ui/Spinner";
@@ -18,7 +23,10 @@ type Size = { w: number; h: number };
  * There is one stored value, the focal point (`background_position`), and
  * both previews render it with exactly the CSS the gallery uses
  * (`background-size: cover; background-position: <it>`), at the gallery's own
- * aspect ratios — so what is framed here is what each guest gets. The studio
+ * aspect ratios — so what is framed here is what each guest gets. Inside each
+ * frame is the guest's real opening page (`GalleryCoverLanding`, the component
+ * the gallery itself renders) at the frame's true size, scaled down: the
+ * event's name, language switch and button, in the event's theme. The studio
  * can drag inside either preview (each moves only the axis it can show) or
  * tap the part of the full photo that must stay in view.
  */
@@ -51,6 +59,7 @@ export function CoverPositionModal({
   }, [imageUrl]);
 
   const cssPos = formatPos(pos[0], pos[1]);
+  const landing = useLandingPreview(imageUrl, cssPos);
 
   // Shared dialog engine: Escape (not while saving), Tab trap, scroll lock,
   // focus in and back out.
@@ -100,19 +109,19 @@ export function CoverPositionModal({
             <PreviewFrame
               label="Desktop"
               frame={COVER_FRAMES.desktop}
-              imageUrl={imageUrl}
               img={img}
               pos={pos}
-              cssPos={cssPos}
+              landing={landing}
+              layout="desktop"
               onChange={setPos}
             />
             <PreviewFrame
               label="Phone"
               frame={COVER_FRAMES.mobile}
-              imageUrl={imageUrl}
               img={img}
               pos={pos}
-              cssPos={cssPos}
+              landing={landing}
+              layout="mobile"
               onChange={setPos}
               className="mx-auto w-[40%] sm:w-full"
               phone
@@ -160,26 +169,35 @@ export function CoverPositionModal({
 function PreviewFrame({
   label,
   frame,
-  imageUrl,
   img,
   pos,
-  cssPos,
+  landing,
+  layout,
   onChange,
   className = "",
   phone = false,
 }: {
   label: string;
   frame: Size;
-  imageUrl: string;
   img: Size | null;
   pos: [number, number];
-  cssPos: string;
+  landing: { event: DeliveryLandingPageData; theme: ClientTheme };
+  layout: "mobile" | "desktop";
   onChange: (p: [number, number]) => void;
   className?: string;
   phone?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; start: [number, number] } | null>(null);
+  // Frame px per guest px: the landing is laid out at the guest's real size.
+  const [scale, setScale] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setScale(el.clientWidth / frame.w));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [frame.w]);
 
   return (
     <figure className={`m-0 ${className}`}>
@@ -202,21 +220,17 @@ function PreviewFrame({
         className={`relative w-full cursor-grab touch-none select-none overflow-hidden bg-[var(--color-brand-bg)] active:cursor-grabbing ${phone ? "rounded-[18px] border-[3px] border-[var(--color-brand-ink)]" : "rounded-md border border-[var(--color-brand-border)]"}`}
         style={{
           aspectRatio: `${frame.w} / ${frame.h}`,
-          backgroundImage: `url(${imageUrl})`,
-          backgroundSize: "cover",
-          backgroundPosition: cssPos,
         }}
       >
-        {/* The gallery's bottom scrim + where the title and welcome band sit,
-            so the studio can see which part of the photo they cover. */}
+        {/* The guest's opening page itself, laid out at the frame's real
+            size and scaled to fit. Inert: the frame's own drag handles input. */}
         <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%]"
-          style={{ background: "linear-gradient(to top, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.34) 32%, rgba(0,0,0,0) 100%)" }}
-        />
-        <div className={`pointer-events-none absolute flex flex-col gap-1.5 ${phone ? "inset-x-2 bottom-[14%]" : "bottom-[11%] left-[3.5%] w-[42%]"}`}>
-          <div className="h-[7px] w-[70%] rounded-full bg-white/85" />
-          <div className="h-[5px] w-[45%] rounded-full bg-white/60" />
-          <div className={`mt-1 rounded-md bg-white/75 ${phone ? "h-[14px]" : "h-[16px]"}`} />
+          inert
+          aria-hidden
+          className="pointer-events-none absolute left-0 top-0 origin-top-left"
+          style={{ width: frame.w, height: frame.h, transform: `scale(${scale})`, visibility: scale ? "visible" : "hidden" }}
+        >
+          <GalleryCoverLanding event={landing.event} theme={landing.theme} lang="en" layout={layout} preview />
         </div>
         {!img && (
           <div className="absolute inset-0 flex items-center justify-center">
@@ -279,4 +293,34 @@ function FocalPicker({
       </div>
     </div>
   );
+}
+
+/**
+ * The event as the guest's landing page would receive it, from what the
+ * dashboard already holds: the event's details and theme, the studio's name,
+ * and the cover being framed right now (not yet saved).
+ */
+function useLandingPreview(imageUrl: string, position: string): { event: DeliveryLandingPageData; theme: ClientTheme } {
+  const { bookingId, meta } = useEvent();
+  const company = useCompany();
+  const theme = useMemo(() => resolveTheme(meta.styleVariant), [meta.styleVariant]);
+  const event = useMemo<DeliveryLandingPageData>(
+    () => ({
+      delivery_landing_page_id: "",
+      booking_id: bookingId,
+      company_id: company?._id ?? "",
+      event_name: meta.name,
+      event_type: meta.type,
+      event_date: meta.eventDate,
+      custom_message: meta.customMessage,
+      style_variant: meta.styleVariant,
+      include_company_branding: meta.includeBranding,
+      company_name: company?.name,
+      delivery_preferences: meta.deliveryPreferences,
+      background_image: imageUrl,
+      background_position: position,
+    }),
+    [bookingId, company?._id, company?.name, meta, imageUrl, position],
+  );
+  return { event, theme };
 }

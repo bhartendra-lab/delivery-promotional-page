@@ -9,6 +9,7 @@ import { IconWarningCircle, IconArrowLeft } from "@/components/ui/icons";
 import { OtpCodeInput } from "@/components/onboarding/OtpCodeInput";
 import { Button } from "@/components/ui/Button";
 import { StudioTermsCheckbox } from "@/components/legal/StudioTermsCheckbox";
+import { maskPhone } from "@/lib/phone";
 
 const CODE_LEN = 6;
 const RESEND_SECONDS = 30;
@@ -133,10 +134,7 @@ export function WhatsappOtpStep({
     window.location.assign(`/login?phone=${encodeURIComponent(whatsappNumber)}`);
   }
 
-  const masked =
-    whatsappNumber.length === 10
-      ? `+91 ${whatsappNumber.slice(0, 2)}••• ••${whatsappNumber.slice(-2)}`
-      : `+91 ${whatsappNumber}`;
+  const masked = maskPhone(whatsappNumber) || whatsappNumber;
 
   return (
     <>

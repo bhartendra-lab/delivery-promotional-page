@@ -1,4 +1,5 @@
 import type { ClientInvites, EventClient, EventClientRole, EventExpiryChoice } from "./types";
+import { isValidPhone, storedPhoneDigits } from "./phone.ts";
 
 /**
  * Who an event is for, how a couple event is named, and when a storage plan
@@ -15,7 +16,7 @@ import type { ClientInvites, EventClient, EventClientRole, EventExpiryChoice } f
  *
  * If you change a rule here, change it there in the same commit.
  *
- * Dependency-free on purpose (type-only imports), so `node --test` can load it
+ * Dependency-free on purpose (type-only imports, plus the pure lib/phone), so `node --test` can load it
  * directly.
  */
 
@@ -71,8 +72,14 @@ export function coupleEventNameField(args: { preview: string | null; edited: boo
 export const EVENT_CLIENTS_MAX = 6;
 /** Longest name the Studio may type for one of them. */
 export const EVENT_CLIENT_NAME_MAX = 60;
-/** A WhatsApp number is typed as its bare ten digits, after a fixed +91. */
-export const PHONE_DIGITS = 10;
+/** True when a typed WhatsApp number is complete for its country (see lib/phone). */
+export const isCompletePhone = (phone: string): boolean => isValidPhone(phone);
+
+/** The same number however it was typed, for spotting two people on one number. */
+const phoneKey = (phone: string): string => storedPhoneDigits(phone) ?? phone;
+
+/** Shown under a WhatsApp number that is started but not complete. */
+export const PHONE_INCOMPLETE = "Enter a valid WhatsApp number";
 
 /** One row of the people form, as the Studio is typing it. */
 export type PersonDraft = {
@@ -80,7 +87,7 @@ export type PersonDraft = {
   id: string;
   role: EventClientRole;
   name: string;
-  /** Bare digits, 0 to 10 long. */
+  /** The PhoneInput value: "" or "+<dial code><number>". */
   phone: string;
 };
 
@@ -96,7 +103,7 @@ export const eventField = {
 /** True once at least one person has a complete number: only then is there
  *  anybody to message, and only then is the WhatsApp checkbox worth showing. */
 export function hasCompleteNumber(people: PersonDraft[]): boolean {
-  return people.some((person) => person.phone.length === PHONE_DIGITS);
+  return people.some((person) => isCompletePhone(person.phone));
 }
 
 /** A row nobody has typed in. Dropped silently, never an error. */
@@ -134,7 +141,7 @@ export type EventDraftResult = {
  *
  *  - A couple type needs the Bride's and the Groom's names. Every other type
  *    needs an event name; its Clients' names are optional.
- *  - A number that was started must be all ten digits.
+ *  - A number that was started must be complete for its country.
  *  - No two people may share a number; the LATER row is the one marked, since
  *    that is the one the Studio just typed.
  *  - A row with neither a name nor a number is dropped, not flagged (the
@@ -167,12 +174,12 @@ export function validateEventDraft(draft: EventDraft): EventDraftResult {
     }
 
     if (person.phone) {
-      if (person.phone.length !== PHONE_DIGITS) {
-        flag(eventField.personPhone(person.id), "Enter a 10 digit WhatsApp number");
-      } else if (seenPhones.has(person.phone)) {
+      if (!isCompletePhone(person.phone)) {
+        flag(eventField.personPhone(person.id), PHONE_INCOMPLETE);
+      } else if (seenPhones.has(phoneKey(person.phone))) {
         flag(eventField.personPhone(person.id), "This number is already used above");
       } else {
-        seenPhones.add(person.phone);
+        seenPhones.add(phoneKey(person.phone));
       }
     }
 
@@ -494,17 +501,17 @@ export function validateCoupleContacts(
     if (!slot.name && !typedName) {
       flag(coupleField.name(slot.role), `Enter ${COUPLE_ROLE_LABEL[slot.role]}'s name`);
     }
-    if (draft.phone.length !== PHONE_DIGITS) {
-      flag(coupleField.phone(slot.role), "Enter a 10 digit WhatsApp number");
-    } else if (seen.has(draft.phone)) {
+    if (!isCompletePhone(draft.phone)) {
+      flag(coupleField.phone(slot.role), PHONE_INCOMPLETE);
+    } else if (seen.has(phoneKey(draft.phone))) {
       flag(coupleField.phone(slot.role), "The two partners need different numbers");
     } else {
-      seen.add(draft.phone);
+      seen.add(phoneKey(draft.phone));
     }
     contacts.push({ role: slot.role, ...(!slot.name && typedName ? { name: typedName } : {}), phone: draft.phone });
   }
   if (contacts.length === 0 && slots.length > 0) {
-    flag(coupleField.phone(slots[0].role), "Enter a 10 digit WhatsApp number");
+    flag(coupleField.phone(slots[0].role), PHONE_INCOMPLETE);
   }
   return { errors, firstInvalid: order[0] ?? null, contacts };
 }
@@ -587,12 +594,12 @@ export function validateEventClients(drafts: EventClientDraft[]): {
     const name = collapseWhitespace(draft.name).slice(0, EVENT_CLIENT_NAME_MAX).trim();
     if (!name && !draft.phone) return;
     if (!name) flag(eventClientField.name(i), "Enter the Client's name");
-    if (draft.phone.length !== PHONE_DIGITS) flag(eventClientField.phone(i), "Enter a 10 digit WhatsApp number");
-    else if (seen.has(draft.phone)) flag(eventClientField.phone(i), "Each person needs a different number");
-    else seen.add(draft.phone);
+    if (!isCompletePhone(draft.phone)) flag(eventClientField.phone(i), PHONE_INCOMPLETE);
+    else if (seen.has(phoneKey(draft.phone))) flag(eventClientField.phone(i), "Each person needs a different number");
+    else seen.add(phoneKey(draft.phone));
     contacts.push({ name, phone: draft.phone });
   });
-  if (contacts.length === 0 && drafts.length > 0) flag(eventClientField.phone(0), "Enter a 10 digit WhatsApp number");
+  if (contacts.length === 0 && drafts.length > 0) flag(eventClientField.phone(0), PHONE_INCOMPLETE);
   return { errors, firstInvalid: order[0] ?? null, contacts };
 }
 
@@ -627,7 +634,7 @@ export function validateAddPerson(draft: EventClientDraft): {
   const name = collapseWhitespace(draft.name).slice(0, EVENT_CLIENT_NAME_MAX).trim();
   const errors: { name?: string; phone?: string } = {};
   if (!name) errors.name = "Enter their name";
-  if (draft.phone.length !== PHONE_DIGITS) errors.phone = "Enter a 10 digit WhatsApp number";
+  if (!isCompletePhone(draft.phone)) errors.phone = PHONE_INCOMPLETE;
   return { errors, name, ok: !errors.name && !errors.phone };
 }
 

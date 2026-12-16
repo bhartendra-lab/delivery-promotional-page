@@ -21,6 +21,8 @@ import {
   type AcquisitionSource,
 } from "@/lib/studio-about";
 import { Button } from "@/components/ui/Button";
+import { PhoneInput } from "@/components/ui/PhoneInput";
+import { isValidPhone, phoneFieldValue } from "@/lib/phone";
 
 /**
  * The optional Referral code, attached when the step is submitted (lib/referral.ts
@@ -66,7 +68,8 @@ export function StudioDetailsStep({
   onSaved: (company: Company) => void;
 }) {
   const [studioName, setStudioName] = useState(initial?.details.studioName ?? "");
-  const [phone, setPhone] = useState(initial?.phone ?? "");
+  const [phone, setPhone] = useState(() => phoneFieldValue(initial?.phone));
+  const phoneFieldId = useId();
   const [city, setCity] = useState(initial?.details.city ?? "");
   const [stateCode, setStateCode] = useState(initial?.details.stateCode ?? "");
   const [stateAsked, setStateAsked] = useState(Boolean(initial?.details.stateCode));
@@ -104,7 +107,7 @@ export function StudioDetailsStep({
     };
   }, []);
 
-  const validPhone = !needsNumber || phone.length === 10;
+  const validPhone = !needsNumber || isValidPhone(phone);
   // A typed city we cannot place asks for its state, on this same step.
   const cityState = stateForCity(city);
   const needsState = stateAsked || (city.trim().length > 2 && !cityState);
@@ -206,27 +209,13 @@ export function StudioDetailsStep({
         </label>
 
         {needsNumber && (
-        <label className="block">
-          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
+        <div>
+          <label htmlFor={phoneFieldId} className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
             WhatsApp number
             <span aria-hidden="true" className="ml-0.5 text-[var(--color-brand-danger)]">*</span>
-          </span>
-          <div className="flex h-11 items-center rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)]">
-            <span className="flex h-full items-center border-r border-[var(--color-brand-border)] px-3 text-sm font-medium text-[var(--color-brand-muted)]">
-              +91
-            </span>
-            <input
-              type="tel"
-              inputMode="numeric"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
-              maxLength={10}
-              required
-              placeholder="98765 43210"
-              className="brand-focus h-full flex-1 bg-transparent px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]"
-            />
-          </div>
-        </label>
+          </label>
+          <PhoneInput id={phoneFieldId} value={phone} onChange={setPhone} required className="[&>div:first-child]:h-11" />
+        </div>
         )}
 
         <label className="block">

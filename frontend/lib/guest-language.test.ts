@@ -22,8 +22,6 @@ test("both languages are offered and fully worded", () => {
     const c = WELCOME_COPY[lang];
     assert.equal(c.introLines.length, 3);
     assert.ok(c.findMyPhotos && c.viewPhotos && c.getStarted && c.introTitle);
-    assert.match(c.photosWaiting(12, "12"), /12/);
     assert.match(c.galleryBy("Sharma Films"), /Sharma Films/);
   }
-  assert.equal(WELCOME_COPY.en.photosWaiting(1, "1"), "1 photo waiting for you");
 });

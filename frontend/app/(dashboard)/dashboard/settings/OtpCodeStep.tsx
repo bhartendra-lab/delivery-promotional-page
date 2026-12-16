@@ -17,7 +17,7 @@ const CODE_LEN = 6;
  * the error box, Verify, the resend countdown, and resend's 429/retryAfter
  * drift-safety. Step 1 — collecting the destination — stays owned by each
  * caller; it's genuinely different there (email input + "same as login
- * email" vs. the +91 PhoneField) and isn't folded in here.
+ * email" vs. the PhoneField) and isn't folded in here.
  *
  * `destination` is always shown in full, never masked: the user just typed
  * it into the field directly above and needs to confirm it's right — a

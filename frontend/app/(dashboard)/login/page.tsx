@@ -61,6 +61,8 @@ import { OtpCodeStep } from "@/app/(dashboard)/dashboard/settings/OtpCodeStep";
 import { SpaceBackdrop } from "./SpaceBackdrop";
 import { markSignup, sendPendingSignup } from "@/lib/signup-attribution";
 import { ACQ_COOKIE } from "@/lib/campaign-link";
+import { PhoneInput } from "@/components/ui/PhoneInput";
+import { DEFAULT_PHONE_COUNTRY, formatPhone, isValidPhone, phoneFieldValue, samePhone, toPhoneValue } from "@/lib/phone";
 
 export default function LoginPage() {
   return (
@@ -619,19 +621,6 @@ function CopyCode({ code, gold = false }: { code: string; gold?: boolean }) {
  */
 type Step = "phone" | "phone-code" | "email-code";
 
-/** A 10-digit Indian mobile number from whatever was typed or pasted (+91, spaces, a leading 0). */
-function tenDigits(raw: string): string {
-  let d = raw.replace(/\D/g, "");
-  if (d.length > 10 && d.startsWith("91")) d = d.slice(2);
-  if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
-  return d.slice(0, 10);
-}
-
-/** "+91 98273 88808", for the code step. */
-function displayNumber(ten: string): string {
-  return `+91 ${ten.slice(0, 5)} ${ten.slice(5)}`;
-}
-
 /** Errors after which the email way in is the useful next step: opened for the Studio. */
 const OPEN_EMAIL_FOR = new Set(["WHATSAPP_UNDELIVERABLE", "WHATSAPP_SEND_FAILED", "WHATSAPP_NUMBER_AMBIGUOUS"]);
 
@@ -644,7 +633,7 @@ function LoginForm() {
   const invitedBy = useInvitedBy();
   const [step, setStep] = useState<Step>("phone");
   // ?phone= from onboarding's "Sign in with this WhatsApp number instead".
-  const [phone, setPhone] = useState(() => tenDigits(search.get("phone") ?? ""));
+  const [phone, setPhone] = useState(() => phoneFieldValue(search.get("phone")));
   // Once the Studio types, or when ?phone= names a number, the campaign's number never replaces it.
   const keepPhone = useRef(phone !== "");
   const phoneInput = useRef<HTMLInputElement>(null);
@@ -660,7 +649,7 @@ function LoginForm() {
   const [emailError, setEmailError] = useState<string | null>(null);
 
   const googleHref = `${process.env.NEXT_PUBLIC_API_BASE_URL ?? ""}/auth/google/studio-login`;
-  const phoneReady = phone.length === 10;
+  const phoneReady = isValidPhone(phone);
 
   /** The server's own resend cooldown means a code went out seconds ago: go and enter it. */
   const isCooldown = (err: unknown) =>
@@ -761,37 +750,28 @@ function LoginForm() {
             )}
 
             <form onSubmit={handleSendPhoneCode} className="mt-6 space-y-4">
-              <label className="block">
-                <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-muted)]">
+              <div>
+                <label htmlFor="studio-login-phone" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-muted)]">
                   WhatsApp number
-                </span>
-                <div className="flex h-12 items-center overflow-hidden rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] focus-within:border-[var(--color-brand-outline)]">
-                  <span className="flex h-full items-center gap-1.5 border-r border-[var(--color-brand-border)] px-3 text-sm font-semibold text-[var(--color-brand-ink)]">
-                    <IconWhatsApp size={16} />
-                    +91
-                  </span>
-                  <input
-                    ref={phoneInput}
-                    type="tel"
-                    inputMode="numeric"
-                    autoComplete="tel-national"
-                    autoFocus
-                    placeholder="98765 43210"
-                    aria-label="WhatsApp number"
-                    value={phone}
-                    onChange={(e) => {
-                      keepPhone.current = true;
-                      setPhone(tenDigits(e.target.value));
-                    }}
-                    className="h-full min-w-0 flex-1 bg-transparent px-3 text-base tracking-wide text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/60"
-                  />
-                </div>
-                {campaignPhone !== null && phone === campaignPhone && (
+                </label>
+                <PhoneInput
+                  id="studio-login-phone"
+                  inputRef={phoneInput}
+                  size="lg"
+                  leading={<IconWhatsApp size={16} />}
+                  autoFocus
+                  value={phone}
+                  onChange={(next) => {
+                    keepPhone.current = true;
+                    setPhone(next);
+                  }}
+                />
+                {campaignPhone !== null && samePhone(phone, campaignPhone) && (
                   <span className="mt-1.5 block text-xs text-[var(--color-brand-muted)]">
                     This is the number we messaged on WhatsApp. You can change it.
                   </span>
                 )}
-              </label>
+              </div>
 
               {phoneError && <ErrorBanner message={phoneError} />}
 
@@ -866,7 +846,7 @@ function LoginForm() {
               <p className="text-sm text-[var(--color-brand-muted)]">We sent it on WhatsApp. You&apos;ll stay signed in on this device.</p>
             </div>
             <OtpCodeStep
-              destination={displayNumber(phone)}
+              destination={formatPhone(phone)}
               onBack={() => backToStart()}
               termsRequired={phoneTermsRequired}
               onVerify={async (code, { termsAccepted }) =>
@@ -944,9 +924,10 @@ function useCampaignPhone(
   useEffect(() => {
     // Signed in: LoginShell is checking that session, and mounts this form again if it has expired.
     if (keep.current || isAuthenticated() || !document.cookie.includes(`${ACQ_COOKIE}=`)) return;
-    const typed = tenDigits(input.current?.value ?? "");
+    // Typed before React ran, so under the default country (India).
+    const typed = (input.current?.value ?? "").replace(/\D/g, "");
     if (typed) {
-      fill(typed);
+      fill(toPhoneValue(DEFAULT_PHONE_COUNTRY, typed));
       return;
     }
     let cancelled = false;
@@ -954,7 +935,7 @@ function useCampaignPhone(
       .then(async (res) => (res.ok ? ((await res.json()) as { phone?: string | null }).phone : null))
       .then((phone) => {
         if (cancelled || !phone || keep.current) return;
-        fill(phone);
+        fill(phoneFieldValue(phone));
         setFilled(phone);
       })
       .catch(() => { });

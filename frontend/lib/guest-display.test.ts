@@ -8,8 +8,13 @@ test("an Indian mobile reads as +91 98273 88808 however it was stored", () => {
   }
 });
 
-test("a number that is not a plain Indian mobile is shown as stored, never guessed at or masked", () => {
-  assert.equal(formatPhoneForDisplay("+14155550123"), "+14155550123");
+test("a foreign number reads with its own country code", () => {
+  assert.equal(formatPhoneForDisplay("447400123456"), "+44 7400 123456");
+  assert.equal(formatPhoneForDisplay("+14155550123"), "+1 415 555 0123");
+});
+
+test("a number that cannot be placed is shown as stored, never guessed at or masked", () => {
+  assert.equal(formatPhoneForDisplay("+999123"), "+999123");
   assert.equal(formatPhoneForDisplay("12345"), "12345");
   assert.equal(formatPhoneForDisplay("5827388808"), "5827388808", "does not start 6 to 9");
   assert.equal(formatPhoneForDisplay(""), "");

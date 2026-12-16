@@ -5,7 +5,7 @@ import { PhoneInput } from "@/components/ui/PhoneInput";
 import { Tip } from "@/components/ui/Tip";
 import {
   EVENT_CLIENT_NAME_MAX,
-  PHONE_DIGITS,
+  isCompletePhone,
   coupleContactsNotice,
   eventClientField,
   validateEventClients,
@@ -60,7 +60,7 @@ export function EventClientsCard({
   const newRows = drafts.length - knownCount;
   const canAddRow = newRows < room;
   const typedAnything = drafts.some((d) => d.phone.length > 0);
-  const canNotify = drafts.some((d) => d.phone.length === PHONE_DIGITS);
+  const canNotify = drafts.some((d) => isCompletePhone(d.phone));
 
   const patch = (i: number, next: Partial<EventClientDraft>) => {
     setDrafts((prev) => prev.map((d, j) => (j === i ? { ...d, ...next } : d)));

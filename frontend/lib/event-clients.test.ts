@@ -154,7 +154,7 @@ test("validateEventDraft: a number that was started must be all ten digits", () 
     people: [person("b", "bride", "Aanya", "9876543"), person("g", "groom", "Rohan", "9876543210")],
     expiry: noExpiry,
   });
-  assert.deepEqual(result.errors, { [eventField.personPhone("b")]: "Enter a 10 digit WhatsApp number" });
+  assert.deepEqual(result.errors, { [eventField.personPhone("b")]: "Enter a valid WhatsApp number" });
 });
 
 test("validateEventDraft: two people may not share a number, and the LATER row is the one marked", () => {
@@ -376,7 +376,7 @@ test("validateCoupleContacts: sends only rows with a number, and a typed name on
 test("validateCoupleContacts: nothing typed, a short number, a shared number, a missing name", () => {
   const slots = [{ role: "bride" as const, name: "Aanya" }, { role: "groom" as const, name: null }];
   assert.equal(validateCoupleContacts(slots, {}).firstInvalid, coupleField.phone("bride"));
-  assert.equal(validateCoupleContacts(slots, { bride: { name: "", phone: "98765" } }).errors[coupleField.phone("bride")], "Enter a 10 digit WhatsApp number");
+  assert.equal(validateCoupleContacts(slots, { bride: { name: "", phone: "98765" } }).errors[coupleField.phone("bride")], "Enter a valid WhatsApp number");
   const shared = validateCoupleContacts(slots, {
     bride: { name: "", phone: "9876543210" },
     groom: { name: "Rohan", phone: "9876543210" },
@@ -458,7 +458,7 @@ test("validateEventClients: untouched rows are skipped; others need a name and a
     { name: "C", phone: "9876543210" },
   ]);
   assert.equal(bad.errors[eventClientField.name(0)], "Enter the Client's name");
-  assert.equal(bad.errors[eventClientField.phone(1)], "Enter a 10 digit WhatsApp number");
+  assert.equal(bad.errors[eventClientField.phone(1)], "Enter a valid WhatsApp number");
   assert.equal(bad.errors[eventClientField.phone(2)], "Each person needs a different number");
   assert.equal(bad.firstInvalid, eventClientField.name(0));
   assert.equal(validateEventClients([{ name: "", phone: "" }]).firstInvalid, eventClientField.phone(0));
@@ -470,7 +470,7 @@ test("validateAddPerson: a name and a ten digit number", async () => {
   const bad = validateAddPerson({ name: " ", phone: "98765" });
   assert.equal(bad.ok, false);
   assert.equal(bad.errors.name, "Enter their name");
-  assert.equal(bad.errors.phone, "Enter a 10 digit WhatsApp number");
+  assert.equal(bad.errors.phone, "Enter a valid WhatsApp number");
 });
 
 test("addedPersonNotice: level, then what became of the invitation", async () => {

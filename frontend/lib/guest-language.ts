@@ -32,7 +32,6 @@ export const WELCOME_COPY: Record<
   {
     pickerLabel: string;
     galleryBy: (studio: string) => string;
-    photosWaiting: (n: number, formatted: string) => string;
     findMyPhotos: string;
     viewPhotos: string;
     introTitle: string;
@@ -43,7 +42,6 @@ export const WELCOME_COPY: Record<
   en: {
     pickerLabel: "Language",
     galleryBy: (studio) => `Gallery by ${studio}`,
-    photosWaiting: (n, formatted) => `${formatted} photo${n === 1 ? "" : "s"} waiting for you`,
     findMyPhotos: "Find my photos",
     viewPhotos: "View photos",
     introTitle: "All your event photos, in one place",
@@ -53,7 +51,6 @@ export const WELCOME_COPY: Record<
   hi: {
     pickerLabel: "भाषा",
     galleryBy: (studio) => `${studio} की गैलरी`,
-    photosWaiting: (_n, formatted) => `${formatted} फ़ोटो आपका इंतज़ार कर रही हैं`,
     findMyPhotos: "मेरी फ़ोटो ढूँढें",
     viewPhotos: "फ़ोटो देखें",
     introTitle: "आपके इवेंट की सारी फ़ोटो, एक जगह",

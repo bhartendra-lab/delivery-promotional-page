@@ -7,7 +7,7 @@ import { useCompany } from "@/lib/useCompany";
 import { useUploadingBookingIds } from "@/lib/r2-upload/useActiveUploads";
 import { IconCheck, IconCreditCard, IconLogout, IconUser, IconWhatsApp } from "@/components/ui/icons";
 import { buttonClass } from "@/components/ui/Button";
-import { formatIndianMobile } from "@/app/(dashboard)/dashboard/settings/SettingsUI";
+import { formatWhatsappNumber } from "@/app/(dashboard)/dashboard/settings/SettingsUI";
 import { useChrome } from "./ChromeContext";
 import { MenuPanel, TOPBAR_BUTTON } from "./topbar/MenuPanel";
 import { useMenu } from "./topbar/useMenu";
@@ -46,7 +46,7 @@ export function AccountMenu() {
   const name = company?.name?.trim() || "Studio";
   const email = company?.business_email?.trim();
   const whatsappRaw = company?.whatsapp_number?.trim();
-  const whatsapp = whatsappRaw ? (formatIndianMobile(whatsappRaw) ?? whatsappRaw) : null;
+  const whatsapp = whatsappRaw ? (formatWhatsappNumber(whatsappRaw) ?? whatsappRaw) : null;
 
   function signOut() {
     if (uploadingIds.size > 0 && !window.confirm(SIGN_OUT_GUARD)) return;

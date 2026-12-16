@@ -5,7 +5,7 @@ import { PhoneInput } from "@/components/ui/PhoneInput";
 import { Tip } from "@/components/ui/Tip";
 import {
   EVENT_CLIENT_NAME_MAX,
-  PHONE_DIGITS,
+  isCompletePhone,
   coupleContactsNotice,
   coupleField,
   validateCoupleContacts,
@@ -51,7 +51,7 @@ export function CoupleContactsCard({ slots, onAdded }: { slots: CoupleSlot[]; on
   const notifyId = useId();
 
   const draftOf = (role: CoupleRole) => drafts[role] ?? EMPTY;
-  const canNotify = slots.some((s) => draftOf(s.role).phone.length === PHONE_DIGITS);
+  const canNotify = slots.some((s) => isCompletePhone(draftOf(s.role).phone));
   const typedAnything = slots.some((s) => draftOf(s.role).phone.length > 0);
   const both = slots.length === 2;
 
