@@ -17,7 +17,7 @@
 
 import type { MemoryLaneMode, ValidityLinkView, ValidityReel, ValidityReelItem, ValidityStudio } from "./event-validity.ts";
 import { resolveGoogleReviewUrl } from "./google-review.ts";
-import { formatCount } from "./plans.ts";
+import { formatCount } from "./format-count.ts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
