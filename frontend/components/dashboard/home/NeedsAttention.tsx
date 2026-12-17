@@ -62,7 +62,8 @@ export function NeedsAttention({ onChanged }: { onChanged?: () => void }) {
 
   const active = useActiveUploads();
   const uploads = useMemo<UploadItem[]>(
-    () => active.map((u) => ({ booking_id: u.bookingId, name: u.name, paused: u.paused, percent: u.percent })),
+    // A queue whose next batch couldn't start is waiting on the studio, like a pause.
+    () => active.map((u) => ({ booking_id: u.bookingId, name: u.name, paused: u.paused || u.queueStalled, percent: u.percent })),
     [active],
   );
   // Steps closed in this visit, hidden at once while the server records it.

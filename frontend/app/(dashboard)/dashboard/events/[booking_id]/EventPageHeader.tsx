@@ -45,13 +45,15 @@ export function EventPageHeader({
   const uploading = engine.progress.isUploading || engine.progress.isSavingMetadata;
   const paused = engine.progress.paused;
   const foldersInRun = engine.progress.folders.length;
+  const queued = engine.queue.pending.length;
+  const queuedNote = queued > 0 ? ` · ${queued} more queued` : "";
 
   let contents: string;
   if (loading) contents = "Loading…";
   else if (uploading)
     contents = paused
-      ? `Paused · ${plural(foldersInRun, "folder")}`
-      : `Importing ${engine.progress.photosTotal.toLocaleString("en-IN")} photos · ${plural(foldersInRun, "folder")}`;
+      ? `Paused · ${plural(foldersInRun, "folder")}${queuedNote}`
+      : `Importing ${engine.progress.photosTotal.toLocaleString("en-IN")} photos · ${plural(foldersInRun, "folder")}${queuedNote}`;
   else if (totalCount > 0) contents = `${plural(totalCount, "photo")} in ${plural(folders.length, "folder")}`;
   else contents = "No photos yet";
   const details = [meta.type, meta.eventDate != null ? formatDate(meta.eventDate) : null, contents].filter(Boolean).join(" · ");
@@ -126,9 +128,15 @@ export function EventPageHeader({
               </>
             )}
             <span className={MOBILE_UPLOAD_ENABLED ? "contents" : "hidden md:contents"}>
-              <Button className="gap-1.5" onClick={requestUpload} disabled={uploading} title={uploading ? "An upload is running" : undefined}>
+              {/* Stays available during an upload: a new batch joins the queue
+                  and starts when the ones ahead of it finish. */}
+              <Button
+                className="gap-1.5"
+                onClick={requestUpload}
+                title={uploading ? "Pick more photos now — they upload when the current upload finishes" : undefined}
+              >
                 <IconUpload size={15} />
-                Upload
+                {uploading ? "Add to queue" : "Upload"}
               </Button>
             </span>
           </div>

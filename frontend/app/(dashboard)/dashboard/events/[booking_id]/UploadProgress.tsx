@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import type { EngineProgress } from "@/lib/r2-upload/types";
+import { batchTierLabel, type UploadQueueState } from "@/lib/r2-upload/upload-queue";
 import { useUploadStalled } from "@/lib/r2-upload/useUploadStall";
-import { IconFolder, IconCheck, IconClock, IconLock, IconPause, IconPlay, IconWarning } from "./icons";
+import { IconFolder, IconCheck, IconClock, IconLock, IconPause, IconPlay, IconPlus, IconWarning, IconX } from "./icons";
 
 const RING_SIZE = 220;
 const RING_STROKE = 4;
@@ -12,28 +12,41 @@ const RING_CIRC = 2 * Math.PI * RING_R;
 
 export function UploadProgress({
   progress,
-  onCancel,
+  queue,
+  onStop,
   onTogglePause,
   onAddCapacity,
+  onAddMore,
+  onRemoveQueued,
 }: {
   progress: EngineProgress;
-  /** Resolves once the run has fully settled (the caller shows the summary). */
-  onCancel: () => void | Promise<void>;
+  /** The batch running now and the ones queued behind it. */
+  queue: UploadQueueState;
+  /** Stop pressed. The caller asks about the queue first when there is one. */
+  onStop: () => void;
   onTogglePause: () => void;
   /** Opens the photo-limit panel. Offered only while the run is paused on the event's photo cap. */
   onAddCapacity?: () => void;
+  /** Opens the upload dialog to queue another batch. Absent where uploading isn't offered. */
+  onAddMore?: () => void;
+  onRemoveQueued: (batchId: string) => void;
 }) {
   const dashOffset = RING_CIRC * (1 - progress.percent / 100);
   const paused = progress.paused;
   const playState = paused ? "paused" : "running";
   /**
    * Cancelling is not instant: the engine waits for in-flight PUTs to settle
-   * and flushes their metadata before it lets go. That's correct, but the
-   * button used to sit there looking untouched the whole time. This is the
-   * optimistic acknowledgement — it flips the moment the click lands and is
-   * driven by nothing but the click.
+   * and flushes their metadata before it lets go. The engine flips this the
+   * moment Stop is confirmed, so the card acknowledges it at once — and, when
+   * the next queued batch takes over, lets go of it again on its own.
    */
-  const [cancelling, setCancelling] = useState(false);
+  const cancelling = queue.cancelling;
+  // Batches of this chain: the ones finished, this one, and those waiting.
+  const batchTotal = queue.finishedBatches + (queue.current ? 1 : 0) + queue.pending.length;
+  const batchNumber = queue.finishedBatches + 1;
+  // Between two batches, while the next one's folders are created and its
+  // files checked against the gallery: there is nothing to count yet.
+  const preparing = !cancelling && queue.current !== null && progress.photosTotal === 0;
   // Nothing has moved for a while (most often: this tab was backgrounded and
   // the browser throttled it). Say so instead of spinning a stalled ring.
   const stalled = useUploadStalled(progress.isUploading, paused, progress.photosDone);
@@ -43,16 +56,12 @@ export function UploadProgress({
   const capPause = paused ? progress.photoCapPause : null;
   const waiting = capPause?.waiting ?? 0;
 
-  // No reset needed when the run ends: this card only renders while the engine
-  // is active, so it unmounts (taking `cancelling` with it) the moment cancel
-  // resolves.
-
   return (
-    <section className="px-6 pb-12 pt-10 sm:px-10">
+    <section className="px-3 pb-12 pt-4 sm:px-10 sm:pt-10">
       <div className="overflow-hidden rounded-card border border-[var(--color-brand-border)] bg-white">
         {/* Hero — animated brand mark */}
         <div
-          className="border-b border-[var(--color-brand-border)] px-8 pb-7 pt-10 text-center"
+          className="border-b border-[var(--color-brand-border)] px-5 sm:px-8 pb-7 pt-10 text-center"
           style={{
             background: "radial-gradient(circle at 50% 30%, #FDF7EC 0%, #FFFFFF 70%)",
           }}
@@ -104,12 +113,28 @@ export function UploadProgress({
               </div>
             </div>
           </div>
+          {/* Which batch this is, when there is more than one. */}
+          {queue.current && batchTotal > 1 && (
+            <div className="mt-6 flex justify-center">
+              <p className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-[var(--color-brand-border)] bg-white px-3 py-1 text-[12px] font-semibold text-[var(--color-brand-body-strong)]">
+                <span className="shrink-0 tabular-nums">
+                  Upload {batchNumber.toLocaleString("en-IN")} of {batchTotal.toLocaleString("en-IN")}
+                </span>
+                <span aria-hidden className="text-[var(--color-brand-muted)]">·</span>
+                <span className="min-w-0 truncate">{queue.current.label}</span>
+              </p>
+            </div>
+          )}
           {/* Headline follows the engine and nothing else — the moment it says
               paused, this says paused. (It used to wait on a storage
               recalculation that has nothing to do with the pause itself.) */}
-          <h3 className="mt-6 text-[22px] font-bold leading-tight tracking-tight text-[var(--color-brand-ink)]">
+          <h3
+            className={`${queue.current && batchTotal > 1 ? "mt-3" : "mt-6"} text-[20px] font-bold leading-tight tracking-tight text-[var(--color-brand-ink)] sm:text-[22px]`}
+          >
             {cancelling
               ? "Stopping the upload…"
+              : preparing && queue.current
+              ? `Getting “${queue.current.label}” ready…`
               : capPause
               ? "This event reached its upload limit"
               : paused && progress.storageFullWarning
@@ -138,6 +163,8 @@ export function UploadProgress({
               ) : (
                 <>Finishing the photos already in flight so none are left half-uploaded.</>
               )
+            ) : preparing ? (
+              <>Setting up its folders and checking which photos are already in the gallery.</>
             ) : capPause ? (
               <>
                 <strong className="text-[var(--color-brand-ink)]">{waiting.toLocaleString("en-IN")}</strong> photo
@@ -171,7 +198,7 @@ export function UploadProgress({
             fixing the setting — the studio has to know now, while there's
             still the option to stop and re-upload. */}
         {progress.watermarkWarning && (
-          <div className="flex items-start gap-2.5 border-b border-[var(--color-brand-border)] bg-[var(--color-brand-warning-soft)] px-8 py-3.5">
+          <div className="flex items-start gap-2.5 border-b border-[var(--color-brand-border)] bg-[var(--color-brand-warning-soft)] px-5 sm:px-8 py-3.5">
             <IconWarning size={15} className="mt-0.5 shrink-0 text-[var(--color-brand-warning)]" />
             <p className="text-[12.5px] leading-relaxed text-[var(--color-brand-ink)]">
               {progress.watermarkWarning}{" "}
@@ -188,7 +215,7 @@ export function UploadProgress({
             warning and re-checks against a fresh figure from the next
             create-media chunk. */}
         {progress.storageFullWarning && (
-          <div className="flex items-start gap-2.5 border-b border-[var(--color-brand-border)] bg-[var(--color-brand-warning-soft)] px-8 py-3.5">
+          <div className="flex items-start gap-2.5 border-b border-[var(--color-brand-border)] bg-[var(--color-brand-warning-soft)] px-5 sm:px-8 py-3.5">
             <IconWarning size={15} className="mt-0.5 shrink-0 text-[var(--color-brand-warning)]" />
             <p className="text-[12.5px] leading-relaxed text-[var(--color-brand-ink)]">
               {progress.storageFullWarning}
@@ -200,7 +227,7 @@ export function UploadProgress({
             resumes the run from where it paused. Deleting photos does not
             help: deleted photos still count toward the limit. */}
         {capPause && (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-brand-border)] bg-[var(--color-brand-warning-soft)] px-8 py-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-brand-border)] bg-[var(--color-brand-warning-soft)] px-5 sm:px-8 py-3.5">
             <div className="flex items-start gap-2.5">
               <IconWarning size={15} className="mt-0.5 shrink-0 text-[var(--color-brand-warning)]" />
               <p className="text-[12.5px] leading-relaxed text-[var(--color-brand-ink)]">
@@ -227,7 +254,7 @@ export function UploadProgress({
             would ever mention it — a skipped photo just quietly counts as
             done. So the number is stated plainly while the run is on screen. */}
         {progress.probableDuplicatesSkipped > 0 && (
-          <div className="flex items-start gap-2.5 border-b border-[var(--color-brand-border)] bg-[var(--color-brand-terracotta-soft)] px-8 py-3.5">
+          <div className="flex items-start gap-2.5 border-b border-[var(--color-brand-border)] bg-[var(--color-brand-terracotta-soft)] px-5 sm:px-8 py-3.5">
             <IconCheck size={15} className="mt-0.5 shrink-0 text-[var(--color-brand-terracotta)]" />
             <p className="text-[12.5px] leading-relaxed text-[var(--color-brand-ink)]">
               <strong className="tabular-nums">
@@ -244,8 +271,9 @@ export function UploadProgress({
           </div>
         )}
 
-        {/* Per-folder progress */}
-        <div className="px-8 pb-2 pt-5">
+        {/* Per-folder progress (none yet while the next batch is being set up) */}
+        {progress.folders.length > 0 && (
+        <div className="px-5 sm:px-8 pb-2 pt-5">
           <div className="mb-3 text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
             Folder progress
           </div>
@@ -296,24 +324,105 @@ export function UploadProgress({
             );
           })}
         </div>
+        )}
+
+        {/* Up next: the batches queued behind this one, and the way to add
+            another while this uploads — pick the next camera's photos now,
+            and they start by themselves when this finishes. */}
+        {(queue.pending.length > 0 || onAddMore) && (
+          <div className="border-t border-[var(--color-brand-border)] px-5 pb-4 pt-5 sm:px-8">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
+                Up next{queue.pending.length > 0 ? ` · ${queue.pending.length.toLocaleString("en-IN")}` : ""}
+              </div>
+              {onAddMore && queue.pending.length > 0 && (
+                <button
+                  type="button"
+                  onClick={onAddMore}
+                  disabled={cancelling}
+                  className="brand-focus inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-[12.5px] font-semibold text-[var(--color-brand-terracotta)] hover:bg-[var(--color-brand-terracotta-soft)] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <IconPlus size={14} />
+                  Add more
+                </button>
+              )}
+            </div>
+            {queue.pending.length > 0 ? (
+              <ol className="overflow-hidden rounded-card border border-[var(--color-brand-border)]">
+                {queue.pending.map((b, i) => (
+                  <li
+                    key={b.id}
+                    className="flex items-center gap-3 border-b border-[var(--color-brand-border)] bg-white py-2.5 pl-3.5 pr-1.5 last:border-b-0"
+                  >
+                    <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-bg)] text-[11.5px] font-bold tabular-nums text-[var(--color-brand-muted)]">
+                      {i + 1}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-[14px] font-semibold text-[var(--color-brand-ink)]">{b.label}</div>
+                      <div className="truncate text-[12px] tabular-nums text-[var(--color-brand-muted)]">
+                        {b.photoCount.toLocaleString("en-IN")} photo{b.photoCount === 1 ? "" : "s"} ·{" "}
+                        {batchTierLabel(b.variant)}
+                        {!b.watermark && " · no watermark"}
+                        {i === 0 && !cancelling ? " · starts next" : ""}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onRemoveQueued(b.id)}
+                      disabled={cancelling}
+                      aria-label={`Remove ${b.label} from the queue`}
+                      title="Remove from the queue"
+                      className="brand-focus flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-[var(--color-brand-muted)] hover:bg-[var(--color-brand-hover)] hover:text-[var(--color-brand-danger)] disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      <IconX size={15} />
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              onAddMore && (
+                <button
+                  type="button"
+                  onClick={onAddMore}
+                  disabled={cancelling}
+                  className="brand-focus flex w-full items-center gap-3 rounded-card border border-dashed border-[var(--color-brand-border)] bg-white px-3.5 py-3 text-left hover:border-[var(--color-brand-terracotta)] hover:bg-[var(--color-brand-terracotta-soft)] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta)]">
+                    <IconPlus size={16} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[14px] font-semibold text-[var(--color-brand-ink)]">Queue another upload</span>
+                    <span className="block text-[12.5px] leading-snug text-[var(--color-brand-muted)]">
+                      Pick the next camera&apos;s photos now — they upload when this one finishes.
+                    </span>
+                  </span>
+                </button>
+              )
+            )}
+            {queue.pending.length > 0 && (
+              <p className="mt-2.5 text-[12px] leading-relaxed text-[var(--color-brand-muted)]">
+                Queued uploads start one after another. Keep this tab open — closing or reloading it drops the queue.
+              </p>
+            )}
+          </div>
+        )}
 
         {/* Footer */}
-        <div className="flex flex-col items-start justify-between gap-3 border-t border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-8 py-3.5 sm:flex-row sm:items-center">
+        <div className="flex flex-col items-start justify-between gap-3 border-t border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-5 sm:px-8 py-3.5 sm:flex-row sm:items-center">
           <div className="flex items-center gap-2.5 text-[13px] text-[var(--color-brand-body-strong)]">
             {paused ? <IconLock size={15} /> : <IconClock size={15} />}
             <span>
-              {paused
+              {paused && queue.pending.length > 0
+                ? "Paused. The queued uploads wait until you resume."
+                : paused
                 ? "Paused. Rename, reorder, delete folders — then hit resume."
                 : "Keep this tab open and go do something else — the upload follows you around the studio."}
             </span>
           </div>
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex w-full shrink-0 items-center justify-end gap-1.5 sm:w-auto">
             <button
               type="button"
-              onClick={() => {
-                setCancelling(true);
-                void onCancel();
-              }}
+              onClick={onStop}
               disabled={cancelling}
               className="brand-focus rounded-md px-3 py-2 text-[12.5px] font-semibold text-[var(--color-brand-muted)] hover:bg-[var(--color-brand-hover)] hover:text-[var(--color-brand-ink)] disabled:cursor-not-allowed disabled:opacity-60"
             >

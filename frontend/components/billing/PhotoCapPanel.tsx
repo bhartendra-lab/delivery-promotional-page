@@ -57,12 +57,17 @@ export function PhotoCapPanel({
   onCapacityAdded,
   secondary,
   onTermsOpenChange,
+  incomingAhead = 0,
 }: {
   bookingId: string;
   /** The event's cap as last read from the server. */
   photoCap: PhotoCap;
-  /** New items waiting to go in; 0 when the studio is only adding room. */
+  /** New items waiting to go in; 0 when the studio is only adding room.
+   *  Includes `incomingAhead`. */
   incoming: number;
+  /** Of `incoming`, the units of uploads already running or queued ahead of
+   *  this selection ("selection" context only). */
+  incomingAhead?: number;
   context: PhotoCapContext;
   /** Re-reads the cap from the server (GET /deliverables/archive-tiers). */
   refreshPhotoCap: () => Promise<PhotoCap | null>;
@@ -222,7 +227,9 @@ export function PhotoCapPanel({
         : "Add upload capacity";
   const body =
     context === "selection"
-      ? `This event includes ${formatCount(photoCap.cap)} uploads. It has used ${formatCount(photoCap.used)} and this selection needs ${formatCount(incoming)}, which is ${formatCount(Math.max(0, over))} too many.`
+      ? incomingAhead > 0
+        ? `This event includes ${formatCount(photoCap.cap)} uploads. It has used ${formatCount(photoCap.used)}, the uploads ahead of this one need ${formatCount(incomingAhead)} and this selection needs ${formatCount(Math.max(0, incoming - incomingAhead))}, which is ${formatCount(Math.max(0, over))} too many.`
+        : `This event includes ${formatCount(photoCap.cap)} uploads. It has used ${formatCount(photoCap.used)} and this selection needs ${formatCount(incoming)}, which is ${formatCount(Math.max(0, over))} too many.`
       : context === "paused"
         ? `This event includes ${formatCount(photoCap.cap)} uploads. The photos waiting to go in need ${formatCount(incoming)} more.`
         : `This event includes ${formatCount(photoCap.cap)} uploads and has used ${formatCount(photoCap.used)}.`;

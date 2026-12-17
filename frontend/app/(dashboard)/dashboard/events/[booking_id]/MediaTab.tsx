@@ -24,7 +24,10 @@ import {
 import { EventExpiryField } from "@/components/dashboard/EventExpiryField";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FoldersSidebar, InlineFolderInput, type FolderRow } from "@/components/dashboard/FoldersSidebar";
-import { UploadModal, walkDirectoryItems, type UploadFolderOption, type UploadModalStep } from "./UploadModal";
+import { UploadModal, walkDirectoryItems, type UploadFolderOption, type UploadModalStep, type UploadQueueAhead } from "./UploadModal";
+import { StopUploadDialog } from "@/components/dashboard/StopUploadDialog";
+import { batchTierLabel, queueReservation, type UploadBatchSummary } from "@/lib/r2-upload/upload-queue";
+import { photoCapWeight4k, uploadUnitsForSelection } from "@/lib/photo-cap";
 import { useGalleryShare } from "@/components/dashboard/useGalleryShare";
 import { missingNumberWho } from "@/lib/dashboard-home";
 import { UploadProgress } from "./UploadProgress";
@@ -127,7 +130,9 @@ export function MediaTab({ loading }: { loading: boolean }) {
   /** Set once a cancelled run has fully settled — drives the summary card. */
   // Files dropped on the empty event's drop zone, handed to the upload dialog when it opens.
   const [droppedFiles, setDroppedFiles] = useState<File[] | undefined>(undefined);
-  const [cancelSummary, setCancelSummary] = useState<{ saved: number } | null>(null);
+  const [cancelSummary, setCancelSummary] = useState<{ saved: number; clearedQueued: number } | null>(null);
+  /** Stop was pressed with uploads queued behind the running one: ask what to do with them. */
+  const [stopDialogOpen, setStopDialogOpen] = useState(false);
   // A cover pick (upload or "Set as cover photo") parked here until the studio
   // confirms its position in `CoverPositionModal` — nothing is persisted until then.
   const [pendingCover, setPendingCover] = useState<PendingCover | null>(null);
@@ -148,6 +153,16 @@ export function MediaTab({ loading }: { loading: boolean }) {
 
   const paused = engine.progress.paused;
   const engineActive = engine.progress.isUploading || engine.progress.isSavingMetadata;
+  const queue = engine.queue;
+  /**
+   * Folder edits wait while batches are queued, a pause included: a queued
+   * batch names its folders by id (or by the list this page had when it was
+   * added), so renaming or deleting one meanwhile could send photos into a
+   * folder that is gone.
+   */
+  const foldersLocked = activeLocked || queue.pending.length > 0;
+  /** The next batch could not start and is waiting on the studio; nothing is uploading. */
+  const queueStalled = !engineActive && queue.pending.length > 0 && queue.startError !== null;
   const capPause = engine.progress.photoCapPause;
   // What the dialog is priced against. `used` is the server's figure: uploads
   // used, deleted photos included, which no count on this page can rebuild.
@@ -184,6 +199,42 @@ export function MediaTab({ loading }: { loading: boolean }) {
     }));
     return [allRow, ...userRows];
   }, [folders, totalCount, folderCounts]);
+
+  // A queued batch creates its folders when it starts — possibly long after the
+  // dialog that added it closed — so new folders arrive here, not through a
+  // callback captured back then.
+  useEffect(() => {
+    engine.onFoldersEnsured((ensured) => {
+      setFolders((prev) => {
+        const known = new Set(prev.map((f) => f._id));
+        const additions = ensured
+          .filter((f) => !known.has(f.id))
+          .map((f) => ({ _id: f.id, name: f.name, booking_id: ctxBookingId, createdAt: new Date().toISOString() }));
+        return additions.length > 0 ? [...prev, ...additions] : prev;
+      });
+    });
+    return () => engine.onFoldersEnsured(null);
+  }, [engine, setFolders, ctxBookingId]);
+
+  /**
+   * What the uploads running or queued will still use, so the dialog checks a
+   * new batch against what will be left once they land. Null when idle.
+   */
+  const queueAhead: UploadQueueAhead | null = useMemo(() => {
+    if (!engineActive && queue.pending.length === 0) return null;
+    const p = engine.progress;
+    const currentRemaining = Math.max(0, p.photosTotal - p.photosDone - p.photosFailed);
+    const weight = photoCapWeight4k(photoCap);
+    const r = queueReservation(queue, currentRemaining, (count, variant) => uploadUnitsForSelection(count, variant, weight));
+    return {
+      batches: (queue.current || engineActive ? 1 : 0) + queue.pending.length,
+      photos: r.photos,
+      units: photoCap ? r.units : 0,
+      gb: r.gb,
+    };
+    // Re-priced when a batch starts, ends or is added — not on every progress tick.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [queue, engineActive, photoCap, uploadIntent]);
 
   /** Destination options for the upload dialog's picker step. */
   const uploadFolderOptions: UploadFolderOption[] = useMemo(
@@ -414,15 +465,21 @@ export function MediaTab({ loading }: { loading: boolean }) {
   // open it once per request, as soon as the event has loaded. An empty event has no
   // folders yet, so it goes straight to picking; otherwise Upload asks where the photos go
   // (or uploads straight into the open folder), as the Upload button always did.
+  // During an upload it opens all the same: the new batch joins the queue.
   const seenUploadRequest = useRef(0);
   useEffect(() => {
     if (uploadRequest <= seenUploadRequest.current || state === "loading") return;
     seenUploadRequest.current = uploadRequest;
-    if (state === "uploading") return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- opens the dialog once per request made from outside this tab
-    if (state === "empty") handleBulkUpload();
+    if (state === "empty" || folders.length === 0) handleBulkUpload();
     else handleUploadMore();
-  }, [uploadRequest, state, handleBulkUpload, handleUploadMore]);
+  }, [uploadRequest, state, folders.length, handleBulkUpload, handleUploadMore]);
+
+  // "Queue another upload" on the progress card.
+  const handleQueueAnother = useCallback(() => {
+    if (folders.length === 0) handleBulkUpload();
+    else handleUploadMore();
+  }, [folders.length, handleBulkUpload, handleUploadMore]);
 
   const handleWatermarkReminderSkip = useCallback(() => {
     if (pendingUploadIntent) setUploadIntent(pendingUploadIntent);
@@ -437,10 +494,31 @@ export function MediaTab({ loading }: { loading: boolean }) {
   // Cancel, then tell the studio exactly where it landed. `savedCount` comes
   // from the engine and counts only photos whose metadata save confirmed — a
   // create-media batch that failed on the way out is not "delivered".
+  //
+  // Stops everything: the running batch and any queued behind it.
   const handleCancelUpload = useCallback(async () => {
+    const clearedQueued = engine.queue.pending.length;
     const { savedCount } = await engine.cancelUpload();
-    setCancelSummary({ saved: savedCount });
+    setCancelSummary({ saved: savedCount, clearedQueued });
   }, [engine]);
+
+  /** Stop pressed. With uploads queued behind this one, ask whether the next should start. */
+  const requestStop = useCallback(() => {
+    if (engine.queue.pending.length > 0) setStopDialogOpen(true);
+    else void handleCancelUpload();
+  }, [engine, handleCancelUpload]);
+
+  /** Stop this batch only; the next queued one starts once it has settled. */
+  const handleStopAndStartNext = useCallback(async () => {
+    setStopDialogOpen(false);
+    const next = engine.queue.pending[0];
+    const { savedCount } = await engine.cancelAndStartNext();
+    toast(
+      `${savedCount > 0 ? `Stopped — ${savedCount.toLocaleString("en-IN")} photo${savedCount === 1 ? "" : "s"} kept. ` : "Stopped. "}` +
+        (next ? `Starting “${next.label}”.` : "Starting the next upload."),
+      "success",
+    );
+  }, [engine, toast]);
 
   // Folders and media scroll independently. When the cursor is over the
   // folders column and it has no (more) room to scroll in the wheel's
@@ -475,7 +553,7 @@ export function MediaTab({ loading }: { loading: boolean }) {
           onDelete={handleDeleteFolder}
           onReorder={handleReorderFolders}
           onToggleVisibility={handleToggleVisibility}
-          disabled={activeLocked}
+          disabled={foldersLocked}
           scrollRef={foldersElRef}
           footer={photoCap && state !== "loading" ? <UploadsMeter cap={photoCap} onAddCapacity={() => setCapDialog("room")} /> : undefined}
         />
@@ -484,12 +562,27 @@ export function MediaTab({ loading }: { loading: boolean }) {
       <div ref={mediaScrollRef} className="flex min-w-0 flex-1 flex-col overflow-y-auto">
         {/* Phones only: a full event uploads more smoothly from a computer. */}
         <DesktopUploadHint />
-        {activeLocked && (
-          <div className="flex shrink-0 items-center gap-2 border-b border-[var(--color-brand-warning)]/30 bg-[var(--color-brand-warning-soft)] px-6 py-2 text-[12.5px] font-medium text-[var(--color-brand-warning)] sm:px-10">
-            <IconWarning size={14} />
-            Uploading — carry on working anywhere in the studio, just keep this tab open. Folder edits
-            wait until it&apos;s done.
+        {foldersLocked && !queueStalled && (
+          <div className="flex shrink-0 items-start gap-2 border-b border-[var(--color-brand-warning)]/30 bg-[var(--color-brand-warning-soft)] px-4 py-2 text-[12.5px] font-medium leading-snug text-[var(--color-brand-warning)] sm:items-center sm:px-10">
+            <IconWarning size={14} className="mt-px shrink-0 sm:mt-0" />
+            <span>
+              {queue.pending.length > 0
+                ? `Uploading — ${queue.pending.length.toLocaleString("en-IN")} more queued. Carry on working anywhere in the studio, just keep this tab open. Folder edits wait until the queue is done.`
+                : "Uploading — carry on working anywhere in the studio, just keep this tab open. Folder edits wait until it’s done."}
+            </span>
           </div>
+        )}
+
+        {/* The next queued batch couldn't start (its folders couldn't be
+            created, after retries). Nothing is uploading; the queue waits on
+            the studio rather than silently dropping a camera's photos. */}
+        {queueStalled && state !== "loading" && (
+          <QueueStalledCard
+            message={queue.startError ?? ""}
+            pending={queue.pending}
+            onRetry={() => engine.retryQueue()}
+            onRemove={(id) => engine.removeQueued(id)}
+          />
         )}
 
         {/* Phones have no folders rail, so the uploads meter sits here, above the folder strip. */}
@@ -581,9 +674,12 @@ export function MediaTab({ loading }: { loading: boolean }) {
         {state === "uploading" && (
           <UploadProgress
             progress={engine.progress}
-            onCancel={handleCancelUpload}
+            queue={queue}
+            onStop={requestStop}
             onTogglePause={() => (paused ? engine.resume() : pauseUpload())}
             onAddCapacity={() => setCapDialog("paused")}
+            onAddMore={MOBILE_UPLOAD_ENABLED || dirSupported ? handleQueueAnother : undefined}
+            onRemoveQueued={(id) => engine.removeQueued(id)}
           />
         )}
         {state === "populated" && (
@@ -673,38 +769,35 @@ export function MediaTab({ loading }: { loading: boolean }) {
         sessionWatermark={engine.sessionWatermark}
         eventType={meta.type}
         initialFiles={droppedFiles}
+        queueAhead={queueAhead}
         onStart={(plan) => {
-          if (plan.mode === "single") {
-            void engine.startUpload({
-              files: plan.files,
-              targetFolderId: plan.targetFolderId,
-              targetFolderName: plan.targetFolderName,
-              variant: plan.variant,
-              watermark: plan.watermark,
-              watermarkPresetId: plan.watermarkPresetId,
-            });
-          } else {
-            void engine.startUpload({
-              groups: plan.groups,
-              variant: plan.variant,
-              watermark: plan.watermark,
-              watermarkPresetId: plan.watermarkPresetId,
-              existingFolders: folders.map((f) => ({ name: f.name, id: f._id })),
-              onFoldersEnsured: (ensured) => {
-                setFolders((prev) => {
-                  const known = new Set(prev.map((f) => f._id));
-                  const additions = ensured
-                    .filter((f) => !known.has(f.id))
-                    .map((f) => ({
-                      _id: f.id,
-                      name: f.name,
-                      booking_id: bookingId,
-                      createdAt: new Date().toISOString(),
-                    }));
-                  return additions.length > 0 ? [...prev, ...additions] : prev;
+          // Starts now when nothing is uploading; otherwise joins the queue.
+          const queuedBehind = engineActive || queue.pending.length > 0;
+          const shared = {
+            variant: plan.variant,
+            watermark: plan.watermark,
+            watermarkPresetId: plan.watermarkPresetId,
+            capUnits: plan.capUnits ?? null,
+            estimateGB: plan.estimateGB ?? null,
+          };
+          const added =
+            plan.mode === "single"
+              ? engine.startUpload({
+                  files: plan.files,
+                  targetFolderId: plan.targetFolderId,
+                  targetFolderName: plan.targetFolderName,
+                  ...shared,
+                })
+              : engine.startUpload({
+                  groups: plan.groups,
+                  existingFolders: folders.map((f) => ({ name: f.name, id: f._id })),
+                  ...shared,
                 });
-              },
-            });
+          if (added && queuedBehind) {
+            toast(
+              `“${added.label}” added to the queue · ${added.photoCount.toLocaleString("en-IN")} photo${added.photoCount === 1 ? "" : "s"}, ${batchTierLabel(added.variant)}. It starts when the uploads ahead finish.`,
+              "success",
+            );
           }
         }}
       />
@@ -737,7 +830,7 @@ export function MediaTab({ loading }: { loading: boolean }) {
                     label: "Stop here",
                     onClick: () => {
                       setCapDialog(null);
-                      void handleCancelUpload();
+                      requestStop();
                     },
                   }
                 : undefined
@@ -747,8 +840,24 @@ export function MediaTab({ loading }: { loading: boolean }) {
       </Modal>
 
       {cancelSummary && (
-        <CancelSummaryCard saved={cancelSummary.saved} onClose={() => setCancelSummary(null)} />
+        <CancelSummaryCard
+          saved={cancelSummary.saved}
+          clearedQueued={cancelSummary.clearedQueued}
+          onClose={() => setCancelSummary(null)}
+        />
       )}
+
+      <StopUploadDialog
+        open={stopDialogOpen && engineActive}
+        current={queue.current}
+        pending={queue.pending}
+        onKeepUploading={() => setStopDialogOpen(false)}
+        onStopAll={() => {
+          setStopDialogOpen(false);
+          void handleCancelUpload();
+        }}
+        onStopAndStartNext={() => void handleStopAndStartNext()}
+      />
 
 
       <ConfirmDialog
@@ -1449,7 +1558,79 @@ export function EditMetaSheet({
  * `saved` counts only records the backend confirmed (status "saved"), not
  * everything that reached R2, so it can never overstate what's in the gallery.
  */
-function CancelSummaryCard({ saved, onClose }: { saved: number; onClose: () => void }) {
+/**
+ * The next queued upload couldn't start. Shown in place of the progress card
+ * (nothing is uploading), with every batch still waiting so the studio can see
+ * nothing was lost, and the two ways forward.
+ */
+function QueueStalledCard({
+  message,
+  pending,
+  onRetry,
+  onRemove,
+}: {
+  message: string;
+  pending: UploadBatchSummary[];
+  onRetry: () => void;
+  onRemove: (batchId: string) => void;
+}) {
+  return (
+    <section className="shrink-0 px-3 pt-4 sm:px-10 sm:pt-6">
+      <div className="overflow-hidden rounded-card border border-[var(--color-brand-warning)]/40 bg-white">
+        <div className="flex flex-col gap-3 bg-[var(--color-brand-warning-soft)] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="flex items-start gap-2.5">
+            <IconWarning size={16} className="mt-0.5 shrink-0 text-[var(--color-brand-warning)]" />
+            <div className="min-w-0">
+              <p className="text-[14px] font-semibold text-[var(--color-brand-ink)]">The next upload didn&apos;t start</p>
+              <p className="mt-0.5 text-[12.5px] leading-relaxed text-[var(--color-brand-ink)]">{message}</p>
+            </div>
+          </div>
+          <Button size="touch" className="w-full shrink-0 sm:h-9 sm:w-auto" onClick={onRetry}>
+            Try again
+          </Button>
+        </div>
+        <ol>
+          {pending.map((b, i) => (
+            <li
+              key={b.id}
+              className="flex items-center gap-3 border-t border-[var(--color-brand-border)] py-2.5 pl-4 pr-1.5 sm:pl-6"
+            >
+              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand-bg)] text-[11.5px] font-bold tabular-nums text-[var(--color-brand-muted)]">
+                {i + 1}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[14px] font-semibold text-[var(--color-brand-ink)]">{b.label}</div>
+                <div className="truncate text-[12px] tabular-nums text-[var(--color-brand-muted)]">
+                  {b.photoCount.toLocaleString("en-IN")} photo{b.photoCount === 1 ? "" : "s"} · {batchTierLabel(b.variant)}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onRemove(b.id)}
+                aria-label={`Remove ${b.label} from the queue`}
+                title="Remove from the queue"
+                className="brand-focus flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-[var(--color-brand-muted)] hover:bg-[var(--color-brand-hover)] hover:text-[var(--color-brand-danger)]"
+              >
+                <IconX size={15} />
+              </button>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+function CancelSummaryCard({
+  saved,
+  clearedQueued,
+  onClose,
+}: {
+  saved: number;
+  /** Queued uploads that were cleared along with the stopped one. */
+  clearedQueued: number;
+  onClose: () => void;
+}) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -1492,6 +1673,14 @@ function CancelSummaryCard({ saved, onClose }: { saved: number; onClose: () => v
             </>
           ) : (
             <>Nothing was added to the gallery — the upload stopped before any photos landed.</>
+          )}
+          {clearedQueued > 0 && (
+            <>
+              {" "}
+              {clearedQueued === 1
+                ? "The upload that was queued behind it was removed too."
+                : `The ${clearedQueued.toLocaleString("en-IN")} uploads queued behind it were removed too.`}
+            </>
           )}
         </p>
         <p className="mt-3 rounded-md bg-[var(--color-brand-terracotta-soft)] px-3 py-2.5 text-[12.5px] leading-relaxed text-[var(--color-brand-terracotta-deep)]">

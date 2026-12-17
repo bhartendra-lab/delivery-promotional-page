@@ -29,8 +29,10 @@ export function getUploadEngine(bookingId: string): UploadEngineCore {
   if (!engine) {
     engine = new UploadEngineCore(bookingId);
     engines.set(bookingId, engine);
-    // Keep the cross-booking active set in sync with this engine's lifecycle.
+    // Keep the cross-booking active set in sync with this engine's lifecycle,
+    // and with its queue of waiting batches.
     engine.subscribe(() => notifyActive());
+    engine.subscribeQueue(() => notifyActive());
   }
   return engine;
 }
@@ -56,6 +58,10 @@ export type ActiveUpload = {
   percent: number;
   photosDone: number;
   photosTotal: number;
+  /** Batches waiting behind the running one (see upload-queue.ts). */
+  queued: number;
+  /** The next batch couldn't start and is waiting on the studio; nothing is uploading. */
+  queueStalled: boolean;
 };
 
 const EMPTY: ActiveUpload[] = [];
@@ -77,7 +83,12 @@ function recomputeSnapshot(): void {
   const out: ActiveUpload[] = [];
   for (const [bookingId, engine] of engines) {
     const progress = engine.getState();
-    if (progress.isUploading || progress.isSavingMetadata) {
+    const queue = engine.getQueue();
+    const running = progress.isUploading || progress.isSavingMetadata;
+    // A queue that could not start its next batch has nothing running, but
+    // the studio walked away expecting it to: it stays on the indicator.
+    const queueStalled = !running && queue.pending.length > 0 && queue.startError !== null;
+    if (running || queueStalled) {
       out.push({
         bookingId,
         name: bookingNames.get(bookingId) ?? "Event",
@@ -85,12 +96,15 @@ function recomputeSnapshot(): void {
         percent: progress.percent,
         photosDone: progress.photosDone,
         photosTotal: progress.photosTotal,
+        queued: queue.pending.length,
+        queueStalled,
       });
     }
   }
   activeSnapshot = out.length === 0 ? EMPTY : out;
 
-  const ids = out.map((u) => u.bookingId);
+  // "Is this event uploading?" — a stalled queue is not.
+  const ids = out.filter((u) => !u.queueStalled).map((u) => u.bookingId);
   const sameSet =
     ids.length === activeIdsSnapshot.length && ids.every((id, i) => activeIdsSnapshot[i] === id);
   if (!sameSet) activeIdsSnapshot = ids.length === 0 ? EMPTY_IDS : ids;
@@ -141,8 +155,22 @@ export function resumeUploadFor(bookingId: string): void {
   peekUploadEngine(bookingId)?.resume();
 }
 
-/** Cancel a run; resolves with how many photos actually made it to the gallery. */
+/**
+ * Cancel a run and everything queued behind it; resolves with how many photos
+ * actually made it to the gallery.
+ */
 export function cancelUploadFor(bookingId: string): Promise<{ savedCount: number }> {
   const engine = peekUploadEngine(bookingId);
   return engine ? engine.cancel() : Promise.resolve({ savedCount: 0 });
+}
+
+/** Stop only the running batch; the next queued batch starts once it settles. */
+export function cancelAndStartNextFor(bookingId: string): Promise<{ savedCount: number }> {
+  const engine = peekUploadEngine(bookingId);
+  return engine ? engine.cancelAndStartNext() : Promise.resolve({ savedCount: 0 });
+}
+
+/** Try again to start a batch that could not start. */
+export function retryQueueFor(bookingId: string): void {
+  peekUploadEngine(bookingId)?.retryQueue();
 }
