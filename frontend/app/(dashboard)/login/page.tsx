@@ -709,10 +709,11 @@ function LoginForm() {
     setCompany(res.company);
     // A studio that still owes onboarding has just created its account.
     const isNewStudio = needsOnboarding(res.company);
-    trackEvent(isNewStudio ? "sign_up" : "login", { method, ...(isNewStudio ? takeSignupSrc() : {}) });
-    // Which campaign message brought them goes to our own CRM, never to Google. Not awaited: sign in does not wait for it.
+    const from = isNewStudio ? takeSignupSrc() : {};
+    trackEvent(isNewStudio ? "sign_up" : "login", { method, ...from });
+    // Which campaign message or page of our site brought them goes to our own CRM; the message never goes to Google. Not awaited: sign in does not wait for it.
     if (isNewStudio) {
-      markSignup();
+      markSignup(from.src);
       void sendPendingSignup();
     }
     router.replace(redirectTo);

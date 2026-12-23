@@ -42,7 +42,7 @@ Checked against the codebase before adding anything. The names asked for in the 
 
 Other existing events: `sign_up` and `login` (`method`: `google`, `email_otp` or `whatsapp_otp`).
 
-`sign_up` also carries `src` when the studio came by a tagged link on vyavasth.in, such as `/login?src=compare_kwikpic_top` (page type, page, placement), `hero_bulk`, `exclusive` or `welcome`. The login page keeps the tag for that browser tab, so it survives Google sign in, and it is sent once (`lib/signup-src.ts`). To see it in GA4, add a Data Layer Variable for `src` as a parameter on the `sign_up` tag in GTM and register it as a custom dimension.
+`sign_up` also carries `src` when the studio came by a tagged link on vyavasth.in, such as `/login?src=compare_kwikpic_top` (page type, page, placement), `hero_bulk`, `exclusive` or `welcome`. The login page keeps the tag for that browser tab, so it survives Google sign in, and it is sent once (`lib/signup-src.ts`). To see it in GA4, add a Data Layer Variable for `src` as a parameter on the `sign_up` tag in GTM and register it as a custom dimension. The same tag goes to our CRM with the sign up report (`/api/signup-attribution`, body `{ src }`), which is retried on the next dashboard load until it gets through; the CRM shows sign ups, events and payments by tag in Reports > Sources.
 
 ## Shared parameter keys
 

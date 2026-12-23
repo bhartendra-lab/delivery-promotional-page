@@ -44,3 +44,18 @@ test("tries again later when the CRM or backend cannot be reached, or the CRM is
   assert.deepEqual(await reportSignup(input, env, down), { done: false });
   assert.deepEqual(await reportSignup(input, env, fake(400).f), { done: true });
 });
+
+test("a tagged page of our site is reported, with or without a campaign link", async () => {
+  const alone = fake();
+  assert.deepEqual(await reportSignup({ ...input, cookie: null, src: "compare_kwikpic_top" }, env, alone.f), { done: true });
+  assert.deepEqual(JSON.parse(String(alone.calls[1].init.body)), { company_id: "c".repeat(24), src: "compare_kwikpic_top" });
+  const both = fake();
+  await reportSignup({ ...input, src: "hero_bulk" }, env, both.f);
+  assert.deepEqual(JSON.parse(String(both.calls[1].init.body)), { token: RID, company_id: "c".repeat(24), src: "hero_bulk" });
+});
+
+test("a tag that is not one of ours is never sent", async () => {
+  const { f, calls } = fake();
+  assert.deepEqual(await reportSignup({ ...input, cookie: null, src: "a@b.in" }, env, f), { done: true });
+  assert.equal(calls.length, 0);
+});
