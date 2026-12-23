@@ -19,6 +19,16 @@ import { isIOSFrom, isMobileFrom } from "./download/capability.ts";
 
 export const HANDOFF_HOST = "open.vyavasth.in";
 export const SESSION_KEY_PREFIX = "vy-app-handoff:";
+/** On a gallery link reopened from an in-app browser: the guest already chose
+ *  the browser there, so the real one does not ask again. Removed on arrival. */
+export const BROWSER_CHOSEN_PARAM = "vy_browser";
+
+/** Pure. `href` carrying that answer. */
+export function withBrowserChosen(href: string): string {
+  const url = new URL(href);
+  url.searchParams.set(BROWSER_CHOSEN_PARAM, "1");
+  return url.href;
+}
 
 /**
  * STORES. `playPackage` also names the app in assetlinks.json, which must be
@@ -89,6 +99,33 @@ export function shouldOfferAppHandoff({
   return installRoute(platform, env) !== null;
 }
 
+/**
+ * Pure. What the one opening dialog shows (AppHandoffSheet):
+ *
+ *   choice  "Continue in the app" and "Continue in browser"
+ *   leave   only the browser: inside another app's browser, app not on offer
+ *   none    nothing
+ *
+ * Inside another app's browser (WhatsApp, Instagram) it always shows, whatever
+ * was chosen before: photos do not save there and the camera may not open, so
+ * being on this page again means the last choice did not get the guest out.
+ */
+export function handoffDialog({
+  canOfferApp,
+  inApp,
+  sessionChoice,
+  stayedHere,
+}: {
+  canOfferApp: boolean;
+  inApp: boolean;
+  sessionChoice: string | null;
+  /** The guest could not get out and chose to carry on here (never iPhone). */
+  stayedHere: boolean;
+}): "choice" | "leave" | "none" {
+  if (inApp) return stayedHere ? "none" : canOfferApp ? "choice" : "leave";
+  return canOfferApp && !sessionChoice ? "choice" : "none";
+}
+
 export const handoffUrl = (uid: string, src = "web") => `https://${HANDOFF_HOST}/e/${encodeURIComponent(uid)}${src ? `?src=${src}` : ""}`;
 
 export const appStoreUrl = (appStoreId: string) => `https://apps.apple.com/app/id${appStoreId}`;
@@ -103,6 +140,13 @@ export function buildPlayUrl(pkg: string, uid: string): string {
  *  Play with the referrer; in direct mode, the APK, which starts its download). */
 export function buildIntentUrl(pkg: string, uid: string, fallback: string = buildPlayUrl(pkg, uid)): string {
   return `intent://e/${encodeURIComponent(uid)}#Intent;scheme=https;host=${HANDOFF_HOST};package=${pkg};S.browser_fallback_url=${encodeURIComponent(fallback)};end`;
+}
+
+/** The Play Store app itself, at our listing with the same referrer. For in-app
+ *  browsers, which hand an intent over but may not follow its fallback URL. */
+export function buildPlayIntentUrl(pkg: string, uid: string): string {
+  const play = buildPlayUrl(pkg, uid);
+  return `intent://${play.replace("https://", "")}#Intent;scheme=https;package=com.android.vending;S.browser_fallback_url=${encodeURIComponent(play)};end`;
 }
 
 /** iOS over-the-air install of an Ad Hoc build (manifest must be https). */

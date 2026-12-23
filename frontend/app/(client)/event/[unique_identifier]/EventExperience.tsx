@@ -12,7 +12,6 @@ import { EventFlow } from "@/components/event/EventFlow";
 import { PolicyProvider } from "@/components/event/policy/PolicyContext";
 import { PolicyOverlay } from "@/components/event/policy/PolicyOverlay";
 import { GuestInspectDeterrent } from "@/components/event/GuestInspectDeterrent";
-import { InAppBrowserGate } from "@/components/event/InAppBrowserGate";
 import { AppHandoffSheet, useAppHandoff } from "@/components/event/AppHandoffSheet";
 
 type Status = "loading" | "ready" | "notfound" | "error";
@@ -65,9 +64,9 @@ export function EventExperience({ uniqueIdentifier }: { uniqueIdentifier: string
 
 function ReadyEvent({ event, uniqueIdentifier }: { event: DeliveryLandingPageData; uniqueIdentifier: string }) {
   const theme = resolveTheme(event.style_variant);
-  // "Continue in the app" or "Continue in browser": phones and tablets only,
-  // once per event per browser session. The in-app-browser escape waits for
-  // the answer.
+  // One dialog, "Continue in the app" or "Continue in browser": once per event
+  // per session on phones, and every time inside WhatsApp's or Instagram's own
+  // browser, where downloads silently fail.
   const handoff = useAppHandoff(uniqueIdentifier, event);
   return (
     <EventThemeProvider value={{ theme, event, uniqueIdentifier }}>
@@ -75,10 +74,7 @@ function ReadyEvent({ event, uniqueIdentifier }: { event: DeliveryLandingPageDat
         {/* Guest routes only — a casual-inspection deterrent, see the file. */}
         <GuestInspectDeterrent />
         <EventFlow />
-        {/* Moves a Guest out of Instagram's / Facebook's own browser, where
-            downloads silently fail. Renders nothing in a real browser. */}
-        <InAppBrowserGate hold={handoff.state !== "browser"} />
-        {handoff.state === "offer" && <AppHandoffSheet uid={uniqueIdentifier} onChoose={handoff.choose} />}
+        {handoff.dialog !== "none" && <AppHandoffSheet uid={uniqueIdentifier} offerApp={handoff.dialog === "choice"} onClose={handoff.close} />}
         <PolicyOverlay />
       </PolicyProvider>
     </EventThemeProvider>
