@@ -78,6 +78,16 @@ import {
 } from "./retry";
 import { USER_FACING_UPLOAD_ERROR } from "./errors";
 import {
+  EMPTY_QUEUE,
+  batchFolderNames,
+  batchInputs,
+  normalizeBatchPlan,
+  summarizeBatch,
+  type UploadBatchPlan,
+  type UploadBatchSummary,
+  type UploadQueueState,
+} from "./upload-queue.ts";
+import {
   clearBooking,
   listByBooking,
   makeFingerprint,
@@ -148,6 +158,13 @@ const ARCHIVE_URL_REFRESH_MS = UPLOAD_SPEC.archive.urlRefreshMs;
 type ChangeListener = (p: EngineProgress) => void;
 type UrlListener = (publicUrl: string, customFolderId: string) => void;
 type MetadataSavedListener = (count: number) => void;
+type QueueListener = (q: UploadQueueState) => void;
+type FoldersEnsuredListener = (folders: Array<{ id: string; name: string }>) => void;
+
+/** Attempts (and the waits between them) at creating a queued batch's folders
+ *  before the queue stops and asks the studio. A blip on the connection must
+ *  not strand a batch the studio walked away from. */
+const BATCH_START_BACKOFF_MS = [0, 2_000, 6_000];
 
 export class UploadEngineCore {
   private readonly bookingId: string;
@@ -343,6 +360,34 @@ export class UploadEngineCore {
   /** Public observable state (re-derived on every emit). */
   private state: EngineProgress = makeIdleProgress();
 
+  /* ── batch queue (see upload-queue.ts) ──────────────────────────
+   *
+   * Batches added while one is running wait here and start, one at a time,
+   * when it ends. While a chain of batches runs, `isUploading` stays true from
+   * the first batch's start to the last one's end: every consumer of it (the
+   * upload card, the run-completion refresh, the wake lock, the leave-page
+   * guard, the floating indicator) sees ONE upload, not a flicker of idle
+   * between batches. */
+  private batchQueue: Array<{ summary: UploadBatchSummary; plan: UploadBatchPlan }> = [];
+  private queueState: UploadQueueState = EMPTY_QUEUE;
+  private queueListeners = new Set<QueueListener>();
+  private foldersEnsuredListeners = new Set<FoldersEnsuredListener>();
+  /** The running drain loop, if any (its promise settles after its tail). */
+  private queueLoop: Promise<void> | null = null;
+  /** Set by a stop: the drain loop starts nothing further until it clears. */
+  private queueHold = false;
+  /** True from the top of run() to the end of its `finally` — the engine's own
+   *  answer to "is a run active", independent of the `isUploading` it shows. */
+  private runActive = false;
+  /** Folder ids created or reused by earlier batches of this chain (name → id),
+   *  so two batches naming the same folder share it. Reset per chain: folder
+   *  edits are locked while a chain runs, but not between chains. */
+  private chainFolders = new Map<string, string>();
+  /** This batch's highest `photosDone`, and what was already done when it began. */
+  private batchPeakDone = 0;
+  private batchDoneAtStart = 0;
+  private batchSeq = 0;
+
   constructor(bookingId: string) {
     this.bookingId = bookingId;
     this.compressorPool = new CompressorPool();
@@ -370,6 +415,68 @@ export class UploadEngineCore {
     return () => this.metadataSavedListeners.delete(fn);
   }
 
+  /* ── batch queue: public API ────────────────────────────────── */
+
+  getQueue(): UploadQueueState {
+    return this.queueState;
+  }
+
+  subscribeQueue(fn: QueueListener): () => void {
+    this.queueListeners.add(fn);
+    return () => this.queueListeners.delete(fn);
+  }
+
+  /**
+   * Fires when a batch has created (or reused) its folders, just before it
+   * uploads, with the ones that were not in the page's list when it was added.
+   * A batch may start long after the page that added it is gone, so the
+   * current page learns of new folders here rather than through a callback
+   * captured at the time.
+   */
+  onFoldersEnsured(fn: FoldersEnsuredListener): () => void {
+    this.foldersEnsuredListeners.add(fn);
+    return () => this.foldersEnsuredListeners.delete(fn);
+  }
+
+  /**
+   * Add a batch. It starts at once when nothing is running, and otherwise
+   * waits for every batch ahead of it. Returns its summary, or null when the
+   * plan held no uploadable photo.
+   */
+  enqueue(plan: UploadBatchPlan): UploadBatchSummary | null {
+    const normalized = normalizeBatchPlan(plan);
+    if (!normalized) return null;
+    const summary = summarizeBatch(normalized, `batch-${Date.now().toString(36)}-${++this.batchSeq}`, Date.now());
+    this.batchQueue.push({ summary, plan: normalized });
+    console.log("[upload:queue] added", {
+      batch: summary.label,
+      photos: summary.photoCount,
+      variant: summary.variant,
+      waitingAhead: this.batchQueue.length - 1 + (this.queueState.current ? 1 : 0),
+    });
+    // A new batch is the studio's answer to a batch that could not start.
+    this.setQueue({ startError: null });
+    this.kickQueue();
+    return summary;
+  }
+
+  /** Take a waiting batch out of the queue. The running batch is not affected. */
+  removeQueued(batchId: string): void {
+    const before = this.batchQueue.length;
+    this.batchQueue = this.batchQueue.filter((b) => b.summary.id !== batchId);
+    if (this.batchQueue.length === before) return;
+    this.setQueue(this.batchQueue.length === 0 ? { startError: null } : {});
+    // Removing the last waiting batch during the hand-over between two batches
+    // ends the chain: let go of `isUploading` if nothing is running.
+    this.settleIdleIfDone();
+  }
+
+  /** Try again to start a batch that could not start (`startError`). */
+  retryQueue(): void {
+    this.setQueue({ startError: null });
+    this.kickQueue();
+  }
+
   /**
    * Begin (or resume) processing the given inputs at a given quality tier.
    *
@@ -387,7 +494,10 @@ export class UploadEngineCore {
     watermark = true,
     watermarkPresetId: string | null = null,
   ): Promise<void> {
-    if (this.state.isUploading || this.cancelling) return;
+    // `runActive`, not `isUploading`: between two queued batches the engine
+    // keeps showing `isUploading` on purpose while no run is active.
+    if (this.runActive || this.cancelling) return;
+    this.runActive = true;
     // Arm the completion barrier before any `await` so a concurrent `cancel()`
     // waits for this run's `finally` rather than racing it.
     this.runDone = new Promise<void>((resolve) => {
@@ -440,6 +550,10 @@ export class UploadEngineCore {
 
     // Seed in-memory mirror from any existing IDB records (resume support).
     await this.hydrateRecords();
+    // What this batch adds to a chain's "N photos uploaded" is what it finishes
+    // beyond what an earlier, unfinished run left already done.
+    this.batchDoneAtStart = this.countDone();
+    this.batchPeakDone = this.batchDoneAtStart;
     // Ask the backend which media_ids are already saved for this booking, so a
     // folder re-selected after a cancelled/interrupted run skips what's already
     // in the gallery — the durable source of truth, since cancel wipes IDB.
@@ -511,12 +625,18 @@ export class UploadEngineCore {
         await Promise.race([ended, new Promise<void>((resolve) => setTimeout(resolve, 4000))]);
       }
       this.paused = false;
+      this.runActive = false;
       // While a `cancel()` is in flight, let it own the `isUploading: false`
       // transition (it flips it only after `wipeAll()` fully settles). Emitting
       // it here too would let the UI briefly believe the upload is idle and
       // safe to restart while wipeAll() is still clearing state underneath it.
+      //
+      // Likewise when another batch is queued behind this one: the chain is
+      // one upload to everything watching, and the drain loop starts the next
+      // batch straight away (it lets go of `isUploading` itself if it can't).
       if (!this.cancelling) {
-        this.scheduleEmit({ isUploading: false, paused: false }, true);
+        const chainContinues = this.batchQueue.length > 0 && !this.queueHold;
+        this.scheduleEmit(chainContinues ? { paused: false } : { isUploading: false, paused: false }, true);
       }
       // Release any `cancel()` waiting on this run — metadata is now persisted.
       this.resolveRunDone?.();
@@ -535,9 +655,67 @@ export class UploadEngineCore {
    * the moment of cancellation. Only records that reached `saved` (create-media
    * confirmed) are counted — a photo whose bytes are on R2 but whose metadata
    * batch failed on the way out is deliberately NOT counted as delivered.
+   *
+   * Stops the running batch AND every batch queued behind it. To stop only the
+   * running one and carry on with the next, use `cancelAndStartNext`.
    */
   async cancel(): Promise<{ savedCount: number }> {
+    return this.stopBatch(false);
+  }
+
+  /**
+   * Stop the running batch only. Once its photos in flight have settled (the
+   * same grace `cancel` gives them), the next queued batch starts. With
+   * nothing queued this is exactly `cancel`.
+   */
+  async cancelAndStartNext(): Promise<{ savedCount: number }> {
+    return this.stopBatch(true);
+  }
+
+  private async stopBatch(startNext: boolean): Promise<{ savedCount: number }> {
     if (this.cancelling) return { savedCount: 0 }; // already cancelling — avoid a second concurrent wipe
+    // Nothing further may start while this batch winds down: not the next
+    // batch (it waits for the wipe below), and not this one if it was still
+    // being prepared when the studio pressed Stop.
+    this.queueHold = true;
+    if (!startNext && this.batchQueue.length > 0) {
+      console.log(`[upload:queue] stop: clearing ${this.batchQueue.length} queued batch(es)`);
+      this.batchQueue = [];
+    }
+    const continues = startNext && this.batchQueue.length > 0;
+    this.setQueue({ cancelling: true, startError: null });
+    let result: { savedCount: number } = { savedCount: 0 };
+    const stoppedBatch = this.queueState.current;
+    try {
+      result = await this.cancelRun(continues);
+      // The drain loop sees the hold once the run has returned and exits
+      // without starting anything; wait for it so the restart below is clean.
+      if (this.queueLoop) await this.queueLoop;
+    } finally {
+      this.queueHold = false;
+      this.setQueue({
+        cancelling: false,
+        current: null,
+        // The stopped batch's photos that made it in still count toward the
+        // chain's "N photos uploaded" when the chain carries on.
+        donePhotosBefore: this.queueState.donePhotosBefore + (continues ? result.savedCount : 0),
+        finishedBatches: this.queueState.finishedBatches + (stoppedBatch ? 1 : 0),
+      });
+    }
+    if (continues) {
+      console.log("[upload:queue] stop: starting the next batch");
+      this.kickQueue();
+    } else {
+      this.settleIdleIfDone();
+    }
+    return result;
+  }
+
+  /**
+   * The stop itself. `keepBusy` (another batch starts right after) leaves
+   * `isUploading` on, so the hand-over doesn't read as the end of the upload.
+   */
+  private async cancelRun(keepBusy: boolean): Promise<{ savedCount: number }> {
     const wasRunning = this.state.isUploading;
     this.cancelling = true;
     this.paused = false;
@@ -593,7 +771,10 @@ export class UploadEngineCore {
     } finally {
       this.cancelling = false;
       this.stopping = false;
-      this.scheduleEmit({ isUploading: false, paused: false, finishingInFlight: 0 }, true);
+      this.scheduleEmit(
+        keepBusy ? { paused: false, finishingInFlight: 0 } : { isUploading: false, paused: false, finishingInFlight: 0 },
+        true,
+      );
     }
   }
 
@@ -2412,6 +2593,158 @@ export class UploadEngineCore {
 
   /* ── state mirroring ────────────────────────────────────────── */
 
+  /* ── batch queue: internals ─────────────────────────────────── */
+
+  private setQueue(patch: Partial<UploadQueueState>): void {
+    this.queueState = {
+      ...this.queueState,
+      ...patch,
+      pending: this.batchQueue.map((b) => b.summary),
+    };
+    for (const fn of this.queueListeners) fn(this.queueState);
+  }
+
+  /** Start the drain loop unless one is running, a stop is settling, or the
+   *  next batch is waiting on the studio after failing to start. */
+  private kickQueue(): void {
+    if (this.queueLoop || this.queueHold || this.cancelling) return;
+    if (this.batchQueue.length === 0) return;
+    const loop = this.drainQueue().finally(() => {
+      if (this.queueLoop === loop) this.queueLoop = null;
+      // A batch added while the loop was on its way out would otherwise wait
+      // for the next press of Upload.
+      if (this.batchQueue.length > 0 && !this.queueHold && !this.queueState.startError) this.kickQueue();
+    });
+    this.queueLoop = loop;
+  }
+
+  /**
+   * Run queued batches, one at a time, until the queue is empty, a stop holds
+   * it, or a batch cannot start.
+   */
+  private async drainQueue(): Promise<void> {
+    // A fresh chain: the counters and folder memory belong to the last one.
+    if (!this.runActive && !this.state.isUploading) {
+      this.chainFolders.clear();
+      this.setQueue({ donePhotosBefore: 0, finishedBatches: 0 });
+    }
+    while (this.batchQueue.length > 0 && !this.queueHold) {
+      const next = this.batchQueue.shift()!;
+      this.setQueue({ current: next.summary, startError: null });
+      // Hand-over: the card keeps showing the upload while the next batch's
+      // folders are created and its files checked against the gallery.
+      if (!this.state.isUploading) this.scheduleEmit({ isUploading: true }, true);
+
+      let inputs: UploadInput[];
+      try {
+        inputs = await this.resolveBatch(next.plan);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : "Something went wrong";
+        console.error("[upload:queue] could not start batch — holding the queue", { batch: next.summary.label, error: message }, err);
+        if (!this.queueHold) {
+          // Kept, at the front, for the studio to retry or remove.
+          this.batchQueue.unshift(next);
+          this.setQueue({
+            current: null,
+            startError: `Couldn’t start “${next.summary.label}”: the folder couldn’t be created. Check your connection and try again.`,
+          });
+        }
+        break;
+      }
+      // Stopped while it was being prepared: this was the batch being stopped.
+      if (this.queueHold) break;
+      if (inputs.length === 0) {
+        this.setQueue({ current: null, finishedBatches: this.queueState.finishedBatches + 1 });
+        continue;
+      }
+      // Paused during the hand-over: honour it before anything starts.
+      while (this.paused && !this.queueHold) await sleep(PAUSE_POLL_MS);
+      if (this.queueHold) break;
+
+      console.log("[upload:queue] starting batch", {
+        batch: next.summary.label,
+        photos: inputs.length,
+        stillQueued: this.batchQueue.length,
+      });
+      try {
+        await this.run(inputs, next.plan.variant, next.plan.watermark, next.plan.watermarkPresetId);
+      } catch (err) {
+        // run() persists everything it can in its own `finally`; a throw from
+        // before that point must still not wedge the engine as "running".
+        console.error("[upload:queue] batch run threw", { batch: next.summary.label }, err);
+        if (this.runActive) {
+          this.runActive = false;
+          this.resolveRunDone?.();
+          this.resolveRunDone = null;
+        }
+      }
+      // A stop owns the bookkeeping for the batch it stopped.
+      if (this.queueHold) break;
+      this.setQueue({
+        current: null,
+        donePhotosBefore: this.queueState.donePhotosBefore + Math.max(0, this.batchPeakDone - this.batchDoneAtStart),
+        finishedBatches: this.queueState.finishedBatches + 1,
+      });
+    }
+    if (!this.queueHold) {
+      if (this.queueState.current) this.setQueue({ current: null });
+      this.settleIdleIfDone();
+    }
+  }
+
+  /** Let go of `isUploading` when it is only being held for a chain that has
+   *  nothing left to run (queue emptied or stalled during a hand-over). */
+  private settleIdleIfDone(): void {
+    if (this.runActive || this.cancelling || this.queueHold || this.queueState.current) return;
+    // A batch about to start keeps the upload on; a stalled one (startError)
+    // waits on the studio and does not.
+    const nextWillStart = this.batchQueue.length > 0 && !this.queueState.startError;
+    if (nextWillStart) return;
+    if (this.state.isUploading) this.scheduleEmit({ isUploading: false, paused: false }, true);
+  }
+
+  /** Create (or reuse) a batch's folders and build its engine inputs. */
+  private async resolveBatch(plan: UploadBatchPlan): Promise<UploadInput[]> {
+    if (plan.mode === "single") return batchInputs(plan, new Map());
+
+    const names = batchFolderNames(plan);
+    const seed = new Map<string, string>();
+    for (const f of plan.existingFolders ?? []) seed.set(f.name, f.id);
+    for (const [name, id] of this.chainFolders) if (!seed.has(name)) seed.set(name, id);
+
+    let folderIdByName: Map<string, string> | null = null;
+    let lastErr: unknown = null;
+    for (const wait of BATCH_START_BACKOFF_MS) {
+      if (wait > 0) await sleep(wait);
+      if (this.queueHold) return [];
+      try {
+        folderIdByName = await ensureFolders(this.bookingId, names, seed);
+        break;
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    if (!folderIdByName) throw lastErr ?? new Error("Could not create the batch's folders");
+
+    const known = new Set((plan.existingFolders ?? []).map((f) => f.id));
+    const ensured: Array<{ id: string; name: string }> = [];
+    for (const name of names) {
+      const id = folderIdByName.get(name);
+      if (!id) continue;
+      this.chainFolders.set(name, id);
+      if (!known.has(id)) ensured.push({ id, name });
+    }
+    if (ensured.length > 0) for (const fn of this.foldersEnsuredListeners) fn(ensured);
+    return batchInputs(plan, folderIdByName);
+  }
+
+  /** Records already uploaded or saved. */
+  private countDone(): number {
+    let n = 0;
+    for (const r of this.records.values()) if (r.status === "uploaded" || r.status === "saved") n++;
+    return n;
+  }
+
   private async hydrateRecords(): Promise<void> {
     const persisted = await safeListByBooking(this.bookingId);
     for (const r of persisted) this.records.set(r.id, r);
@@ -2616,6 +2949,7 @@ export class UploadEngineCore {
     // survives a resume: re-selecting the same folder re-shows the same skips.
     const probableDuplicatesSkipped = all.filter((r) => r.dedupeMatch === "fuzzy").length;
     const photosDone = uploaded;
+    if (this.runActive && photosDone > this.batchPeakDone) this.batchPeakDone = photosDone;
     // Failed files count toward "resolved" for the ring so it completes cleanly —
     // failures are no longer surfaced; they're retried silently on re-selection.
     const resolved = uploaded + failed;

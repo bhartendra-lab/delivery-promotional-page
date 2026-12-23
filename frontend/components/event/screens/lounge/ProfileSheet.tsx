@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useEventTheme } from "../../EventThemeContext";
 import { IconX, IconScanFace, IconLogout, IconGear, IconChevronRight, IconPlay } from "@/components/ui/icons";
 import { GuestPhoto } from "./GuestPhoto";
@@ -33,6 +33,7 @@ export function ProfileSheet({
   onClose,
   onOpenGuestControl,
   tour,
+  onRemoveFaceData,
 }: {
   name?: string;
   /** The guest's picture (lib/profile-face.ts#guestPhotoUrl), or null. */
@@ -52,8 +53,25 @@ export function ProfileSheet({
   onOpenGuestControl?: () => void;
   /** A Client's "Watch the tour" (components/event/tour), in their language. */
   tour?: { label: string; hint: string; onReplay: () => void };
+  /** "Remove my face data" (shown while the Guest has a selfie). Throws with a message on failure. */
+  onRemoveFaceData?: () => Promise<void>;
 }) {
   const { theme: t } = useEventTheme();
+  const [confirmRemove, setConfirmRemove] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const [removeError, setRemoveError] = useState<string | null>(null);
+
+  async function removeFaceData() {
+    if (!onRemoveFaceData || removing) return;
+    setRemoving(true);
+    setRemoveError(null);
+    try {
+      await onRemoveFaceData();
+    } catch (err) {
+      setRemoveError(err instanceof Error ? err.message : "Couldn’t remove it. Please try again.");
+      setRemoving(false);
+    }
+  }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -171,6 +189,55 @@ export function ProfileSheet({
             >
               <IconScanFace size={17} /> {hasSelfie ? "Rescan face" : "Scan my face"}
             </button>
+          )}
+          {hasSelfie && onRemoveFaceData && !confirmRemove && (
+            <button
+              type="button"
+              onClick={() => setConfirmRemove(true)}
+              className="min-h-[44px] cursor-pointer px-4 py-2 text-[13px] font-bold underline-offset-2 hover:underline"
+              style={{ color: t.muted }}
+            >
+              Remove my face data
+            </button>
+          )}
+          {hasSelfie && onRemoveFaceData && confirmRemove && (
+            <div role="alertdialog" aria-labelledby="remove-face-title" className="rounded-2xl p-4 text-left" style={{ background: t.sunken }}>
+              <div id="remove-face-title" className="text-[15px] font-extrabold" style={{ color: t.text }}>
+                Remove your face data?
+              </div>
+              <p className="mt-1.5 text-[12.5px] font-semibold leading-[1.5]" style={{ color: t.muted }}>
+                We&rsquo;ll delete the face template made from your selfie and the list of photos matched to you. You can still browse every
+                photo, and you can scan again later.
+              </p>
+              {removeError && (
+                <p role="alert" className="mt-2 text-[12.5px] font-bold" style={{ color: t.error }}>
+                  {removeError}
+                </p>
+              )}
+              <div className="mt-3 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => void removeFaceData()}
+                  disabled={removing}
+                  className="min-h-[44px] flex-1 cursor-pointer rounded-full text-[14px] font-extrabold disabled:opacity-60"
+                  style={{ background: t.error, color: "#fff" }}
+                >
+                  {removing ? "Removing…" : "Remove"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConfirmRemove(false);
+                    setRemoveError(null);
+                  }}
+                  disabled={removing}
+                  className="min-h-[44px] flex-1 cursor-pointer rounded-full text-[14px] font-extrabold"
+                  style={{ border: `1.5px solid ${t.border}`, color: t.text }}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
           )}
           <button
             type="button"

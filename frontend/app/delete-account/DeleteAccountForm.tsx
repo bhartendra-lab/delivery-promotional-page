@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { PhoneInput } from "@/components/ui/PhoneInput";
+import { isValidPhone } from "@/lib/phone";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
 
@@ -23,7 +25,10 @@ export function DeleteAccountForm() {
   const [step, setStep] = useState<"enter" | "code" | "done">("enter");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const identity = mode === "phone" ? { phone: `91${value.replace(/\D/g, "").slice(-10)}` } : { email: value.trim() };
+  // Phone mode holds the PhoneInput value ("+<dial code><number>"), which the
+  // API normalizes the same way it stored the number.
+  const identity = mode === "phone" ? { phone: value } : { email: value.trim() };
+  const ready = mode === "phone" ? isValidPhone(value) : !!value.trim();
 
   async function send() {
     setBusy(true);
@@ -78,9 +83,13 @@ export function DeleteAccountForm() {
                   </button>
                 ))}
               </div>
-              <input className={field} value={value} onChange={(e) => setValue(e.target.value)} inputMode={mode === "phone" ? "numeric" : "email"}
-                placeholder={mode === "phone" ? "98765 43210" : "you@example.com"} aria-label={mode === "phone" ? "WhatsApp number" : "Email"} />
-              <button type="button" className={button} disabled={busy || !value.trim()} onClick={send}>{busy ? "Sending…" : "Send code"}</button>
+              {mode === "phone" ? (
+                <PhoneInput value={value} onChange={setValue} size="lg" aria-label="WhatsApp number" />
+              ) : (
+                <input className={field} value={value} onChange={(e) => setValue(e.target.value)} inputMode="email"
+                  placeholder="you@example.com" aria-label="Email" />
+              )}
+              <button type="button" className={button} disabled={busy || !ready} onClick={send}>{busy ? "Sending…" : "Send code"}</button>
             </div>
           ) : (
             <div className="space-y-3">

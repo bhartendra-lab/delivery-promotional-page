@@ -36,3 +36,18 @@ test("each environment reads only its own offers-off flag", () => {
   assert.equal(hasNoOffersFlag("vy_no_offers=", "deliver.vyavasth.in"), false);
   assert.equal(hasNoOffersFlag("vy_signed_in=1", "deliver.vyavasth.in"), false);
 });
+
+test("the offer codes cookie: dev has its own name, codes are encoded, an empty list is kept", async () => {
+  const { offerCodesFlagCookie, offerCodesFlagName, readOfferCodesFlag } = await import("./signed-in-flag.ts");
+  assert.equal(offerCodesFlagName("deliver.vyavasth.in"), "vy_offer_codes");
+  assert.equal(offerCodesFlagName("dev.deliver.vyavasth.in"), "vy_offer_codes_dev");
+  assert.equal(
+    offerCodesFlagCookie("deliver.vyavasth.in", ["TIER", "+1"], true),
+    "vy_offer_codes=TIER,%2B1; Max-Age=31536000; Path=/; Domain=vyavasth.in; SameSite=Lax; Secure",
+  );
+  assert.equal(offerCodesFlagCookie("localhost", [], false), "vy_offer_codes=; Max-Age=31536000; Path=/; SameSite=Lax");
+  assert.deepEqual(readOfferCodesFlag("a=1; vy_offer_codes=TIER,%2B1; b=2", "deliver.vyavasth.in"), ["TIER", "+1"]);
+  assert.deepEqual(readOfferCodesFlag("vy_offer_codes=", "deliver.vyavasth.in"), []);
+  assert.equal(readOfferCodesFlag("vy_no_offers=1", "deliver.vyavasth.in"), null);
+  assert.equal(readOfferCodesFlag("vy_offer_codes=TIER", "dev.deliver.vyavasth.in"), null, "prod's cookie is not dev's");
+});

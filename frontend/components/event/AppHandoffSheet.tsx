@@ -1,23 +1,56 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { APP_PACKAGE, buildIntentUrl, buildPlayUrl, handoffPlatform, handoffUrl, installRoute, itmsServicesUrl, SESSION_KEY_PREFIX, shouldOfferAppHandoff, type HandoffEnv } from "@/lib/app-handoff";
-import { detectInAppBrowser, escapeUrl, shouldAutoEscape } from "@/lib/in-app-browser";
+import { IconBrowser, IconCheck, IconCopy, IconWarningCircle } from "@/components/ui/icons";
+import {
+  APP_PACKAGE,
+  BROWSER_CHOSEN_PARAM,
+  buildIntentUrl,
+  buildPlayIntentUrl,
+  buildPlayUrl,
+  handoffDialog,
+  handoffPlatform,
+  handoffUrl,
+  installRoute,
+  itmsServicesUrl,
+  SESSION_KEY_PREFIX,
+  shouldOfferAppHandoff,
+  withBrowserChosen,
+  type HandoffEnv,
+  type HandoffPlatform,
+} from "@/lib/app-handoff";
+import { canContinueInApp, detectInAppBrowser, escapeUrl, handlesIntents, type InAppBrowser } from "@/lib/in-app-browser";
 import type { DeliveryLandingPageData } from "@/lib/types";
 import { useEventTheme } from "./EventThemeContext";
 
 /**
- * "Get your photos in the app": every phone or tablet visitor is asked,
- * desktops never. Over the WelcomeScreen, once per event per browser session
- * (a fresh QR scan or link tap asks again; a reload does not).
+ * The ONE dialog a gallery opens with: "Continue in the app" or "Continue in
+ * browser". Every phone or tablet visitor is asked, desktops never.
+ *
+ *   In a real browser  once per event per session (a fresh QR scan or link tap
+ *                      asks again; a reload does not). "Continue in browser"
+ *                      just closes it.
+ *   Inside WhatsApp,   every time, because downloads silently fail there and
+ *   Instagram, …       the camera may not open. "Continue in browser" reopens
+ *                      the gallery in Safari / the default browser, which does
+ *                      not ask again. The dialog stays up behind either choice,
+ *                      so a guest who comes back is still held. If the page
+ *                      could not get out by itself, the same dialog turns to
+ *                      the manual steps; only there, and never on iPhone, can
+ *                      a guest carry on where they are.
+ *
+ * CONTINUE IN THE APP
  *
  *   iOS     copy the handoff link (best effort, for the app's paste offer
  *           after a fresh install), then go to open.vyavasth.in/e/<uid>: that
  *           cross-domain tap opens the app, or the page sends them to the App
  *           Store.
- *   Android intent:// that opens the app, or Play with the install referrer;
- *           straight to Play inside web views where intents are not
- *           dependable.
+ *   Android intent:// that opens the app, or Play with the install referrer
+ *           (the app reads it on first launch and opens this event after
+ *           sign-in). Inside a named app's browser the Play Store app is opened
+ *           directly when ours did not open; other web views go to Play's web
+ *           address, as intents are not dependable there. The link is copied too, as the app's second way back
+ *           to this event should Play lose the referrer.
  *
  * DIRECT INSTALL (until the store listings exist): with an APK / manifest
  * URL set, "Continue in the app" opens the app when installed and otherwise
@@ -45,14 +78,15 @@ import { useEventTheme } from "./EventThemeContext";
  * Studio custom domains show it too (D9, default on).
  */
 /**
- * ON HOLD: the whole "Get your photos in the app" sheet is switched off for
- * now, whatever NEXT_PUBLIC_GUEST_APP_ENABLED says. Guests go straight into
- * the gallery in the browser. Set to true to bring the sheet back.
+ * Which phones are asked: both, the app is live on the App Store and on Google
+ * Play. Android also needs NEXT_PUBLIC_PLAY_STORE_LIVE=1 and
+ * NEXT_PUBLIC_PLAY_PACKAGE. An empty list switches the sheet off everywhere.
  */
-const APP_HANDOFF_ON = false;
+const APP_HANDOFF_PLATFORMS: readonly HandoffPlatform[] = ["ios", "android"];
 
 const ENV: HandoffEnv = {
-  enabled: APP_HANDOFF_ON && process.env.NEXT_PUBLIC_GUEST_APP_ENABLED === "1",
+  enabled: APP_HANDOFF_PLATFORMS.length > 0 && process.env.NEXT_PUBLIC_GUEST_APP_ENABLED === "1",
+  platforms: APP_HANDOFF_PLATFORMS,
   appStoreId: process.env.NEXT_PUBLIC_APP_STORE_ID,
   playPackage: process.env.NEXT_PUBLIC_PLAY_PACKAGE,
   playStoreLive: process.env.NEXT_PUBLIC_PLAY_STORE_LIVE === "1",
@@ -94,163 +128,346 @@ const write = (k: string, v: string) => {
   }
 };
 
+/** The guest could not leave the in-app browser and carried on in it. Per tab. */
+const STAYED_KEY = "vy-inapp-dismissed";
+
+/** How long a hand-over may take before the page counts as still here. */
+const LEAVE_MS = 1600;
+/** Shorter where every guest without the app waits it out before Play opens. */
+const APP_LEAVE_MS = 1200;
+
+/**
+ * Runs `go`, then says whether this page went to the background, which is how
+ * a page can tell that another app took over. Returns a cancel.
+ */
+function tryToLeave(go: () => void, settled: (left: boolean) => void, ms = LEAVE_MS): () => void {
+  let left = false;
+  const onHide = () => {
+    if (document.visibilityState === "hidden") left = true;
+  };
+  const cancel = () => {
+    window.clearTimeout(timer);
+    document.removeEventListener("visibilitychange", onHide);
+  };
+  document.addEventListener("visibilitychange", onHide);
+  const timer = window.setTimeout(() => {
+    cancel();
+    settled(left);
+  }, ms);
+  go();
+  return cancel;
+}
+
+/** Many in-app browsers refuse the clipboard API: fall back to a selection. */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.readOnly = true;
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch {
+      /* refused as well: the steps on screen still work */
+    }
+    area.remove();
+    return ok;
+  }
+}
+
+/** The app whose own browser this page is in, or null. */
+function currentInAppBrowser(): InAppBrowser | null {
+  const nav = window.navigator as Navigator & { standalone?: boolean };
+  // A gallery saved to the home screen looks like a web view and is not one.
+  const standalone = nav.standalone === true || window.matchMedia?.("(display-mode: standalone)").matches === true;
+  return detectInAppBrowser(nav.userAgent ?? "", standalone);
+}
+
+/** The browser choice an in-app browser passed on in the link: kept for this
+ *  session and taken out of the address, so a copied link never carries it. */
+function takePassedOnChoice(uid: string) {
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has(BROWSER_CHOSEN_PARAM)) return;
+  url.searchParams.delete(BROWSER_CHOSEN_PARAM);
+  write(SESSION_KEY_PREFIX + uid, "browser");
+  window.history.replaceState(window.history.state, "", url);
+}
+
 export function useAppHandoff(uid: string, event: DeliveryLandingPageData) {
-  const [state, setState] = useState<"pending" | "offer" | "browser" | "app">("pending");
+  const [dialog, setDialog] = useState<"choice" | "leave" | "none">("none");
   useEffect(() => {
     let cancelled = false;
     Promise.resolve().then(() => {
       if (cancelled) return;
+      takePassedOnChoice(uid);
       const nav = window.navigator as Navigator & { userAgentData?: { mobile?: boolean } };
-      const offer = shouldOfferAppHandoff({
-        ua: nav.userAgent ?? "",
-        uaMobile: nav.userAgentData?.mobile,
-        maxTouchPoints: nav.maxTouchPoints ?? 0,
-        env: ENV,
-        event,
-        sessionChoice: read(SESSION_KEY_PREFIX + uid),
-      });
-      setState(offer ? "offer" : "browser");
+      setDialog(
+        handoffDialog({
+          canOfferApp: shouldOfferAppHandoff({
+            ua: nav.userAgent ?? "",
+            uaMobile: nav.userAgentData?.mobile,
+            maxTouchPoints: nav.maxTouchPoints ?? 0,
+            env: ENV,
+            event,
+            sessionChoice: null,
+          }),
+          inApp: currentInAppBrowser() !== null,
+          sessionChoice: read(SESSION_KEY_PREFIX + uid),
+          stayedHere: read(STAYED_KEY) === "1",
+        }),
+      );
     });
     return () => {
       cancelled = true;
     };
   }, [uid, event]);
-  const choose = (choice: "app" | "browser") => {
-    write(SESSION_KEY_PREFIX + uid, choice);
-    setState(choice);
+  /** `stay`: carrying on inside an in-app browser that could not be left. */
+  const close = (choice: "app" | "browser" | "stay") => {
+    if (choice === "stay") write(STAYED_KEY, "1");
+    else write(SESSION_KEY_PREFIX + uid, choice);
+    setDialog("none");
   };
-  return { state, choose };
+  return { dialog, close };
 }
 
-export function AppHandoffSheet({ uid, onChoose }: { uid: string; onChoose: (c: "app" | "browser") => void }) {
+export function AppHandoffSheet({ uid, offerApp, onClose }: { uid: string; offerApp: boolean; onClose: (c: "app" | "browser" | "stay") => void }) {
   const { theme: t } = useEventTheme();
   const [platform] = useState(() => {
     const nav = window.navigator as Navigator & { userAgentData?: { mobile?: boolean } };
     return handoffPlatform({ ua: nav.userAgent, uaMobile: nav.userAgentData?.mobile, maxTouchPoints: nav.maxTouchPoints ?? 0 });
   });
-  const [inApp] = useState(() => detectInAppBrowser(navigator.userAgent ?? ""));
-  const route = installRoute(platform, ENV);
-  const direct = route === "direct";
-  const [step, setStep] = useState<"offer" | "install">("offer");
+  const [inApp] = useState(currentInAppBrowser);
+  const canLeave = inApp !== null && inApp.platform !== "other";
+  const direct = installRoute(platform, ENV) === "direct";
+  const [step, setStep] = useState<"choose" | "leave" | "install">(inApp && !canLeave && !offerApp ? "leave" : "choose");
+  const [busy, setBusy] = useState<"app" | "browser" | null>(null);
+  const [copied, setCopied] = useState(false);
   const store = platform === "ios" ? "App Store" : "Play Store";
+  const realBrowser = inApp?.platform === "ios" ? "Safari" : "your browser";
   const pkg = ENV.playPackage ?? APP_PACKAGE;
   const apk = ENV.androidApkUrl ?? "";
   // An in-app browser cannot install an APK: hand the download to the real one.
   const apkInBrowser = inApp ? (escapeUrl(apk, "android") ?? apk) : apk;
 
-  // Direct install: when the app opens, this page goes to the background
-  // within a moment of the tap; when it does not, the download starts and the
-  // page stays, so show the steps.
-  const watch = useRef<(() => void) | null>(null);
-  useEffect(() => () => watch.current?.(), []);
-  function openOrInstall(go: () => void) {
-    watch.current?.();
-    let opened = false;
-    const onHide = () => {
-      if (document.visibilityState === "hidden") opened = true;
-    };
-    document.addEventListener("visibilitychange", onHide);
-    const timer = window.setTimeout(() => {
-      cleanup();
-      if (opened) {
-        markAppSeen();
-        onChoose("app");
-      } else setStep("install");
-    }, 1600);
-    const cleanup = () => {
-      window.clearTimeout(timer);
-      document.removeEventListener("visibilitychange", onHide);
-      watch.current = null;
-    };
-    watch.current = cleanup;
-    go();
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => panel.current?.focus(), [step]);
+
+  const cancelLeave = useRef<(() => void) | null>(null);
+  useEffect(() => () => cancelLeave.current?.(), []);
+  function leave(go: () => void, settled: (left: boolean) => void, ms?: number) {
+    cancelLeave.current?.();
+    cancelLeave.current = tryToLeave(go, settled, ms);
+  }
+  const goTo = (url: string) => () => {
+    window.location.href = url;
+  };
+
+  /** The app has the guest now. Inside another app's browser the dialog stays:
+   *  coming back there must not land on a gallery that cannot save photos. */
+  function handedOver() {
+    setBusy(null);
+    if (!inApp) onClose("app");
   }
 
   /** Best effort, inside the tap: the app offers a copied gallery link after a fresh install. */
-  const copyLink = () => navigator.clipboard?.writeText(handoffUrl(uid, "")).catch(() => {});
+  const copyHandoffLink = () => void copyText(handoffUrl(uid, ""));
 
-  function openApp() {
-    if (direct && platform === "android") {
-      copyLink();
-      if (!inApp && appSeen()) {
-        // This phone has opened the app from here before: try it first.
-        openOrInstall(() => {
-          window.location.href = buildIntentUrl(pkg, uid, apk);
-        });
-        return;
+  /** Direct install: when the app does not open, the download starts and the
+   *  page stays, so show the steps. */
+  function openOrInstall(url: string) {
+    leave(goTo(url), (left) => {
+      if (left) {
+        markAppSeen();
+        handedOver();
+      } else {
+        setBusy(null);
+        setStep("install");
       }
+    });
+  }
+
+  function continueInApp() {
+    setBusy("app");
+    copyHandoffLink();
+    if (direct && platform === "android") {
+      // This phone has opened the app from here before: try it first.
+      if (!inApp && appSeen()) return openOrInstall(buildIntentUrl(pkg, uid, apk));
       // Start the download from the tap itself, then show the steps.
-      window.location.href = apkInBrowser;
+      goTo(apkInBrowser)();
+      setBusy(null);
       setStep("install");
       return;
     }
-    if (direct && platform === "ios") {
-      copyLink();
-      openOrInstall(() => {
-        window.location.href = itmsServicesUrl(ENV.iosManifestUrl!);
-      });
-      return;
-    }
-    onChoose("app");
+    if (direct && platform === "ios") return openOrInstall(itmsServicesUrl(ENV.iosManifestUrl!));
+
     if (platform === "ios") {
-      // Inside the tap handler, so the clipboard write is allowed.
-      copyLink();
-      window.location.href = handoffUrl(uid);
+      leave(goTo(handoffUrl(uid)), handedOver);
       return;
     }
-    window.location.href = inApp && !shouldAutoEscape(inApp) ? buildPlayUrl(pkg, uid) : buildIntentUrl(pkg, uid);
+    // A real browser follows the intent's own fallback to Play.
+    if (!inApp) {
+      leave(goTo(buildIntentUrl(pkg, uid)), handedOver);
+      return;
+    }
+    const playPage = goTo(buildPlayUrl(pkg, uid));
+    if (!handlesIntents(inApp)) {
+      leave(playPage, handedOver);
+      return;
+    }
+    // Our app, else the Play Store app, else Play's page in here.
+    leave(
+      goTo(buildIntentUrl(pkg, uid)),
+      (opened) => {
+        if (opened) return handedOver();
+        leave(goTo(buildPlayIntentUrl(pkg, uid)), (left) => {
+          handedOver();
+          if (!left) playPage();
+        });
+      },
+      APP_LEAVE_MS,
+    );
+  }
+
+  function continueInBrowser() {
+    if (!inApp) return onClose("browser");
+    // The real browser goes straight to the gallery if the app was offered here.
+    const here = window.location.href;
+    const target = escapeUrl(offerApp ? withBrowserChosen(here) : here, inApp.platform);
+    if (!target) return setStep("leave");
+    setBusy("browser");
+    leave(goTo(target), (left) => {
+      setBusy(null);
+      if (!left) setStep("leave");
+    });
   }
 
   /** After installing: open the app at this event (the universal / App Link). */
   function openPhotos() {
     if (platform === "ios") {
-      onChoose("app");
-      window.location.href = handoffUrl(uid);
+      leave(goTo(handoffUrl(uid)), handedOver);
       return;
     }
-    openOrInstall(() => {
-      window.location.href = buildIntentUrl(pkg, uid, apkInBrowser);
-    });
+    openOrInstall(buildIntentUrl(pkg, uid, apkInBrowser));
   }
 
-  const hint = !direct
-    ? `Opens the Vyavasth app, or the ${store} if you don\u2019t have it yet.`
+  async function copyGalleryLink() {
+    if (!(await copyText(window.location.href))) return;
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  }
+
+  const appHint = !direct
+    ? `Opens the Vyavasth app, or the ${store} if you don’t have it yet`
     : platform === "android"
-      ? `Opens the Vyavasth app, or downloads it${APK_SIZE_LABEL ? ` (${APK_SIZE_LABEL})` : ""} if you don\u2019t have it yet.`
-      : "Opens the Vyavasth app, or installs it if you don\u2019t have it yet.";
+      ? `Opens the Vyavasth app, or downloads it${APK_SIZE_LABEL ? ` (${APK_SIZE_LABEL})` : ""} if you don’t have it yet`
+      : "Opens the Vyavasth app, or installs it if you don’t have it yet";
+  const title =
+    step === "install" ? "Install the Vyavasth app" : step === "leave" ? `Open in ${realBrowser} to continue` : inApp ? "Where would you like to open your gallery?" : "Get your photos in the app";
+
+  const primary = "flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-[15.5px] font-extrabold transition-transform active:scale-[0.98] disabled:cursor-default disabled:opacity-60";
+  const secondary = primary.replace("font-extrabold", "font-bold");
+  const primaryStyle = { background: t.brand, color: t.onBrand };
+  const secondaryStyle = { color: t.text, background: t.card, border: `1px solid ${t.border}` };
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="app-handoff-title" className="fixed inset-0 z-[80] flex items-end justify-center" style={{ background: "rgba(15,11,6,0.48)" }}>
-      <div className="sheet-up w-full max-w-[460px] rounded-t-[28px] px-6 pb-[calc(24px+env(safe-area-inset-bottom))] pt-6" style={{ background: t.bg, fontFamily: t.font }}>
-        <div className="flex items-center gap-3">
+    <div className="fixed inset-0 z-[80] flex items-end justify-center" style={{ background: "rgba(15,11,6,0.55)" }}>
+      <div
+        ref={panel}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="app-handoff-title"
+        tabIndex={-1}
+        className="sheet-up max-h-[94dvh] w-full max-w-[460px] overflow-y-auto overscroll-contain rounded-t-[28px] px-6 pb-[calc(20px+env(safe-area-inset-bottom))] pt-6 outline-none"
+        style={{ background: t.bg, fontFamily: t.font }}
+      >
+        <div className="flex items-center gap-3.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/vyavasth-icon.svg" alt="" className="h-12 w-12 rounded-2xl" />
-          <h2 id="app-handoff-title" className="text-[21px] font-extrabold leading-tight" style={{ color: t.text }}>
-            {step === "install" ? "Install the Vyavasth app" : "Get your photos in the app"}
+          <img src="/vyavasth-icon.svg" alt="" className="h-12 w-12 shrink-0 rounded-2xl" />
+          <h2 id="app-handoff-title" className="text-[21px] font-extrabold leading-tight tracking-[-0.02em]" style={{ color: t.text }}>
+            {title}
           </h2>
         </div>
 
-        {step === "offer" ? (
+        {step === "choose" && (
           <>
-            <ul className="mt-4 space-y-2 text-[14.5px] font-semibold" style={{ color: t.text }}>
-              <li>Sign in once for every event</li>
-              <li>Save photos straight to your phone</li>
-              <li>Get notified when new photos arrive</li>
-            </ul>
-            <button type="button" onClick={openApp} className="mt-6 h-12 w-full cursor-pointer rounded-full text-[15px] font-extrabold active:scale-[0.98]" style={{ background: t.brand, color: t.onBrand }}>
-              Continue in the app
+            {inApp && (
+              <p className="mt-4 flex gap-2.5 rounded-2xl px-4 py-3 text-[13.5px] font-semibold leading-[1.45]" style={{ background: t.accentWash, color: t.text }}>
+                <span className="mt-px shrink-0" style={{ color: t.brand }}>
+                  <IconWarningCircle size={18} />
+                </span>
+                <span>Saving photos and taking a selfie don’t work properly inside {inApp.app ?? "this app"}.</span>
+              </p>
+            )}
+            {offerApp && (
+              <>
+                <ul className="mt-4 space-y-2.5 text-[14.5px] font-semibold" style={{ color: t.text }}>
+                  {["Sign in once for every event", "Save photos straight to your phone", "Get notified when new photos arrive"].map((line) => (
+                    <li key={line} className="flex items-center gap-2.5">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full" style={{ background: t.accentWash, color: t.brand }}>
+                        <IconCheck size={12} />
+                      </span>
+                      {line}
+                    </li>
+                  ))}
+                </ul>
+                <button type="button" onClick={continueInApp} disabled={busy !== null} className={`mt-6 ${primary}`} style={primaryStyle}>
+                  {busy === "app" ? "Opening…" : "Continue in the app"}
+                </button>
+                <p className="mt-2 text-center text-[12.5px] font-medium" style={{ color: t.muted }}>
+                  {appHint}
+                </p>
+              </>
+            )}
+            <button type="button" onClick={continueInBrowser} disabled={busy !== null} className={`${offerApp ? "mt-4" : "mt-6"} ${offerApp ? secondary : primary}`} style={offerApp ? secondaryStyle : primaryStyle}>
+              {busy === "browser" ? "Opening…" : "Continue in browser"}
             </button>
-            <p className="mt-2 text-center text-[12.5px]" style={{ color: t.muted }}>
-              {hint}
-            </p>
+            {inApp && (
+              <p className="mt-2 text-center text-[12.5px] font-medium" style={{ color: t.muted }}>
+                Opens this gallery in {realBrowser}
+              </p>
+            )}
           </>
-        ) : (
-          <InstallSteps platform={platform} inApp={!!inApp} apk={apkInBrowser} theme={t} onOpenPhotos={openPhotos} />
         )}
 
-        <button type="button" onClick={() => onChoose("browser")} className="mt-3 h-12 w-full cursor-pointer rounded-full text-[15px] font-bold" style={{ color: t.text, border: `1px solid ${t.border}` }}>
-          {step === "install" ? "Continue in browser for now" : "Continue in browser"}
-        </button>
+        {step === "leave" && (
+          <>
+            <p className="mt-4 text-[14px] font-semibold leading-[1.5]" style={{ color: t.muted }}>
+              {inApp?.app ?? "This app"} didn’t open it for us. Two quick taps will:
+            </p>
+            <Steps
+              theme={t}
+              steps={["Tap the ••• or ⋮ menu at the top or bottom of this screen.", `Choose “Open in browser” (it may say “Open in ${inApp?.platform === "ios" ? "Safari" : "Chrome"}”).`]}
+            />
+            {canLeave && (
+              <button type="button" onClick={continueInBrowser} disabled={busy !== null} className={`mt-6 ${primary}`} style={primaryStyle}>
+                <IconBrowser size={18} /> {busy === "browser" ? "Opening…" : "Try again"}
+              </button>
+            )}
+            <button type="button" onClick={copyGalleryLink} className={`mt-3 ${secondary}`} style={secondaryStyle}>
+              <IconCopy size={16} /> <span aria-live="polite">{copied ? "Link copied" : `Copy link to paste in ${realBrowser}`}</span>
+            </button>
+            <div className="mt-2 flex justify-center gap-6">
+              {offerApp && <TextButton theme={t} label="Use the app instead" onClick={() => setStep("choose")} />}
+              {inApp && canContinueInApp(inApp) && <TextButton theme={t} label="Continue here anyway" onClick={() => onClose("stay")} />}
+            </div>
+          </>
+        )}
+
+        {step === "install" && (
+          <>
+            <InstallSteps platform={platform} inApp={inApp !== null} apk={apkInBrowser} theme={t} onOpenPhotos={openPhotos} />
+            <button type="button" onClick={continueInBrowser} disabled={busy !== null} className={`mt-3 ${secondary}`} style={secondaryStyle}>
+              Continue in browser for now
+            </button>
+          </>
+        )}
       </div>
     </div>
   );
@@ -270,27 +487,41 @@ function InstallSteps({ platform, inApp, apk, theme: t, onOpenPhotos }: { platfo
         ];
   return (
     <>
-      <ol className="mt-4 space-y-2.5 text-[14.5px] font-semibold" style={{ color: t.text }}>
-        {steps.map((s, i) => (
-          <li key={i} className="flex gap-3">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12.5px] font-extrabold" style={{ background: t.brand, color: t.onBrand }}>
-              {i + 1}
-            </span>
-            <span className="pt-0.5">{s}</span>
-          </li>
-        ))}
-      </ol>
+      <Steps theme={t} steps={steps} />
       <button type="button" onClick={onOpenPhotos} className="mt-6 h-12 w-full cursor-pointer rounded-full text-[15px] font-extrabold active:scale-[0.98]" style={{ background: t.brand, color: t.onBrand }}>
         Open my photos in the app
       </button>
       {platform === "android" && (
         <p className="mt-2 text-center text-[12.5px]" style={{ color: t.muted }}>
-          Vyavasth isn&apos;t on the Play Store yet, so Android asks you to confirm.{" "}
+          This download isn&apos;t from the Play Store, so Android asks you to confirm.{" "}
           <a href={apk} className="font-bold underline" style={{ color: t.text }}>
             Download again
           </a>
         </p>
       )}
     </>
+  );
+}
+
+function Steps({ steps, theme: t }: { steps: string[]; theme: SheetTheme }) {
+  return (
+    <ol className="mt-4 space-y-2.5 text-[14.5px] font-semibold" style={{ color: t.text }}>
+      {steps.map((s, i) => (
+        <li key={i} className="flex gap-3">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12.5px] font-extrabold" style={{ background: t.brand, color: t.onBrand }}>
+            {i + 1}
+          </span>
+          <span className="pt-0.5">{s}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function TextButton({ label, onClick, theme: t }: { label: string; onClick: () => void; theme: SheetTheme }) {
+  return (
+    <button type="button" onClick={onClick} className="min-h-[44px] cursor-pointer text-[13.5px] font-bold underline underline-offset-2" style={{ color: t.muted }}>
+      {label}
+    </button>
   );
 }

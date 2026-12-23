@@ -9,11 +9,10 @@ import { useUpgradeModal } from "@/components/billing/UpgradeModalProvider";
 import { useOfferAudience, useShowcasedEventCoupon } from "@/components/billing/useFirstPurchase";
 import { useReferredOffer } from "@/components/billing/useReferredOffer";
 import { referralWelcomeCopy } from "@/lib/offer-audience";
-import { CopyCouponCode } from "@/components/billing/FirstPurchaseNotice";
 import { isStorageSnapshot } from "@/lib/billing-types";
 import { isFreeFirstEventOffer } from "@/lib/checkout-summary";
 import type { SubscriptionSnapshot } from "@/lib/billing-types";
-import { formatOfferDate, formatStorage } from "@/lib/plans";
+import { formatStorage } from "@/lib/plans";
 import { Modal } from "@/components/ui/Modal";
 import { IconGift, IconSparkle } from "@/components/ui/icons";
 import { Button } from "@/components/ui/Button";
@@ -40,13 +39,13 @@ function readyToUse(snapshot: SubscriptionSnapshot | null): string | null {
  * mounted on the dashboard home (not the layout) so it never fires while
  * deep-linked into an event page.
  *
- * Two versions, decided by whether the studio can create an event yet:
+ * Decided by whether the studio can create an event yet:
  *  - It can (the Free plan gave it events at signup, or it has already paid):
  *    a "you're all set" note quoting what it has.
- *  - It cannot (no free events, nothing paid): an invitation to buy, with the
- *    coupon Vyavasth showcases for event purchases when there is one (its
- *    headline and code, from the API). "Not now" leaves the studio on the
- *    dashboard, where FirstPurchaseNotice keeps the coupon in view.
+ *  - It cannot (no free events, nothing paid): no dialog at all. Add event
+ *    opens instead (event type, details, then "Continue to pay" for that one
+ *    event), so a first purchase is one event, never a bulk pack. Bharat's
+ *    call (2026-12-14): a big first payment is friction for a new studio.
  *
  * While the first event is free (the exclusive offer at 100% off, FIRSTONUS),
  * a studio that cannot create an event yet skips the invitation: the
@@ -114,11 +113,6 @@ export function WelcomeDialog({ onCreateEvent }: { onCreateEvent?: () => void } 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, freeFirstEvent]);
 
-  function choosePlan() {
-    handleClose();
-    openUpgradeModal({ preset: "event" });
-  }
-
   /** The referred studio's one button: Add event, in pay mode, with its referral offer applied. */
   function createEvent() {
     handleClose();
@@ -126,7 +120,24 @@ export function WelcomeDialog({ onCreateEvent }: { onCreateEvent?: () => void } 
     else openUpgradeModal({ preset: "event" });
   }
 
-  if (!open || freeFirstEvent) return null;
+  // First visit, not paid yet, no free event and no referral invitation to
+  // show: no pop-up. Add event opens straight away (the dashboard's
+  // onCreateEvent), where the studio picks the event type, fills in the
+  // details and pays for just that one event ("Continue to pay"). A first
+  // purchase of one event is a small step; a bulk offer is never applied here.
+  const startCreation = open && unpaid && !freeFirstEvent && !(referredWelcome && referredOffer.state === "ready");
+  const startedRef = useRef(false);
+  useEffect(() => {
+    if (!startCreation || startedRef.current) return;
+    startedRef.current = true;
+    void markSeen();
+    if (onCreateEvent) onCreateEvent();
+    else openUpgradeModal({ preset: "event" });
+    // markSeen is guarded by a ref; onCreateEvent and openUpgradeModal are stable enough here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startCreation]);
+
+  if (!open || freeFirstEvent || startCreation) return null;
 
   if (referredWelcome && referredOffer.state === "ready") {
     const copy = referralWelcomeCopy({ studioName: referredOffer.studioName, rewardSentence: referredOffer.rewardSentence });
@@ -143,51 +154,6 @@ export function WelcomeDialog({ onCreateEvent }: { onCreateEvent?: () => void } 
           <Button size="touch" type="button" onClick={createEvent} className="mt-2 w-full">
             {copy.cta}
           </Button>
-        </div>
-      </Modal>
-    );
-  }
-
-  if (unpaid) {
-    return (
-      <Modal open={open} onClose={handleClose} title="Your studio is ready" size="sm" dismissOnBackdrop={false}>
-        <div className="flex flex-col items-center gap-4 text-center">
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta)]">
-            <IconSparkle size={26} />
-          </span>
-          <p className="text-sm text-[var(--color-brand-muted)]">
-            Your studio is verified. Buy your first event to create a gallery, share the QR, and watch the
-            deliveries land.
-          </p>
-          {coupon && (
-            <div className="flex w-full flex-col items-center gap-2 rounded-field bg-[var(--color-brand-terracotta-soft)] px-4 py-3">
-              <p className="text-base font-bold text-[var(--color-brand-ink)]">{coupon.headline}</p>
-              {coupon.subline && <p className="text-xs text-[var(--color-brand-muted)]">{coupon.subline}</p>}
-              <CopyCouponCode code={coupon.code} />
-              {coupon.valid_until != null && (
-                <p className="text-xs text-[var(--color-brand-muted)]">Valid till {formatOfferDate(coupon.valid_until)}</p>
-              )}
-            </div>
-          )}
-          <div className="mt-2 flex w-full flex-col gap-2">
-            <Button size="touch"
-              type="button"
-              onClick={choosePlan}
-              className="w-full"
-            >
-              Buy events
-            </Button>
-            <button
-              type="button"
-              onClick={handleClose}
-              className="brand-focus inline-flex h-11 w-full items-center justify-center rounded-field border border-[var(--color-brand-border)] text-[14px] font-semibold text-[var(--color-brand-ink)] transition-colors hover:bg-[var(--color-brand-hover)]"
-            >
-              Not now
-            </button>
-          </div>
-          <p className="text-xs text-[var(--color-brand-muted)]">
-            You can look around and finish your profile first. Events can be created after your first purchase.
-          </p>
         </div>
       </Modal>
     );

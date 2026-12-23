@@ -14,6 +14,8 @@ import { SubscriptionBanner } from "@/components/billing/SubscriptionBanner";
 import { RemindersProvider } from "@/components/dashboard/RemindersProvider";
 import { CustomDomainDialog } from "@/components/dashboard/CustomDomainDialog";
 import { Spinner } from "@/components/ui/Spinner";
+import { StudioTermsGate } from "@/components/legal/StudioTermsGate";
+import type { StudioTermsState } from "@/lib/legal";
 
 export default function DashboardLayout({
   children,
@@ -23,6 +25,8 @@ export default function DashboardLayout({
   const router = useRouter();
   const pathname = usePathname();
   const [ready, setReady] = useState(false);
+  // Whether THIS user must still accept the Studio Terms (from company details).
+  const [studioTerms, setStudioTerms] = useState<StudioTermsState | null>(null);
 
   useEffect(() => {
     if (!isAuthenticated()) {
@@ -64,6 +68,7 @@ export default function DashboardLayout({
       getCompanyDetails()
         .then((res) => {
           setCompany(res.company);
+          if (res.studio_terms) setStudioTerms(res.studio_terms);
         })
         .catch(() => {
           /* best-effort; the cache simply stays as it was */
@@ -72,6 +77,7 @@ export default function DashboardLayout({
       getCompanyDetails()
         .then((res) => {
           setCompany(res.company);
+          if (res.studio_terms) setStudioTerms(res.studio_terms);
           if (needsOnboarding(res.company)) {
             router.replace("/onboarding");
             return;
@@ -106,6 +112,8 @@ export default function DashboardLayout({
                 `should_show` is computed server-side, so wherever they land is
                 where the prompt appears. */}
             <CustomDomainDialog />
+            {/* Every studio user who has not accepted the current Studio Terms. */}
+            <StudioTermsGate state={studioTerms} onAccepted={setStudioTerms} />
           </RemindersProvider>
         </UpgradeModalProvider>
       </SubscriptionProvider>

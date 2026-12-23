@@ -41,6 +41,7 @@ import {
   IconMonitor,
   IconWarningCircle,
   IconFolderTree,
+  IconClock,
 } from "./icons";
 import { Button } from "@/components/ui/Button";
 import { useDialogLayer } from "@/components/ui/useDialogLayer";
@@ -57,6 +58,23 @@ export type UploadPlan = (
   watermark: boolean;
   /** The preset to stamp; null = the studio's default preset. */
   watermarkPresetId: string | null;
+  /** Upload units this batch was priced at (pay per event), so batches added
+   *  behind it are checked against what will be left. Null when uncapped. */
+  capUnits?: number | null;
+  /** This batch's estimated size in GB (storage plans), likewise. */
+  estimateGB?: number | null;
+};
+
+/** Uploads already running or queued ahead of the batch being picked. */
+export type UploadQueueAhead = {
+  /** Batches ahead, the running one included. */
+  batches: number;
+  /** Photos ahead that are not in the gallery yet. */
+  photos: number;
+  /** Upload units they will use (pay per event). */
+  units: number;
+  /** Estimated GB they will add (storage plans). */
+  gb: number;
 };
 
 /** The three quality tiers, in the order they're offered.
@@ -168,6 +186,12 @@ type Props = {
   eventType?: string | null;
   /** Files already chosen outside the dialog (dropped on the empty event's drop zone): added once, as if picked here. */
   initialFiles?: File[];
+  /**
+   * An upload is running (and maybe others are queued). The batch picked here
+   * joins the queue, and the event's limits are checked against what will be
+   * left once the uploads ahead of it have landed. Null when nothing is running.
+   */
+  queueAhead?: UploadQueueAhead | null;
 };
 
 type Analysis = {
@@ -202,6 +226,7 @@ export function UploadModal({
   sessionWatermark = null,
   eventType = null,
   initialFiles,
+  queueAhead = null,
 }: Props) {
   // One dialog, several views. The destination picker used to be a separate
   // modal that unmounted to make way for this one — that double backdrop
@@ -286,7 +311,9 @@ export function UploadModal({
   // count-based plans and while usage is still loading.
   const { dlpUsage, dlpLoading } = useChrome();
   const storageGated = isStorageBasedPlan(dlpUsage?.service_type);
-  const remainingGB = dlpUsage?.remaining ?? null;
+  // What is left once the uploads already running or queued have landed.
+  const aheadGB = queueAhead?.gb ?? 0;
+  const remainingGB = dlpUsage?.remaining != null ? Math.max(0, dlpUsage.remaining - aheadGB) : null;
   // null = not yet estimated; number = estimated GB. Re-derived on selection change.
   const [estimateGB, setEstimateGB] = useState<number | null>(null);
   const [estimating, setEstimating] = useState(false);
@@ -605,7 +632,11 @@ export function UploadModal({
     : 0;
   /** What the Upload button sends: the selection minus the skipped files. */
   const uploadCount = files.length - skippedFiles.length;
-  const capOverBy = capCheck ? photoCapOverBy(capCheck.cap, capIncoming) : 0;
+  /** Units the uploads running or queued ahead of this one will still use:
+   *  the limit has to fit them too, or this batch pauses on it halfway. */
+  const capAhead = queueAhead?.units ?? 0;
+  const capIncomingWithAhead = capIncoming + capAhead;
+  const capOverBy = capCheck ? photoCapOverBy(capCheck.cap, capIncomingWithAhead) : 0;
   const overCap = capOverBy > 0;
   // True while a capped event's fit is still unknown. Upload stays disabled
   // until it clears, exactly like `estimatePending` for a storage plan.
@@ -833,6 +864,9 @@ export function UploadModal({
       setSavingPrefs(false);
     }
 
+    // What later batches are checked against while this one waits or runs.
+    const facts = { capUnits: capCheck ? capIncoming : null, estimateGB: storageGated ? estimateGB : null };
+
     // Tier and a count bucket only: never a file or folder name.
     trackEvent("upload_started", { tier: uploadTierWord(variant), photo_count_bucket: photoCountBucket(uploadCount) });
 
@@ -853,13 +887,14 @@ export function UploadModal({
         targetFolderName: target.name,
         variant,
         watermark: allowWatermark, watermarkPresetId: presetChoice,
+        ...facts,
       });
       onClose();
       return;
     }
     if (resolvedGroups) {
       // The `mixed` case, already answered on step 1.
-      onStart({ mode: "grouped", groups: keepGroups(resolvedGroups), variant, watermark: allowWatermark, watermarkPresetId: presetChoice });
+      onStart({ mode: "grouped", groups: keepGroups(resolvedGroups), variant, watermark: allowWatermark, watermarkPresetId: presetChoice, ...facts });
       onClose();
       return;
     }
@@ -869,12 +904,13 @@ export function UploadModal({
         groups: keepGroups([{ name: directName ?? defaultFolderName(), files: analysis.looseFiles }]),
         variant,
         watermark: allowWatermark, watermarkPresetId: presetChoice,
+        ...facts,
       });
       onClose();
       return;
     }
     // grouped → every photo already belongs to a named folder.
-    onStart({ mode: "grouped", groups: keepGroups(analysis.subGroups), variant, watermark: allowWatermark, watermarkPresetId: presetChoice });
+    onStart({ mode: "grouped", groups: keepGroups(analysis.subGroups), variant, watermark: allowWatermark, watermarkPresetId: presetChoice, ...facts });
     onClose();
   }
 
@@ -1236,6 +1272,7 @@ export function UploadModal({
               remainingGB={remainingGB}
               over={overStorage}
               variant={variant}
+              afterQueue={aheadGB > 0}
             />
           )}
 
@@ -1291,8 +1328,9 @@ export function UploadModal({
           )}
           {step === "preferences" && hasSelection && capCheck && !overCap && (
             <p className="border-t border-[var(--color-brand-border)] px-6 py-2.5 text-right text-[13px] tabular-nums text-[var(--color-brand-body-strong)]">
-              {(capCheck.cap.used + capIncoming).toLocaleString("en-IN")} of{" "}
+              {(capCheck.cap.used + capIncomingWithAhead).toLocaleString("en-IN")} of{" "}
               {capCheck.cap.cap.toLocaleString("en-IN")} uploads used after this upload
+              {capAhead > 0 && " and the ones ahead of it"}
             </p>
           )}
           {step === "preferences" && hasSelection && capCheck && overCap && (
@@ -1300,7 +1338,8 @@ export function UploadModal({
               <PhotoCapPanel
                 bookingId={bookingId}
                 photoCap={capCheck.cap}
-                incoming={capIncoming}
+                incoming={capIncomingWithAhead}
+                incomingAhead={capAhead}
                 context="selection"
                 refreshPhotoCap={refreshPhotoCap}
                 onTermsOpenChange={setTermsOpen}
@@ -1309,7 +1348,7 @@ export function UploadModal({
                   // Paid and confirmed. If it now fits, upload without making
                   // the studio press Upload again; if it still does not (the
                   // purchase was smaller than the overrun), the panel stays.
-                  if (photoCapOverBy(fresh, capIncoming) <= 0) void startUpload({ capCleared: true });
+                  if (photoCapOverBy(fresh, capIncomingWithAhead) <= 0) void startUpload({ capCleared: true });
                 }}
                 secondary={{
                   label: "Go back and select fewer photos",
@@ -1317,6 +1356,24 @@ export function UploadModal({
                 }}
               />
             </div>
+          )}
+
+          {/* An upload is already running: say plainly what pressing Upload
+              does now, so the studio can add this camera and walk away. */}
+          {queueAhead && queueAhead.batches > 0 && (
+            <p
+              role="status"
+              className="flex items-start gap-2 border-t border-[var(--color-brand-border)] bg-[var(--color-brand-terracotta-soft)] px-4 py-2.5 text-[12.5px] leading-relaxed text-[var(--color-brand-terracotta-deep)] sm:px-6"
+            >
+              <IconClock size={14} className="mt-0.5 shrink-0" />
+              <span>
+                {queueAhead.batches === 1
+                  ? "An upload is running. "
+                  : `${queueAhead.batches.toLocaleString("en-IN")} uploads are ahead of this one. `}
+                These photos join the queue and start by themselves when{" "}
+                {queueAhead.batches === 1 ? "it finishes" : "those finish"} — you can close this and keep working.
+              </span>
+            </p>
           )}
 
           {/* Footer */}
@@ -1364,7 +1421,7 @@ export function UploadModal({
                   ? "Saving preferences…"
                   : capPending
                     ? "Checking upload limit…"
-                    : `Upload · ${uploadCount.toLocaleString("en-IN")} photo${uploadCount === 1 ? "" : "s"}`}
+                    : `${queueAhead && queueAhead.batches > 0 ? "Add to queue" : "Upload"} · ${uploadCount.toLocaleString("en-IN")} photo${uploadCount === 1 ? "" : "s"}`}
               </Button>
             ) : (
               <Button
@@ -1549,8 +1606,8 @@ function DropZone({
  * — neither of which mobile browsers give us. The entry points are already
  * desktop-only, so this is the belt to that pair of braces: if the dialog is
  * ever opened on an unsupported device, it says so instead of offering a drop
- * zone and file input that would half-work. Where MOBILE_UPLOAD_ENABLED (dev
- * builds) both are lifted, and the dialog falls back to the photo picker.
+ * zone and file input that would half-work. Where MOBILE_UPLOAD_ENABLED (on in
+ * every build now) both are lifted, and the dialog falls back to the photo picker.
  */
 function DesktopOnlyNotice({ onClose }: { onClose: () => void }) {
   return (
@@ -1786,12 +1843,16 @@ function StorageEstimateNotice({
   remainingGB,
   over,
   variant,
+  afterQueue = false,
 }: {
   estimating: boolean;
   estimateGB: number | null;
+  /** Already net of the uploads running or queued ahead when `afterQueue`. */
   remainingGB: number | null;
   over: boolean;
   variant: UploadVariant;
+  /** Uploads are running or queued ahead of this one. */
+  afterQueue?: boolean;
 }) {
   const sizeLabel = estimateGB !== null ? `~${formatSizeFromGB(estimateGB)}` : "—";
   // Named explicitly: the same selection estimates to wildly different totals
@@ -1807,7 +1868,8 @@ function StorageEstimateNotice({
           <p>
             This upload at <strong>{tierLabel}</strong> needs about{" "}
             <strong className="tabular-nums">{formatSizeFromGB(estimateGB)}</strong>, but you only have{" "}
-            <strong className="tabular-nums">{formatSizeFromGB(remainingGB ?? 0)}</strong> left.{" "}
+            <strong className="tabular-nums">{formatSizeFromGB(remainingGB ?? 0)}</strong> left
+            {afterQueue ? " once the uploads ahead of it finish" : ""}.{" "}
             <a
               href="/dashboard/events"
               target="_blank"
@@ -1836,7 +1898,9 @@ function StorageEstimateNotice({
           <span>Estimated upload size at {tierLabel}:</span>
           <strong className="tabular-nums text-[var(--color-brand-ink)]">{sizeLabel}</strong>
           {remainingGB !== null && (
-            <span className="tabular-nums">· {formatSizeFromGB(remainingGB)} left on your plan</span>
+            <span className="tabular-nums">
+              · {formatSizeFromGB(remainingGB)} left on your plan{afterQueue ? " after the uploads ahead" : ""}
+            </span>
           )}
         </>
       )}
@@ -2306,8 +2370,23 @@ type FsEntry = {
   isFile: boolean;
   name: string;
   file?: (cb: (f: File) => void, errCb?: (e: unknown) => void) => void;
-  createReader?: () => { readEntries: (cb: (entries: FsEntry[]) => void) => void };
+  createReader?: () => { readEntries: (cb: (entries: FsEntry[]) => void, errCb?: (e: unknown) => void) => void };
 };
+
+/**
+ * `readEntries` returns a directory's children in batches (Chrome caps each
+ * batch at 100) and must be called again until it hands back an empty array.
+ * Reading it once silently truncates every dropped folder to its first 100 files.
+ */
+async function readAllEntries(entry: FsEntry): Promise<FsEntry[]> {
+  const reader = entry.createReader!();
+  const all: FsEntry[] = [];
+  for (;;) {
+    const batch: FsEntry[] = await new Promise((resolve, reject) => reader.readEntries(resolve, reject));
+    if (batch.length === 0) return all;
+    all.push(...batch);
+  }
+}
 
 async function walkEntry(entry: FsEntry, out: File[], prefix: string): Promise<void> {
   if (entry.isFile && entry.file) {
@@ -2323,8 +2402,7 @@ async function walkEntry(entry: FsEntry, out: File[], prefix: string): Promise<v
     });
   }
   if (entry.isDirectory && entry.createReader) {
-    const reader = entry.createReader();
-    const children: FsEntry[] = await new Promise((resolve) => reader.readEntries((ents) => resolve(ents)));
+    const children = await readAllEntries(entry);
     for (const c of children) {
       await walkEntry(c, out, prefix ? `${prefix}/${entry.name}` : entry.name);
     }

@@ -658,11 +658,14 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
   const wasActiveRef = useRef(false);
   // How many photos this run finished, kept while it is active: the engine
   // resets its counters when it stops, and the dialog should say "N photos
-  // uploaded" about THIS run, not the whole gallery.
+  // uploaded" about THIS run, not the whole gallery. A chain of queued batches
+  // is one run here (the engine holds `isUploading` across the hand-overs),
+  // so the earlier batches' photos are added on.
   const runDoneRef = useRef(0);
+  const queueDoneBefore = engine.queue.donePhotosBefore;
   useEffect(() => {
     const isActive = engine.progress.isUploading || engine.progress.isSavingMetadata;
-    if (isActive) runDoneRef.current = Math.max(runDoneRef.current, engine.progress.photosDone);
+    if (isActive) runDoneRef.current = Math.max(runDoneRef.current, queueDoneBefore + engine.progress.photosDone);
     if (wasActiveRef.current && !isActive) {
       const ranDone = runDoneRef.current;
       runDoneRef.current = 0;
@@ -691,7 +694,7 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
       })();
     }
     wasActiveRef.current = isActive;
-  }, [engine.progress.isUploading, engine.progress.isSavingMetadata, engine.progress.photosDone, reload, reloadBooking, refreshDlpUsage, refreshArchiveTiers, readGalleryStatus]);
+  }, [engine.progress.isUploading, engine.progress.isSavingMetadata, engine.progress.photosDone, queueDoneBefore, reload, reloadBooking, refreshDlpUsage, refreshArchiveTiers, readGalleryStatus]);
 
   /* ── derived ────────────────────────────────────────────────── */
 

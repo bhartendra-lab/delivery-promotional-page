@@ -6,7 +6,8 @@ import { setCompany } from "@/lib/auth";
 import type { Company } from "@/lib/types";
 import { Modal } from "@/components/ui/Modal";
 import { IconWarningCircle } from "@/components/ui/icons";
-import { PhoneField, extractIndianNational } from "./SettingsUI";
+import { PhoneField } from "./SettingsUI";
+import { formatPhone, isValidPhone, samePhone } from "@/lib/phone";
 import { OtpCodeStep } from "./OtpCodeStep";
 import { Button } from "@/components/ui/Button";
 
@@ -30,14 +31,11 @@ export function ChangeWhatsappModal({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // extractIndianNational returns null for a stored value that doesn't
-  // unambiguously parse as an Indian mobile number (legacy/foreign data) —
-  // falling back to "" there means the "already your current number" guard
-  // simply doesn't fire rather than guessing, consistent with how the
-  // read-only display (VerifiedWhatsappField) treats the same ambiguity.
-  const currentLast10 = extractIndianNational(currentNumber) ?? "";
-  const validPhone = phone.length === 10;
-  const sameAsCurrent = validPhone && phone === currentLast10;
+  // samePhone is false for a stored value it cannot place (legacy or
+  // unlisted data), so the "already your current number" guard simply doesn't
+  // fire there rather than guessing.
+  const validPhone = isValidPhone(phone);
+  const sameAsCurrent = validPhone && samePhone(phone, currentNumber);
 
   function handleClose() {
     setStep("number");
@@ -68,7 +66,7 @@ export function ChangeWhatsappModal({
     handleClose();
   }
 
-  const displayPhone = `+91 ${phone.slice(0, 5)} ${phone.slice(5)}`;
+  const displayPhone = formatPhone(phone);
 
   return (
     <Modal open={open} onClose={handleClose} title="Change WhatsApp number" size="sm">

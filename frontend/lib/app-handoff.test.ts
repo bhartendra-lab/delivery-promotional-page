@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildIntentUrl, buildPlayUrl, fallbackTarget, handoffPlatform, handoffUrl, installRoute, itmsServicesUrl, shouldOfferAppHandoff } from "./app-handoff.ts";
+import { buildIntentUrl, buildPlayIntentUrl, buildPlayUrl, fallbackTarget, handoffDialog, handoffPlatform, handoffUrl, installRoute, itmsServicesUrl, shouldOfferAppHandoff, withBrowserChosen } from "./app-handoff.ts";
 
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 const IPAD_DESKTOP_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
@@ -33,6 +33,9 @@ const TABLE: [string, Partial<Parameters<typeof shouldOfferAppHandoff>[0]>, bool
   ["iOS, APK + Play package only (no App Store id): not offered", { env: { enabled: true, playPackage: "in.vyavasth.gallery", androidApkUrl: "https://cdn.example/app.apk" } }, false],
   ["iOS, Ad Hoc manifest, no App Store", { env: { enabled: true, iosManifestUrl: "https://cdn.example/manifest.plist" } }, true],
   ["iOS with only an APK: not offered", { env: { enabled: true, androidApkUrl: "https://cdn.example/app.apk" } }, false],
+  ["iOS-only rollout: iPhone asked", { env: { ...env, platforms: ["ios"] } }, true],
+  ["iOS-only rollout: iPad asked", { ua: IPAD_DESKTOP_UA, maxTouchPoints: 5, env: { ...env, platforms: ["ios"] } }, true],
+  ["iOS-only rollout: Android not asked, even with the APK", { ua: ANDROID, uaMobile: true, env: { ...env, platforms: ["ios"], androidApkUrl: "https://cdn.example/app.apk" } }, false],
   ["already chose this session", { sessionChoice: "browser" }, false],
   ["paused gallery", { event: { is_active: false } }, false],
   ["expired gallery", { event: { gallery_publish_status: "expired" } }, false],
@@ -66,6 +69,27 @@ test("handoff link and fallback targets", () => {
   assert.equal(fallbackTarget({ platform: "ios", uid: "abc", env, galleryBase: "https://deliver.vyavasth.in" }), "https://apps.apple.com/app/id123");
   assert.equal(fallbackTarget({ platform: "android", uid: "abc", env, galleryBase: "x" }), buildPlayUrl("in.vyavasth.gallery", "abc"));
   assert.equal(fallbackTarget({ platform: null, uid: "abc", env, galleryBase: "https://deliver.vyavasth.in/" }), "https://deliver.vyavasth.in/event/abc");
+});
+
+test("handoffDialog: asked once in a real browser, every time inside another app's", () => {
+  const base = { canOfferApp: true, inApp: false, sessionChoice: null, stayedHere: false };
+  assert.equal(handoffDialog(base), "choice");
+  assert.equal(handoffDialog({ ...base, sessionChoice: "browser" }), "none");
+  assert.equal(handoffDialog({ ...base, canOfferApp: false }), "none");
+  assert.equal(handoffDialog({ ...base, inApp: true }), "choice");
+  assert.equal(handoffDialog({ ...base, inApp: true, sessionChoice: "app" }), "choice");
+  assert.equal(handoffDialog({ ...base, inApp: true, canOfferApp: false }), "leave");
+  assert.equal(handoffDialog({ ...base, inApp: true, stayedHere: true }), "none");
+});
+
+test("buildPlayIntentUrl opens the Play Store app with the referrer intact", () => {
+  const url = buildPlayIntentUrl("in.vyavasth.gallery", "abc");
+  assert.ok(url.startsWith("intent://play.google.com/store/apps/details?id=in.vyavasth.gallery&referrer=vy_uid%3Dabc%26utm_source%3Dgallery#Intent;scheme=https;package=com.android.vending;"));
+  assert.ok(url.endsWith(";end"));
+});
+
+test("withBrowserChosen keeps the rest of the link", () => {
+  assert.equal(withBrowserChosen("https://studio.example/event/abc?extend=1"), "https://studio.example/event/abc?extend=1&vy_browser=1");
 });
 
 test("installRoute: direct install wins over the store, per platform", () => {

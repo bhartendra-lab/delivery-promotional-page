@@ -41,10 +41,11 @@ import {
 import { SOCIAL_PLATFORM_BY_KEY, isSocialPlatformKey } from "@/lib/social-platforms";
 import { COUPLE_ROLE_LABEL, coupleSlotsMissingNumber, eventClientsToAdd, hasClientNumber, type CoupleSlot } from "@/lib/event-clients";
 import { Tip } from "@/components/ui/Tip";
-import { IconCaretDown } from "@/components/ui/icons";
+import { IconCaretDown, IconPlus } from "@/components/ui/icons";
 import { BrandingReminderDialog } from "./BrandingReminderDialog";
 import { CoupleContactsCard } from "./CoupleContactsCard";
 import { EventClientsCard } from "./EventClientsCard";
+import { AddPersonDialog } from "./AddPersonDialog";
 import { useGalleryGettingReady } from "./useGalleryGettingReady";
 import { shareWaitWarning } from "@/lib/gallery-processing";
 import type { GalleryProcessingStatus } from "@/lib/types";
@@ -403,7 +404,7 @@ const LEVELS: ReadonlyArray<{ value: GuestAccessLevel; label: string }> = [
 /** Three different empty states: nobody yet (EMPTY_LABEL, per filter), nobody
  *  matches a search (the search line below), and the filter has no one. */
 const EMPTY_LABEL: Record<GuestFilter, string> = {
-  all: "No one yet. Guests appear here once they open your gallery link.",
+  all: "No one yet. Guests appear here once they open your gallery link, or use Add person to add someone yourself.",
   client: "No Clients yet. Use Change on anyone below to make them a Client.",
   host: "No one with full access yet. Anyone who enters the family passcode, or whom you give full access, appears here.",
   guest: "Everyone here has full access.",
@@ -448,6 +449,7 @@ function GuestsPanel({
   const [search, setSearch] = useState("");
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
 
   // The whole list, once: it is one unpaginated response either way, and
   // holding all of it is what lets each level show its count. The level and
@@ -523,8 +525,12 @@ function GuestsPanel({
           {!loading && !error && guests && (
             <span className="font-semibold tabular-nums text-[var(--color-brand-muted)]">· {total.toLocaleString("en-IN")}</span>
           )}
-          <Tip text={`Everyone who opened the gallery link, plus Clients you added. ${note}`} />
+          <Tip text={`Everyone who opened the gallery link, plus anyone you added. ${note}`} />
         </h3>
+        <Button variant="secondary" size="sm" type="button" onClick={() => setAdding(true)} className="shrink-0 gap-1.5 px-3">
+          <IconPlus size={13} />
+          Add person
+        </Button>
         <Button variant="secondary" size="sm"
           type="button"
           onClick={handleExport}
@@ -658,6 +664,7 @@ function GuestsPanel({
             </div>
           ))}
       </div>
+      <AddPersonDialog open={adding} onClose={() => setAdding(false)} bookingId={bookingId} guestNote={guestsSee} onAdded={() => void load()} />
     </section>
   );
 }

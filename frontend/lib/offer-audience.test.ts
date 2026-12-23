@@ -100,3 +100,66 @@ test("none of the copy uses a dash or the word coupon", () => {
   ];
   for (const line of all) assert.doesNotMatch(String(line), /[–—]|coupon/i);
 });
+
+test("the login page: the offer codes cookie decides while it is there", async () => {
+  const { loginOfferMode: mode } = await import("./offer-audience.ts");
+  assert.equal(mode({ hasStoredReferral: false, noOffersFlag: true, offerCodes: ["TIER"] }), "offers", "a pay per event customer sees TIER");
+  assert.equal(mode({ hasStoredReferral: false, noOffersFlag: false, offerCodes: [] }), "offers", "the slides are narrowed per coupon (loginVisibleCoupons)");
+  assert.equal(mode({ hasStoredReferral: true, noOffersFlag: false, offerCodes: ["TIER"] }), "referral");
+  assert.equal(mode({ hasStoredReferral: false, noOffersFlag: true, offerCodes: null }), "brand", "no cookie: the old flag");
+});
+
+test("offer codes pick the coupons, in the list's order; an older API filters nothing", async () => {
+  const { offerCodesOf, onlyOfferCodes } = await import("./offer-audience.ts");
+  const list = [{ code: "FIRSTONUS" }, { code: "TIER" }, { code: "STORAGE5" }];
+  assert.deepEqual(offerCodesOf({ offer_codes: ["tier"] }), ["TIER"]);
+  assert.equal(offerCodesOf({}), null);
+  assert.equal(offerCodesOf(null), null);
+  assert.deepEqual(onlyOfferCodes(list, ["TIER", "STORAGE5"]).map((c) => c.code), ["TIER", "STORAGE5"]);
+  assert.deepEqual(onlyOfferCodes(list, []), []);
+  assert.deepEqual(onlyOfferCodes(list, null).map((c) => c.code), ["FIRSTONUS", "TIER", "STORAGE5"]);
+});
+
+test("the tiered offer: its own tiers, smallest first, worded as Buy N get M free", async () => {
+  const { isTierOffer, offerTiers, tierLabel, moreTiersLine } = await import("./offer-audience.ts");
+  const tier = {
+    reward_type: "bonus_events",
+    bonus_tiers: [
+      { min_quantity: 10, bonus_events: 3 },
+      { min_quantity: 5, bonus_events: 2 },
+      { min_quantity: 15, bonus_events: 4 },
+      { min_quantity: 20, bonus_events: 5 },
+      { min_quantity: 25, bonus_events: 6 },
+    ],
+  };
+  assert.equal(isTierOffer(tier), true);
+  assert.equal(isTierOffer({ reward_type: "percent_off", bonus_tiers: null }), false);
+  assert.equal(isTierOffer({ reward_type: "bonus_events", bonus_tiers: [] }), false);
+  assert.deepEqual(offerTiers(tier, 3).map(tierLabel), ["Buy 5 get 2 free", "Buy 10 get 3 free", "Buy 15 get 4 free"]);
+  assert.equal(moreTiersLine(tier, 3), "Up to 6 free events when you buy 25");
+  assert.equal(moreTiersLine(tier, 5), null);
+  for (const line of offerTiers(tier).map(tierLabel)) assert.doesNotMatch(line, /[–—]/);
+});
+
+test("login slides: the cookie narrows event offers only; STORAGE5 shows as it always did", async () => {
+  const { loginVisibleCoupons } = await import("./offer-audience.ts");
+  const list = [
+    { code: "TIER", audience: "event", exclusive: false },
+    { code: "STORAGE5", audience: "storage", exclusive: false },
+    { code: "FIRSTONUS", audience: "event", exclusive: true },
+  ];
+  const codes = (c: string[] | null) => loginVisibleCoupons(list, c).map((x) => x.code);
+  assert.deepEqual(codes(null), ["TIER", "STORAGE5", "FIRSTONUS"], "no cookie: everything showcased");
+  assert.deepEqual(codes(["TIER"]), ["TIER", "STORAGE5"], "a pay per event studio");
+  assert.deepEqual(codes([]), ["STORAGE5"], "a storage studio, or one that redeemed TIER");
+  assert.deepEqual(codes(["TIER", "FIRSTONUS"]), ["TIER", "STORAGE5", "FIRSTONUS"], "a new studio while the free event is on");
+});
+
+test("one event's price beside the bulk offer comes from the plan, worded with its GST switch", async () => {
+  const { oneEventPriceLine } = await import("./offer-audience.ts");
+  assert.equal(oneEventPriceLine([{ service_type: "Event-based", event_unit_price: 399, gst_inclusive: false }]), "1 event: ₹399 + GST");
+  assert.equal(oneEventPriceLine([{ service_type: "Event-based", event_unit_price: 471 }]), "1 event: ₹471", "absent switch = GST included");
+  assert.equal(oneEventPriceLine([{ service_type: "Monthly", event_unit_price: null }]), null);
+  assert.equal(oneEventPriceLine([{ service_type: "Event-based", event_unit_price: 0 }]), null);
+  assert.equal(oneEventPriceLine(null), null);
+});

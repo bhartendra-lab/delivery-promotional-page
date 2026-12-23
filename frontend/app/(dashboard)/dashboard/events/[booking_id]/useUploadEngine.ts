@@ -1,11 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ensureFolders, listResumableRecords } from "@/lib/r2-upload/engine";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { listResumableRecords } from "@/lib/r2-upload/engine";
 import { getUploadEngine } from "@/lib/r2-upload/registry";
-import type { EngineProgress, UploadInput, UploadRecord } from "@/lib/r2-upload/types";
+import type { EngineProgress, UploadRecord } from "@/lib/r2-upload/types";
 import type { UploadVariant } from "@/lib/r2-upload/compressor";
 import { sessionWatermarkOf } from "@/lib/r2-upload/session-watermark";
+import {
+  EMPTY_QUEUE,
+  groupByFirstSubfolder,
+  type UploadBatchPlan,
+  type UploadBatchSummary,
+  type UploadQueueState,
+} from "@/lib/r2-upload/upload-queue";
 
 export type UploadEngineHook = {
   progress: EngineProgress;
@@ -21,12 +28,20 @@ export type UploadEngineHook = {
    */
   sessionWatermark: boolean | null;
   /**
-   * Start a fresh run. Three modes:
+   * The batches waiting behind the running one, and the one running now.
+   * Batches run one at a time, in the order they were added.
+   */
+  queue: UploadQueueState;
+  /**
+   * Add an upload batch. It starts at once when nothing is uploading, and
+   * otherwise waits its turn — the studio can pick and add the next camera's
+   * photos while the current one uploads. Three modes:
    *  - `groups`: pre-resolved `{ name, files }[]` — folders auto-created by name.
    *  - `targetFolderId`: single-folder mode — every file goes to one existing
    *    folder, no subfolder parsing.
    *  - `files` only (legacy): subfolder structure is parsed from
    *    `webkitRelativePath`.
+   * Returns the batch as the queue shows it, or null when nothing in it can upload.
    */
   startUpload: (args: {
     files?: File[];
@@ -34,25 +49,32 @@ export type UploadEngineHook = {
     existingFolders?: Array<{ name: string; id: string }>;
     targetFolderId?: string;
     targetFolderName?: string;
-    /** The run's quality tier, chosen in the upload modal. Fixed for the run. */
+    /** The batch's quality tier, chosen in the upload modal. Fixed for the batch. */
     variant?: UploadVariant;
-    /** Stamp the studio's default watermark on this run's photos. On unless false. Fixed for the run. */
+    /** Stamp the studio's default watermark on this batch's photos. On unless false. Fixed for the batch. */
     watermark?: boolean;
-    /** The watermark preset to stamp; null = the default. Fixed for the run. */
+    /** The watermark preset to stamp; null = the default. Fixed for the batch. */
     watermarkPresetId?: string | null;
-    /**
-     * Fired synchronously once folder ids are resolved (created or reused),
-     * before the (potentially long) upload run itself. Lets the caller merge
-     * newly-created folders into its own folder list immediately, so a second
-     * upload started moments later — before any debounced DB reload lands —
-     * already sees them and doesn't re-create the same folder.
-     */
-    onFoldersEnsured?: (folders: Array<{ id: string; name: string }>) => void;
-  }) => Promise<void>;
+    /** Upload units the dialog priced the batch at (pay per event), for later batches' limit check. */
+    capUnits?: number | null;
+    /** The dialog's size estimate for the batch in GB (storage plans), likewise. */
+    estimateGB?: number | null;
+  }) => UploadBatchSummary | null;
+  /** Stop the running batch only; the next queued batch starts once it has settled. */
+  cancelAndStartNext: () => Promise<{ savedCount: number }>;
+  /** Take a waiting batch out of the queue. */
+  removeQueued: (batchId: string) => void;
+  /** Try again to start a batch that could not start. */
+  retryQueue: () => void;
   /**
-   * Cancel the in-flight run; flushes create-media for completed uploads first.
-   * Resolves with how many photos are confirmed in the gallery, for the
-   * post-cancel summary.
+   * Subscribe to folders a batch created just before it started uploading
+   * (it may start long after the dialog that added it closed).
+   */
+  onFoldersEnsured: (fn: ((folders: Array<{ id: string; name: string }>) => void) | null) => void;
+  /**
+   * Cancel the in-flight run AND every batch queued behind it; flushes
+   * create-media for completed uploads first. Resolves with how many photos
+   * are confirmed in the gallery, for the post-cancel summary.
    */
   cancelUpload: () => Promise<{ savedCount: number }>;
   /** Pause the active run — new work stops, in-flight chunks settle, state persists. */
@@ -103,6 +125,17 @@ export function useUploadEngine(bookingId: string): UploadEngineHook {
     return () => {
       unsub();
     };
+  }, [engine]);
+
+  // …and to its queue of batches. An external store read: the engine outlives
+  // this component, and the queue may have moved while it was unmounted.
+  const subscribeQueue = useCallback((onChange: () => void) => engine.subscribeQueue(() => onChange()), [engine]);
+  const getQueue = useCallback(() => engine.getQueue(), [engine]);
+  const queue: UploadQueueState = useSyncExternalStore(subscribeQueue, getQueue, () => EMPTY_QUEUE);
+
+  const foldersEnsuredListenerRef = useRef<((folders: Array<{ id: string; name: string }>) => void) | null>(null);
+  useEffect(() => {
+    return engine.onFoldersEnsured((folders) => foldersEnsuredListenerRef.current?.(folders));
   }, [engine]);
 
   // Wire engine's "uploaded" events to an external listener (used to update the live grid).
@@ -187,17 +220,21 @@ export function useUploadEngine(bookingId: string): UploadEngineHook {
     };
   }, [bookingId, progress.isUploading, progress.isSavingMetadata]);
 
-  // beforeunload guard while uploading
+  // beforeunload guard while uploading — and while batches are queued, which
+  // a reload loses outright (a browser gives back no picked file after one).
+  const hasQueued = queue.pending.length > 0;
   useEffect(() => {
-    if (!progress.isUploading && !progress.isSavingMetadata) return;
+    if (!progress.isUploading && !progress.isSavingMetadata && !hasQueued) return;
     const handler = (e: BeforeUnloadEvent) => {
       e.preventDefault();
-      e.returnValue = "Upload in progress. Leaving will pause the upload.";
+      e.returnValue = hasQueued
+        ? "Uploads are queued. Leaving will drop the queued uploads."
+        : "Upload in progress. Leaving will pause the upload.";
       return e.returnValue;
     };
     window.addEventListener("beforeunload", handler);
     return () => window.removeEventListener("beforeunload", handler);
-  }, [progress.isUploading, progress.isSavingMetadata]);
+  }, [progress.isUploading, progress.isSavingMetadata, hasQueued]);
 
   /**
    * Hold a screen wake lock for the duration of a run.
@@ -247,7 +284,7 @@ export function useUploadEngine(bookingId: string): UploadEngineHook {
   }, [progress.isUploading, progress.isSavingMetadata]);
 
   const startUpload = useCallback(
-    async ({
+    ({
       files,
       groups,
       existingFolders = [],
@@ -256,86 +293,55 @@ export function useUploadEngine(bookingId: string): UploadEngineHook {
       variant = "2560",
       watermark = true,
       watermarkPresetId = null,
-      onFoldersEnsured,
-    }: {
-      files?: File[];
-      groups?: Array<{ name: string; files: File[] }>;
-      existingFolders?: Array<{ name: string; id: string }>;
-      targetFolderId?: string;
-      targetFolderName?: string;
-      variant?: UploadVariant;
-      watermark?: boolean;
-      watermarkPresetId?: string | null;
-      onFoldersEnsured?: (folders: Array<{ id: string; name: string }>) => void;
-    }) => {
-      console.log("[upload:start] plan", {
-        mode: targetFolderId ? "single-folder" : "grouped",
-        rawFileCount: files?.length ?? 0,
-        groups: groups?.map((g) => ({ name: g.name, count: g.files.length })),
-        targetFolderId,
-        targetFolderName,
-        variant,
-        watermark,
-      });
-
+      capUnits = null,
+      estimateGB = null,
+    }: Parameters<UploadEngineHook["startUpload"]>[0]): UploadBatchSummary | null => {
+      const shared = { variant, watermark, watermarkPresetId, capUnits, estimateGB };
       // Single-folder mode: every image goes to one already-created folder,
       // no subfolder parsing.
-      if (targetFolderId) {
-        const source = files ?? (groups ?? []).flatMap((g) => g.files);
-        const cleanFiles = filterImages(source);
-        if (cleanFiles.length === 0) return;
-        const inputs: UploadInput[] = cleanFiles.map((file) => ({
-          file,
-          customFolderId: targetFolderId,
-          folderName: targetFolderName ?? "Folder",
-        }));
-        await engine.run(inputs, variant, watermark, watermarkPresetId);
-        return;
-      }
-
-      // Grouped mode: caller pre-resolved `{ name, files }[]` (folder picker,
-      // mixed-folder resolution, or direct-image naming). Fall back to parsing
-      // subfolder structure from `files` if no groups were supplied.
-      const resolvedGroups = (groups ?? groupByFirstSubfolder(filterImages(files ?? [])))
-        .map((g) => ({ name: g.name, files: filterImages(g.files) }))
-        .filter((g) => g.files.length > 0);
-      if (resolvedGroups.length === 0) return;
-
-      // Pre-seed the name→id map with folders that already exist on the server
-      // so we don't create duplicates on re-uploads.
-      const seed = new Map<string, string>();
-      for (const f of existingFolders) seed.set(f.name, f.id);
-      // Ensure folder records exist for each detected folder name.
-      const folderIdByName = await ensureFolders(
-        bookingId,
-        resolvedGroups.map((g) => g.name),
-        seed,
-      );
-      // Report newly-created folders back to the caller *before* the (possibly
-      // long) upload run, so its own folder list is up to date immediately —
-      // a second upload started moments later reuses these instead of
-      // re-creating them.
-      if (onFoldersEnsured) {
-        const knownIds = new Set(existingFolders.map((f) => f.id));
-        const newlyEnsured = resolvedGroups
-          .map((g) => ({ id: folderIdByName.get(g.name), name: g.name }))
-          .filter((f): f is { id: string; name: string } => !!f.id && !knownIds.has(f.id));
-        if (newlyEnsured.length > 0) onFoldersEnsured(newlyEnsured);
-      }
-      const inputs: UploadInput[] = [];
-      for (const g of resolvedGroups) {
-        const cfId = folderIdByName.get(g.name);
-        if (!cfId) continue;
-        for (const file of g.files) {
-          inputs.push({ file, customFolderId: cfId, folderName: g.name });
-        }
-      }
-      await engine.run(inputs, variant, watermark, watermarkPresetId);
+      const plan: UploadBatchPlan = targetFolderId
+        ? {
+            mode: "single",
+            files: files ?? (groups ?? []).flatMap((g) => g.files),
+            targetFolderId,
+            targetFolderName: targetFolderName ?? "Folder",
+            ...shared,
+          }
+        : {
+            // Grouped mode: caller pre-resolved `{ name, files }[]` (folder
+            // picker, mixed-folder resolution, or direct-image naming). Fall
+            // back to parsing subfolder structure from `files`.
+            mode: "grouped",
+            groups: groups ?? groupByFirstSubfolder(files ?? []),
+            // Folders that already exist on the server, so a batch reuses them
+            // instead of creating duplicates.
+            existingFolders,
+            ...shared,
+          };
+      console.log("[upload:start] plan", {
+        mode: plan.mode,
+        groups: plan.mode === "grouped" ? plan.groups.map((g) => ({ name: g.name, count: g.files.length })) : undefined,
+        count: plan.mode === "single" ? plan.files.length : undefined,
+        targetFolderId,
+        variant,
+        watermark,
+        queuedBehind: engine.getQueue().pending.length + (engine.getQueue().current ? 1 : 0),
+      });
+      return engine.enqueue(plan);
     },
-    [engine, bookingId],
+    [engine],
   );
 
   const cancelUpload = useCallback(() => engine.cancel(), [engine]);
+  const cancelAndStartNext = useCallback(() => engine.cancelAndStartNext(), [engine]);
+  const removeQueued = useCallback((batchId: string) => engine.removeQueued(batchId), [engine]);
+  const retryQueue = useCallback(() => engine.retryQueue(), [engine]);
+  const onFoldersEnsured = useCallback(
+    (fn: ((folders: Array<{ id: string; name: string }>) => void) | null) => {
+      foldersEnsuredListenerRef.current = fn;
+    },
+    [],
+  );
 
   const pause = useCallback(() => {
     engine.pause();
@@ -392,8 +398,13 @@ export function useUploadEngine(bookingId: string): UploadEngineHook {
       failed,
       resumableRecords,
       sessionWatermark,
+      queue,
       startUpload,
       cancelUpload,
+      cancelAndStartNext,
+      removeQueued,
+      retryQueue,
+      onFoldersEnsured,
       pause,
       resume,
       uploadCover,
@@ -406,71 +417,6 @@ export function useUploadEngine(bookingId: string): UploadEngineHook {
       onMediaUploaded,
       onMetadataSaved,
     }),
-    [progress, failed, resumableRecords, sessionWatermark, startUpload, cancelUpload, pause, resume, uploadCover, setOutOfSync, resumePendingMetadata, retryMetadataSave, resumeAfterPhotoCap, retryFailed, resetPersisted, onMediaUploaded, onMetadataSaved],
+    [progress, failed, resumableRecords, sessionWatermark, queue, startUpload, cancelUpload, cancelAndStartNext, removeQueued, retryQueue, onFoldersEnsured, pause, resume, uploadCover, setOutOfSync, resumePendingMetadata, retryMetadataSave, resumeAfterPhotoCap, retryFailed, resetPersisted, onMediaUploaded, onMetadataSaved],
   );
-}
-
-/* ── helpers ────────────────────────────────────────────────────── */
-
-// Camera RAW formats can't be displayed in the browser and are huge — block
-// them at the engine boundary too (the modal also filters, this is defence in
-// depth for any caller that bypasses the modal).
-const RAW_EXTENSIONS =
-  /\.(raw|cr2|cr3|nef|nrw|arw|srf|sr2|orf|rw2|dng|raf|3fr|kdc|mef|mrw|pef|ptx|r3d|rwl|srw|x3f|erf|fff|iiq)$/i;
-
-/** macOS AppleDouble sidecar files (`._foo.jpg`) and other dotfiles aren't real
- *  images — they carry an image extension but no decodable pixel data. */
-function isJunkFile(name: string): boolean {
-  const base = name.split("/").pop() ?? name;
-  return base.startsWith("._") || base === ".DS_Store" || base.startsWith(".");
-}
-
-/**
- * Defence in depth for any caller that bypasses the upload modal. The modal
- * does its own filtering and is the one that surfaces a skipped count to the
- * user; here we only log a summary, so a silent drop at this boundary is still
- * traceable.
- */
-function filterImages(files: File[]): File[] {
-  const kept = files.filter((f) => {
-    if (isJunkFile(f.name)) {
-      console.warn("[upload:filter] skipping macOS sidecar/dotfile", { name: f.name, type: f.type || "(no type)", sizeMB: (f.size / 1024 / 1024).toFixed(2) });
-      return false;
-    }
-    if (RAW_EXTENSIONS.test(f.name)) {
-      console.warn("[upload:filter] skipping RAW file", { name: f.name, type: f.type, sizeMB: (f.size / 1024 / 1024).toFixed(2) });
-      return false;
-    }
-    const keep = f.type.startsWith("image/") || /\.(heic|heif|jpe?g|png|gif|webp)$/i.test(f.name);
-    if (!keep) {
-      console.warn("[upload:filter] skipping non-image file", { name: f.name, type: f.type || "(no type)", sizeMB: (f.size / 1024 / 1024).toFixed(2) });
-    }
-    return keep;
-  });
-  const skipped = files.length - kept.length;
-  if (skipped > 0) {
-    console.warn(`[upload:filter] ${skipped} of ${files.length} file(s) skipped at the engine boundary`);
-  }
-  return kept;
-}
-
-type Group = { name: string; files: File[] };
-
-function groupByFirstSubfolder(files: File[]): Group[] {
-  const map = new Map<string, File[]>();
-  for (const f of files) {
-    const rel = (f as File & { webkitRelativePath?: string }).webkitRelativePath ?? "";
-    const parts = rel.split("/").filter(Boolean);
-    // parts[0] = parent folder; parts[1] (if present) = subfolder.
-    const sub =
-      parts.length >= 3
-        ? parts[1] // has subfolder → use subfolder name
-        : parts.length >= 2
-          ? parts[0] // flat folder selected → use the folder's own name
-          : "Uncategorised"; // bare filename, no path (shouldn't happen with webkitdirectory)
-    const bucket = map.get(sub) ?? [];
-    bucket.push(f);
-    map.set(sub, bucket);
-  }
-  return Array.from(map.entries()).map(([name, files]) => ({ name, files }));
 }

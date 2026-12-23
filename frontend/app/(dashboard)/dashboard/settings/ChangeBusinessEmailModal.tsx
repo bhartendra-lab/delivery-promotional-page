@@ -18,7 +18,7 @@ type Step = "email" | "code";
  * Business email verify flow — sibling of ChangeWhatsappModal, same shape
  * (Modal + the shared OtpCodeStep from the code step). Step 1 stays
  * genuinely different by design: email input + "same as login email" here,
- * the +91 PhoneField there. Everything else — header, back path, button
+ * the PhoneField there. Everything else — header, back path, button
  * sizing, error box, success handling — is meant to be identical.
  */
 export function ChangeBusinessEmailModal({

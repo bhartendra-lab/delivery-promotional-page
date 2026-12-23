@@ -26,6 +26,8 @@ type ModalProps = {
   /** Optional left-side header control, e.g. a Back button in a multi-step flow. */
   headerLeading?: React.ReactNode;
   footer?: React.ReactNode;
+  /** Defaults true. False: no close button, and Escape and the backdrop do nothing (a blocking notice). */
+  closable?: boolean;
   children: React.ReactNode;
 };
 
@@ -48,13 +50,14 @@ export function Modal({
   dismissOnBackdrop = true,
   headerLeading,
   footer,
+  closable = true,
   children,
 }: ModalProps) {
   const titleId = useId();
   const subtitleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
 
-  useDialogLayer({ open, panelRef, onEscape: onClose });
+  useDialogLayer({ open, panelRef, onEscape: onClose, closable });
 
   if (!open) return null;
   // SSR-guarded: no DOM to portal into during server rendering. Every
@@ -69,9 +72,9 @@ export function Modal({
         type="button"
         aria-label="Close dialog"
         tabIndex={-1}
-        onClick={dismissOnBackdrop ? onClose : undefined}
+        onClick={dismissOnBackdrop && closable ? onClose : undefined}
         className={`modal-fade absolute inset-0 hidden bg-[var(--color-brand-ink)]/40 backdrop-blur-sm sm:block ${
-          dismissOnBackdrop ? "cursor-pointer" : "cursor-default"
+          dismissOnBackdrop && closable ? "cursor-pointer" : "cursor-default"
         }`}
       />
 
@@ -98,14 +101,16 @@ export function Modal({
               )}
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="brand-focus flex h-8 w-8 shrink-0 items-center justify-center rounded-field text-[var(--color-brand-muted)] transition-colors hover:bg-[var(--color-brand-border)] hover:text-[var(--color-brand-ink)]"
-            aria-label="Close"
-          >
-            <IconX size={16} />
-          </button>
+          {closable && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="brand-focus flex h-8 w-8 shrink-0 items-center justify-center rounded-field text-[var(--color-brand-muted)] transition-colors hover:bg-[var(--color-brand-border)] hover:text-[var(--color-brand-ink)]"
+              aria-label="Close"
+            >
+              <IconX size={16} />
+            </button>
+          )}
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-7 sm:py-6">{children}</div>

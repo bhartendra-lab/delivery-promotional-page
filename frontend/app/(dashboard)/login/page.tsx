@@ -26,8 +26,24 @@ import {
   isAuthenticated,
   rememberPostLoginRedirect,
   hasNoOffers,
+  rememberedOfferCodes,
+  getCompany,
 } from "@/lib/auth";
-import { loginOfferMode, referralInvitedTitle, referralRewardLine, type LoginOfferMode } from "@/lib/offer-audience";
+import { loginRestoreTarget } from "@/lib/back-guard";
+import { useLeaveOnRestore } from "@/components/auth/useLeaveOnRestore";
+import {
+  isTierOffer,
+  loginOfferMode,
+  moreTiersLine,
+  offerTiers,
+  loginVisibleCoupons,
+  referralInvitedTitle,
+  referralRewardLine,
+  type LoginOfferMode,
+  type OfferTier,
+} from "@/lib/offer-audience";
+import { TierLadder } from "@/components/billing/TierLadder";
+import { useOneEventPrice } from "@/components/billing/useOneEventPrice";
 import {
   IconMail,
   IconWarningCircle,
@@ -46,6 +62,8 @@ import { SpaceBackdrop } from "./SpaceBackdrop";
 import { markSignup, sendPendingSignup } from "@/lib/signup-attribution";
 import { captureSignupSrc, takeSignupSrc } from "@/lib/signup-src";
 import { ACQ_COOKIE } from "@/lib/campaign-link";
+import { PhoneInput } from "@/components/ui/PhoneInput";
+import { DEFAULT_PHONE_COUNTRY, formatPhone, isValidPhone, phoneFieldValue, samePhone, toPhoneValue } from "@/lib/phone";
 
 export default function LoginPage() {
   return (
@@ -110,10 +128,14 @@ function LoginShell() {
   useEffect(() => captureSignupSrc(window.location.search), []);
   const offers = useLoginOffers();
   const search = useSearchParams();
-  const resuming = useResumeSession(
-    search.get("error") === "auth_failed",
-    sanitizeRedirectPath(search.get("next") ?? search.get("redirect")),
-  );
+  const redirectTo = sanitizeRedirectPath(search.get("next") ?? search.get("redirect"));
+  const resuming = useResumeSession(search.get("error") === "auth_failed", redirectTo);
+  // Back from the dashboard to a login page the browser kept as it was (the
+  // code step, after a Google round trip): a signed-in studio goes on instead.
+  useLeaveOnRestore(() => {
+    const company = getCompany();
+    return loginRestoreTarget({ signedIn: isAuthenticated(), onboardingOwed: !!company && needsOnboarding(company), redirectTo });
+  });
   if (resuming) {
     return (
       <main className="flex min-h-dvh flex-1 items-center justify-center bg-[#4A2618]">
@@ -187,7 +209,9 @@ function useLoginOffers(): LoginOffers {
   useEffect(() => {
     captureReferralFromUrl();
     const stored = getStoredReferral();
-    const next = loginOfferMode({ hasStoredReferral: stored != null, noOffersFlag: hasNoOffers() });
+    // The offers this browser's studio may see, when the dashboard has said (lib/signed-in-flag.ts).
+    const offerCodes = rememberedOfferCodes();
+    const next = loginOfferMode({ hasStoredReferral: stored != null, noOffersFlag: hasNoOffers(), offerCodes });
     // eslint-disable-next-line react-hooks/set-state-in-effect -- cookies and localStorage are only readable after mount; reading them in the initializer would mismatch the server render
     setMode(next);
     let cancelled = false;
@@ -205,7 +229,7 @@ function useLoginOffers(): LoginOffers {
         .then((res) => {
           // An older API also lists coupons that are not showcased, with no
           // headline: those are never shown.
-          if (!cancelled) setCoupons((res.coupons ?? []).filter((c) => c.headline));
+          if (!cancelled) setCoupons(loginVisibleCoupons((res.coupons ?? []).filter((c) => c.headline), offerCodes));
         })
         .catch(() => {
           /* The brand slide stays. */
@@ -249,6 +273,10 @@ type OfferSlide = {
   until: string | null;
   /** The exclusive offer: first, dressed apart, and held on screen longer. */
   exclusive: { urgency: string; ends: string } | null;
+  /** A tiered bulk offer ("Buy 5 get 2 free"): drawn as a growing staircase (TierSlide). */
+  tiers?: OfferTier[] | null;
+  /** Under the staircase: how far the tiers go beyond the ones drawn. */
+  more?: string | null;
 };
 
 /** Shown when nothing is showcased or the offers could not load: no code, nothing to go stale. */
@@ -269,8 +297,36 @@ const BRAND_SLIDE: OfferSlide = {
 function MobileOfferStrip({ offers }: { offers: LoginOffers }) {
   const [now] = useState(() => Date.now());
   const coupon = offers.mode === "offers" ? (offers.coupons.find((c) => c.exclusive) ?? offers.coupons[0]) : undefined;
+  const oneEvent = useOneEventPrice(!!coupon && !coupon.exclusive && isTierOffer(coupon));
   if (!coupon) return null;
   const validity = coupon.exclusive ? exclusiveValidity(coupon.valid_until, now) : null;
+  // The tiered offer gets the staircase here too, small, with its code beside it.
+  if (!coupon.exclusive && isTierOffer(coupon)) {
+    return (
+      <div className="relative overflow-hidden bg-[linear-gradient(110deg,#2b140d_0%,#5a2416_45%,#9b482e_100%)] px-5 py-3.5 text-white lg:hidden">
+        <div className="flex items-end justify-between gap-3">
+          <div className="min-w-0">
+            <p className="mb-1.5 truncate text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#f6c66a]">
+              {coupon.headline || "Bulk offer"}
+            </p>
+            <TierLadder tiers={offerTiers(coupon, 3)} size="strip" />
+          </div>
+          <p className="shrink-0 pb-0.5 text-right text-xs leading-snug text-white/75">
+            {oneEvent && (
+              <>
+                <span className="font-semibold text-white">{oneEvent}</span>
+                <br />
+              </>
+            )}
+            Code <span className="font-extrabold tracking-wide text-[#f6c66a]">{coupon.code}</span>
+            <br />
+            {/* Not "applied for you": checkout lists it under Offers for you but does not apply it by itself. */}
+            <span className="text-white/60">on {offerTiers(coupon, 1)[0]?.buy ?? 1}+ events</span>
+          </p>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="relative overflow-hidden bg-[linear-gradient(110deg,#2b140d_0%,#5a2416_45%,#9b482e_100%)] px-5 py-3.5 text-white lg:hidden">
       <div className="flex items-center gap-2">
@@ -279,7 +335,9 @@ function MobileOfferStrip({ offers }: { offers: LoginOffers }) {
             Exclusive
           </span>
         )}
-        <p className="min-w-0 truncate text-sm font-bold">{coupon.headline}</p>
+        <p className="min-w-0 truncate text-sm font-bold">
+          {coupon.headline}
+        </p>
       </div>
       <p className="mt-1 text-xs text-white/75">
         Code <span className="font-extrabold tracking-wide text-[#f6c66a]">{coupon.code}</span>
@@ -322,9 +380,13 @@ function OfferPanel({ offers }: { offers: LoginOffers }) {
       exclusive: coupon.exclusive
         ? (exclusiveValidity(coupon.valid_until, now) ?? { urgency: "Limited time", ends: "" })
         : null,
+      tiers: !coupon.exclusive && isTierOffer(coupon) ? offerTiers(coupon, 3) : null,
+      more: !coupon.exclusive && isTierOffer(coupon) ? moreTiersLine(coupon, 3) : null,
     }))
     : [BRAND_SLIDE];
-  const exclusiveActive = Boolean(slides[Math.min(index, slides.length - 1)]?.exclusive);
+  const activeSlide = slides[Math.min(index, slides.length - 1)];
+  // The gold light is on for the exclusive offer and the tiered one alike.
+  const exclusiveActive = Boolean(activeSlide?.exclusive || activeSlide?.tiers?.length);
   const autoplay = !reducedMotion && slides.length > 1;
   const current = Math.min(index, slides.length - 1);
 
@@ -368,6 +430,8 @@ function OfferPanel({ offers }: { offers: LoginOffers }) {
             >
               {slide.exclusive ? (
                 <ExclusiveSlide slide={slide} validity={slide.exclusive} />
+              ) : slide.tiers?.length ? (
+                <TierSlide slide={slide} tiers={slide.tiers} />
               ) : (
               <>
               <p className="text-[28px] font-extrabold leading-[1.08] tracking-[-0.03em] sm:text-[50px] lg:text-[54px]">
@@ -437,6 +501,40 @@ function OfferPanel({ offers }: { offers: LoginOffers }) {
         </div>
       )}
     </aside>
+  );
+}
+
+/**
+ * The tiered bulk offer's slide: its headline as a small gold seal, then the
+ * tiers as a staircase that grows at each step ("Buy 5 get 2 free", "Buy 10
+ * get 3 free", "Buy 15 get 4 free"), then its code. Every figure and word is
+ * the coupon's own (bonus_tiers, showcase headline).
+ */
+function TierSlide({ slide, tiers }: { slide: OfferSlide; tiers: OfferTier[] }) {
+  // What one event costs (GET /billing/plans), beside what buying more gives.
+  const oneEvent = useOneEventPrice();
+  return (
+    <>
+      <span className="exclusive-seal inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#2B140D] sm:text-xs">
+        <span aria-hidden className="exclusive-twinkle">✦</span>
+        {slide.headline || "Bulk offer"}
+      </span>
+      <div className="mt-4">
+        <TierLadder tiers={tiers} size="hero" />
+      </div>
+      {oneEvent && (
+        <p className="mt-4 inline-flex rounded-full bg-black/20 px-3 py-1 text-sm font-semibold text-white ring-1 ring-white/25">{oneEvent}</p>
+      )}
+      {(slide.more || slide.subline) && (
+        <p className="mt-3 text-sm font-medium leading-snug text-white/80 sm:text-base">{slide.more ?? slide.subline}</p>
+      )}
+      {(slide.code || slide.until) && (
+        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+          {slide.code && <CopyCode code={slide.code} gold />}
+          {slide.until && <span className="text-xs text-white/65">Valid till {slide.until}</span>}
+        </div>
+      )}
+    </>
   );
 }
 
@@ -526,19 +624,6 @@ function CopyCode({ code, gold = false }: { code: string; gold?: boolean }) {
  */
 type Step = "phone" | "phone-code" | "email-code";
 
-/** A 10-digit Indian mobile number from whatever was typed or pasted (+91, spaces, a leading 0). */
-function tenDigits(raw: string): string {
-  let d = raw.replace(/\D/g, "");
-  if (d.length > 10 && d.startsWith("91")) d = d.slice(2);
-  if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
-  return d.slice(0, 10);
-}
-
-/** "+91 98273 88808", for the code step. */
-function displayNumber(ten: string): string {
-  return `+91 ${ten.slice(0, 5)} ${ten.slice(5)}`;
-}
-
 /** Errors after which the email way in is the useful next step: opened for the Studio. */
 const OPEN_EMAIL_FOR = new Set(["WHATSAPP_UNDELIVERABLE", "WHATSAPP_SEND_FAILED", "WHATSAPP_NUMBER_AMBIGUOUS"]);
 
@@ -551,7 +636,7 @@ function LoginForm() {
   const invitedBy = useInvitedBy();
   const [step, setStep] = useState<Step>("phone");
   // ?phone= from onboarding's "Sign in with this WhatsApp number instead".
-  const [phone, setPhone] = useState(() => tenDigits(search.get("phone") ?? ""));
+  const [phone, setPhone] = useState(() => phoneFieldValue(search.get("phone")));
   // Once the Studio types, or when ?phone= names a number, the campaign's number never replaces it.
   const keepPhone = useRef(phone !== "");
   const phoneInput = useRef<HTMLInputElement>(null);
@@ -562,10 +647,12 @@ function LoginForm() {
   const [emailOpen, setEmailOpen] = useState(oauthFailed);
   const [submitting, setSubmitting] = useState<"phone" | "email" | null>(null);
   const [phoneError, setPhoneError] = useState<string | null>(null);
+  // Whether the WhatsApp code screen shows the Studio Terms box (a new number signing up).
+  const [phoneTermsRequired, setPhoneTermsRequired] = useState(false);
   const [emailError, setEmailError] = useState<string | null>(null);
 
   const googleHref = `${process.env.NEXT_PUBLIC_API_BASE_URL ?? ""}/auth/google/studio-login`;
-  const phoneReady = phone.length === 10;
+  const phoneReady = isValidPhone(phone);
 
   /** The server's own resend cooldown means a code went out seconds ago: go and enter it. */
   const isCooldown = (err: unknown) =>
@@ -577,10 +664,14 @@ function LoginForm() {
     setSubmitting("phone");
     setPhoneError(null);
     try {
-      await requestStudioWhatsappOtp(phone);
+      const sent = await requestStudioWhatsappOtp(phone);
+      // A number with no studio signs up on this code: the Terms box shows.
+      setPhoneTermsRequired(sent?.terms_required === true);
       setStep("phone-code");
     } catch (err) {
       if (isCooldown(err)) {
+        // Unknown here; the screen reveals the box if the server asks for it.
+        setPhoneTermsRequired(false);
         setStep("phone-code");
       } else {
         setPhoneError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
@@ -662,37 +753,28 @@ function LoginForm() {
             )}
 
             <form onSubmit={handleSendPhoneCode} className="mt-6 space-y-4">
-              <label className="block">
-                <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-muted)]">
+              <div>
+                <label htmlFor="studio-login-phone" className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-muted)]">
                   WhatsApp number
-                </span>
-                <div className="flex h-12 items-center overflow-hidden rounded-lg border border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] focus-within:border-[var(--color-brand-outline)]">
-                  <span className="flex h-full items-center gap-1.5 border-r border-[var(--color-brand-border)] px-3 text-sm font-semibold text-[var(--color-brand-ink)]">
-                    <IconWhatsApp size={16} />
-                    +91
-                  </span>
-                  <input
-                    ref={phoneInput}
-                    type="tel"
-                    inputMode="numeric"
-                    autoComplete="tel-national"
-                    autoFocus
-                    placeholder="98765 43210"
-                    aria-label="WhatsApp number"
-                    value={phone}
-                    onChange={(e) => {
-                      keepPhone.current = true;
-                      setPhone(tenDigits(e.target.value));
-                    }}
-                    className="h-full min-w-0 flex-1 bg-transparent px-3 text-base tracking-wide text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/60"
-                  />
-                </div>
-                {campaignPhone !== null && phone === campaignPhone && (
+                </label>
+                <PhoneInput
+                  id="studio-login-phone"
+                  inputRef={phoneInput}
+                  size="lg"
+                  leading={<IconWhatsApp size={16} />}
+                  autoFocus
+                  value={phone}
+                  onChange={(next) => {
+                    keepPhone.current = true;
+                    setPhone(next);
+                  }}
+                />
+                {campaignPhone !== null && samePhone(phone, campaignPhone) && (
                   <span className="mt-1.5 block text-xs text-[var(--color-brand-muted)]">
                     This is the number we messaged on WhatsApp. You can change it.
                   </span>
                 )}
-              </label>
+              </div>
 
               {phoneError && <ErrorBanner message={phoneError} />}
 
@@ -767,9 +849,12 @@ function LoginForm() {
               <p className="text-sm text-[var(--color-brand-muted)]">We sent it on WhatsApp. You&apos;ll stay signed in on this device.</p>
             </div>
             <OtpCodeStep
-              destination={displayNumber(phone)}
+              destination={formatPhone(phone)}
               onBack={() => backToStart()}
-              onVerify={async (code) => signedIn(await verifyStudioWhatsappOtp(phone, code), "whatsapp_otp")}
+              termsRequired={phoneTermsRequired}
+              onVerify={async (code, { termsAccepted }) =>
+                signedIn(await verifyStudioWhatsappOtp(phone, code, { accepted: termsAccepted }), "whatsapp_otp")
+              }
               onResend={() => requestStudioWhatsappOtp(phone)}
             />
             <p className="pt-4 text-center text-xs text-[var(--color-brand-muted)]">
@@ -842,9 +927,10 @@ function useCampaignPhone(
   useEffect(() => {
     // Signed in: LoginShell is checking that session, and mounts this form again if it has expired.
     if (keep.current || isAuthenticated() || !document.cookie.includes(`${ACQ_COOKIE}=`)) return;
-    const typed = tenDigits(input.current?.value ?? "");
+    // Typed before React ran, so under the default country (India).
+    const typed = (input.current?.value ?? "").replace(/\D/g, "");
     if (typed) {
-      fill(typed);
+      fill(toPhoneValue(DEFAULT_PHONE_COUNTRY, typed));
       return;
     }
     let cancelled = false;
@@ -852,7 +938,7 @@ function useCampaignPhone(
       .then(async (res) => (res.ok ? ((await res.json()) as { phone?: string | null }).phone : null))
       .then((phone) => {
         if (cancelled || !phone || keep.current) return;
-        fill(phone);
+        fill(phoneFieldValue(phone));
         setFilled(phone);
       })
       .catch(() => { });

@@ -13,6 +13,7 @@ import { useUpgradeModal } from "@/components/billing/UpgradeModalProvider";
 import { WelcomeDialog } from "@/components/onboarding/WelcomeDialog";
 import { FirstPurchaseNotice } from "@/components/billing/FirstPurchaseNotice";
 import { ClaimFreeEventCard } from "@/components/billing/ClaimFreeEventCard";
+import { TierOfferCard } from "@/components/billing/TierOfferCard";
 import { ReferredOfferCard } from "@/components/billing/ReferredOfferCard";
 import { useAwaitingFirstPayment, useShowcasedEventCoupon } from "@/components/billing/useFirstPurchase";
 import { isFreeFirstEventOffer } from "@/lib/checkout-summary";
@@ -119,6 +120,10 @@ export default function DashboardHomePage() {
         }}
       />
 
+      {/* The tiered bulk offer ("Buy 5 get 2 free"), for whoever the API says may
+          see it. Out of the way while the free first event is the offer on screen. */}
+      <TierOfferCard hidden={freeEventOffer} onCreateEvent={openCreate} />
+
       {/* A referred studio is never offered the free event (its referrer would
           not be rewarded for a ₹0 purchase): its own invitation takes the
           card's place, and opens Add event where its referral offer is applied. */}
@@ -126,7 +131,7 @@ export default function DashboardHomePage() {
 
       {/* Before the first payment the studio has not run out of anything: it is
           told about its first purchase instead of a used-up limit. */}
-      <FirstPurchaseNotice yieldToReferralCard />
+      <FirstPurchaseNotice yieldToReferralCard yieldToTierCard />
 
       {/* Limit exhausted disclaimer (count-based plans only) */}
       {!dlpLoading && createBlocked && !awaitingFirstPayment && (

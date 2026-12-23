@@ -5,13 +5,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   activeUploadsServerSnapshot,
+  cancelAndStartNextFor,
   cancelUploadFor,
   listActiveUploads,
   pauseUploadFor,
+  peekUploadEngine,
   resumeUploadFor,
+  retryQueueFor,
   subscribeActiveUploads,
   type ActiveUpload,
 } from "@/lib/r2-upload/registry";
+import { StopUploadDialog } from "./StopUploadDialog";
 import { useUploadStalled } from "@/lib/r2-upload/useUploadStall";
 import { useChrome } from "./ChromeContext";
 import { IconCaretDown, IconOpen, IconPause, IconPlay } from "@/components/ui/icons";
@@ -89,11 +93,18 @@ function UploadRow({
 }) {
   const { refreshDlpUsage, settleStorage } = useChrome();
   const [cancelling, setCancelling] = useState(false);
-  const stalled = useUploadStalled(true, upload.paused, upload.photosDone);
+  const [askStop, setAskStop] = useState(false);
+  const stalled = useUploadStalled(!upload.queueStalled, upload.paused, upload.photosDone);
 
   if (hidden) return null;
 
-  const status = cancelling
+  // The queue, read when it matters (the dialog) — the row itself only needs the count.
+  const queue = peekUploadEngine(upload.bookingId)?.getQueue() ?? null;
+  const queuedNote = upload.queued > 0 ? ` · ${upload.queued} queued` : "";
+
+  const status = upload.queueStalled
+    ? "Next upload didn’t start"
+    : cancelling
     ? "Stopping…"
     : upload.paused
       ? "Paused"
@@ -101,15 +112,41 @@ function UploadRow({
         ? "Waiting on this tab"
         : "Uploading";
 
+  // Cancel keeps the full R2 re-walk. It's the one transition that can strand
+  // bytes the backend never counted — a PUT that lands while the run is being
+  // torn down may never reach a create-media chunk, so the incremental meter
+  // can genuinely undercount here. It's also rare and user-initiated, which is
+  // exactly where a multi-second reconciliation belongs. This doubles as the
+  // periodic drift correction for the incremental meter, alongside
+  // teardownBooking's own recalculateStorage.
+  const stop = (startNext: boolean) => {
+    setAskStop(false);
+    setCancelling(true);
+    const done = startNext ? cancelAndStartNextFor(upload.bookingId) : cancelUploadFor(upload.bookingId);
+    void done.finally(() => {
+      // The row stays when the next batch takes over; let it say so.
+      setCancelling(false);
+      void settleStorage();
+    });
+  };
+
   return (
     <div className={showDivider ? "border-t border-[var(--color-brand-border)]" : undefined}>
       <div className="flex items-center gap-3 px-3.5 py-3">
-        <ProgressRing percent={upload.percent} paused={upload.paused || cancelling} />
+        <ProgressRing percent={upload.percent} paused={upload.paused || cancelling || upload.queueStalled} />
         <div className="min-w-0 flex-1">
           <div className="truncate text-[13px] font-semibold text-[var(--color-brand-ink)]">{upload.name}</div>
           <div className="truncate text-[12px] tabular-nums text-[var(--color-brand-muted)]">
-            {status} · {upload.photosDone.toLocaleString("en-IN")} of{" "}
-            {upload.photosTotal.toLocaleString("en-IN")} photos
+            {upload.queueStalled ? (
+              <>
+                {status} · {upload.queued} waiting
+              </>
+            ) : (
+              <>
+                {status} · {upload.photosDone.toLocaleString("en-IN")} of{" "}
+                {upload.photosTotal.toLocaleString("en-IN")} photos{queuedNote}
+              </>
+            )}
           </div>
         </div>
         <button
@@ -123,7 +160,29 @@ function UploadRow({
         </button>
       </div>
 
-      {expanded && (
+      {expanded && upload.queueStalled && (
+        <>
+          <p className="mx-3.5 mb-2.5 rounded-md bg-[var(--color-brand-warning-soft)] px-2.5 py-2 text-[12px] leading-relaxed text-[var(--color-brand-warning)]">
+            {queue?.startError ?? "The next upload couldn’t start."}
+          </p>
+          <div className="flex items-center gap-1.5 border-t border-[var(--color-brand-border)] bg-[var(--color-brand-bg)] px-3 py-2.5">
+            <Link
+              href={`/dashboard/events/${upload.bookingId}`}
+              title="Open this event"
+              className={buttonClass({ variant: "secondary", size: "xs", className: "gap-1.5 px-2.5 no-underline" })}
+            >
+              <IconOpen size={13} />
+              Open event
+            </Link>
+            <span className="flex-1" />
+            <Button size="xs" type="button" onClick={() => retryQueueFor(upload.bookingId)} className="px-2.5">
+              Try again
+            </Button>
+          </div>
+        </>
+      )}
+
+      {expanded && !upload.queueStalled && (
         <>
           {stalled && !upload.paused && (
             <p className="mx-3.5 mb-2.5 rounded-md bg-[var(--color-brand-warning-soft)] px-2.5 py-2 text-[12px] leading-relaxed text-[var(--color-brand-warning)]">
@@ -164,16 +223,9 @@ function UploadRow({
               type="button"
               disabled={cancelling}
               onClick={() => {
-                setCancelling(true);
-                // Cancel keeps the full R2 re-walk. It's the one transition
-                // that can strand bytes the backend never counted — a PUT that
-                // lands while the run is being torn down may never reach a
-                // create-media chunk, so the incremental meter can genuinely
-                // undercount here. It's also rare and user-initiated, which is
-                // exactly where a multi-second reconciliation belongs. This
-                // doubles as the periodic drift correction for the incremental
-                // meter, alongside teardownBooking's own recalculateStorage.
-                void cancelUploadFor(upload.bookingId).finally(() => void settleStorage());
+                // Uploads queued behind this one: ask whether the next starts.
+                if (upload.queued > 0) setAskStop(true);
+                else stop(false);
               }}
               className="brand-focus inline-flex h-8 items-center rounded-field px-2.5 text-[12px] font-semibold text-[var(--color-brand-muted)] hover:bg-white hover:text-[var(--color-brand-danger)] disabled:cursor-not-allowed disabled:opacity-60"
             >
@@ -182,6 +234,15 @@ function UploadRow({
           </div>
         </>
       )}
+
+      <StopUploadDialog
+        open={askStop}
+        current={queue?.current ?? null}
+        pending={queue?.pending ?? []}
+        onKeepUploading={() => setAskStop(false)}
+        onStopAll={() => stop(false)}
+        onStopAndStartNext={() => stop(true)}
+      />
     </div>
   );
 }

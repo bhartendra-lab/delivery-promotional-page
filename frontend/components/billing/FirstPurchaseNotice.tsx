@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { IconCheck, IconCopy, IconSparkle } from "@/components/ui/icons";
 import { useUpgradeModal } from "./UpgradeModalProvider";
-import { useAwaitingFirstPayment, useOfferAudience, useShowcasedEventCoupon } from "./useFirstPurchase";
+import { useAwaitingFirstPayment, useOfferAudience, useShowcasedEventCoupon, useTierOffer } from "./useFirstPurchase";
 import { useReferredOffer } from "./useReferredOffer";
 import { isFreeFirstEventOffer } from "@/lib/checkout-summary";
+import { isTierOffer } from "@/lib/offer-audience";
 import { Button } from "@/components/ui/Button";
 
 /**
@@ -14,9 +15,20 @@ import { Button } from "@/components/ui/Button";
  * showcases for event purchases, when there is one. Renders nothing once the
  * studio has paid.
  */
-export function FirstPurchaseNotice({ yieldToReferralCard = false }: { yieldToReferralCard?: boolean }) {
+export function FirstPurchaseNotice({
+  yieldToReferralCard = false,
+  yieldToTierCard = false,
+}: {
+  yieldToReferralCard?: boolean;
+  /** Where TierOfferCard is on the page (the dashboard) and shows the tiered offer, it says this too, with one button: this stays out of its way. */
+  yieldToTierCard?: boolean;
+}) {
   const awaiting = useAwaitingFirstPayment();
-  const { coupon } = useShowcasedEventCoupon(awaiting);
+  const { coupon: tierCoupon } = useTierOffer(yieldToTierCard && awaiting);
+  const { coupon: showcased } = useShowcasedEventCoupon(awaiting);
+  // A tiered offer has its own card (TierOfferCard): this notice then just
+  // says an event has to be bought first.
+  const coupon = isTierOffer(showcased) ? null : showcased;
   const { openUpgradeModal } = useUpgradeModal();
   // Where ReferredOfferCard is on the page it is the one card for a referred
   // studio, so this stays out of its way (and out of the way while that card
@@ -26,6 +38,7 @@ export function FirstPurchaseNotice({ yieldToReferralCard = false }: { yieldToRe
 
   if (!awaiting) return null;
   if (yieldToReferralCard && referred && referredOffer.state !== "none") return null;
+  if (yieldToTierCard && tierCoupon) return null;
   // While the first event is free, ClaimFreeEventCard is the one card shown.
   if (isFreeFirstEventOffer(coupon)) return null;
 

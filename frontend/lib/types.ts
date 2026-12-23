@@ -239,6 +239,12 @@ export type Company = {
    * Read through offerAudienceOf() in lib/offer-audience.ts.
    */
   offer_audience?: "new" | "referred" | "customer";
+  /**
+   * The codes of the showcased offers this studio may be shown (the API's
+   * showcaseVisibleTo, from switches on the coupon documents). Absent from an
+   * older API. Read it through offerCodesOf() in lib/offer-audience.ts.
+   */
+  offer_codes?: string[];
   /* ── Custom gallery domain ────────────────────────────────────────────
    * Mirrors the pending/verified shape of business_email above. The backend
    * deliberately never sends `cloudflare_custom_hostname_id` (stripped in
@@ -942,16 +948,15 @@ export type DeliveryLandingPageData = {
   gallery_publish_status?: GalleryPublishStatus;
   /** Total media count for the booking — not folder-scoped, just a number, safe pre-auth. */
   photo_count?: number;
-  /** The pre-auth welcome screen's teaser strip: at most 6 URLs of SEPARATE small
-   *  copies (~320px WebP, unguessable keys), public-folder photos first, then the most
-   *  liked, then the most recent — private ones included. Never a gallery URL: this
-   *  endpoint is unauthenticated, and a thumbnail URL is its full-size URL plus a
-   *  suffix. Empty for a gallery whose strip has not been built yet. */
+  /** @deprecated Always an empty array. It carried the old welcome screen's
+   *  strip of teaser photos, which is retired (the landing page is the cover
+   *  alone); the backend keeps sending `[]` only for app builds already
+   *  installed on phones. Read `has_public_photos` instead. */
   sample_media_urls?: string[];
   /** At least one public ("Highlights") folder holds media, so a Guest without the
-   *  passcode has something to see even with face search off. Explicit, because the
-   *  strip above can no longer answer it: it may show private photos. Absent on a
-   *  backend that predates it — read through `?? sample_media_urls.length > 0`. */
+   *  passcode has something to see even with face search off. Sent by every current
+   *  backend; the `?? sample_media_urls.length > 0` fallback readers use only matters
+   *  for a backend that predates it. */
   has_public_photos?: boolean;
 };
 

@@ -38,7 +38,7 @@ import { useChrome } from "./ChromeContext";
 import { EventExpiryField } from "./EventExpiryField";
 import { ReferralAdCard, ReferralPayNudge, useReferralStanding } from "./ReferralInvite";
 import { useOneEventPurchase } from "./useOneEventPurchase";
-import { useOfferAudience } from "@/components/billing/useFirstPurchase";
+import { useAwaitingFirstPayment, useOfferAudience } from "@/components/billing/useFirstPurchase";
 import { ReferralThanks } from "@/components/billing/ReferralThanks";
 import { allowsFreeFirstEvent, isRefereeOfferCode, referralOfferLabel } from "@/lib/offer-audience";
 import { useUpgradeModal } from "@/components/billing/UpgradeModalProvider";
@@ -133,6 +133,8 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
   const { openUpgradeModal } = useUpgradeModal();
   const { snapshot, refresh: refreshSubscription } = useSubscription();
   const company = useCompany();
+  // A studio that has never paid has not "used up" anything: it is told it pays for its first event.
+  const firstPurchase = useAwaitingFirstPayment();
 
   const [eventType, setEventType] = useState<EventType | null>(null);
   // The two sets of people are held SEPARATELY, so switching between a couple
@@ -359,7 +361,11 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
           // everything typed, and pay for this one.
           setOutOfEvents(true);
           void refreshDlpUsage();
-          setServerError("You've used all your events. Pay for this one and it's created right away.");
+          setServerError(
+            firstPurchase
+              ? "Pay for this event and it's created right away."
+              : "You've used all your events. Pay for this one and it's created right away.",
+          );
           return;
         }
         onClose();
@@ -581,7 +587,9 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
           : payMode
             ? isFreeEvent(purchase.total)
               ? "This one is on us. Fill this in and your event is created right away."
-              : "You've used all your events. Fill this in and pay for this one event: it's created the moment your payment goes through."
+              : firstPurchase
+                ? "Pick the event type, fill in the details, and pay for just this one event. It's created the moment your payment goes through."
+                : "You've used all your events. Fill this in and pay for this one event: it's created the moment your payment goes through."
             : "Create a page for this booking. You can upload photos and share the link in the next step."
       }
       // "lg", not "md": seven type chips in four columns need about 120px a
@@ -680,6 +688,7 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
                     Shown on your gallery and in your dashboard. It follows the couple&apos;s names until you change it.
                     {payPerEvent && " It can't be changed after you create it."}
                   </p>
+                  <p className={`mt-1 ${HINT_CLASS}`}>One event is for one client and one occasion.</p>
                 </div>
                 {extras.length > 0 && (
                   <div className="flex flex-col gap-2.5">
@@ -725,6 +734,7 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
                   {payPerEvent && (
                     <p className={`mt-1.5 ${HINT_CLASS}`}>The event name can&apos;t be changed after you create it.</p>
                   )}
+                  <p className={`mt-1 ${HINT_CLASS}`}>One event is for one client and one occasion.</p>
                 </div>
                 <div className="flex flex-col gap-2.5">
                   <span className={`${LABEL_CLASS} mb-0`}>Clients</span>

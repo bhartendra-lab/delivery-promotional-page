@@ -185,13 +185,23 @@ export function searchSelfie(uid: string, body: { selfie_id: string; booking_id:
  */
 export function recordConsent(
   uid: string,
-  body: { policy_version: string; purpose?: string; consent_method?: string },
+  // age_confirmed: the "I'm 18 or older" box, required by the API for v1.5/v1.6.
+  body: { policy_version: string; purpose?: string; consent_method?: string; age_confirmed?: boolean },
 ) {
   return guestFetch<{ message: string }>(uid, "/auth/record-consent", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
+}
+
+/**
+ * DELETE /auth/guest/face-data — "Remove my face data": deletes this guest's
+ * face template (unless their app account still holds it) and the photos
+ * matched to them, and logs the withdrawal. Idempotent.
+ */
+export function removeGuestFaceData(uid: string) {
+  return guestFetch<{ message: string }>(uid, "/auth/guest/face-data", { method: "DELETE" });
 }
 
 /* ── gallery media + likes + passcode ───────────────────────────────────── */
@@ -331,6 +341,22 @@ export function unlikePhoto(uid: string, mediaId: string) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ media_id: mediaId }),
+  });
+}
+
+/** "Ask for the passcode": who would be asked — the event's first Client with
+ *  a number ("host"), else the Studio — with no number in the answer. */
+export function getPasscodeAsk(uid: string) {
+  return guestFetch<{ target: "host" | "studio" | null }>(uid, "/deliverables/passcode-ask");
+}
+
+/** Saves who the Guest says they are (guests.claimed_relationship) and returns
+ *  the WhatsApp link with the drafted message. */
+export function askForPasscode(uid: string, relation: string) {
+  return guestFetch<{ target: "host" | "studio"; whatsapp_url: string }>(uid, "/deliverables/passcode-ask", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ relation }),
   });
 }
 

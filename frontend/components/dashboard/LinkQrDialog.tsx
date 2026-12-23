@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { getAllQrCodes, linkQr } from "@/lib/api";
+import { generateQrCode, getAllQrCodes, linkQr, type QrCenter } from "@/lib/api";
 import type { QrCode } from "@/lib/types";
 import { Modal } from "@/components/ui/Modal";
-import { Button, buttonClass } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
+import { IconPlus } from "@/components/ui/icons";
+import { QrColorPicker } from "@/components/dashboard/reusable-qr/QrColorPicker";
 
 /** Live means a guest scanning it right now reaches that event's gallery. */
 function isLive(qr: QrCode): boolean {
@@ -19,7 +20,9 @@ function isLive(qr: QrCode): boolean {
  * The rules, from the backend (assignQR): a QR points at one event, so linking
  * one MOVES it off the event it was on (after a confirm that names that event),
  * and an event holds one QR, so "Use a different QR" sends `replace: true`.
- * A studio with no QR is sent to Reusable QR with a "Create a QR" button.
+ * "Create a new QR" makes one right here (the Reusable QR colour picker) and
+ * links it to this event in the same step, so a studio never has to leave the
+ * event to get a QR.
  */
 /*
  * The studio's QRs, to link one to this event. Free QRs first. Picking one in
@@ -41,6 +44,9 @@ export function LinkQrDialog({
   onLinked: (qr: QrCode) => void;
 }) {
   const [qrs, setQrs] = useState<QrCode[] | null>(null);
+  const [allQrs, setAllQrs] = useState<QrCode[]>([]);
+  const [qrLimit, setQrLimit] = useState<number | null>(null);
+  const [creating, setCreating] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [pending, setPending] = useState<QrCode | null>(null);
   const [busy, setBusy] = useState(false);
@@ -51,6 +57,8 @@ export function LinkQrDialog({
     getAllQrCodes()
       .then((res) => {
         if (!alive) return;
+        setAllQrs(res.qrs);
+        setQrLimit(res.qr_limit);
         const others = res.qrs.filter((q) => q.unique_id !== currentQrId);
         // Free ones first: picking one moves nothing.
         setQrs([...others.filter((q) => !q.assigned_event), ...others.filter((q) => q.assigned_event)]);
@@ -73,6 +81,49 @@ export function LinkQrDialog({
       setBusy(false);
     }
   }
+
+  // The colour picker's Generate: make the QR, then link it here. A link that
+  // fails leaves the new QR at the top of the list, so one tap retries it.
+  // Resolves either way, so the picker closes and the dialog shows the outcome.
+  async function createAndLink(colorCode: string, center: QrCenter) {
+    const { qr } = await generateQrCode(colorCode, center);
+    setAllQrs((prev) => [qr, ...prev]);
+    try {
+      await linkQr(qr.unique_id, bookingId, { replace: Boolean(currentQrId) });
+      onLinked(qr);
+    } catch (e) {
+      setQrs((prev) => [qr, ...(prev ?? [])]);
+      const why = e instanceof Error && e.message ? ` ${e.message}` : "";
+      setError(`Your new QR was made but couldn't be linked.${why} Pick it below to try again.`);
+    }
+  }
+
+  if (creating) {
+    return <QrColorPicker qrs={allQrs} qrLimit={qrLimit} forEventName={eventName} onGenerate={createAndLink} onClose={() => setCreating(false)} />;
+  }
+
+  const createButton = (
+    <button
+      type="button"
+      disabled={busy}
+      onClick={() => {
+        setError(null);
+        setPending(null);
+        setCreating(true);
+      }}
+      className="brand-focus flex w-full items-center gap-3 rounded-field border border-dashed border-[var(--color-brand-outline)] px-3 py-2.5 text-left hover:bg-[var(--color-brand-hover)] disabled:opacity-60"
+    >
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta-deep)]">
+        <IconPlus size={18} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[13px] font-semibold text-[var(--color-brand-ink)]">Create a new QR</span>
+        <span className="block text-[13px] text-[var(--color-brand-body-strong)]">
+          {currentQrId ? "Linked here right away, in place of the current QR" : "Linked to this event right away"}
+        </span>
+      </span>
+    </button>
+  );
 
   const otherEvent = pending?.assigned_event;
 
@@ -134,13 +185,12 @@ export function LinkQrDialog({
       {loadError && <p className="text-[13px] text-[var(--color-brand-danger)]">{loadError}</p>}
       {!loadError && !qrs && <p className="text-[13px] text-[var(--color-brand-muted)]">Loading your QR codes…</p>}
       {qrs && qrs.length === 0 && (
-        <div className="flex flex-col items-start gap-2 text-[13px] text-[var(--color-brand-body)]">
+        <div className="flex flex-col gap-3 text-[13px] text-[var(--color-brand-body)]">
           <p>{currentQrId ? "You have no other QR codes." : "You don't have a QR code yet."}</p>
-          <Link href="/dashboard/reusable-qr" onClick={onClose} className={buttonClass({ variant: "primary", size: "md" })}>
-            Create a QR
-          </Link>
+          {createButton}
         </div>
       )}
+      {qrs && qrs.length > 0 && <div className="mb-3">{createButton}</div>}
       {qrs && qrs.length > 0 && (
         <ul className="divide-y divide-[var(--color-brand-border)] overflow-hidden rounded-field border border-[var(--color-brand-border)]">
           {qrs.map((qr) => {
