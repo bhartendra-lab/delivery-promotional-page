@@ -44,6 +44,7 @@ import {
 import { OtpCodeStep } from "@/app/(dashboard)/dashboard/settings/OtpCodeStep";
 import { SpaceBackdrop } from "./SpaceBackdrop";
 import { markSignup, sendPendingSignup } from "@/lib/signup-attribution";
+import { captureSignupSrc, takeSignupSrc } from "@/lib/signup-src";
 import { ACQ_COOKIE } from "@/lib/campaign-link";
 
 export default function LoginPage() {
@@ -105,6 +106,8 @@ function useResumeSession(skip: boolean, redirectTo: string): boolean {
 }
 
 function LoginShell() {
+  // Which page of vyavasth.in sent them (?src=), kept in this tab for the sign_up event.
+  useEffect(() => captureSignupSrc(window.location.search), []);
   const offers = useLoginOffers();
   const search = useSearchParams();
   const resuming = useResumeSession(
@@ -615,7 +618,7 @@ function LoginForm() {
     setCompany(res.company);
     // A studio that still owes onboarding has just created its account.
     const isNewStudio = needsOnboarding(res.company);
-    trackEvent(isNewStudio ? "sign_up" : "login", { method });
+    trackEvent(isNewStudio ? "sign_up" : "login", { method, ...(isNewStudio ? takeSignupSrc() : {}) });
     // Which campaign message brought them goes to our own CRM, never to Google. Not awaited: sign in does not wait for it.
     if (isNewStudio) {
       markSignup();

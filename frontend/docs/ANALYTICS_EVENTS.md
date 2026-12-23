@@ -40,11 +40,13 @@ Checked against the codebase before adding anything. The names asked for in the 
 | `checkout_started` | `begin_checkout` | `currency`, `value`, `items`, `purpose` (the standard GA4 e-commerce event) |
 | `purchase_completed` | `purchase` | `transaction_id`, `currency`, `value`, `items`, `purpose` (the standard GA4 e-commerce event) |
 
-Other existing events: `sign_up` and `login` (`method`: `google` or `email_otp`).
+Other existing events: `sign_up` and `login` (`method`: `google`, `email_otp` or `whatsapp_otp`).
+
+`sign_up` also carries `src` when the studio came by a tagged link on vyavasth.in, such as `/login?src=compare_kwikpic_top` (page type, page, placement), `hero_bulk`, `exclusive` or `welcome`. The login page keeps the tag for that browser tab, so it survives Google sign in, and it is sent once (`lib/signup-src.ts`). To see it in GA4, add a Data Layer Variable for `src` as a parameter on the `sign_up` tag in GTM and register it as a custom dimension.
 
 ## Shared parameter keys
 
-GTM keeps a parameter's last value, so a value set by one event could leak into the next. `trackEvent` therefore clears these keys at the start of every event: `location`, `method`, `plan`, `purpose`, `step`, `event_type`, `plan_kind`, `tier`, `photo_count_bucket`, `channel`, `language`, `format`, `scope`, `type`.
+GTM keeps a parameter's last value, so a value set by one event could leak into the next. `trackEvent` therefore clears these keys at the start of every event: `location`, `method`, `plan`, `purpose`, `step`, `event_type`, `plan_kind`, `tier`, `photo_count_bucket`, `channel`, `language`, `format`, `scope`, `type`, `coupon`, `filter`, `sort`, `kind`, `action`, `surface`, `src`.
 
 ## PostHog (dashboard only)
 

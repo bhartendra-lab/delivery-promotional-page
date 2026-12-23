@@ -5,6 +5,7 @@ import { setToken, setCompany, needsOnboarding, takePostLoginRedirect } from "@/
 import { getCompanyDetails } from "@/lib/api";
 import { trackEvent } from "@/lib/analytics";
 import { markSignup, sendPendingSignupBeforeLeaving } from "@/lib/signup-attribution";
+import { takeSignupSrc } from "@/lib/signup-src";
 import { Spinner } from "@/components/ui/Spinner";
 
 /**
@@ -26,7 +27,7 @@ export default function StudioAuthCallbackPage() {
       .then(({ company }) => {
         setCompany(company);
         const isNewStudio = needsOnboarding(company);
-        trackEvent(isNewStudio ? "sign_up" : "login", { method: "google" });
+        trackEvent(isNewStudio ? "sign_up" : "login", { method: "google", ...(isNewStudio ? takeSignupSrc() : {}) });
         // Back to the page the signed-out link pointed at (parked by /login
         // before the Google hop). Always taken, so it never lingers.
         const parked = takePostLoginRedirect();
