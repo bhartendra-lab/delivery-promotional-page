@@ -137,9 +137,13 @@ export function buildPlayUrl(pkg: string, uid: string): string {
 }
 
 /** Opens the app at this event when installed, else `fallback` (default:
- *  Play with the referrer; in direct mode, the APK, which starts its download). */
+ *  Play with the referrer; in direct mode, the APK, which starts its download).
+ *  The app's own scheme, not https: that needs no domain verification, which a
+ *  phone does at install time and may have failed. Android throws the WHOLE
+ *  link away over one key it does not know (there is no "host="), and then
+ *  neither the app nor the fallback opens: the tests hold every intent to that. */
 export function buildIntentUrl(pkg: string, uid: string, fallback: string = buildPlayUrl(pkg, uid)): string {
-  return `intent://e/${encodeURIComponent(uid)}#Intent;scheme=https;host=${HANDOFF_HOST};package=${pkg};S.browser_fallback_url=${encodeURIComponent(fallback)};end`;
+  return `intent://event/${encodeURIComponent(uid)}#Intent;scheme=vyavasth;package=${pkg};S.browser_fallback_url=${encodeURIComponent(fallback)};end`;
 }
 
 /** The Play Store app itself, at our listing with the same referrer. For in-app

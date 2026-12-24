@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildIntentUrl, buildPlayIntentUrl, buildPlayUrl, fallbackTarget, handoffDialog, handoffPlatform, handoffUrl, installRoute, itmsServicesUrl, shouldOfferAppHandoff, withBrowserChosen } from "./app-handoff.ts";
+import { escapeUrl } from "./in-app-browser.ts";
 
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 const IPAD_DESKTOP_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
@@ -57,7 +58,7 @@ test("buildPlayUrl carries the install referrer, encoded", () => {
 
 test("buildIntentUrl opens the app, else Play with the referrer", () => {
   const url = buildIntentUrl("in.vyavasth.gallery", "abc");
-  assert.ok(url.startsWith("intent://e/abc#Intent;scheme=https;host=open.vyavasth.in;package=in.vyavasth.gallery;S.browser_fallback_url="));
+  assert.ok(url.startsWith("intent://event/abc#Intent;scheme=vyavasth;package=in.vyavasth.gallery;S.browser_fallback_url="));
   assert.ok(url.endsWith(";end"));
   const fallback = decodeURIComponent(url.split("S.browser_fallback_url=")[1].replace(/;end$/, ""));
   assert.equal(fallback, buildPlayUrl("in.vyavasth.gallery", "abc"));
@@ -80,6 +81,29 @@ test("handoffDialog: asked once in a real browser, every time inside another app
   assert.equal(handoffDialog({ ...base, inApp: true, sessionChoice: "app" }), "choice");
   assert.equal(handoffDialog({ ...base, inApp: true, canOfferApp: false }), "leave");
   assert.equal(handoffDialog({ ...base, inApp: true, stayedHere: true }), "none");
+});
+
+/** Android's Intent.parseUri: the data URI and package, or a throw on any key it does not know. */
+function parseIntent(uri: string) {
+  const at = uri.lastIndexOf("#Intent;");
+  assert.ok(uri.startsWith("intent:") && at > 0 && uri.endsWith(";end"), uri);
+  const keys = new Map<string, string>();
+  for (const part of uri.slice(at + "#Intent;".length, -";end".length).split(";")) {
+    const eq = part.indexOf("=");
+    const key = part.slice(0, eq);
+    assert.match(key, /^(action|category|type|identifier|launchFlags|extendedLaunchFlags|package|component|scheme|sourceBounds|[SBbcdfils]\..+)$/, `Android rejects "${key}="`);
+    keys.set(key, decodeURIComponent(part.slice(eq + 1)));
+  }
+  return { data: `${keys.get("scheme")}:${uri.slice("intent:".length, at)}`, pkg: keys.get("package"), fallback: keys.get("S.browser_fallback_url") };
+}
+
+test("Android accepts every intent the dialog fires, and each points where it should", () => {
+  const play = buildPlayUrl("in.vyavasth.gallery", "abc");
+  assert.deepEqual(parseIntent(buildIntentUrl("in.vyavasth.gallery", "abc")), { data: "vyavasth://event/abc", pkg: "in.vyavasth.gallery", fallback: play });
+  assert.deepEqual(parseIntent(buildPlayIntentUrl("in.vyavasth.gallery", "abc")), { data: play, pkg: "com.android.vending", fallback: play });
+  const page = "https://studio.example/event/abc?extend=1";
+  assert.equal(parseIntent(escapeUrl(page, "android")!).data, page);
+  assert.throws(() => parseIntent("intent://e/abc#Intent;scheme=https;host=open.vyavasth.in;end"), /rejects "host="/);
 });
 
 test("buildPlayIntentUrl opens the Play Store app with the referrer intact", () => {
