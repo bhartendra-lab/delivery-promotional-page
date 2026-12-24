@@ -7,6 +7,7 @@ import { useLeaveOnRestore } from "@/components/auth/useLeaveOnRestore";
 import { getCompanyDetails } from "@/lib/api";
 import { trackEvent } from "@/lib/analytics";
 import { markSignup, sendPendingSignupBeforeLeaving } from "@/lib/signup-attribution";
+import { takeSignupSrc } from "@/lib/signup-src";
 import { Spinner } from "@/components/ui/Spinner";
 
 /**
@@ -30,14 +31,15 @@ export default function StudioAuthCallbackPage() {
       .then(({ company }) => {
         setCompany(company);
         const isNewStudio = needsOnboarding(company);
-        trackEvent(isNewStudio ? "sign_up" : "login", { method: "google" });
+        const from = isNewStudio ? takeSignupSrc() : {};
+        trackEvent(isNewStudio ? "sign_up" : "login", { method: "google", ...from });
         // Back to the page the signed-out link pointed at (parked by /login
         // before the Google hop). Always taken, so it never lingers.
         const parked = takePostLoginRedirect();
         const dest = isNewStudio ? "/onboarding" : parked;
         // The redirect is a full page load; give GTM a beat to send the event.
-        // A new studio's campaign link is reported to our CRM first (up to 1.5 s), since the next line leaves the page.
-        if (isNewStudio) markSignup();
+        // A new studio's campaign link or page tag is reported to our CRM first (up to 1.5 s), since the next line leaves the page.
+        if (isNewStudio) markSignup(from.src);
         void (isNewStudio ? sendPendingSignupBeforeLeaving() : Promise.resolve()).then(() => window.setTimeout(() => window.location.replace(dest), 150));
       })
       .catch(() => {

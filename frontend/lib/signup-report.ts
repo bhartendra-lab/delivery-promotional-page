@@ -1,13 +1,15 @@
 // lib/signup-report.ts — the server half of "this sign up came from a campaign
-// message" (app/api/signup-attribution/route.ts). Pure: fetch and the
+// message, or from this page of our site" (app/api/signup-attribution/route.ts). Pure: fetch and the
 // settings are handed in.
 //
 // The browser sends its session token; the vy_acq cookie (set by the /w
-// tracking link) names the message. We ask the backend which studio that token
+// tracking link) names the message, and `src` names the page or button on
+// vyavasth.in. We ask the backend which studio that token
 // belongs to, so a browser cannot name a studio itself, then tell the CRM.
 // Nothing is stored in the product, and nothing goes to a third party.
 
 import { ACQ_COOKIE, isRecipientToken } from "./campaign-link.ts";
+import { isSignupSrc } from "./signup-src.ts";
 
 export type SignupReportEnv = {
   apiBase?: string;
@@ -33,12 +35,13 @@ export function acqFromCookieHeader(header: string | null): string | null {
 }
 
 export async function reportSignup(
-  input: { cookie: string | null; authorization: string | null },
+  input: { cookie: string | null; authorization: string | null; src?: unknown },
   env: SignupReportEnv,
   fetcher: typeof fetch = fetch,
 ): Promise<SignupReport> {
   const token = acqFromCookieHeader(input.cookie);
-  if (!token) return { done: true }; // did not come by a campaign link
+  const src = isSignupSrc(input.src) ? input.src : null;
+  if (!token && !src) return { done: true }; // came by neither a campaign link nor a tagged one
   if (!env.apiBase || !env.clickUrl || !env.secret || !input.authorization) return { done: false };
   try {
     const me = await fetcher(`${env.apiBase}/onboarding/get-company-details`, {
@@ -51,7 +54,7 @@ export async function reportSignup(
     const res = await fetcher(new URL("signup", env.clickUrl).toString(), {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${env.secret}` },
-      body: JSON.stringify({ token, company_id: companyId }),
+      body: JSON.stringify({ ...(token ? { token } : {}), company_id: companyId, ...(src ? { src } : {}) }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     // 200: recorded (or the send already belongs to another studio). 400: it never will be.
