@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { trackEvent } from "@/lib/analytics";
 import { isAuthenticated, getCompany, setCompany, needsOnboarding } from "@/lib/auth";
@@ -105,6 +105,16 @@ export default function OnboardingPage() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Which step the studio is looking at, sent once each, so we can see where
+  // people leave. Never the studio's name, city, number or anything typed.
+  const viewedSteps = useRef(new Set<string>());
+  const viewing = load.status !== "ready" ? null : step === "details" ? "studio_details" : "whatsapp_verified";
+  useEffect(() => {
+    if (!viewing || viewedSteps.current.has(viewing)) return;
+    viewedSteps.current.add(viewing);
+    trackEvent("onboarding_step_viewed", { step: viewing });
+  }, [viewing]);
 
   function finish(updatedCompany: Company) {
     setCompany(updatedCompany);
