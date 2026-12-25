@@ -147,11 +147,14 @@ function LoginShell() {
     );
   }
   return (
-    <main className="relative flex min-h-dvh w-full items-start justify-center overflow-hidden bg-[#4A2618] px-3 py-4 sm:items-center sm:px-6 sm:py-8 lg:px-10 lg:py-12">
+    // On a phone the card sits just above the middle by a top gap worked out from
+    // the screen, not items-center: it then stays put when the email option opens,
+    // and falls back to 1rem on a short screen.
+    <main className="relative flex min-h-dvh w-full items-start justify-center overflow-hidden bg-[#4A2618] px-3 pb-4 pt-[max(1rem,calc(50dvh-280px))] sm:items-center sm:px-6 sm:py-8 lg:px-10 lg:py-12">
       <SpaceBackdrop />
       <div className="dash-rise relative z-10 grid w-full max-w-[960px] grid-cols-1 overflow-hidden rounded-2xl shadow-[0_40px_100px_-24px_rgba(0,0,0,0.7)] ring-1 ring-white/10 lg:min-h-[540px] lg:grid-cols-2">
         <OfferPanel offers={offers} />
-        {/* On a phone the form comes first: the offer is one slim strip above it. */}
+        {/* On a phone the form comes first: our name and the offer are one slim strip above it. */}
         <MobileOfferStrip offers={offers} />
         <LoginForm />
       </div>
@@ -283,67 +286,49 @@ type OfferSlide = {
 const BRAND_SLIDE: OfferSlide = {
   id: "brand",
   headline: "Your wedding galleries, delivered",
-  subline: "Every guest finds their photos.",
+  subline: "For photography studios. Every guest finds their photos.",
   code: null,
   until: null,
   exclusive: null,
 };
 
 /**
- * The phone version of the offer: one strip, the first offer (the exclusive
- * one when it is on), its code and how long it lasts. The coupon is applied
- * by itself at checkout, so nothing here needs a tap.
+ * The top of the card on a phone: who we are, then the offer as one ticket.
+ * The name line always shows, offer or not. The ticket says one thing: the
+ * first offer (the exclusive one when it is on) and its code. A tiered offer
+ * shows its first step only; all the steps are on the dashboard's offer card.
  */
 function MobileOfferStrip({ offers }: { offers: LoginOffers }) {
   const [now] = useState(() => Date.now());
   const coupon = offers.mode === "offers" ? (offers.coupons.find((c) => c.exclusive) ?? offers.coupons[0]) : undefined;
-  const oneEvent = useOneEventPrice(!!coupon && !coupon.exclusive && isTierOffer(coupon));
-  if (!coupon) return null;
-  const validity = coupon.exclusive ? exclusiveValidity(coupon.valid_until, now) : null;
-  // The tiered offer gets the staircase here too, small, with its code beside it.
-  if (!coupon.exclusive && isTierOffer(coupon)) {
-    return (
-      <div className="relative overflow-hidden bg-[linear-gradient(110deg,#2b140d_0%,#5a2416_45%,#9b482e_100%)] px-5 py-3.5 text-white lg:hidden">
-        <div className="flex items-end justify-between gap-3">
-          <div className="min-w-0">
-            <p className="mb-1.5 truncate text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#f6c66a]">
-              {coupon.headline || "Bulk offer"}
+  const validity = coupon?.exclusive ? exclusiveValidity(coupon.valid_until, now) : null;
+  const tier = coupon && !coupon.exclusive && isTierOffer(coupon) ? offerTiers(coupon, 1)[0] : undefined;
+  return (
+    <div className="relative overflow-hidden bg-[linear-gradient(110deg,#2b140d_0%,#5a2416_45%,#9b482e_100%)] px-5 py-4 text-white lg:hidden">
+      <div className="flex items-center gap-2">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/vyavasth-icon.svg" alt="" className="h-6 w-6 [filter:brightness(0)_invert(1)]" />
+        <span className="text-lg font-bold tracking-tight">vyavasth</span>
+        <span className="text-[13px] font-medium text-white/80">for photography studios</span>
+      </div>
+      {coupon && (
+        <div className="mt-3.5 flex items-stretch rounded-field bg-black/20 ring-1 ring-[#f6c66a]/45">
+          <div className="min-w-0 flex-1 px-3 py-2.5">
+            {/* The tier line is short and stays on one line; a coupon's own headline can be long, so it may take two. */}
+            <p className={tier ? "truncate text-[15px] font-bold leading-snug min-[380px]:text-[17px]" : "line-clamp-2 text-[15px] font-bold leading-snug"}>
+              {tier ? (
+                <>Buy {tier.buy} {tier.buy === 1 ? "event" : "events"}, <span className="text-[#f6c66a]">get {tier.free} free</span></>
+              ) : (
+                coupon.headline
+              )}
             </p>
-            <TierLadder tiers={offerTiers(coupon, 3)} size="strip" />
+            {validity?.urgency && <p className="text-xs text-white/75">{validity.urgency}</p>}
           </div>
-          <p className="shrink-0 pb-0.5 text-right text-xs leading-snug text-white/75">
-            {oneEvent && (
-              <>
-                <span className="font-semibold text-white">{oneEvent}</span>
-                <br />
-              </>
-            )}
-            Code <span className="font-extrabold tracking-wide text-[#f6c66a]">{coupon.code}</span>
-            <br />
-            {/* Not "applied for you": checkout lists it under Offers for you but does not apply it by itself. */}
-            <span className="text-white/60">on {offerTiers(coupon, 1)[0]?.buy ?? 1}+ events</span>
+          <p className="flex shrink-0 items-center border-l border-dashed border-[#f6c66a]/45 px-3 text-[13px] text-white/75">
+            Code&nbsp;<span className="font-bold tracking-wide text-[#f6c66a]">{coupon.code}</span>
           </p>
         </div>
-      </div>
-    );
-  }
-  return (
-    <div className="relative overflow-hidden bg-[linear-gradient(110deg,#2b140d_0%,#5a2416_45%,#9b482e_100%)] px-5 py-3.5 text-white lg:hidden">
-      <div className="flex items-center gap-2">
-        {coupon.exclusive && (
-          <span className="shrink-0 rounded-full bg-[linear-gradient(180deg,#ffe3a3,#f6c66a_55%,#d99a2b)] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#2b140d]">
-            Exclusive
-          </span>
-        )}
-        <p className="min-w-0 truncate text-sm font-bold">
-          {coupon.headline}
-        </p>
-      </div>
-      <p className="mt-1 text-xs text-white/75">
-        Code <span className="font-extrabold tracking-wide text-[#f6c66a]">{coupon.code}</span>
-        {validity?.urgency ? <> · {validity.urgency}</> : coupon.valid_until != null ? <> · till {formatOfferDate(coupon.valid_until)}</> : null}
-        <span className="text-white/60"> · applied for you</span>
-      </p>
+      )}
     </div>
   );
 }
@@ -407,6 +392,7 @@ function OfferPanel({ offers }: { offers: LoginOffers }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/vyavasth-icon.svg" alt="" className="h-6 w-6 [filter:brightness(0)_invert(1)]" />
         <span className="text-lg font-bold tracking-tight">vyavasth</span>
+        <span className="text-sm font-medium text-white/80">for photography studios</span>
       </div>
 
       <div
@@ -660,7 +646,12 @@ function LoginForm() {
 
   async function handleSendPhoneCode(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!phoneReady || submitting) return;
+    if (submitting) return;
+    if (!phoneReady) {
+      setPhoneError("Enter your full WhatsApp number.");
+      phoneInput.current?.focus();
+      return;
+    }
     setSubmitting("phone");
     setPhoneError(null);
     try {
@@ -743,7 +734,7 @@ function LoginForm() {
                 Sign in to your studio
               </h2>
               <p className="text-sm leading-relaxed text-[var(--color-brand-muted)]">
-                Enter your WhatsApp number. We&apos;ll send a 6-digit code on WhatsApp. New here? The same code sets up your studio.
+                New here? The same code signs you up.
               </p>
             </div>
 
@@ -768,6 +759,7 @@ function LoginForm() {
                   onChange={(next) => {
                     keepPhone.current = true;
                     setPhone(next);
+                    setPhoneError(null);
                   }}
                 />
                 {campaignPhone !== null && samePhone(phone, campaignPhone) && (
@@ -781,7 +773,7 @@ function LoginForm() {
 
               <button
                 type="submit"
-                disabled={!phoneReady || submitting !== null}
+                disabled={submitting !== null}
                 className="brand-focus flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[var(--color-brand-terracotta)] text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-terracotta-deep)] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {submitting === "phone" ? (
@@ -840,6 +832,10 @@ function LoginForm() {
                 </div>
               )}
             </div>
+            {/* Wedding guests land here too: one quiet line, clear of the sign-in itself. */}
+            <p className="mt-4 text-balance text-center text-[13px] leading-relaxed text-[var(--color-brand-muted)]">
+              Wedding guest? Open your photographer&apos;s link.
+            </p>
           </>
         )}
 

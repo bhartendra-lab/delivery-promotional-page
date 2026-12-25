@@ -1,9 +1,13 @@
+import type { Metadata } from "next";
 import { GoogleTagManager } from "@next/third-parties/google";
 import { ConsentBanner } from "@/components/ConsentBanner";
 import { SignupReport } from "@/components/onboarding/SignupReport";
 import { PosthogProvider } from "@/components/PosthogProvider";
 import { ReferralCapture } from "@/components/onboarding/ReferralCapture";
 import { CONSENT_BOOTSTRAP_SCRIPT, GTM_ID } from "@/lib/analytics";
+
+/** The browser tab on login, onboarding and the dashboard says who the app is for. */
+export const metadata: Metadata = { title: "Vyavasth for photography studios" };
 
 export default function DashboardGroupLayout({
   children,

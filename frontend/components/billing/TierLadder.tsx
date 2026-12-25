@@ -9,22 +9,19 @@ import { tierLabel } from "@/lib/offer-audience";
  * after the one before, the last in shimmering gold. Every figure comes from
  * the coupon's bonus_tiers (offerTiers); nothing here is a number of its own.
  *
- * `size` "hero" is the login page's slide, "card" the dashboard card, "strip"
- * the login page's phone strip.
+ * `size` "hero" is the login page's slide, "card" the dashboard card.
  */
-const SIZES: Record<"hero" | "card" | "strip", string[]> = {
+const SIZES: Record<"hero" | "card", string[]> = {
   // Sized so the biggest step ("Buy 15 get 4 free") stays on one line in the
   // login panel (about 400px wide) and on a 360px phone card.
   hero: ["text-[20px] sm:text-[24px]", "text-[27px] sm:text-[32px]", "text-[34px] sm:text-[42px]"],
   card: ["text-[17px] sm:text-lg", "text-[21px] sm:text-[25px]", "text-[26px] sm:text-[34px]"],
-  // The login page's phone strip: the same staircase, small enough to keep the sign-in form near the top.
-  strip: ["text-[13px]", "text-[16px]", "text-[20px]"],
 };
 
-export function TierLadder({ tiers, size }: { tiers: OfferTier[]; size: "hero" | "card" | "strip" }) {
+export function TierLadder({ tiers, size }: { tiers: OfferTier[]; size: "hero" | "card" }) {
   const sizes = SIZES[size];
   return (
-    <ol className={`flex flex-col ${size === "strip" ? "gap-0.5" : "gap-1 sm:gap-1.5"}`} aria-label={tiers.map(tierLabel).join(", ")}>
+    <ol className="flex flex-col gap-1 sm:gap-1.5" aria-label={tiers.map(tierLabel).join(", ")}>
       {tiers.map((tier, i) => {
         const last = i === tiers.length - 1;
         return (
