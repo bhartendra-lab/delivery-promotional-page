@@ -32,6 +32,7 @@ export type RunSummary = {
   unsavedIds: string[];
   failureReasons: string[];
   failedUrl?: string;
+  /** The folder the photos are in, only while ALL of them are in that one. */
   folderName?: string;
 };
 
@@ -39,6 +40,9 @@ export type RunTotals = {
   /** Count one run over the photos in `ids`; null for a run that threw. A photo
    *  tried again is judged by its latest run. */
   add(ids: string[], part: RunPart | null): void;
+  /** One photo has arrived while its run is still going. Only takes it off the
+   *  unsaved list; the run's own result is still what gets counted. */
+  arrived(id: string): void;
   summary(): RunSummary;
 };
 
@@ -51,7 +55,8 @@ export function createRunTotals(all: string[] = []): RunTotals {
   let saved = 0;
   let skipped = 0;
   let failedUrl: string | undefined;
-  let folderName: string | undefined;
+  // Where photos have landed; a ZIP has no folder name.
+  const places = new Set<string | undefined>();
   return {
     add(ids, part) {
       saved += part?.saved ?? 0;
@@ -64,8 +69,9 @@ export function createRunTotals(all: string[] = []): RunTotals {
       for (const id of part ? (part.failedIds ?? []) : ids) failed.add(id);
       for (const reason of part?.failureReasons ?? []) noteFailureReason(failureReasons, reason);
       failedUrl ??= part?.failedUrl;
-      folderName = part?.folderName ?? folderName;
+      if (part && part.saved + part.skipped > 0) places.add(part.folderName);
     },
+    arrived: (id) => void unsaved.delete(id),
     summary: () => ({
       saved,
       skipped,
@@ -74,7 +80,7 @@ export function createRunTotals(all: string[] = []): RunTotals {
       unsavedIds: [...unsaved],
       failureReasons: [...failureReasons],
       failedUrl,
-      folderName,
+      folderName: places.size === 1 ? [...places][0] : undefined,
     }),
   };
 }

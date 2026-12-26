@@ -38,3 +38,20 @@ test("a second method only counts the photos it was given", () => {
   const { saved, skipped, failed, unsavedIds } = totals.summary();
   assert.deepEqual({ saved, skipped, failed, unsavedIds }, { saved: 3, skipped: 1, failed: 0, unsavedIds: [] });
 });
+
+test("a run cut off by the page closing still knows what had arrived", () => {
+  const totals = createRunTotals(["a", "b", "c"]);
+  totals.arrived("a");
+  assert.deepEqual(totals.summary().unsavedIds, ["b", "c"]);
+  // The run's own result, when it does come, is what counts.
+  totals.add(["a", "b", "c"], { saved: 1, skipped: 0, unsavedIds: ["b", "c"] });
+  assert.deepEqual([totals.summary().saved, totals.summary().unsavedIds], [1, ["b", "c"]]);
+});
+
+test("a folder is named only while every photo is in it", () => {
+  const totals = createRunTotals(["a", "b"]);
+  totals.add(["a", "b"], { saved: 1, skipped: 0, unsavedIds: ["b"], folderName: "Wedding" });
+  assert.equal(totals.summary().folderName, "Wedding");
+  totals.add(["b"], { saved: 1, skipped: 0 }); // the rest went into a ZIP
+  assert.equal(totals.summary().folderName, undefined);
+});

@@ -314,15 +314,22 @@ export function recordDownloadSession(
   });
 }
 
-/** The started download ended (success, or failed with a reason). */
+/** Browsers refuse a request that must outlive the page above 64 KB. */
+const KEEPALIVE_LIMIT = 60_000;
+
+/** The started download ended (success, or failed with a reason). Sent so that
+ *  it survives the page closing where its size allows: a session never finished
+ *  counts as every photo downloaded. */
 export function finishDownloadSession(uid: string, bookingId: string, sessionId: string, outcome: DownloadSessionOutcome) {
+  const body = JSON.stringify(outcomeBody(outcome));
   return guestFetch<{ message: string }>(
     uid,
     `/deliverables/download-sessions/${encodeURIComponent(bookingId)}/${encodeURIComponent(sessionId)}`,
     {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(outcomeBody(outcome)),
+      body,
+      keepalive: body.length < KEEPALIVE_LIMIT,
     },
   );
 }
