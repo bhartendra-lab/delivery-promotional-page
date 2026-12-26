@@ -6,7 +6,16 @@ import { useRouter } from "next/navigation";
 import { createBooking, ApiError } from "@/lib/api";
 import { trackEvent } from "@/lib/analytics";
 import { planKindOf } from "@/lib/analytics-params";
-import { EVENT_TYPES, isCountBasedPlan, isStorageBasedPlan, type EventExpiryChoice, type EventType } from "@/lib/types";
+import { isCountBasedPlan, isStorageBasedPlan, type EventExpiryChoice } from "@/lib/types";
+import {
+  EVENT_TYPE_CHOICES,
+  EVENT_TYPE_MAX,
+  OTHER_EVENT_TYPE,
+  analyticsEventType,
+  eventTypeError,
+  isListedEventType,
+  normalizeEventType,
+} from "@/lib/event-type";
 import {
   EVENT_CLIENTS_MAX,
   EVENT_CLIENT_NAME_MAX,
@@ -69,7 +78,8 @@ type Props = {
 
 const FORM_ID = "add-event-form";
 const EVENT_DATE_FIELD = "add-event-date";
-const TYPE_OPTIONS = EVENT_TYPES.map((type) => ({ value: type, label: type }));
+const CUSTOM_TYPE_FIELD = "add-event-custom-type";
+const TYPE_OPTIONS = EVENT_TYPE_CHOICES.map((type) => ({ value: type, label: type }));
 
 /** Text inputs here share the +91 control's height and surface, so a name and
  *  the number beside it read as one row. */
@@ -90,7 +100,8 @@ const newPerson = (role: PersonDraft["role"]): PersonDraft => ({ id: `p${++perso
  *
  *  - a couple type (Wedding, Pre-wedding, Engagement, Anniversary) asks for the
  *    Bride and the Groom, and the event is named from their first names;
- *  - every other type asks for an event name and its Clients.
+ *  - every other type asks for an event name and its Clients;
+ *  - "Other" also asks what the type is, and that text becomes the event's type.
  *
  * Anyone given a WhatsApp number becomes a Client the moment the event exists
  * and can sign in with that number; the checkbox by the Create button decides
@@ -136,7 +147,12 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
   // A studio that has never paid has not "used up" anything: it is told it pays for its first event.
   const firstPurchase = useAwaitingFirstPayment();
 
-  const [eventType, setEventType] = useState<EventType | null>(null);
+  /** The chip that is on, "Other" included. */
+  const [typeChoice, setTypeChoice] = useState<string | null>(null);
+  /** What was typed under "Other". Kept when another chip is tried. */
+  const [customType, setCustomType] = useState("");
+  /** The type the event will be saved with. Empty while "Other" has no text. */
+  const eventType = typeChoice === OTHER_EVENT_TYPE ? normalizeEventType(customType) : typeChoice;
   // The two sets of people are held SEPARATELY, so switching between a couple
   // type and another type shows the other set and switching back restores
   // what was typed. Only the visible set is ever submitted.
@@ -169,7 +185,8 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
   /** A row just added; its name field takes focus once it is on screen. */
   const focusAfterAdd = useRef<string | null>(null);
 
-  const couple = isCoupleEventType(eventType);
+  // By the chip, not the text: the form must not change shape mid-word.
+  const couple = isCoupleEventType(typeChoice);
   const people = couple ? [bride, groom, ...extras] : clients;
   const atCap = people.length >= EVENT_CLIENTS_MAX;
   const showExpiry = isStorageBasedPlan(dlpUsage?.service_type);
@@ -267,13 +284,24 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
     });
   };
 
+  /** "Wedding" typed under "Other" is the Wedding chip, whose form asks for the
+   *  couple. Returns whether it switched. */
+  function adoptListedType(): boolean {
+    const typed = normalizeEventType(customType);
+    if (typeChoice !== OTHER_EVENT_TYPE || !isListedEventType(typed)) return false;
+    setTypeChoice(typed);
+    setCustomType("");
+    clearError(CUSTOM_TYPE_FIELD);
+    return true;
+  }
+
   /** The new event's page says once what happened to the WhatsApp invites, then opens. */
   function openCreated(res: Awaited<ReturnType<typeof createBooking>>) {
     // Funnel step after sign_up / free_event_claimed. The event type is one of a
-    // fixed list, the plan a fixed word, the method says whether this event was
+    // fixed list (a typed one is reported as "Other"), the plan a fixed word, the method says whether this event was
     // bought on the spot: never the event or couple name.
     trackEvent("event_created", {
-      event_type: eventType ?? undefined,
+      event_type: analyticsEventType(eventType),
       plan_kind: planKindOf(dlpUsage?.service_type),
       method: pendingBody.current ? "bought" : "plan",
     });
@@ -301,8 +329,10 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!eventType || dlpLoading || busy) return;
+    if (!typeChoice || dlpLoading || busy) return;
     setServerError(null);
+    // Enter pressed in the type field itself: show the listed type's own form first.
+    if (adoptListedType()) return;
 
     // Validation runs here, on submit, rather than by greying the button: a
     // disabled Create tells the Studio nothing about what is missing.
@@ -314,7 +344,16 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
     });
     const dateInput = document.getElementById(EVENT_DATE_FIELD) as HTMLInputElement | null;
     const dateError = dateInput?.validity.badInput ? UNFINISHED_DATE_MESSAGE : eventDateError(eventDate);
-    setErrors(dateError ? { ...draft.errors, [EVENT_DATE_FIELD]: dateError } : draft.errors);
+    const typeError = typeChoice === OTHER_EVENT_TYPE ? eventTypeError(customType) : null;
+    setErrors({
+      ...draft.errors,
+      ...(dateError ? { [EVENT_DATE_FIELD]: dateError } : {}),
+      ...(typeError ? { [CUSTOM_TYPE_FIELD]: typeError } : {}),
+    });
+    if (typeError || !eventType) {
+      focusField(CUSTOM_TYPE_FIELD);
+      return;
+    }
     if (draft.firstInvalid) {
       focusField(draft.firstInvalid);
       return;
@@ -549,7 +588,7 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
       <Button size="touch"
         type="submit"
         form={FORM_ID}
-        disabled={!eventType || dlpLoading || busy || (payMode && !purchase.settled)}
+        disabled={!typeChoice || dlpLoading || busy || (payMode && !purchase.settled)}
         className="flex-[2] sm:h-10 sm:flex-none"
       >
         {actionLabel}
@@ -592,7 +631,7 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
                 : "You've used all your events. Fill this in and pay for this one event: it's created the moment your payment goes through."
             : "Create a page for this booking. You can upload photos and share the link in the next step."
       }
-      // "lg", not "md": seven type chips in four columns need about 120px a
+      // "lg", not "md": eight type chips in four columns need about 120px a
       // chip once one is selected (its tick adds width), and the footer has to
       // hold the WhatsApp checkbox and both buttons on one row. At "md" (456px
       // of content) the longest chips overflowed and the footer wrapped.
@@ -650,14 +689,41 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
           <ChipRadioGroup
             labelledBy={typeLabelId}
             options={TYPE_OPTIONS}
-            value={eventType}
-            onChange={setEventType}
+            value={typeChoice}
+            onChange={setTypeChoice}
             disabled={busy}
             className="grid grid-cols-2 gap-2 sm:grid-cols-4"
           />
+          {typeChoice === OTHER_EVENT_TYPE && (
+            <div className="mt-3">
+              <label htmlFor={CUSTOM_TYPE_FIELD} className={LABEL_CLASS}>
+                What type of event is it? <span className="ml-0.5 text-[var(--color-brand-terracotta)]">*</span>
+              </label>
+              <input
+                id={CUSTOM_TYPE_FIELD}
+                type="text"
+                value={customType}
+                onChange={(e) => {
+                  setCustomType(e.target.value);
+                  clearError(CUSTOM_TYPE_FIELD);
+                }}
+                onBlur={adoptListedType}
+                maxLength={EVENT_TYPE_MAX}
+                placeholder="e.g. Baby shower"
+                disabled={busy}
+                autoComplete="off"
+                aria-invalid={errors[CUSTOM_TYPE_FIELD] ? true : undefined}
+                aria-describedby={`${CUSTOM_TYPE_FIELD}-note`}
+                className={`${INPUT_CLASS} ${borderFor(!!errors[CUSTOM_TYPE_FIELD])}`}
+              />
+              <p id={`${CUSTOM_TYPE_FIELD}-note`} className={errors[CUSTOM_TYPE_FIELD] ? ERROR_CLASS : `mt-1.5 ${HINT_CLASS}`}>
+                {errors[CUSTOM_TYPE_FIELD] ?? "Guests see this on the gallery."}
+              </p>
+            </div>
+          )}
         </div>
 
-        {!eventType ? (
+        {!typeChoice ? (
           <p className={HINT_CLASS}>Choose a type to see the rest.</p>
         ) : (
           <>
@@ -719,7 +785,7 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
                       setEventName(e.target.value);
                       clearError(eventField.eventName);
                     }}
-                    placeholder={eventNamePlaceholderFor(eventType)}
+                    placeholder={eventNamePlaceholderFor(typeChoice)}
                     disabled={busy}
                     autoComplete="off"
                     aria-invalid={errors[eventField.eventName] ? true : undefined}

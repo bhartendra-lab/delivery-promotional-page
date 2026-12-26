@@ -30,7 +30,7 @@ import type {
   GalleryPublishStatus,
   MediaItem,
 } from "@/lib/types";
-import { knownEventType } from "@/lib/types";
+import { savableEventType } from "@/lib/event-type";
 import { RESTORED_WITH_EXPIRY_RESET, createdEventNoticeKey } from "@/lib/event-clients";
 import { OPEN_COLLECTION_EVENT, smartDeepLink, withoutDeepLink, type OpenCollectionDetail } from "@/lib/notifications";
 import {
@@ -754,9 +754,9 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
       // Only send `event_name` when it actually changed — the update is
       // conditional per field, so omitting an unchanged name leaves it untouched.
       const nameChanged = next.name !== metaRef.current?.name;
-      // update-booking rejects a type it does not know, so the "Event"
+      // update-booking rejects a type that says nothing, so the "Event"
       // placeholder an event with no type shows is never sent back.
-      const eventType = knownEventType(next.type);
+      const eventType = savableEventType(next.type);
       await persistBooking({
         ...(!nameLocked && nameChanged ? { event_name: next.name } : {}),
         ...(eventType ? { event_type: eventType } : {}),
@@ -1331,7 +1331,7 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
                 onSave={async (vals) => {
                   // Pass through current event_type/date (never event_name): this is
                   // a landing-page save, and it must not rename or clobber the event.
-                  const eventType = knownEventType(ctx.meta.type);
+                  const eventType = savableEventType(ctx.meta.type);
                   await persistBooking({
                     ...vals,
                     // Only a type update-booking will accept; see saveMeta.
