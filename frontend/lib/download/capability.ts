@@ -70,7 +70,7 @@ export function resolveSaveCapability(
     ios: boolean;
     sharesFiles: boolean;
     /** This browser offered the pickers before and then refused to write
-     *  through them — see `rememberPickersRefused`. */
+     *  through them — see `rememberFolderRefusal`. */
     pickersRefused?: boolean;
   },
 ): SaveCapability {
@@ -80,29 +80,61 @@ export function resolveSaveCapability(
 }
 
 /**
- * A capability probe can only see that the pickers EXIST. Samsung Internet 30
- * offers the folder picker and then refuses ("NotAllowedError … not allowed by
- * the user agent or the platform") to save anything into the folder the guest
- * picked — which nothing short of trying can discover. When that happens the
- * browser is remembered here, so its next download is planned as a ZIP from
- * the start instead of walking the guest through a picker that cannot work.
+ * A capability probe can only see that the pickers EXIST. A browser may offer
+ * the folder picker and then refuse permission to save anything — which nothing
+ * short of trying can discover. That one answer is remembered, so the next
+ * download starts as a ZIP instead of walking the guest through a picker that
+ * cannot work.
+ *
+ * ONLY a permission refusal, never a folder that merely failed: one bad folder
+ * says nothing about the next. And only for a while, because permissions and
+ * browsers change. The key is new on purpose: the old one
+ * ("vy-dl-pickers-refused") never expired, and is no longer read.
  */
-const PICKERS_REFUSED_KEY = "vy-dl-pickers-refused";
+const FOLDER_REFUSED_KEY = "vy-dl-folder-refused-at";
+export const FOLDER_REFUSAL_DAYS = 30;
+
+/** Pure. Whether a stored refusal still counts. */
+export function refusalStillCounts(stored: string | null, now: number): boolean {
+  const at = Number(stored);
+  if (!stored || !Number.isFinite(at)) return false;
+  const age = now - at;
+  return age >= 0 && age < FOLDER_REFUSAL_DAYS * 24 * 60 * 60 * 1000;
+}
 
 function pickersRefused(): boolean {
-  if (typeof navigator !== "undefined" && refusesPickersFrom(navigator.userAgent ?? "")) return true;
+  if (knownToRefusePickers()) return true;
   try {
-    return window.localStorage.getItem(PICKERS_REFUSED_KEY) === "1";
+    return refusalStillCounts(window.localStorage.getItem(FOLDER_REFUSED_KEY), Date.now());
   } catch {
     return false;
   }
+}
+
+/** Whether this is a browser `refusesPickersFrom` names. */
+function knownToRefusePickers(): boolean {
+  return typeof navigator !== "undefined" && refusesPickersFrom(navigator.userAgent ?? "");
+}
+
+/**
+ * Which pickers are worth offering right now, for a guest who needs another way
+ * to save. Unlike `saveCapability` this ignores a remembered refusal: the guest
+ * is asking for a different folder, and only trying it can tell.
+ */
+export function pickersHere(): { folder: boolean; saveFile: boolean } {
+  if (typeof window === "undefined" || knownToRefusePickers()) return { folder: false, saveFile: false };
+  const host = window as unknown as PickerHost;
+  return {
+    folder: typeof host.showDirectoryPicker === "function",
+    saveFile: typeof host.showSaveFilePicker === "function",
+  };
 }
 
 /**
  * Pure. Browsers KNOWN to offer the folder picker and then refuse every write
  * into it — the second, and last, contained user-agent exception.
  *
- * `rememberPickersRefused` already stops a browser asking twice, but only after
+ * `rememberFolderRefusal` already stops a browser asking twice, but only after
  * it has walked each new Guest through a picker that cannot work: choose a
  * folder, grant access, be told it failed, tap Download again. Every Samsung
  * Internet 29–31 folder download in the reports since October was refused this
@@ -115,14 +147,24 @@ export function refusesPickersFrom(ua: string): boolean {
   return /SamsungBrowser\//i.test(ua);
 }
 
-/** Record that this browser's pickers refuse to write, and re-probe. */
-export function rememberPickersRefused(): void {
+/** This browser refused permission to save into a folder. */
+export function rememberFolderRefusal(): void {
   try {
-    window.localStorage.setItem(PICKERS_REFUSED_KEY, "1");
+    window.localStorage.setItem(FOLDER_REFUSED_KEY, String(Date.now()));
   } catch {
-    /* storage blocked — this visit is still re-planned; the next may ask again */
+    /* storage blocked — the next download may ask again */
   }
-  memoised = "memoryZip";
+  memoised = null;
+}
+
+/** A folder save worked, so an earlier refusal no longer describes this browser. */
+export function forgetFolderRefusal(): void {
+  try {
+    window.localStorage.removeItem(FOLDER_REFUSED_KEY);
+  } catch {
+    /* nothing to clean up */
+  }
+  memoised = null;
 }
 
 let memoised: SaveCapability | null = null;
