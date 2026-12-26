@@ -55,6 +55,7 @@ import {
   rememberPickersRefused,
   type DownloadEnvironment,
 } from "./capability.ts";
+import { createRunTotals } from "./run-totals.ts";
 import { describeError, type DownloadFailure } from "./failure.ts";
 import { shareFiles } from "./share.ts";
 import { canDownloadNatively, triggerNativeDownload } from "../media-actions.ts";
@@ -168,6 +169,9 @@ export function useDownloadFlow({
   const releaseWakeLock = useRef<(() => void) | null>(null);
   // Running totals across batched parts, which are separate engine runs.
   const totals = useRef({ saved: 0, skipped: 0, failed: 0 });
+  // The same, by photo: a split ZIP is several runs, and the session record
+  // needs the failed photos of all of them.
+  const byPhoto = useRef(createRunTotals());
   // Read through a ref so a caller passing an inline function doesn't rebuild
   // every callback below on each render.
   // `share` only: each fetched set, held until the Guest taps to save it.
@@ -223,6 +227,7 @@ export function useDownloadFlow({
       const ctrl = new AbortController();
       abort.current = ctrl;
       totals.current = { saved: 0, skipped: 0, failed: 0 };
+      byPhoto.current = createRunTotals();
       readySets.current.clear();
       setRequest(next);
       setSources(null);
@@ -271,6 +276,7 @@ export function useDownloadFlow({
       } catch (err) {
         // A cancel that surfaces as a throw is still a cancel.
         if (err instanceof DOMException && err.name === "AbortError") throw err;
+        byPhoto.current.add([...ids], null);
         // Nothing from this invocation reached the Guest (a ZIP that died
         // mid-build saves nothing), so every one of its photos is still owed.
         // A folder refusal is excluded: the flow re-plans that as a ZIP.
@@ -289,6 +295,7 @@ export function useDownloadFlow({
         });
         throw err;
       }
+      if (!outcome.aborted) byPhoto.current.add([...ids], outcome);
       totals.current = {
         saved: totals.current.saved + outcome.saved,
         skipped: totals.current.skipped + outcome.skipped,
@@ -642,7 +649,10 @@ export function useDownloadFlow({
         const state: PartState = outcome.aborted ? "pending" : "done";
         const nextStates = partStates.map((s, i) => (i === index ? state : s));
         setPartStates(nextStates);
-        if (nextStates.every((s) => s === "done")) finish(outcome);
+        if (nextStates.every((s) => s === "done")) {
+          const { failedIds, failureReasons, failedUrl } = byPhoto.current.summary();
+          finish({ ...outcome, failedIds, failureReasons, failedUrl });
+        }
       } catch (err) {
         console.warn("[download] part failed", err);
         setPartStates((prev) => prev.map((s, i) => (i === index ? "failed" : s)));
