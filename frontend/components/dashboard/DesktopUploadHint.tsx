@@ -63,7 +63,7 @@ export function DesktopUploadHint() {
       <IconMonitor size={18} className="mt-0.5 shrink-0 text-[var(--color-brand-terracotta)]" />
       <div className="min-w-0 flex-1">
         <p className="text-[13px] font-semibold leading-snug text-[var(--color-brand-ink)]">
-          Uploading works on your phone too, but a computer is smoother and faster for a full event.
+          You can add photos from this phone. For a full event, a computer is faster.
         </p>
         <button
           type="button"

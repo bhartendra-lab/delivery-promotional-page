@@ -28,6 +28,7 @@ import { UploadModal, walkDirectoryItems, type UploadFolderOption, type UploadMo
 import { StopUploadDialog } from "@/components/dashboard/StopUploadDialog";
 import { batchTierLabel, queueReservation, type UploadBatchSummary } from "@/lib/r2-upload/upload-queue";
 import { photoCapWeight4k, uploadUnitsForSelection } from "@/lib/photo-cap";
+import { onTouchUploadDevice } from "@/lib/upload-device";
 import { useGalleryShare } from "@/components/dashboard/useGalleryShare";
 import { missingNumberWho } from "@/lib/dashboard-home";
 import { UploadProgress } from "./UploadProgress";
@@ -118,11 +119,13 @@ export function MediaTab({ loading }: { loading: boolean }) {
   // checked, which persists the dismiss server-side.
   const [pendingUploadIntent, setPendingUploadIntent] = useState<UploadIntent | null>(null);
   const { status: reminderStatus } = useReminders();
-  // Directory (folder) uploads need <input webkitdirectory>, which mobile
-  // browsers don't support — steer those to the plain multi-file picker.
+  // Directory (folder) uploads need <input webkitdirectory>. Phone browsers have it
+  // too, so the phone wording goes by onPhone below, not by this.
   const [dirSupported] = useState(
     () => typeof document === "undefined" || "webkitdirectory" in document.createElement("input"),
   );
+  // Phones and tablets are asked for photos, not for a folder to drop (see lib/upload-device).
+  const [onPhone] = useState(onTouchUploadDevice);
   /* The gear-icon Preferences dialog now lives on the Access & Sharing tab:
      this tab is about FILES, and what a Guest may do with them belongs beside
      the link that lets them in. The upload dialog still carries its own copy of
@@ -669,6 +672,7 @@ export function MediaTab({ loading }: { loading: boolean }) {
               handleBulkUpload();
             }}
             dirSupported={dirSupported}
+            onPhone={onPhone}
           />
         )}
         {state === "uploading" && (
@@ -891,10 +895,13 @@ function EmptyEvent({
   onChooseFiles,
   onDropFiles,
   dirSupported,
+  onPhone,
 }: {
   onChooseFiles: () => void;
   onDropFiles: (files: File[]) => void;
   dirSupported: boolean;
+  /** Phones and tablets: asks for photos, since there is nothing to drop. */
+  onPhone: boolean;
 }) {
   const { bookingId, meta, galleryLive, goToTab } = useEvent();
   const share = useGalleryShare({ name: meta.name, unique_identifier: meta.uniqueIdentifier, background_image: meta.backgroundImage });
@@ -958,13 +965,17 @@ function EmptyEvent({
         <span className="inline-flex h-14 w-14 items-center justify-center rounded-card bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta-deep)]">
           <IconUpload size={26} />
         </span>
-        <h3 className="text-[20px] font-bold tracking-tight text-[var(--color-brand-ink)]">Drop the shoot folder here</h3>
+        <h3 className="text-[20px] font-bold tracking-tight text-[var(--color-brand-ink)]">
+          {onPhone ? "Add your first photos" : "Drop the shoot folder here"}
+        </h3>
         <p className="type-body max-w-[420px]">
-          {dirSupported ? "Folders inside it become folders in the gallery." : "Folder uploads that keep your subfolders are available on desktop."}
+          {onPhone
+            ? "Choose them from this device. You can add more later, from here or from a computer."
+            : dirSupported ? "Folders inside it become folders in the gallery." : "Folder uploads that keep your subfolders are available on desktop."}
         </p>
         <span className={MOBILE_UPLOAD_ENABLED ? "contents" : "hidden md:contents"}>
           <Button size="touch" onClick={onChooseFiles} className="mt-1 px-5">
-            Choose files
+            {onPhone ? "Choose photos" : "Choose files"}
           </Button>
         </span>
         {!MOBILE_UPLOAD_ENABLED && <span className="type-meta md:hidden">Upload works best on desktop. Open this page on your laptop to add photos.</span>}
