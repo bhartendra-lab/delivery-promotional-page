@@ -5,7 +5,7 @@
  * 2560px on desktop — nobody should be surprised by what is about to happen.
  * The single-photo lightbox download does not come through here.
  *
- * Two states in ONE component, and it deliberately does not close when the
+ * One component for the whole download, and it deliberately does not close when the
  * download starts: it becomes the progress surface. A multi-hour download
  * deserves better than a toast, and `batchedZip` structurally requires a
  * persistent surface because each part needs its own click.
@@ -95,9 +95,19 @@ export function DownloadPlanModal({
   shareUrl?: string;
   onSelectFewer?: () => void;
 }) {
-  const { state, close, confirm, cancel, setTier, downloadPart, forgetRememberedFolder, saveOneByOne } =
-    flow;
-  const { open, phase, plan, env, alerts, progress, partStates, result, rememberedFolder, rescue } =
+  const {
+    state,
+    close,
+    confirm,
+    cancel,
+    setTier,
+    downloadPart,
+    forgetRememberedFolder,
+    saveOneByOne,
+    chooseAnotherFolder,
+    saveRestAsZip,
+  } = flow;
+  const { open, phase, plan, env, alerts, progress, partStates, result, rememberedFolder, rescue, recovery } =
     state;
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
@@ -156,11 +166,45 @@ export function DownloadPlanModal({
     }
   }, [shareUrl]);
 
+  // The screen changed under the guest: start from its first way on.
+  useEffect(() => {
+    if (phase === "recovery") panel.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+  }, [phase]);
+
   if (!open || typeof document === "undefined") return null;
 
   const count = plan?.items.length ?? 0;
-  const blocked = plan?.method === "blocked";
+  // Nothing on this device can hold the photos: as planned, or as what is left.
+  const blocked = phase === "recovery" ? Boolean(recovery?.tooLargeToZip) : plan?.method === "blocked";
   const font = t.font ? { fontFamily: t.font } : undefined;
+
+  const secondary = "cursor-pointer rounded-full py-3 text-[13px] font-bold";
+  const secondaryStyle = { background: t.sunken, color: t.text, border: `1px solid ${t.border}` };
+
+  // Always present when blocked: it turns a dead end into a next step. The guest
+  // sends themselves the link and finishes on a computer.
+  const escapeHatch = blocked && (
+    <>
+      {shareUrl && (
+        <button type="button" onClick={() => void share()} className={secondary} style={secondaryStyle}>
+          {copied ? "Link copied" : "Copy gallery link"}
+        </button>
+      )}
+      {onSelectFewer && (
+        <button
+          type="button"
+          onClick={() => {
+            close();
+            onSelectFewer();
+          }}
+          className={secondary}
+          style={secondaryStyle}
+        >
+          Select fewer photos
+        </button>
+      )}
+    </>
+  );
 
   const body = (
     <div
@@ -184,8 +228,13 @@ export function DownloadPlanModal({
         {/* ── Header ────────────────────────────────────────────────────── */}
         <div className="shrink-0 px-5 pt-5">
           <div id={titleId} className="text-[17px] font-extrabold" style={{ color: t.text }}>
-            {phase === "finished"
-              ? "Download finished"
+            {phase === "recovery" && recovery
+              ? recovery.title
+              : phase === "finished"
+              ? // Handed to the browser is not saved: this page cannot see them land.
+                result?.handedOff
+                ? "Sent to your browser"
+                : "Download finished"
               : phase === "running"
                 ? "Downloading…"
                 : `Download ${count.toLocaleString("en-IN")} photo${count === 1 ? "" : "s"}`}
@@ -297,7 +346,7 @@ export function DownloadPlanModal({
 
           {phase === "running" && plan && (
             <div className="flex flex-col gap-3.5">
-              <Progress progress={progress} theme={t} />
+              <Progress progress={progress} planned={plan.items.length} theme={t} />
               {plan.method === "batchedZip" && (
                 <>
                   <PartList
@@ -342,6 +391,15 @@ export function DownloadPlanModal({
             </div>
           )}
 
+          {phase === "recovery" && recovery && (
+            <div className="flex flex-col gap-2.5 text-[13px] font-semibold leading-relaxed" style={{ color: t.muted }} role="status">
+              {recovery.lines.map((line) => (
+                <p key={line}>{line}</p>
+              ))}
+              {rescue && <RescueOffer count={rescue.count} onSave={saveOneByOne} theme={t} />}
+            </div>
+          )}
+
           {phase === "finished" && result && (
             <div className="flex flex-col gap-2 text-[13px] font-semibold" style={{ color: t.muted }}>
               {(result.saved > 0 || !result.handedOff) && (
@@ -365,7 +423,7 @@ export function DownloadPlanModal({
               )}
               {result.failed > 0 && (
                 <span style={{ color: t.error }}>
-                  {result.failed.toLocaleString("en-IN")} couldn&apos;t be fetched.
+                  {result.failed.toLocaleString("en-IN")} couldn&apos;t be saved.
                 </span>
               )}
               {result.aborted && <span>You stopped this download.</span>}
@@ -396,32 +454,7 @@ export function DownloadPlanModal({
               >
                 Download {count.toLocaleString("en-IN")} photo{count === 1 ? "" : "s"}
               </button>
-              {/* Always present when blocked: the escape hatch that turns a dead
-                  end into a next step. The guest sends themselves the link and
-                  finishes on a computer. */}
-              {blocked && shareUrl && (
-                <button
-                  type="button"
-                  onClick={() => void share()}
-                  className="cursor-pointer rounded-full py-3 text-[13px] font-bold"
-                  style={{ background: t.sunken, color: t.text, border: `1px solid ${t.border}` }}
-                >
-                  {copied ? "Link copied" : "Copy gallery link"}
-                </button>
-              )}
-              {blocked && onSelectFewer && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    close();
-                    onSelectFewer();
-                  }}
-                  className="cursor-pointer rounded-full py-3 text-[13px] font-bold"
-                  style={{ background: t.sunken, color: t.text, border: `1px solid ${t.border}` }}
-                >
-                  Select fewer photos
-                </button>
-              )}
+              {escapeHatch}
               <button
                 type="button"
                 onClick={close}
@@ -429,6 +462,47 @@ export function DownloadPlanModal({
                 style={{ color: t.muted }}
               >
                 Cancel
+              </button>
+            </div>
+          )}
+
+          {/* Each way on is its own button: a browser opens a picker only from a
+              tap, never by itself after a failure. */}
+          {phase === "recovery" && recovery && (
+            <div className="flex flex-col gap-2">
+              {recovery.folder && (
+                <button
+                  type="button"
+                  onClick={() => void chooseAnotherFolder()}
+                  className="cursor-pointer rounded-full py-3 text-[13px] font-extrabold"
+                  style={{ background: t.brand, color: t.onBrand }}
+                >
+                  {recovery.kind === "diskFull" ? "Choose a folder" : "Choose another folder"}
+                </button>
+              )}
+              {recovery.zip && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => void saveRestAsZip()}
+                    className={recovery.folder ? secondary : "cursor-pointer rounded-full py-3 text-[13px] font-extrabold"}
+                    style={recovery.folder ? secondaryStyle : { background: t.brand, color: t.onBrand }}
+                  >
+                    {recovery.kind === "diskFull" ? "Try again" : "Download as ZIP"}
+                  </button>
+                  <p className="text-center text-[11.5px] font-semibold" style={{ color: t.muted }}>
+                    {methodCopy(recovery.zip.method, recovery.zip.batches.length)}
+                  </p>
+                </>
+              )}
+              {escapeHatch}
+              <button
+                type="button"
+                onClick={close}
+                className="cursor-pointer py-1.5 text-[12.5px] font-bold"
+                style={{ color: t.muted }}
+              >
+                Close
               </button>
             </div>
           )}
@@ -549,13 +623,16 @@ function AlertList({
 
 function Progress({
   progress,
+  planned,
   theme: t,
 }: {
   progress: { done: number; total: number; etaSeconds: number | null; throughput: number | null } | null;
+  /** Shown as the total until the first photo reports in. */
+  planned: number;
   theme: DownloadModalTheme;
 }) {
   const done = progress?.done ?? 0;
-  const total = progress?.total ?? 0;
+  const total = progress?.total ?? planned;
   const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
   return (
     <div className="flex flex-col gap-2">
