@@ -72,6 +72,9 @@ import {
 import { TypeConfirmModal } from "./TypeConfirmModal";
 import { IconArchive, IconLock } from "./icons";
 import { UploadSuccessModal } from "./UploadSuccessModal";
+import { UploadFailedModal } from "./UploadFailedModal";
+import { listByBooking } from "@/lib/r2-upload/state";
+import { savedSince, uploadFailureOf, type UploadFailure } from "@/lib/upload-failure";
 import { GalleryStatusChip } from "./GalleryStatusChip";
 import { galleryGettingReady } from "@/lib/gallery-processing";
 import { trackEvent } from "@/lib/analytics";
@@ -155,7 +158,9 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
   const [pendingValidity, setPendingValidity] = useState<PendingValidityInfo | null>(null);
   const [extendOpen, setExtendOpen] = useState(false);
   /** Set when an upload run completes: opens the "Your gallery is live" dialog. */
-  const [banner, setBanner] = useState<{ count: number } | null>(null);
+  const [banner, setBanner] = useState<{ count: number; failure: UploadFailure | null } | null>(null);
+  // The last upload ended and none of its photos reached the gallery.
+  const [uploadFailure, setUploadFailure] = useState<UploadFailure | null>(null);
   const [coverBusy, setCoverBusy] = useState(false);
   // Requests to change a locked event name or cover, and the dialog to make one.
   const [changeRequests, setChangeRequests] = useState<ChangeRequest[]>([]);
@@ -663,38 +668,75 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
   // so the earlier batches' photos are added on.
   const runDoneRef = useRef(0);
   const queueDoneBefore = engine.queue.donePhotosBefore;
+  // When this run started, so failures left over from an earlier one aren't
+  // reported again. 0 when the page opened on a run already going.
+  const runStartedAtRef = useRef(0);
+  const sawIdleRef = useRef(false);
+  const saveFailed = engine.progress.metadataSaveError !== null;
+  const finishRun = useCallback(
+    async (ranDone: number, startedAt: number, saveRefused: boolean) => {
+      const records = await listByBooking(bookingId).catch(() => []);
+      const failure = uploadFailureOf(records, startedAt, saveRefused);
+      // All three run together: the media/booking refresh drives the visible
+      // hand-off, while the usage re-read settles alongside it. This used to
+      // be a full R2 re-walk (settleStorage) on every single completed
+      // upload — redundant now that create-media meters incrementally.
+      const [list, fresh] = await Promise.all([
+        reload(),
+        reloadBooking(),
+        refreshDlpUsage(),
+        // A finished run can have introduced a tier the event did not hold.
+        refreshArchiveTiers(),
+        // The photos just uploaded are now being read: what the dialog and
+        // the status chip say comes from this one read.
+        readGalleryStatus(),
+      ]);
+      // Prefer the backend's unsynced counter (photos still processing);
+      // fall back to the booking-wide total from the refresh.
+      // After a failure only what this run saved will do: `ranDone` also
+      // counts photos from earlier uploads, and the fallbacks count them all.
+      const added = failure
+        ? savedSince(records, startedAt)
+        : ranDone || (fresh?.unsyncedCount || 0) || totalCountRef.current || list.length;
+      if (failure && added === 0) setUploadFailure(failure);
+      if (added > 0) {
+        trackEvent("upload_completed", { photo_count_bucket: photoCountBucket(added) });
+        setBanner({ count: added, failure });
+      }
+    },
+    [bookingId, reload, reloadBooking, refreshDlpUsage, refreshArchiveTiers, readGalleryStatus],
+  );
+  // "Try again" on a refused save reports its own result: a quick save can
+  // start and finish between two progress updates, so the effect below would
+  // miss it, and one it did see would be reported twice.
+  const retryingSaveRef = useRef(false);
+  const retrySave = useCallback(
+    async (waiting: number) => {
+      if (retryingSaveRef.current) return;
+      retryingSaveRef.current = true;
+      try {
+        await engine.retryMetadataSave();
+        await finishRun(waiting, runStartedAtRef.current, true);
+      } finally {
+        retryingSaveRef.current = false;
+      }
+    },
+    [engine, finishRun],
+  );
   useEffect(() => {
     const isActive = engine.progress.isUploading || engine.progress.isSavingMetadata;
-    if (isActive) runDoneRef.current = Math.max(runDoneRef.current, queueDoneBefore + engine.progress.photosDone);
-    if (wasActiveRef.current && !isActive) {
-      const ranDone = runDoneRef.current;
-      runDoneRef.current = 0;
-      void (async () => {
-        // All three run together: the media/booking refresh drives the visible
-        // hand-off, while the usage re-read settles alongside it. This used to
-        // be a full R2 re-walk (settleStorage) on every single completed
-        // upload — redundant now that create-media meters incrementally.
-        const [list, fresh] = await Promise.all([
-          reload(),
-          reloadBooking(),
-          refreshDlpUsage(),
-          // A finished run can have introduced a tier the event did not hold.
-          refreshArchiveTiers(),
-          // The photos just uploaded are now being read: what the dialog and
-          // the status chip say comes from this one read.
-          readGalleryStatus(),
-        ]);
-        // Prefer the backend's unsynced counter (photos still processing);
-        // fall back to the booking-wide total from the refresh.
-        const added = ranDone || (fresh?.unsyncedCount || 0) || totalCountRef.current || list.length;
-        if (added > 0) {
-          trackEvent("upload_completed", { photo_count_bucket: photoCountBucket(added) });
-          setBanner({ count: added });
-        }
-      })();
+    if (!retryingSaveRef.current) {
+      if (!isActive) sawIdleRef.current = true;
+      else if (!wasActiveRef.current && sawIdleRef.current) runStartedAtRef.current = Date.now();
+      if (isActive) runDoneRef.current = Math.max(runDoneRef.current, queueDoneBefore + engine.progress.photosDone);
+      if (wasActiveRef.current && !isActive) {
+        const ranDone = runDoneRef.current;
+        runDoneRef.current = 0;
+        void finishRun(ranDone, runStartedAtRef.current, saveFailed);
+      }
     }
     wasActiveRef.current = isActive;
-  }, [engine.progress.isUploading, engine.progress.isSavingMetadata, engine.progress.photosDone, queueDoneBefore, reload, reloadBooking, refreshDlpUsage, refreshArchiveTiers, readGalleryStatus]);
+  }, [engine.progress.isUploading, engine.progress.isSavingMetadata, engine.progress.photosDone, queueDoneBefore, saveFailed, finishRun]);
 
   /* ── derived ────────────────────────────────────────────────── */
 
@@ -1414,11 +1456,35 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
           onClose={() => setBanner(null)}
           bookingId={bookingId}
           count={banner.count}
+          failure={banner.failure}
+          onChooseAgain={() => {
+            setBanner(null);
+            requestUpload();
+          }}
+          onRetrySave={() => {
+            setBanner(null);
+            void retrySave(banner.failure?.notSaved ?? 0);
+          }}
           eventName={meta?.name || "your event"}
           uniqueIdentifier={meta?.uniqueIdentifier}
           faceSearchOn={faceSearchEnabled}
           coverUrl={meta?.backgroundImage}
           coverPosition={meta?.backgroundPosition}
+        />
+      )}
+
+      {uploadFailure && (
+        <UploadFailedModal
+          failure={uploadFailure}
+          onClose={() => setUploadFailure(null)}
+          onChooseAgain={() => {
+            setUploadFailure(null);
+            requestUpload();
+          }}
+          onRetrySave={() => {
+            setUploadFailure(null);
+            void retrySave(uploadFailure.notSaved);
+          }}
         />
       )}
 

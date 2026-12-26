@@ -1612,8 +1612,9 @@ function DropZone({
         {/* A pick can end up empty — say why rather than looking broken. */}
         {skipped > 0 && (
           <p className="max-w-[300px] text-center text-[13px] leading-relaxed text-[var(--color-brand-body-strong)]">
-            {skipped.toLocaleString("en-IN")} file{skipped === 1 ? " was" : "s were"} skipped — RAW
-            originals and system files can&apos;t be shown in a gallery.
+            {skipped.toLocaleString("en-IN")} file{skipped === 1 ? " was" : "s were"} skipped. A gallery
+            shows JPG, PNG, HEIC and WebP photos. For RAW files, export them as JPG first, then choose
+            the JPGs.
           </p>
         )}
       </div>
