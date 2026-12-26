@@ -13,10 +13,10 @@ export type EventType =
   | "Sports";
 
 /**
- * Every event type, in the order the dashboard offers them: the four couple
+ * Every event type the dashboard offers by name, in order: the four couple
  * types first, then the rest. Mirrors the backend's EVENT_TYPES in
- * events.model.js, which is what `create-booking` and `update-booking`
- * validate against, so a type added here must be added there too.
+ * events.model.js, so a type added here must be added there too. An event may
+ * also hold a type the Studio typed under "Other": see lib/event-type.ts.
  */
 export const EVENT_TYPES: EventType[] = [
   "Wedding",
@@ -27,14 +27,6 @@ export const EVENT_TYPES: EventType[] = [
   "Corporate",
   "Sports",
 ];
-
-/** `value` as an EventType, or undefined when it is not one. `update-booking`
- *  rejects anything else, so a caller passing the event's current type through
- *  must drop a value it cannot vouch for (the "Event" placeholder shown while
- *  an event's type is unknown) rather than send it. */
-export function knownEventType(value: string | null | undefined): EventType | undefined {
-  return EVENT_TYPES.find((t) => t === value);
-}
 
 /** Who a person is to an event. "client" is everyone who is not the couple. */
 export type EventClientRole = "bride" | "groom" | "client";

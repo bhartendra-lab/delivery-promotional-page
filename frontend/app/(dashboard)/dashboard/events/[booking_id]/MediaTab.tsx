@@ -4,7 +4,6 @@ import { DesktopUploadHint } from "@/components/dashboard/DesktopUploadHint";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, getDashboardAttention, createCustomFolder, deleteCustomFolder, reorderCustomFolders, updateCustomFolder } from "@/lib/api";
 import {
-  EVENT_TYPES,
   isCountBasedPlan,
   type CustomFolder,
   type EventExpiryChoice,
@@ -21,6 +20,7 @@ import {
   UNFINISHED_DATE_MESSAGE,
   eventDateError,
 } from "@/lib/event-clients";
+import { EVENT_TYPE_CHOICES, EVENT_TYPE_MAX, OTHER_EVENT_TYPE, eventTypeError, eventTypeFormValue, normalizeEventType } from "@/lib/event-type";
 import { EventExpiryField } from "@/components/dashboard/EventExpiryField";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FoldersSidebar, InlineFolderInput, type FolderRow } from "@/components/dashboard/FoldersSidebar";
@@ -1266,7 +1266,9 @@ export function EditMetaSheet({
   onClose: () => void;
 }) {
   const [name, setName] = useState(initialName);
-  const [type, setType] = useState(initialType);
+  const [typeChoice, setTypeChoice] = useState(() => eventTypeFormValue(initialType).choice);
+  const [customType, setCustomType] = useState(() => eventTypeFormValue(initialType).custom);
+  const [typeError, setTypeError] = useState<string | null>(null);
   const [date, setDate] = useState(initialDate != null ? toDateInput(initialDate) : "");
   const [dateBounds] = useState(() => eventDateBounds());
   // The expiry starts on what is stored (absent reads as Never) and is sent
@@ -1322,6 +1324,12 @@ export function EditMetaSheet({
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!canSave) return;
+    const customTypeError = typeChoice === OTHER_EVENT_TYPE ? eventTypeError(customType) : null;
+    if (customTypeError) {
+      setTypeError(customTypeError);
+      document.getElementById("edit-event-custom-type")?.focus();
+      return;
+    }
     // A custom date is checked here with the server's own rule, so a wrong
     // one is marked on its field instead of coming back as a failed save.
     let eventExpiry: EventExpiryInput | undefined;
@@ -1354,7 +1362,8 @@ export function EditMetaSheet({
       const epoch = date ? new Date(`${date}T00:00:00`).getTime() : NaN;
       await onSave({
         name: name.trim(),
-        type,
+        // No chip chosen: the event's type is still unknown, and stays as it was.
+        type: typeChoice === OTHER_EVENT_TYPE ? normalizeEventType(customType) : (typeChoice ?? initialType),
         eventDate: Number.isFinite(epoch) ? epoch : null,
         ...(eventExpiry ? { eventExpiry } : {}),
       });
@@ -1440,18 +1449,18 @@ export function EditMetaSheet({
         <div className="mb-4" />
 
         <span className="mb-2 block text-[12.5px] font-semibold text-[var(--color-brand-ink)]">Event type</span>
-        {/* Seven chips. Two columns on a phone, three from 640px: this sheet is
+        {/* Eight chips. Two columns on a phone, three from 640px: this sheet is
             460px wide at most, and a fourth column leaves a selected
             "Pre-wedding" or "Anniversary" (tick included) no room. */}
-        <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Event type">
-          {EVENT_TYPES.map((t) => {
-            const active = t === type;
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Event type">
+          {EVENT_TYPE_CHOICES.map((t) => {
+            const active = t === typeChoice;
             return (
               <button
                 key={t}
                 type="button"
                 aria-pressed={active}
-                onClick={() => setType(t)}
+                onClick={() => setTypeChoice(t)}
                 disabled={saving}
                 className={`brand-focus inline-flex items-center justify-center gap-1.5 rounded-field px-3 py-2.5 text-[13px] transition-colors ${
                   active
@@ -1465,6 +1474,37 @@ export function EditMetaSheet({
             );
           })}
         </div>
+        {typeChoice === OTHER_EVENT_TYPE && (
+          <div className="mt-3">
+            <label className="mb-1.5 block text-[12.5px] font-semibold text-[var(--color-brand-ink)]" htmlFor="edit-event-custom-type">
+              What type of event is it?
+            </label>
+            <input
+              id="edit-event-custom-type"
+              value={customType}
+              onChange={(e) => {
+                setCustomType(e.target.value);
+                setTypeError(null);
+              }}
+              maxLength={EVENT_TYPE_MAX}
+              placeholder="e.g. Baby shower"
+              autoComplete="off"
+              disabled={saving}
+              aria-invalid={typeError ? true : undefined}
+              aria-describedby="edit-event-custom-type-note"
+              className={`brand-focus block w-full rounded-field border bg-white px-3.5 py-2.5 text-[14px] text-[var(--color-brand-ink)] outline-none ${
+                typeError ? "border-[var(--color-brand-danger)]" : "border-[var(--color-brand-control)]"
+              }`}
+            />
+            <p
+              id="edit-event-custom-type-note"
+              className={`mt-1.5 text-[13px] ${typeError ? "text-[var(--color-brand-danger)]" : "text-[var(--color-brand-body-strong)]"}`}
+            >
+              {typeError ?? "Guests see this on the gallery."}
+            </p>
+          </div>
+        )}
+        <div className="mb-4" />
 
         <label className="mb-1.5 block text-[12.5px] font-semibold text-[var(--color-brand-ink)]" htmlFor="edit-event-date">
           Event date <span className="font-medium text-[var(--color-brand-muted)]">(optional)</span>
