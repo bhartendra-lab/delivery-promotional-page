@@ -13,7 +13,14 @@
 
 import { guestFetch } from "@/lib/guest-api";
 import { saveCapability } from "./capability";
-import { describeBrowser, describeDevice, describeError, type DownloadFailure } from "./failure";
+import {
+  describeBrowser,
+  describeDevice,
+  describeError,
+  photoWasAtFault,
+  reportWords,
+  type DownloadFailure,
+} from "./failure";
 
 const DEDUPE_MS = 30_000;
 const recent = new Map<string, number>();
@@ -120,8 +127,13 @@ function counts(failure: DownloadFailure): string | undefined {
 export async function reportDownloadFailure(uid: string, failure: DownloadFailure): Promise<void> {
   try {
     if (typeof window === "undefined") return;
-    await new Promise((resolve) => window.setTimeout(resolve, SETTLE_MS));
-    if (leaving) return;
+    // A file failure held back until the guest chose what to do next is real
+    // whether or not the page is closing; anything else that fails while
+    // leaving is the navigation's doing.
+    if (!failure.leaving) {
+      await new Promise((resolve) => window.setTimeout(resolve, SETTLE_MS));
+      if (leaving) return;
+    }
     const key = `${failure.kind}|${failure.stage}|${failure.error ?? failure.reasons?.join(",") ?? ""}`;
     const now = Date.now();
     const prev = recent.get(key);
@@ -130,7 +142,8 @@ export async function reportDownloadFailure(uid: string, failure: DownloadFailur
 
     const nav = window.navigator as HintedNavigator;
     const ua = nav.userAgent ?? "";
-    const diagnosis = await diagnose(failure.url);
+    const diagnosis = photoWasAtFault(failure) ? await diagnose(failure.url) : undefined;
+    const words = reportWords(failure);
     const network = [
       nav.onLine === false ? "offline" : "online",
       // `type` is the real link (wifi / cellular); `effectiveType` is only a
@@ -147,18 +160,18 @@ export async function reportDownloadFailure(uid: string, failure: DownloadFailur
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         kind: failure.kind === "single" ? "Single photo" : "Multiple photos",
-        outcome: failure.recovered ? "recovered" : "failed",
-        stage: failure.stage,
+        outcome: words.outcome,
+        stage: words.stage,
         // Carried in the error field so the backend needs no change to show it.
         error: [failure.error, diagnosis && `Diagnosis: ${diagnosis}`].filter(Boolean).join(" — ") || undefined,
         reasons: failure.reasons,
         // A single photo has no planned method; say what this browser can do
         // instead, which is what decides the method for a bulk run.
-        method: failure.method ?? `(browser supports: ${saveCapability()})`,
+        method: words.method ?? `(browser supports: ${saveCapability()})`,
         tier: failure.tier,
         counts: counts(failure),
         browser: describeBrowser(ua),
-        device: describeDevice(ua, nav.maxTouchPoints ?? 0, await hintedModel(nav)),
+        device: describeDevice(ua, nav.maxTouchPoints ?? 0, failure.leaving ? undefined : await hintedModel(nav)),
         network,
         device_memory: nav.deviceMemory ? `${nav.deviceMemory} GB` : undefined,
         page_url: window.location?.href,

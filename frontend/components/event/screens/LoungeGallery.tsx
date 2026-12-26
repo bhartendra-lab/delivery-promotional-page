@@ -20,7 +20,7 @@ import { poweredByUrl } from "@/lib/powered-by";
 import { useDownloadFlow } from "@/lib/download/useDownloadFlow";
 import { useSinglePhotoDownload } from "@/lib/download/useSinglePhotoDownload";
 import { describeError, type DownloadFailure } from "@/lib/download/failure";
-import { bulkOutcome } from "@/lib/download/session-outcome";
+import { createSessionTracker } from "@/lib/download/session-tracker";
 import { reportDownloadFailure } from "@/lib/download/report-failure";
 import { QualityChoiceSheet } from "@/components/event/download/QualityChoiceSheet";
 import { SavePhotoSheet } from "@/components/event/download/SavePhotoSheet";
@@ -504,7 +504,22 @@ export function LoungeGallery({
     (failure: DownloadFailure) => void reportDownloadFailure(uniqueIdentifier, failure),
     [uniqueIdentifier],
   );
-  const downloadFlow = useDownloadFlow({ onFailure: reportFailure });
+  // Smart Selects "All downloaded": record which photos this guest downloads
+  // and how each download ended. Fire-and-forget, so a failure here never
+  // touches the download itself. One session per method that ran; the flow says
+  // when each begins and ends. The type comes from the entry point
+  // (`startDownload`).
+  const bulkSessions = useMemo(
+    () =>
+      createSessionTracker({
+        record: (ids, type) =>
+          recordDownloadSession(uniqueIdentifier, bookingId, type, ids).then((r) => r.session_id ?? null),
+        finish: (id, outcome) =>
+          void finishDownloadSession(uniqueIdentifier, bookingId, id, outcome).catch(() => {}),
+      }),
+    [uniqueIdentifier, bookingId],
+  );
+  const downloadFlow = useDownloadFlow({ onFailure: reportFailure, sessions: bulkSessions });
   const zipping = downloadFlow.state.open;
   /** Server-derived: may this viewer pick an unwatermarked archive tier? Comes
    *  back on the first page of get-media. Advisory only — the URL endpoint
@@ -1450,43 +1465,6 @@ export function LoungeGallery({
     [uniqueIdentifier, bookingId],
   );
 
-  // The post-download review nudge. The modal owns the run now, so the nudge
-  // fires off its outcome rather than off a resolved promise — and only when
-  // photos actually landed, so a cancelled or wholly-failed run doesn't ask the
-  // guest for a review.
-  // Smart Selects "All downloaded": record which photos this guest downloads
-  // and how each download ended. Fire-and-forget, so a failure here never
-  // touches the download itself.
-  //
-  // A bulk run is recorded as "started" when the guest confirms it (the plan's
-  // items are exactly what it downloads), and finished once, when the flow
-  // reaches "finished". The type comes from the entry point (`startDownload`).
-  const bulkTypeRef = useRef<DownloadSessionType>("multi_select");
-  const bulkSession = useRef<{ plan: unknown; id: Promise<string | null>; finished: boolean } | null>(null);
-  const flowState = downloadFlow.state;
-  const runningPlan = flowState.phase === "running" ? flowState.plan : null;
-  useEffect(() => {
-    if (!runningPlan || bulkSession.current?.plan === runningPlan) return;
-    const ids = runningPlan.items.map((item) => item.mediaId).filter(Boolean);
-    if (ids.length === 0) return;
-    const type = ids.length === 1 && bulkTypeRef.current !== "download_all" ? "single" : bulkTypeRef.current;
-    bulkSession.current = {
-      plan: runningPlan,
-      finished: false,
-      id: recordDownloadSession(uniqueIdentifier, bookingId, type, ids)
-        .then((r) => r.session_id ?? null)
-        .catch(() => null),
-    };
-  }, [runningPlan, uniqueIdentifier, bookingId]);
-  useEffect(() => {
-    const session = bulkSession.current;
-    if (flowState.phase !== "finished" || !session || session.finished || session.plan !== flowState.plan) return;
-    session.finished = true;
-    const outcome = bulkOutcome(flowState.result, flowState.error);
-    void session.id.then((id) => {
-      if (id) finishDownloadSession(uniqueIdentifier, bookingId, id, outcome).catch(() => {});
-    });
-  }, [flowState.phase, flowState.plan, flowState.result, flowState.error, uniqueIdentifier, bookingId]);
 
   // The photo a single save is for, recorded (already finished) once that save
   // succeeds or fails. Closing the save sheet without saving records nothing.
@@ -1497,6 +1475,10 @@ export function LoungeGallery({
     if (id) recordDownloadSession(uniqueIdentifier, bookingId, "single", [id], outcome).catch(() => {});
   };
 
+  // The post-download review nudge. The modal owns the run now, so the nudge
+  // fires off its outcome rather than off a resolved promise — and only when
+  // photos actually landed, so a cancelled or wholly-failed run doesn't ask the
+  // guest for a review.
   const downloadSaved = downloadFlow.state.result?.saved ?? 0;
   const downloadFinished = downloadFlow.state.phase === "finished";
   useEffect(() => {
@@ -1530,7 +1512,7 @@ export function LoungeGallery({
       sessionType: DownloadSessionType = "multi_select",
     ) => {
       if (zipping) return;
-      bulkTypeRef.current = sessionType;
+      bulkSessions.startsAs(sessionType);
       setToast(null);
       // Close the photo viewer first. The pre-flight is a full-attention
       // surface that stays up for the whole run, so leaving a viewer mounted
@@ -1545,7 +1527,7 @@ export function LoungeGallery({
         resolveArchiveUrls,
       });
     },
-    [zipping, downloadFlow, bookingId, archiveAccess, resolveArchiveUrls, closeViewer],
+    [zipping, downloadFlow, bulkSessions, bookingId, archiveAccess, resolveArchiveUrls, closeViewer],
   );
 
   /**
