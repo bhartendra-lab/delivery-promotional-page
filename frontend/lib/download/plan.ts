@@ -113,6 +113,9 @@ export type PlanItem = {
   /** True when `bytes` is an assumption, not a recorded byte count — see
    *  ASSUMED_BYTES. The engines don't care; the modal stops saying "exactly". */
   bytesEstimated: boolean;
+  /** Recorded bytes of the web copy, for an archive item that may still end up
+   *  with it. Absent when unknown, and for a web-tier item, where it is `bytes`. */
+  webBytes?: number;
   /** Archive requested, but this item only has the web copy. */
   degraded: boolean;
 };
@@ -124,10 +127,7 @@ export type AlertId =
   | "LARGE_DOWNLOAD"
   | "DEGRADED_ITEMS"
   | "MIXED_ARCHIVE_TIERS"
-  | "SKIPPING_EXISTING"
-  /** The browser let the guest pick a folder, then refused to save into it.
-   *  Appended by the flow, which re-plans the download as a ZIP. */
-  | "FOLDER_UNSUPPORTED";
+  | "SKIPPING_EXISTING";
 
 export type AlertSeverity = "blocking" | "warning" | "info";
 
@@ -168,6 +168,10 @@ export type PlanInput = {
   capability: SaveCapability;
   /** MEMORY_ZIP_CAP for this device (see capability.ts). */
   memoryCap: number;
+  /** Plan only these media ids: the photos an earlier method did not save.
+   *  Names are still worked out over ALL `items`, so every photo keeps the name
+   *  it had in the first plan. */
+  only?: ReadonlySet<string>;
 };
 
 /* ── Constants ───────────────────────────────────────────────────────────── */
@@ -348,11 +352,17 @@ export function packBatches(
 
 const SEVERITY_ORDER: Record<AlertSeverity, number> = { blocking: 0, warning: 1, info: 2 };
 
-export function planDownload({ items, tier, capability, memoryCap }: PlanInput): DownloadPlan {
+export function planDownload({
+  items: allItems,
+  tier,
+  capability,
+  memoryCap,
+  only,
+}: PlanInput): DownloadPlan {
   const wantsArchive = tier !== "2560";
   const takenNames = new Map<string, Set<string>>();
 
-  const planned: PlanItem[] = items.map((source) => {
+  const everything: PlanItem[] = allItems.map((source) => {
     const folderName = source.folderName ? sanitiseFilename(source.folderName, "") : "";
     // Any archive copy counts, whichever tier it is — see DownloadTier. An item
     // is degraded only when it has NO archive object at all: uploaded at HD,
@@ -385,9 +395,13 @@ export function planDownload({ items, tier, capability, memoryCap }: PlanInput):
       folderName,
       bytes: bytesEstimated ? ASSUMED_BYTES[assumedTier] : recorded,
       bytesEstimated,
+      ...(hasArchive && source.bytes ? { webBytes: source.bytes } : {}),
       degraded,
     };
   });
+
+  const items = only ? allItems.filter((source) => only.has(source.mediaId)) : allItems;
+  const planned = only ? everything.filter((item) => only.has(item.mediaId)) : everything;
 
   const totalBytes = planned.reduce((sum, item) => sum + item.bytes, 0);
   const degradedCount = planned.reduce((n, item) => n + (item.degraded ? 1 : 0), 0);
@@ -527,8 +541,6 @@ export function alertCopy(
       // getting.
       if (audience === "guest") return null;
       return `${photos} ${were} uploaded at 4K, so ${count === 1 ? "it'll" : "they'll"} download as a 4096px file rather than the original.`;
-    case "FOLDER_UNSUPPORTED":
-      return "Your browser couldn't save into that folder, so this will download as a ZIP instead.";
     case "SKIPPING_EXISTING":
       return `${photos} ${are} already in this folder and will be skipped.`;
   }

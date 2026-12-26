@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  DirectoryRefusedError,
   runDirectoryDownload,
   runNativeDownloads,
   runZipDownload,
@@ -27,8 +26,9 @@ function fakeDir({ refuseFolders = false, refuseFiles = false } = {}) {
       if (refuseFolders) throw refusal();
       return make(`${path}${name}/`);
     },
-    async getFileHandle(name: string) {
+    async getFileHandle(name: string, opts?: { create?: boolean }) {
       if (refuseFiles) throw refusal();
+      if (!opts?.create) throw new DOMException("missing", "NotFoundError");
       return {
         kind: "file" as const,
         name,
@@ -90,13 +90,13 @@ test("a refused subfolder saves its photos flat, under names that can't collide"
     assert.deepEqual(written.sort(), ["DSC_1.jpg", "Haldi - DSC_1.jpg", "Sangeet - DSC_1.jpg"]);
   }));
 
-test("a browser that refuses to write files at all stops the run for a ZIP instead", () =>
+test("a browser that refuses to write files at all stops the run and hands every photo back", () =>
   withFakeFetch(async () => {
     const { dir } = fakeDir({ refuseFolders: true, refuseFiles: true });
-    await assert.rejects(
-      runDirectoryDownload({ dir, items, signal: new AbortController().signal }),
-      (err: unknown) => err instanceof DirectoryRefusedError && /not allowed/.test(String((err as Error).message)),
-    );
+    const result = await runDirectoryDownload({ dir, items, signal: new AbortController().signal });
+    assert.equal(result.stopped?.permissionRefused, true);
+    assert.match(result.stopped!.error, /not allowed/);
+    assert.deepEqual(result.unsavedIds, ["a", "b", "c"]);
   }));
 
 test("a photo that fails twice on the network is retried, not counted as failed", async () => {
