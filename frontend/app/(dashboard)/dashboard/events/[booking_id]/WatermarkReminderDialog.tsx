@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { trackEvent } from "@/lib/analytics";
 import { useReminders } from "@/components/dashboard/RemindersProvider";
 import { Modal } from "@/components/ui/Modal";
 import { IconPalette } from "@/components/ui/icons";
@@ -38,7 +39,8 @@ export function WatermarkReminderDialog({
   // per tab visit — so the checkbox is reset here rather than relying on
   // unmount, or a check left over from a prior attempt would silently carry
   // forward into the next one.
-  async function handleSkip() {
+  async function handleSkip(action: "continue" | "close") {
+    trackEvent("watermark_reminder_answered", { action });
     if (dontShowAgain) {
       await dismiss("watermark");
     }
@@ -47,13 +49,14 @@ export function WatermarkReminderDialog({
   }
 
   function handleSetup() {
-    // Nothing to record — preset_count > 0 will close this reminder out
+    trackEvent("watermark_reminder_answered", { action: "setup" });
+    // Nothing to save — preset_count > 0 will close this reminder out
     // honestly once the studio finishes the setup it's headed to.
     router.push("/dashboard/settings/watermarks?new=1");
   }
 
   return (
-    <Modal open={open} onClose={handleSkip} title="Upload without a watermark?" size="sm" dismissOnBackdrop={false}>
+    <Modal open={open} onClose={() => void handleSkip("close")} title="Upload without a watermark?" size="sm" dismissOnBackdrop={false}>
       <div className="flex flex-col items-center gap-4 text-center">
         <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta)]">
           <IconPalette size={26} />
@@ -77,7 +80,7 @@ export function WatermarkReminderDialog({
         <div className="mt-2 flex w-full flex-col gap-3 sm:flex-row-reverse">
           <Button size="touch"
             type="button"
-            onClick={handleSkip}
+            onClick={() => void handleSkip("continue")}
             className="sm:flex-1"
           >
             Continue to upload

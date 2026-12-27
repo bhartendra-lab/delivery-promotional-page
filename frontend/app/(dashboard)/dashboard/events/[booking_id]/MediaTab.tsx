@@ -39,6 +39,8 @@ import { CoverPositionModal } from "./CoverPositionModal";
 import { useEvent, ALL_MEDIA_ID } from "./EventContext";
 import { SortDropdown } from "./SortDropdown";
 import { OriginFilterBar, OriginFilterButton } from "./OriginFilter";
+import { trackEvent } from "@/lib/analytics";
+import { eventStateWord } from "@/lib/analytics-params";
 import { WatermarkReminderDialog } from "./WatermarkReminderDialog";
 import { useReminders } from "@/components/dashboard/RemindersProvider";
 import { DELIVERY_PREFERENCE_DEFAULTS } from "@/lib/delivery-preferences";
@@ -190,6 +192,16 @@ export function MediaTab({ loading }: { loading: boolean }) {
     : totalCount > 0
     ? "populated"
     : "empty";
+
+  // First uploads are what the upload events are read for, so each says whether the event had photos yet.
+  const eventState = eventStateWord(totalCount);
+  // Once per opening of this tab: an upload that fails comes back to the empty event without counting again.
+  const emptySeen = useRef(false);
+  useEffect(() => {
+    if (state !== "empty" || emptySeen.current) return;
+    emptySeen.current = true;
+    trackEvent("empty_event_viewed");
+  }, [state]);
 
   const folderRows: FolderRow[] = useMemo(() => {
     if (folders.length === 0) return [];
@@ -431,6 +443,14 @@ export function MediaTab({ loading }: { loading: boolean }) {
     [pendingCover, setCoverFromFile, setCoverFromUrl],
   );
 
+  const showUploadDialog = useCallback(
+    (intent: UploadIntent) => {
+      trackEvent("upload_dialog_opened", { step: intent.step, event_state: eventState });
+      setUploadIntent(intent);
+    },
+    [eventState],
+  );
+
   // Both entry points route through this: while `reminderStatus.watermark.
   // should_show` is true, the intent is stashed instead of opened directly
   // and the reminder dialog takes over — Skip commits it straight into the
@@ -440,12 +460,13 @@ export function MediaTab({ loading }: { loading: boolean }) {
   const openUpload = useCallback(
     (intent: UploadIntent) => {
       if (reminderStatus?.watermark.should_show) {
+        trackEvent("watermark_reminder_shown", { event_state: eventState });
         setPendingUploadIntent(intent);
       } else {
-        setUploadIntent(intent);
+        showUploadDialog(intent);
       }
     },
-    [reminderStatus],
+    [reminderStatus, eventState, showUploadDialog],
   );
 
   const handleUploadMore = useCallback(() => {
@@ -471,23 +492,26 @@ export function MediaTab({ loading }: { loading: boolean }) {
   // During an upload it opens all the same: the new batch joins the queue.
   const seenUploadRequest = useRef(0);
   useEffect(() => {
-    if (uploadRequest <= seenUploadRequest.current || state === "loading") return;
-    seenUploadRequest.current = uploadRequest;
+    if (uploadRequest.seq <= seenUploadRequest.current || state === "loading") return;
+    seenUploadRequest.current = uploadRequest.seq;
+    // Counted here rather than where it was asked: only now is it known whether the event has photos.
+    trackEvent("upload_pressed", { surface: uploadRequest.surface, event_state: eventState });
     // eslint-disable-next-line react-hooks/set-state-in-effect -- opens the dialog once per request made from outside this tab
     if (state === "empty" || folders.length === 0) handleBulkUpload();
     else handleUploadMore();
-  }, [uploadRequest, state, folders.length, handleBulkUpload, handleUploadMore]);
+  }, [uploadRequest, state, eventState, folders.length, handleBulkUpload, handleUploadMore]);
 
   // "Queue another upload" on the progress card.
   const handleQueueAnother = useCallback(() => {
+    trackEvent("upload_pressed", { surface: "progress_card", event_state: eventState });
     if (folders.length === 0) handleBulkUpload();
     else handleUploadMore();
-  }, [folders.length, handleBulkUpload, handleUploadMore]);
+  }, [folders.length, eventState, handleBulkUpload, handleUploadMore]);
 
   const handleWatermarkReminderSkip = useCallback(() => {
-    if (pendingUploadIntent) setUploadIntent(pendingUploadIntent);
+    if (pendingUploadIntent) showUploadDialog(pendingUploadIntent);
     setPendingUploadIntent(null);
-  }, [pendingUploadIntent]);
+  }, [pendingUploadIntent, showUploadDialog]);
 
   const closeUploadModal = useCallback(() => {
     setUploadIntent(null);
@@ -500,10 +524,12 @@ export function MediaTab({ loading }: { loading: boolean }) {
   //
   // Stops everything: the running batch and any queued behind it.
   const handleCancelUpload = useCallback(async () => {
+    // The event's own state, not the engine's saved count: that one also counts photos from earlier uploads.
+    trackEvent("upload_cancelled", { event_state: eventState });
     const clearedQueued = engine.queue.pending.length;
     const { savedCount } = await engine.cancelUpload();
     setCancelSummary({ saved: savedCount, clearedQueued });
-  }, [engine]);
+  }, [engine, eventState]);
 
   /** Stop pressed. With uploads queued behind this one, ask whether the next should start. */
   const requestStop = useCallback(() => {
@@ -515,13 +541,14 @@ export function MediaTab({ loading }: { loading: boolean }) {
   const handleStopAndStartNext = useCallback(async () => {
     setStopDialogOpen(false);
     const next = engine.queue.pending[0];
+    trackEvent("upload_cancelled", { event_state: eventState });
     const { savedCount } = await engine.cancelAndStartNext();
     toast(
       `${savedCount > 0 ? `Stopped — ${savedCount.toLocaleString("en-IN")} photo${savedCount === 1 ? "" : "s"} kept. ` : "Stopped. "}` +
         (next ? `Starting “${next.label}”.` : "Starting the next upload."),
       "success",
     );
-  }, [engine, toast]);
+  }, [engine, eventState, toast]);
 
   // Folders and media scroll independently. When the cursor is over the
   // folders column and it has no (more) room to scroll in the wheel's
@@ -666,8 +693,12 @@ export function MediaTab({ loading }: { loading: boolean }) {
         {state === "loading" && <LoadingBody />}
         {state === "empty" && (
           <EmptyEvent
-            onChooseFiles={handleBulkUpload}
+            onChooseFiles={() => {
+              trackEvent("upload_pressed", { surface: "empty_event", event_state: eventState });
+              handleBulkUpload();
+            }}
             onDropFiles={(files) => {
+              trackEvent("upload_pressed", { surface: "empty_event_drop", event_state: eventState });
               setDroppedFiles(files);
               handleBulkUpload();
             }}
@@ -773,6 +804,7 @@ export function MediaTab({ loading }: { loading: boolean }) {
         sessionWatermark={engine.sessionWatermark}
         eventType={meta.type}
         initialFiles={droppedFiles}
+        eventState={eventState}
         queueAhead={queueAhead}
         onStart={(plan) => {
           // Starts now when nothing is uploading; otherwise joins the queue.

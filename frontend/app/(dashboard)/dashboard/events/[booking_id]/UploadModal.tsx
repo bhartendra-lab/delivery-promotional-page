@@ -193,6 +193,8 @@ type Props = {
    * left once the uploads ahead of it have landed. Null when nothing is running.
    */
   queueAhead?: UploadQueueAhead | null;
+  /** For analytics only: whether the event had photos when the dialog opened. */
+  eventState: "empty" | "has_photos";
 };
 
 type Analysis = {
@@ -228,6 +230,7 @@ export function UploadModal({
   eventType = null,
   initialFiles,
   queueAhead = null,
+  eventState,
 }: Props) {
   // One dialog, several views. The destination picker used to be a separate
   // modal that unmounted to make way for this one — that double backdrop
@@ -675,6 +678,11 @@ export function UploadModal({
   // so the terms dialog opened over this one closes itself first; Tab stays
   // inside; focus returns to the Upload button on close.
   const panelRef = useRef<HTMLDivElement>(null);
+  /** Closed without uploading (Cancel, X, Escape, the backdrop). A started upload closes through onClose itself. */
+  function dismiss() {
+    trackEvent("upload_dialog_closed", { step, scope: files.length > 0 ? "photos_chosen" : "no_photos", event_state: eventState });
+    onClose();
+  }
   useDialogLayer({
     open,
     panelRef,
@@ -695,7 +703,7 @@ export function UploadModal({
         setDirectName(null);
         return;
       }
-      onClose();
+      dismiss();
     },
   });
 
@@ -708,7 +716,7 @@ export function UploadModal({
     }
     if (!initialFiles || initialFiles.length === 0 || takenInitial.current === initialFiles) return;
     takenInitial.current = initialFiles;
-    addFiles(initialFiles);
+    addFiles(initialFiles, "drop");
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per opening; addFiles reads the state of that moment
   }, [open, initialFiles]);
 
@@ -750,10 +758,19 @@ export function UploadModal({
     setStep("select");
   }
 
-  function addFiles(picked: File[]) {
+  function addFiles(picked: File[], method: "photos" | "folder" | "drop") {
     const { kept: filtered, skipped: dropped } = filterImages(picked);
-    if (dropped > 0) setSkipped((n) => n + dropped);
+    if (dropped > 0) {
+      setSkipped((n) => n + dropped);
+      trackEvent("upload_files_skipped", {
+        method,
+        scope: filtered.length === 0 ? "all" : "some",
+        photo_count_bucket: photoCountBucket(dropped),
+        event_state: eventState,
+      });
+    }
     if (filtered.length === 0) return;
+    trackEvent("upload_photos_chosen", { method, photo_count_bucket: photoCountBucket(filtered.length), event_state: eventState });
     const merged = [...files, ...filtered];
     setFiles(merged);
     // A `mixed` resolution answered "where do THESE loose photos go?" — once the
@@ -772,13 +789,19 @@ export function UploadModal({
     }
   }
 
+  /** Opens the device's own chooser. */
+  function openChooser(method: "photos" | "folder") {
+    trackEvent("upload_chooser_opened", { method, event_state: eventState });
+    (method === "photos" ? fileInputRef : folderInputRef).current?.click();
+  }
+
   function handleFolderPick(e: React.ChangeEvent<HTMLInputElement>) {
-    addFiles(Array.from(e.target.files ?? []));
+    addFiles(Array.from(e.target.files ?? []), "folder");
     e.target.value = "";
   }
 
   function handleFilePick(e: React.ChangeEvent<HTMLInputElement>) {
-    addFiles(Array.from(e.target.files ?? []));
+    addFiles(Array.from(e.target.files ?? []), "photos");
     e.target.value = "";
   }
 
@@ -792,11 +815,11 @@ export function UploadModal({
       (items[0] as DataTransferItem & { webkitGetAsEntry?: () => unknown }).webkitGetAsEntry
     ) {
       walkDirectoryItems(items)
-        .then((all) => addFiles(all))
+        .then((all) => addFiles(all, "drop"))
         .catch((err) => console.warn("[upload-modal] drop walk failed", err));
       return;
     }
-    addFiles(Array.from(e.dataTransfer.files));
+    addFiles(Array.from(e.dataTransfer.files), "drop");
   }
 
   const hasSelection = files.length > 0;
@@ -821,6 +844,12 @@ export function UploadModal({
           ]
         : analysis.subGroups;
 
+  /** Step 2, once the photos and their folders are settled. */
+  function showOptions() {
+    trackEvent("upload_options_reached", { photo_count_bucket: photoCountBucket(files.length), event_state: eventState });
+    setStep("preferences");
+  }
+
   /**
    * Step 1's "Next". Every question about WHERE the photos go is settled here,
    * before advancing — the Upload button on step 2 must be a plain commit, not
@@ -839,7 +868,7 @@ export function UploadModal({
       setMixedOpen(true);
       return;
     }
-    setStep("preferences");
+    showOptions();
   }
 
   /**
@@ -872,7 +901,7 @@ export function UploadModal({
     const facts = { capUnits: capCheck ? capIncoming : null, estimateGB: storageGated ? estimateGB : null };
 
     // Tier and a count bucket only: never a file or folder name.
-    trackEvent("upload_started", { tier: uploadTierWord(variant), photo_count_bucket: photoCountBucket(uploadCount) });
+    trackEvent("upload_started", { tier: uploadTierWord(variant), photo_count_bucket: photoCountBucket(uploadCount), event_state: eventState });
 
     // Previously deleted files the studio chose to skip leave the run here, so
     // they are neither uploaded nor counted. Groups left empty are dropped.
@@ -929,7 +958,7 @@ export function UploadModal({
       else groups.push({ name: decision.target, files: [...analysis.looseFiles] });
     }
     setResolvedGroups(groups);
-    setStep("preferences");
+    showOptions();
   }
 
   return (
@@ -953,7 +982,7 @@ export function UploadModal({
       <button
         type="button"
         aria-label="Close modal"
-        onClick={onClose}
+        onClick={dismiss}
         className="drawer-fade absolute inset-0 bg-[var(--color-brand-ink)]/40 backdrop-blur-[1px]"
       />
       <div
@@ -1006,7 +1035,7 @@ export function UploadModal({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={dismiss}
             className="brand-focus flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--color-brand-muted)] hover:bg-[var(--color-brand-hover)] hover:text-[var(--color-brand-ink)]"
             aria-label="Close"
           >
@@ -1025,7 +1054,7 @@ export function UploadModal({
             eventType={eventType}
           />
         ) : !dirSupported && !MOBILE_UPLOAD_ENABLED ? (
-          <DesktopOnlyNotice onClose={onClose} />
+          <DesktopOnlyNotice onClose={dismiss} />
         ) : (
           <>
           {step === "preferences" ? (
@@ -1196,8 +1225,8 @@ export function UploadModal({
                   dragOver={dragOver}
                   setDragOver={setDragOver}
                   onDrop={handleDrop}
-                  onBrowseFolder={() => folderInputRef.current?.click()}
-                  onBrowseFiles={() => fileInputRef.current?.click()}
+                  onBrowseFolder={() => openChooser("folder")}
+                  onBrowseFiles={() => openChooser("photos")}
                   single={single}
                   folderOnly={folderOnly}
                   dirSupported={dirSupported}
@@ -1210,7 +1239,7 @@ export function UploadModal({
                   totalImages={files.length}
                   groups={previewGroups}
                   skipped={skipped}
-                  onAddMore={() => (single || !dirSupported || (onPhone && !folderOnly) ? fileInputRef.current?.click() : folderInputRef.current?.click())}
+                  onAddMore={() => openChooser(single || !dirSupported || (onPhone && !folderOnly) ? "photos" : "folder")}
                 />
               )}
 
@@ -1414,7 +1443,7 @@ export function UploadModal({
             )}
             <Button variant="secondary"
               type="button"
-              onClick={onClose}
+              onClick={dismiss}
               disabled={savingPrefs}
             >
               Cancel

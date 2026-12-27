@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { failedPhotoCount, savedSince, uploadFailureLines, uploadFailureOf, uploadFailureTitle } from "./upload-failure.ts";
+import { failedPhotoCount, savedSince, uploadFailureEvents, uploadFailureLines, uploadFailureOf, uploadFailureTitle } from "./upload-failure.ts";
 
 const rec = (over: object = {}) => ({ status: "failed", filename: "a.jpg", lastError: "Failed to fetch", updatedAt: 100, ...over });
 
@@ -52,4 +52,15 @@ test("the words count correctly, give a next step and use no dashes", () => {
   assert.match(lines[0], /internet connection/);
   assert.match(lines[1], /1 HEIC photo .*JPG/);
   for (const line of [...lines, uploadFailureTitle(f)]) assert.doesNotMatch(line, /[–—]/);
+});
+
+test("analytics gets one entry per cause, in fixed words", () => {
+  assert.deepEqual(uploadFailureEvents({ heic: 3, unreadable: 0, notSent: 60, notSaved: 0 }, 0), [
+    { type: "heic", scope: "none_saved", photo_count_bucket: "1-50" },
+    { type: "not_sent", scope: "none_saved", photo_count_bucket: "51-200" },
+  ]);
+  assert.deepEqual(uploadFailureEvents({ heic: 0, unreadable: 1, notSent: 0, notSaved: 2 }, 5).map((e) => [e.type, e.scope]), [
+    ["unreadable", "some_saved"],
+    ["not_saved", "some_saved"],
+  ]);
 });

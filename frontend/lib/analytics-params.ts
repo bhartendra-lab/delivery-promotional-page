@@ -32,6 +32,11 @@ export function planKindOf(serviceType: string | null | undefined): "free" | "ev
   }
 }
 
+/** Whether the event had photos when the step happened, so first uploads can be read apart from later ones. */
+export function eventStateWord(photoCount: number): "empty" | "has_photos" {
+  return photoCount > 0 ? "has_photos" : "empty";
+}
+
 /** The upload quality tier as a fixed word. */
 export function uploadTierWord(variant: string): "hd" | "4k" | "original" {
   return variant === "4096" ? "4k" : variant === "original" ? "original" : "hd";

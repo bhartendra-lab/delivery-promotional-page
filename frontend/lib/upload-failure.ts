@@ -1,3 +1,5 @@
+import { photoCountBucket } from "./analytics-params.ts";
+
 /**
  * What to tell the studio when photos from an upload didn't make it.
  *
@@ -72,4 +74,19 @@ export function uploadFailureLines(f: UploadFailure): string[] {
     lines.push(`${photos(f.notSaved)} uploaded but couldn't be added to the gallery. Press Try again; nothing needs to be uploaded twice.`);
   }
   return lines;
+}
+
+/**
+ * What analytics gets about a failed run: one entry per cause, so causes can be
+ * counted apart. Fixed words only, never a file name or the raw error.
+ */
+export function uploadFailureEvents(f: UploadFailure, saved: number) {
+  const scope = saved > 0 ? "some_saved" : "none_saved";
+  const causes = [
+    ["heic", f.heic],
+    ["unreadable", f.unreadable],
+    ["not_sent", f.notSent],
+    ["not_saved", f.notSaved],
+  ] as const;
+  return causes.filter(([, count]) => count > 0).map(([type, count]) => ({ type, scope, photo_count_bucket: photoCountBucket(count) }));
 }

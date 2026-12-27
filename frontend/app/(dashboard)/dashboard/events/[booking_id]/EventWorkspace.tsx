@@ -55,6 +55,8 @@ import {
   type EventMeta,
   type LikedFilters,
   type OriginFilter,
+  type UploadRequest,
+  type UploadRequestSurface,
 } from "./EventContext";
 import { EventTabStrip, type TabId } from "./EventTabStrip";
 import { LivePill, type LivePillValidity } from "./LivePill";
@@ -74,7 +76,7 @@ import { IconArchive, IconLock } from "./icons";
 import { UploadSuccessModal } from "./UploadSuccessModal";
 import { UploadFailedModal } from "./UploadFailedModal";
 import { listByBooking } from "@/lib/r2-upload/state";
-import { savedSince, uploadFailureOf, type UploadFailure } from "@/lib/upload-failure";
+import { savedSince, uploadFailureEvents, uploadFailureOf, type UploadFailure } from "@/lib/upload-failure";
 import { GalleryStatusChip } from "./GalleryStatusChip";
 import { galleryGettingReady } from "@/lib/gallery-processing";
 import { trackEvent } from "@/lib/analytics";
@@ -147,7 +149,7 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
   // and the edit sheet, so their state lives up here with the header.
   const [coverOpen, setCoverOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
-  const [uploadRequest, setUploadRequest] = useState(0);
+  const [uploadRequest, setUploadRequest] = useState<UploadRequest>({ seq: 0, surface: "header" });
   const [pub, setPub] = useState<PublishInfo>(DEFAULT_PUB);
   // Pay per event validity, and whether the extend dialog is open. The ref
   // holds the freshest answer for the dialog's confirmation poll, which reads
@@ -413,9 +415,9 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
     setCoverOpen((v) => !v);
   }, [onTabChange]);
   const openEdit = useCallback(() => setEditOpen(true), []);
-  const requestUpload = useCallback(() => {
+  const requestUpload = useCallback((surface: UploadRequestSurface) => {
     onTabChange("media");
-    setUploadRequest((n) => n + 1);
+    setUploadRequest((r) => ({ seq: r.seq + 1, surface }));
   }, [onTabChange]);
 
   // Load the first page whenever the view changes (initial paint, folder switch,
@@ -698,6 +700,7 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
       const added = failure
         ? savedSince(records, startedAt)
         : ranDone || (fresh?.unsyncedCount || 0) || totalCountRef.current || list.length;
+      if (failure) for (const params of uploadFailureEvents(failure, added)) trackEvent("upload_failed", params);
       if (failure && added === 0) setUploadFailure(failure);
       if (added > 0) {
         trackEvent("upload_completed", { photo_count_bucket: photoCountBucket(added) });
@@ -1089,7 +1092,7 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
       if (link.tab) onTabChange(link.tab);
       // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time open from a link, read once on mount
       if (link.section === "guests") setGuestsFocus({ seq: 1 });
-      if (link.upload) requestUpload();
+      if (link.upload) requestUpload("link");
     } catch {
       /* a malformed address: nothing to open */
     }
@@ -1459,7 +1462,7 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
           failure={banner.failure}
           onChooseAgain={() => {
             setBanner(null);
-            requestUpload();
+            requestUpload("after_failure");
           }}
           onRetrySave={() => {
             setBanner(null);
@@ -1479,7 +1482,7 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
           onClose={() => setUploadFailure(null)}
           onChooseAgain={() => {
             setUploadFailure(null);
-            requestUpload();
+            requestUpload("after_failure");
           }}
           onRetrySave={() => {
             setUploadFailure(null);
