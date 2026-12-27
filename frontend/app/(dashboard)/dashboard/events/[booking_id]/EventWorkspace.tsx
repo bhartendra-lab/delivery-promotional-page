@@ -149,7 +149,7 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
   // and the edit sheet, so their state lives up here with the header.
   const [coverOpen, setCoverOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
-  const [uploadRequest, setUploadRequest] = useState<UploadRequest>({ seq: 0, surface: "header" });
+  const [uploadRequest, setUploadRequest] = useState<UploadRequest | null>(null);
   const [pub, setPub] = useState<PublishInfo>(DEFAULT_PUB);
   // Pay per event validity, and whether the extend dialog is open. The ref
   // holds the freshest answer for the dialog's confirmation poll, which reads
@@ -417,8 +417,9 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
   const openEdit = useCallback(() => setEditOpen(true), []);
   const requestUpload = useCallback((surface: UploadRequestSurface) => {
     onTabChange("media");
-    setUploadRequest((r) => ({ seq: r.seq + 1, surface }));
+    setUploadRequest({ surface });
   }, [onTabChange]);
+  const uploadRequestTaken = useCallback(() => setUploadRequest(null), []);
 
   // Load the first page whenever the view changes (initial paint, folder switch,
   // switching to/from the Smart Selects tab, or a `mediaSort` change — the latter
@@ -1291,12 +1292,13 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
       toggleCover,
       openEdit,
       uploadRequest,
+      uploadRequestTaken,
       requestUpload,
       goToTab: onTabChange,
       galleryLive: pub.status === "published" && pub.isActive,
       toast,
     }),
-    [bookingId, meta, media, folders, reload, activeFolderId, setActiveFolder, mediaSort, originFilter, uploadOrigins, renameCamera, folderCounts, likedCount, archiveTiers, uploadQualityTier, photoCap, refreshArchiveTiers, likedFilters, setLikedFilters, smartFeed, downloadedGuestIds, downloadedCount, totalCount, totalForView, hasMore, loadingMore, loadMore, engine, activeLocked, pauseUpload, pub.hasBeenPublished, pub.serviceType, pendingValidity, saveMeta, saveDeliveryPreferences, saveGuestTypes, doRegeneratePasscode, doAddCoupleContacts, doAddEventClients, galleryStatus, setCoverFromUrl, setCoverFromFile, setCoverPosition, coverBusy, deleteMediaIds, selectAllIds, changeRequests, setLinkedQr, coverOpen, toggleCover, openEdit, uploadRequest, requestUpload, onTabChange, pub.status, pub.isActive, toast],
+    [bookingId, meta, media, folders, reload, activeFolderId, setActiveFolder, mediaSort, originFilter, uploadOrigins, renameCamera, folderCounts, likedCount, archiveTiers, uploadQualityTier, photoCap, refreshArchiveTiers, likedFilters, setLikedFilters, smartFeed, downloadedGuestIds, downloadedCount, totalCount, totalForView, hasMore, loadingMore, loadMore, engine, activeLocked, pauseUpload, pub.hasBeenPublished, pub.serviceType, pendingValidity, saveMeta, saveDeliveryPreferences, saveGuestTypes, doRegeneratePasscode, doAddCoupleContacts, doAddEventClients, galleryStatus, setCoverFromUrl, setCoverFromFile, setCoverPosition, coverBusy, deleteMediaIds, selectAllIds, changeRequests, setLinkedQr, coverOpen, toggleCover, openEdit, uploadRequest, uploadRequestTaken, requestUpload, onTabChange, pub.status, pub.isActive, toast],
   );
 
   const eventDateLabel = meta?.eventDate != null ? formatDate(meta.eventDate) : null;

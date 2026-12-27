@@ -36,7 +36,7 @@ import { MediaGrid } from "./MediaGrid";
 import { CoverBanner } from "./CoverBanner";
 import { decisionLine, requestChip } from "@/lib/change-request";
 import { CoverPositionModal } from "./CoverPositionModal";
-import { useEvent, ALL_MEDIA_ID } from "./EventContext";
+import { useEvent, ALL_MEDIA_ID, type UploadRequest } from "./EventContext";
 import { SortDropdown } from "./SortDropdown";
 import { OriginFilterBar, OriginFilterButton } from "./OriginFilter";
 import { trackEvent } from "@/lib/analytics";
@@ -106,6 +106,7 @@ export function MediaTab({ loading }: { loading: boolean }) {
     openChangeRequest,
     coverOpen,
     uploadRequest,
+    uploadRequestTaken,
     toast,
   } = useEvent();
 
@@ -490,16 +491,17 @@ export function MediaTab({ loading }: { loading: boolean }) {
   // folders yet, so it goes straight to picking; otherwise Upload asks where the photos go
   // (or uploads straight into the open folder), as the Upload button always did.
   // During an upload it opens all the same: the new batch joins the queue.
-  const seenUploadRequest = useRef(0);
+  const seenUploadRequest = useRef<UploadRequest | null>(null);
   useEffect(() => {
-    if (uploadRequest.seq <= seenUploadRequest.current || state === "loading") return;
-    seenUploadRequest.current = uploadRequest.seq;
+    if (!uploadRequest || uploadRequest === seenUploadRequest.current || state === "loading") return;
+    seenUploadRequest.current = uploadRequest;
+    uploadRequestTaken();
     // Counted here rather than where it was asked: only now is it known whether the event has photos.
     trackEvent("upload_pressed", { surface: uploadRequest.surface, event_state: eventState });
     // eslint-disable-next-line react-hooks/set-state-in-effect -- opens the dialog once per request made from outside this tab
     if (state === "empty" || folders.length === 0) handleBulkUpload();
     else handleUploadMore();
-  }, [uploadRequest, state, eventState, folders.length, handleBulkUpload, handleUploadMore]);
+  }, [uploadRequest, uploadRequestTaken, state, eventState, folders.length, handleBulkUpload, handleUploadMore]);
 
   // "Queue another upload" on the progress card.
   const handleQueueAnother = useCallback(() => {
