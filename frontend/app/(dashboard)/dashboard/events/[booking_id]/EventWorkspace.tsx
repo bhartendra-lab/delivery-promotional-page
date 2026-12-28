@@ -75,8 +75,8 @@ import { TypeConfirmModal } from "./TypeConfirmModal";
 import { IconArchive, IconLock } from "./icons";
 import { UploadSuccessModal } from "./UploadSuccessModal";
 import { UploadFailedModal } from "./UploadFailedModal";
-import { listByBooking } from "@/lib/r2-upload/state";
-import { savedSince, uploadFailureEvents, uploadFailureOf, type UploadFailure } from "@/lib/upload-failure";
+import { describeBrowser } from "@/lib/download/failure";
+import { uploadFailureEvents, uploadFailureOf, uploadLogEvent, type UploadFailure } from "@/lib/upload-failure";
 import { GalleryStatusChip } from "./GalleryStatusChip";
 import { galleryGettingReady } from "@/lib/gallery-processing";
 import { trackEvent } from "@/lib/analytics";
@@ -664,27 +664,24 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
   // banner. Purely informational — the pipeline is already embedding + syncing
   // the new photos (the pill shows "Syncing" until the backend reports done).
   const wasActiveRef = useRef(false);
-  // How many photos this run finished, kept while it is active: the engine
-  // resets its counters when it stops, and the dialog should say "N photos
-  // uploaded" about THIS run, not the whole gallery. A chain of queued batches
-  // is one run here (the engine holds `isUploading` across the hand-overs),
-  // so the earlier batches' photos are added on.
-  const runDoneRef = useRef(0);
-  const queueDoneBefore = engine.queue.donePhotosBefore;
-  // When this run started, so failures left over from an earlier one aren't
-  // reported again. 0 when the page opened on a run already going.
-  const runStartedAtRef = useRef(0);
-  const sawIdleRef = useRef(false);
   const saveFailed = engine.progress.metadataSaveError !== null;
+  const { getOutcome, retryMetadataSave } = engine;
   const finishRun = useCallback(
-    async (ranDone: number, startedAt: number, saveRefused: boolean) => {
-      const records = await listByBooking(bookingId).catch(() => []);
-      const failure = uploadFailureOf(records, startedAt, saveRefused);
+    async (saveRefused: boolean) => {
+      // The engine's own account, read before anything else can start. Never
+      // browser storage: Safari can lose it mid-upload, and an empty answer
+      // from it once read as "nothing failed".
+      const outcome = getOutcome();
+      const failure = uploadFailureOf(outcome.records, outcome.startedAt, saveRefused);
+      // Only photos the gallery has count. Those an earlier upload put there
+      // are left out after a failure, where they would hide that this one
+      // added nothing.
+      const added = failure ? outcome.saved : outcome.saved + outcome.savedBefore;
       // All three run together: the media/booking refresh drives the visible
       // hand-off, while the usage re-read settles alongside it. This used to
       // be a full R2 re-walk (settleStorage) on every single completed
       // upload — redundant now that create-media meters incrementally.
-      const [list, fresh] = await Promise.all([
+      await Promise.all([
         reload(),
         reloadBooking(),
         refreshDlpUsage(),
@@ -694,53 +691,39 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
         // the status chip say comes from this one read.
         readGalleryStatus(),
       ]);
-      // Prefer the backend's unsynced counter (photos still processing);
-      // fall back to the booking-wide total from the refresh.
-      // After a failure only what this run saved will do: `ranDone` also
-      // counts photos from earlier uploads, and the fallbacks count them all.
-      const added = failure
-        ? savedSince(records, startedAt)
-        : ranDone || (fresh?.unsyncedCount || 0) || totalCountRef.current || list.length;
-      if (failure) for (const params of uploadFailureEvents(failure, added)) trackEvent("upload_failed", params);
+      const browser = describeBrowser(navigator.userAgent);
+      if (failure) for (const params of uploadFailureEvents(failure, added, browser)) trackEvent("upload_failed", params);
+      if (outcome.journal) trackEvent("upload_log_lost", uploadLogEvent(outcome.journal, browser));
       if (failure && added === 0) setUploadFailure(failure);
       if (added > 0) {
         trackEvent("upload_completed", { photo_count_bucket: photoCountBucket(added) });
         setBanner({ count: added, failure });
       }
     },
-    [bookingId, reload, reloadBooking, refreshDlpUsage, refreshArchiveTiers, readGalleryStatus],
+    [getOutcome, reload, reloadBooking, refreshDlpUsage, refreshArchiveTiers, readGalleryStatus],
   );
   // "Try again" on a refused save reports its own result: a quick save can
   // start and finish between two progress updates, so the effect below would
   // miss it, and one it did see would be reported twice.
   const retryingSaveRef = useRef(false);
   const retrySave = useCallback(
-    async (waiting: number) => {
+    async () => {
       if (retryingSaveRef.current) return;
       retryingSaveRef.current = true;
       try {
-        await engine.retryMetadataSave();
-        await finishRun(waiting, runStartedAtRef.current, true);
+        await retryMetadataSave();
+        await finishRun(true);
       } finally {
         retryingSaveRef.current = false;
       }
     },
-    [engine, finishRun],
+    [retryMetadataSave, finishRun],
   );
   useEffect(() => {
     const isActive = engine.progress.isUploading || engine.progress.isSavingMetadata;
-    if (!retryingSaveRef.current) {
-      if (!isActive) sawIdleRef.current = true;
-      else if (!wasActiveRef.current && sawIdleRef.current) runStartedAtRef.current = Date.now();
-      if (isActive) runDoneRef.current = Math.max(runDoneRef.current, queueDoneBefore + engine.progress.photosDone);
-      if (wasActiveRef.current && !isActive) {
-        const ranDone = runDoneRef.current;
-        runDoneRef.current = 0;
-        void finishRun(ranDone, runStartedAtRef.current, saveFailed);
-      }
-    }
+    if (wasActiveRef.current && !isActive && !retryingSaveRef.current) void finishRun(saveFailed);
     wasActiveRef.current = isActive;
-  }, [engine.progress.isUploading, engine.progress.isSavingMetadata, engine.progress.photosDone, queueDoneBefore, saveFailed, finishRun]);
+  }, [engine.progress.isUploading, engine.progress.isSavingMetadata, saveFailed, finishRun]);
 
   /* ── derived ────────────────────────────────────────────────── */
 
@@ -1468,7 +1451,7 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
           }}
           onRetrySave={() => {
             setBanner(null);
-            void retrySave(banner.failure?.notSaved ?? 0);
+            void retrySave();
           }}
           eventName={meta?.name || "your event"}
           uniqueIdentifier={meta?.uniqueIdentifier}
@@ -1488,7 +1471,7 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
           }}
           onRetrySave={() => {
             setUploadFailure(null);
-            void retrySave(uploadFailure.notSaved);
+            void retrySave();
           }}
         />
       )}

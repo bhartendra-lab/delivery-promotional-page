@@ -16,8 +16,10 @@ export type UploadFailure = {
   heic: number;
   /** Other photos the browser could not open. */
   unreadable: number;
-  /** Photos that were ready but did not reach storage. */
+  /** Photos that did not reach storage. */
   notSent: number;
+  /** Where most of `notSent` stopped, as a fixed word for analytics. */
+  notSentStep?: string;
   /** Photos that reached storage but are not in the gallery yet. */
   notSaved: number;
 };
@@ -29,22 +31,31 @@ export type UploadFailure = {
  */
 export function uploadFailureOf(records: readonly RunRecord[], since: number, saveFailed: boolean): UploadFailure | null {
   const out: UploadFailure = { heic: 0, unreadable: 0, notSent: 0, notSaved: 0 };
+  const steps = new Map<string, number>();
   for (const r of records) {
     if (r.status === "uploaded") {
       if (saveFailed) out.notSaved++;
-    } else if (r.status === "failed" && r.updatedAt >= since) {
-      // The engine marks a photo it could not open or resize with this prefix.
-      if (!r.lastError?.startsWith("compression:")) out.notSent++;
+    } else if (r.status !== "saved" && r.updatedAt >= since) {
+      // The run is over, so a photo still waiting its turn was not sent either.
+      const step = r.status === "failed" ? failedStep(r.lastError) : "not_reached";
+      if (step !== "prepare") {
+        out.notSent++;
+        steps.set(step, (steps.get(step) ?? 0) + 1);
+      }
       else if (/\.hei[cf]$/i.test(r.filename)) out.heic++;
       else out.unreadable++;
     }
   }
+  if (steps.size > 0) out.notSentStep = [...steps].sort((a, b) => b[1] - a[1])[0][0];
   return out.heic + out.unreadable + out.notSent + out.notSaved > 0 ? out : null;
 }
 
-/** Photos the run that started at `since` put in the gallery. */
-export function savedSince(records: readonly RunRecord[], since: number): number {
-  return records.filter((r) => r.status === "saved" && r.updatedAt >= since).length;
+/** The step a photo failed at, from the prefix the engine puts on its error. */
+function failedStep(lastError: string | undefined): "prepare" | "sign" | "archive" | "send" {
+  if (lastError?.startsWith("compression:")) return "prepare";
+  if (lastError?.startsWith("presign:")) return "sign";
+  if (lastError?.startsWith("archive:")) return "archive";
+  return "send";
 }
 
 const photos = (n: number, kind = "") => `${n.toLocaleString("en-IN")} ${kind}photo${n === 1 ? "" : "s"}`;
@@ -79,14 +90,26 @@ export function uploadFailureLines(f: UploadFailure): string[] {
 /**
  * What analytics gets about a failed run: one entry per cause, so causes can be
  * counted apart. Fixed words only, never a file name or the raw error.
+ * `browser` is its name and version ("Safari 18.1").
  */
-export function uploadFailureEvents(f: UploadFailure, saved: number) {
+export function uploadFailureEvents(f: UploadFailure, saved: number, browser: string) {
   const scope = saved > 0 ? "some_saved" : "none_saved";
   const causes = [
-    ["heic", f.heic],
-    ["unreadable", f.unreadable],
-    ["not_sent", f.notSent],
-    ["not_saved", f.notSaved],
+    ["heic", "prepare", f.heic],
+    ["unreadable", "prepare", f.unreadable],
+    ["not_sent", f.notSentStep ?? "send", f.notSent],
+    ["not_saved", "save", f.notSaved],
   ] as const;
-  return causes.filter(([, count]) => count > 0).map(([type, count]) => ({ type, scope, photo_count_bucket: photoCountBucket(count) }));
+  return causes
+    .filter(([, , count]) => count > 0)
+    .map(([type, step, count]) => ({ type, step, scope, photo_count_bucket: photoCountBucket(count), browser }));
+}
+
+/**
+ * What analytics gets when browser storage failed during an upload. The studio
+ * is not told: the photos go up regardless, only resuming after a reload is
+ * affected. `type` is the error's name, never its message.
+ */
+export function uploadLogEvent(log: { reason: string; recovered: boolean }, browser: string) {
+  return { type: log.reason, scope: log.recovered ? "recovered" : "lost", browser };
 }
