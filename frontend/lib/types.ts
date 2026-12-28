@@ -245,6 +245,12 @@ export type Company = {
    * older API. Read it through offerCodesOf() in lib/offer-audience.ts.
    */
   offer_codes?: string[];
+  /**
+   * Whether phones may add photos in the browser (the backend's
+   * dashboard-settings switch). Off, or absent: phones are sent to the Studio
+   * app. Read it through usePhoneUploadBlocked() in lib/useStudioPhone.ts.
+   */
+  phone_web_upload?: boolean;
   /* ── Custom gallery domain ────────────────────────────────────────────
    * Mirrors the pending/verified shape of business_email above. The backend
    * deliberately never sends `cloudflare_custom_hostname_id` (stripped in
@@ -612,6 +618,8 @@ export type CreateBookingResponse = {
   message: string;
   booking_id: string;
   client_invites?: ClientInvites;
+  /** This is the only event the studio has (absent from an older API). */
+  is_first_event?: boolean;
 };
 
 /**

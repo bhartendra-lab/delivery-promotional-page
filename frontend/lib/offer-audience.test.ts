@@ -148,11 +148,12 @@ test("login slides: the cookie narrows event offers only; STORAGE5 shows as it a
     { code: "STORAGE5", audience: "storage", exclusive: false },
     { code: "FIRSTONUS", audience: "event", exclusive: true },
   ];
-  const codes = (c: string[] | null) => loginVisibleCoupons(list, c).map((x) => x.code);
-  assert.deepEqual(codes(null), ["TIER", "STORAGE5", "FIRSTONUS"], "no cookie: everything showcased");
+  // A browser already marked as a customer's, except where said otherwise.
+  const codes = (c: string[] | null) => loginVisibleCoupons(list, c, { noOffersFlag: true }).map((x) => x.code);
+  assert.deepEqual(codes(null), ["STORAGE5", "FIRSTONUS"], "no cookie: everything showcased, the free event alone among event offers");
   assert.deepEqual(codes(["TIER"]), ["TIER", "STORAGE5"], "a pay per event studio");
   assert.deepEqual(codes([]), ["STORAGE5"], "a storage studio, or one that redeemed TIER");
-  assert.deepEqual(codes(["TIER", "FIRSTONUS"]), ["TIER", "STORAGE5", "FIRSTONUS"], "a new studio while the free event is on");
+  assert.deepEqual(codes(["TIER", "FIRSTONUS"]), ["STORAGE5", "FIRSTONUS"], "a new studio while the free event is on");
 });
 
 test("one event's price beside the bulk offer comes from the plan, worded with its GST switch", async () => {
@@ -162,4 +163,40 @@ test("one event's price beside the bulk offer comes from the plan, worded with i
   assert.equal(oneEventPriceLine([{ service_type: "Monthly", event_unit_price: null }]), null);
   assert.equal(oneEventPriceLine([{ service_type: "Event-based", event_unit_price: 0 }]), null);
   assert.equal(oneEventPriceLine(null), null);
+});
+
+test("login slides: the free first event stands alone, and never shows to a referred visitor", async () => {
+  const { loginVisibleCoupons } = await import("./offer-audience.ts");
+  const list = [
+    { code: "FIRSTONUS", audience: "event", exclusive: true },
+    { code: "TIER", audience: "event", exclusive: false },
+    { code: "STORAGE5", audience: "storage", exclusive: false },
+  ];
+  const codes = (c: string[] | null, o = {}) => loginVisibleCoupons(list, c, o).map((x) => x.code);
+  assert.deepEqual(codes(null), ["FIRSTONUS", "STORAGE5"], "a new visitor");
+  assert.deepEqual(codes(["TIER"], { noOffersFlag: false }), ["FIRSTONUS", "STORAGE5"], "never paid; its cookie is from before the free event was on");
+  assert.deepEqual(codes(["TIER"], { noOffersFlag: true }), ["TIER", "STORAGE5"], "a customer");
+  assert.deepEqual(codes([], { noOffersFlag: true }), ["STORAGE5"], "a storage customer");
+  assert.deepEqual(codes(null, { referred: true }), ["TIER", "STORAGE5"], "came by a referral link");
+});
+
+test("awaiting the first payment: new, referred, and an old Free plan that is used up", async () => {
+  const { isAwaitingFirstPayment: awaiting } = await import("./offer-audience.ts");
+  const free = (remaining: number) => ({ service_type: "Free", remaining });
+  assert.equal(awaiting({ planRequired: true, audience: "new", usage: null }), true);
+  assert.equal(awaiting({ planRequired: true, audience: "referred", usage: free(0) }), true);
+  assert.equal(awaiting({ planRequired: true, audience: "new", usage: { service_type: "Event-based", remaining: 1 } }), false, "just paid, the cached company is behind");
+  assert.equal(awaiting({ planRequired: true, audience: "customer", usage: free(0) }), false);
+  assert.equal(awaiting({ planRequired: false, audience: "new", usage: free(0) }), true, "used its old free events");
+  assert.equal(awaiting({ planRequired: false, audience: "new", usage: free(1) }), false, "still has one");
+  assert.equal(awaiting({ planRequired: false, audience: "customer", usage: free(0) }), false);
+  assert.equal(awaiting({ planRequired: false, audience: null, usage: free(0) }), false, "an older API");
+});
+
+test("the referral event is worded without a code, a dash or the word coupon", async () => {
+  const { referralBonusLine, referralBonusRowLabel } = await import("./checkout-summary.ts");
+  assert.equal(referralBonusRowLabel(1), "Referral offer: +1 free event");
+  assert.equal(referralBonusLine(1), "Referral offer: you also get 1 free event.");
+  assert.equal(referralBonusLine(0), null);
+  assert.equal(referralBonusLine(undefined), null);
 });

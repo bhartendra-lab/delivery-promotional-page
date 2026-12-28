@@ -322,6 +322,7 @@ export function CheckoutPanel({
                 lines={[{ label: lineLabel, amount: rows ? rows.lineAmount : listPrice }]}
                 discountAmount={rows ? rows.discountAmount : appliedCoupon?.discountAmount}
                 bonusEvents={priced ? priced.bonus_events : null}
+                referralBonusEvents={priced ? priced.referral_bonus_events : null}
                 couponCode={priced ? priced.coupon?.code : null}
                 couponLabel={referralLabel}
                 nextBonusTier={priced ? priced.next_bonus_tier : null}

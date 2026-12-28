@@ -585,7 +585,8 @@ function VerifiedFieldRow({
   /** Purely informational — these fields are OTP-gated, not part of the
    *  form's own `required` validation, so this can't be a native attribute. */
   required?: boolean;
-  actionLabel: string;
+  /** Absent when the value cannot be changed here. */
+  actionLabel?: string;
   onActionClick: () => void;
   hasValue: boolean;
   verified?: boolean;
@@ -630,13 +631,15 @@ function VerifiedFieldRow({
         <div className="flex h-10 items-center gap-2 rounded-field border border-[var(--color-brand-border)] bg-[var(--color-brand-surface-raised)] px-3 lg:col-start-2 lg:row-start-1">
           <div className="min-w-0 flex-1 truncate">{value}</div>
           {chip}
-          <button
-            type="button"
-            onClick={onActionClick}
-            className="brand-focus shrink-0 cursor-pointer text-[13px] font-bold text-[var(--color-brand-terracotta-deep)] underline-offset-2 hover:underline"
-          >
-            {actionLabel}
-          </button>
+          {actionLabel && (
+            <button
+              type="button"
+              onClick={onActionClick}
+              className="brand-focus shrink-0 cursor-pointer text-[13px] font-bold text-[var(--color-brand-terracotta-deep)] underline-offset-2 hover:underline"
+            >
+              {actionLabel}
+            </button>
+          )}
         </div>
         {helper && <div className="lg:col-start-2 lg:row-start-2">{helper}</div>}
       </div>
@@ -655,13 +658,15 @@ function VerifiedFieldRow({
         </span>
         <span className="flex flex-wrap items-center gap-2">
           {chip}
-          <button
-            type="button"
-            onClick={onActionClick}
-            className="brand-focus text-[13px] font-bold text-[var(--color-brand-terracotta-deep)] underline-offset-2 hover:underline"
-          >
-            {actionLabel}
-          </button>
+          {actionLabel && (
+            <button
+              type="button"
+              onClick={onActionClick}
+              className="brand-focus text-[13px] font-bold text-[var(--color-brand-terracotta-deep)] underline-offset-2 hover:underline"
+            >
+              {actionLabel}
+            </button>
+          )}
         </span>
       </div>
       {helper && <div className="order-3">{helper}</div>}
@@ -671,9 +676,9 @@ function VerifiedFieldRow({
 
 /**
  * Read-only display of the studio's one, OTP-verified phone number. Never
- * part of the Studio Identity form's dirty-check or save payload — changing
- * it goes through its own OTP-gated flow (ChangeWhatsappModal), not
- * updateCompanyDetails.
+ * part of the Studio Identity form's dirty-check or save payload: a first
+ * number is added through its own OTP-gated flow (ChangeWhatsappModal), and a
+ * verified one is the studio's sign-in, so it is never changed here.
  *
  * Marked visually required: WhatsApp verification is a mandatory onboarding
  * gate (blocks completing onboarding), unlike business email below, which is
@@ -700,6 +705,9 @@ export function VerifiedWhatsappField({
   // as-is with a warning, never silently as "Not set yet" (it isn't empty)
   // and never reformatted into a number that was never entered.
   const unrecognised = hasValue && !formatted;
+  // A verified number is the one the studio signs in with: the API refuses a
+  // change (WHATSAPP_NUMBER_LOCKED), so none is offered.
+  const locked = hasValue && verified === true;
 
   return (
     <VerifiedFieldRow
@@ -707,7 +715,7 @@ export function VerifiedWhatsappField({
       required
       hasValue={hasValue}
       verified={verified}
-      actionLabel={hasValue ? "Change" : "Add & verify"}
+      actionLabel={locked ? undefined : hasValue ? "Verify" : "Add & verify"}
       onActionClick={onChangeClick}
       layout={layout}
       value={
@@ -726,11 +734,13 @@ export function VerifiedWhatsappField({
         unrecognised ? (
           <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[var(--color-brand-warning)]">
             <AlertIcon className="h-3 w-3 shrink-0" />
-            Unrecognised format — re-add your number.
+            {locked ? "Unrecognised format. Contact support to correct it." : "Unrecognised format. Add your number again."}
           </p>
         ) : hasValue ? (
           <p className="mt-1.5 type-meta">
-            Delivery notifications, OTPs and client replies all go to this number.
+            {locked
+              ? "You sign in with this number, so it cannot be changed. Delivery notifications and client replies go to it too."
+              : "Delivery notifications, OTPs and client replies all go to this number."}
           </p>
         ) : (
           <p className="mt-1.5 type-meta">

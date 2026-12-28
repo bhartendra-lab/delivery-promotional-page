@@ -387,6 +387,7 @@ function CheckoutShell() {
         lines={[{ label: grossLineLabel, amount: displayGross }]}
         discountAmount={displayDiscount}
         bonusEvents={hasPreview ? preview.bonus_events : null}
+        referralBonusEvents={hasPreview ? preview.referral_bonus_events : null}
         couponCode={hasPreview ? preview.coupon?.code : null}
         nextBonusTier={hasPreview ? preview.next_bonus_tier : null}
         taxableValue={hasPreview ? preview.taxable_value : null}

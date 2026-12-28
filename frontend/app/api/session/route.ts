@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { TOKEN_KEY, SESSION_MAX_AGE_SECONDS } from "@/lib/auth";
+import { DEVICE_COOKIE, isDeviceId } from "@/lib/studio-device";
 import { signedInFlagDomain, signedInFlagName } from "@/lib/signed-in-flag";
 
 /**
@@ -56,5 +57,16 @@ export async function POST(request: NextRequest) {
     secure: request.nextUrl.protocol === "https:",
     httpOnly: false,
   });
+  // The device's own id (lib/studio-device.ts), for the same reason.
+  const device = request.cookies.get(DEVICE_COOKIE)?.value;
+  if (isDeviceId(device)) {
+    response.cookies.set(DEVICE_COOKIE, device, {
+      path: "/",
+      maxAge: SESSION_MAX_AGE_SECONDS,
+      sameSite: "lax",
+      secure: request.nextUrl.protocol === "https:",
+      httpOnly: false,
+    });
+  }
   return response;
 }

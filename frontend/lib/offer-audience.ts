@@ -30,6 +30,28 @@ export function allowsFreeFirstEvent(audience: OfferAudience | null | undefined)
   return audience == null || audience === "new";
 }
 
+/**
+ * Whether the studio has yet to make its first payment, from the cached company
+ * and the usage meter (null until it loads). An old Free plan studio that has
+ * used its free events counts too: the API calls it "new" (or "referred") from
+ * the moment they are used up.
+ */
+export function isAwaitingFirstPayment({
+  planRequired,
+  audience,
+  usage,
+}: {
+  planRequired: boolean;
+  audience: OfferAudience | null;
+  usage: { service_type: string | null; remaining: number | null } | null | undefined;
+}): boolean {
+  // A studio that has paid before (a plan that lapsed) is not on its first purchase.
+  if (audience === "customer") return false;
+  const nothingLeft = usage?.service_type === "Free" && usage.remaining === 0;
+  if (!planRequired) return nothingLeft && audience != null;
+  return !usage || nothingLeft;
+}
+
 /** Whether the studio is told it is a customer or referred, which turns the website's offers off for good. */
 export function shouldSetNoOffersFlag(audience: OfferAudience | null | undefined): boolean {
   return audience === "customer" || audience === "referred";
@@ -81,15 +103,25 @@ export function offerCodesOf(company: { offer_codes?: unknown } | null | undefin
  * are kept from a storage plan studio, one that already redeemed them, and,
  * for the free event, any studio that is not new. Every other showcased slide
  * (a storage plan discount such as STORAGE5) is shown as it always was.
- * A null `codes` (no cookie) filters nothing.
+ * A null `codes` (no cookie) narrows nothing. A visitor who came by a referral
+ * link (`referred`) is never shown the free first event.
  */
 export function loginVisibleCoupons<T extends { code: string; audience?: string | null; exclusive?: boolean }>(
   coupons: readonly T[],
   codes: readonly string[] | null,
+  { noOffersFlag = false, referred = false }: { noOffersFlag?: boolean; referred?: boolean } = {},
 ): T[] {
-  if (codes == null) return [...coupons];
-  const allowed = new Set(codes.map((c) => c.toUpperCase()));
-  return coupons.filter((c) => (c.audience === "event" || c.exclusive === true ? allowed.has(c.code.toUpperCase()) : true));
+  const allowed = codes == null ? null : new Set(codes.map((c) => c.toUpperCase()));
+  const visible = coupons.filter((c) => {
+    // The cookie was written on this browser's last visit, maybe before the free
+    // event was switched on: a studio never marked as a customer or referred may
+    // still have it to claim. The dashboard asks the API again once signed in.
+    if (c.exclusive === true) return !referred && (!allowed || allowed.has(c.code.toUpperCase()) || !noOffersFlag);
+    return c.audience === "event" && allowed ? allowed.has(c.code.toUpperCase()) : true;
+  });
+  // The free first event stands alone among the event offers: a new studio is
+  // not asked to weigh it against buying five.
+  return visible.some((c) => c.exclusive === true) ? visible.filter((c) => c.exclusive === true || c.audience !== "event") : visible;
 }
 
 /** The coupons whose code is in `codes`, in the list's own order. A null `codes` filters nothing. */

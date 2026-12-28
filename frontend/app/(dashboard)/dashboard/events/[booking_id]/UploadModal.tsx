@@ -17,7 +17,8 @@ import {
 } from "@/lib/delivery-preferences";
 import { DeliveryPreferencesPanel, ToggleRow } from "./DeliveryPreferencesPanel";
 import { useCompany } from "@/lib/useCompany";
-import { MOBILE_UPLOAD_ENABLED } from "@/lib/upload-flags";
+import { StudioAppPromo } from "@/components/dashboard/StudioAppUpload";
+import { useIsStudioPhone } from "@/lib/useStudioPhone";
 import { getUploadedAndDeletedMediaIds, getUploadedMediaIds, getWatermarkPresets } from "@/lib/api";
 import type { WatermarkPreset } from "@/lib/types";
 import type { PhotoCap } from "@/lib/billing-types";
@@ -300,6 +301,7 @@ export function UploadModal({
   const fileInputRef = useRef<HTMLInputElement>(null);
   // <input webkitdirectory> (the one-shot folder flow) isn't supported on mobile
   // browsers — detect it so we can fall back to the plain multi-file picker.
+  const onPhone = useIsStudioPhone();
   const [dirSupported] = useState(
     () => typeof document === "undefined" || "webkitdirectory" in document.createElement("input"),
   );
@@ -974,7 +976,7 @@ export function UploadModal({
           <div>
             {/* The destination picker is an unnumbered pre-step, so the counter
                 appears only once the studio is actually inside the two steps. */}
-            {step !== "picker" && (dirSupported || MOBILE_UPLOAD_ENABLED) && (
+            {step !== "picker" && (
               <StepIndicator current={step === "preferences" ? 2 : 1} />
             )}
             <h2 className="text-[18px] font-bold leading-tight tracking-tight text-[var(--color-brand-ink)]">
@@ -987,15 +989,13 @@ export function UploadModal({
             <p className="mt-1 text-[13px] leading-relaxed text-[var(--color-brand-muted)]">
               {step === "picker"
                 ? "Pick a folder, start a new one, or bring across a folder that already has subfolders."
-                : !dirSupported && !MOBILE_UPLOAD_ENABLED
-                  ? "Uploading needs a desktop browser."
-                  : step === "preferences"
-                    ? ""
-                    : single
-                      ? "Pick photos to add to this folder."
-                      : !dirSupported
-                        ? "Pick photos — you'll name the folder they go into."
-                        : "Drop the folder from your computer — we'll rebuild its subfolders here."}
+                : step === "preferences"
+                  ? ""
+                  : single
+                    ? "Pick photos to add to this folder."
+                    : !dirSupported
+                      ? "Pick photos — you'll name the folder they go into."
+                      : "Drop the folder from your computer — we'll rebuild its subfolders here."}
             </p>
           </div>
           <button
@@ -1017,8 +1017,6 @@ export function UploadModal({
             dirSupported={dirSupported}
             eventType={eventType}
           />
-        ) : !dirSupported && !MOBILE_UPLOAD_ENABLED ? (
-          <DesktopOnlyNotice onClose={onClose} />
         ) : (
           <>
           {step === "preferences" ? (
@@ -1438,6 +1436,10 @@ export function UploadModal({
           </>
         )}
 
+        {/* The Studio app, every time, while photos are being chosen. Not on a
+            phone (only there when the database switch lets phones upload). */}
+        {step !== "preferences" && !onPhone && <StudioAppPromo />}
+
         {/* §5d — name this folder (direct image selection) */}
         {naming && (
           <NameFolderPopup
@@ -1596,41 +1598,6 @@ function DropZone({
         )}
       </div>
     </>
-  );
-}
-
-/* ── desktop-only guard (§C) ───────────────────────────────────── */
-
-/**
- * Uploading needs `<input webkitdirectory>` and a real filesystem drag-and-drop
- * — neither of which mobile browsers give us. The entry points are already
- * desktop-only, so this is the belt to that pair of braces: if the dialog is
- * ever opened on an unsupported device, it says so instead of offering a drop
- * zone and file input that would half-work. Where MOBILE_UPLOAD_ENABLED (on in
- * every build now) both are lifted, and the dialog falls back to the photo picker.
- */
-function DesktopOnlyNotice({ onClose }: { onClose: () => void }) {
-  return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-3 px-7 py-12 text-center">
-      <div className="inline-flex h-14 w-14 items-center justify-center rounded-card bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta)]">
-        <IconMonitor size={26} />
-      </div>
-      <h3 className="text-[16px] font-bold tracking-tight text-[var(--color-brand-ink)]">
-        Uploading works on your laptop
-      </h3>
-      <p className="max-w-[340px] text-[13px] leading-relaxed text-[var(--color-brand-muted)]">
-        Phone browsers can&apos;t hand over a folder with its subfolders intact, and event uploads are
-        far too big for a mobile connection. Open this event on your computer and the whole shoot goes
-        up in one drop.
-      </p>
-      <Button variant="secondary"
-        type="button"
-        onClick={onClose}
-        className="mt-2"
-      >
-        Got it
-      </Button>
-    </div>
   );
 }
 

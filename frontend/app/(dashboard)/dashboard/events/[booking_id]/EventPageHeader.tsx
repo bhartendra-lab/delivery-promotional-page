@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { useGalleryShare } from "@/components/dashboard/useGalleryShare";
 import { Button } from "@/components/ui/Button";
-import { MOBILE_UPLOAD_ENABLED } from "@/lib/upload-flags";
+import { usePhoneUploadBlocked } from "@/lib/useStudioPhone";
 import { useEvent } from "./EventContext";
 import { IconCheck, IconEdit, IconLink, IconUpload, IconWhatsApp } from "@/components/ui/icons";
 
@@ -37,6 +37,7 @@ export function EventPageHeader({
   faceSearchOn: boolean;
 }) {
   const { meta, totalCount, folders, engine, coverOpen, toggleCover, openEdit, requestUpload } = useEvent();
+  const phoneBlocked = usePhoneUploadBlocked();
   const share = useGalleryShare(
     { name: meta.name, unique_identifier: meta.uniqueIdentifier, background_image: meta.backgroundImage },
     { faceSearchOn },
@@ -127,9 +128,10 @@ export function EventPageHeader({
                 </Button>
               </>
             )}
-            <span className={MOBILE_UPLOAD_ENABLED ? "contents" : "hidden md:contents"}>
-              {/* Stays available during an upload: a new batch joins the queue
-                  and starts when the ones ahead of it finish. */}
+            {/* Not on phones: photos are added with the Studio app there, and the
+                Media tab says so. Stays available during an upload: a new batch
+                joins the queue and starts when the ones ahead of it finish. */}
+            {!phoneBlocked && (
               <Button
                 className="gap-1.5"
                 onClick={requestUpload}
@@ -138,13 +140,10 @@ export function EventPageHeader({
                 <IconUpload size={15} />
                 {uploading ? "Add to queue" : "Upload"}
               </Button>
-            </span>
+            )}
           </div>
         )}
       </div>
-      {!loading && !MOBILE_UPLOAD_ENABLED && (
-        <p className="type-meta mt-3 md:hidden">Upload works best on desktop. Open this page on your laptop to add photos.</p>
-      )}
     </section>
   );
 }

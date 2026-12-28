@@ -231,6 +231,8 @@ export type CheckoutPreview =
       proration: CheckoutProration | null;
       /** Free events the coupon adds to this purchase; 0 or absent when none. */
       bonus_events?: number;
+      /** Free events a referred studio gets with its first purchase, on top of any coupon; 0 or absent when none. */
+      referral_bonus_events?: number;
       /** The next tier up of a bonus coupon, or null. */
       next_bonus_tier?: NextBonusTier | null;
       /** The coupon applied to this quote, or null. */

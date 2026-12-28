@@ -61,6 +61,16 @@ export function couponBonusRowLabel(code: string | null | undefined, bonusEvents
   return `Coupon${code ? ` ${code}` : ""}: +${freeEvents(bonusEvents)}`;
 }
 
+/** The row for a referred studio's extra event with its first purchase: "Referral offer: +1 free event". Never a coupon. */
+export function referralBonusRowLabel(events: number): string {
+  return `Referral offer: +${freeEvents(events)}`;
+}
+
+/** The same, where one event is bought from Add event: "Referral offer: you also get 1 free event." */
+export function referralBonusLine(events: number | null | undefined): string | null {
+  return events && events > 0 ? `Referral offer: you also get ${freeEvents(events)}.` : null;
+}
+
 /** Under the bonus row, while a bigger tier is in reach: "Add 1 more to get 2 free". */
 export function nextTierNudge(next: NextBonusTier | null | undefined): string | null {
   if (!next || !(next.events_to_add > 0) || !(next.bonus_events > 0)) return null;

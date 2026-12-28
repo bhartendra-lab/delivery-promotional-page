@@ -7,7 +7,7 @@ import type { Company } from "@/lib/types";
 import { Modal } from "@/components/ui/Modal";
 import { IconWarningCircle } from "@/components/ui/icons";
 import { PhoneField } from "./SettingsUI";
-import { formatPhone, isValidPhone, samePhone } from "@/lib/phone";
+import { formatPhone, isValidPhone } from "@/lib/phone";
 import { OtpCodeStep } from "./OtpCodeStep";
 import { Button } from "@/components/ui/Button";
 
@@ -16,13 +16,10 @@ type Step = "number" | "otp";
 export function ChangeWhatsappModal({
   open,
   onClose,
-  currentNumber,
   onSuccess,
 }: {
   open: boolean;
   onClose: () => void;
-  /** The studio's current verified number, for the "already your current number" check. */
-  currentNumber?: string;
   /** Fired after a successful verify, before this modal closes itself. */
   onSuccess: (company: Company) => void;
 }) {
@@ -31,11 +28,7 @@ export function ChangeWhatsappModal({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // samePhone is false for a stored value it cannot place (legacy or
-  // unlisted data), so the "already your current number" guard simply doesn't
-  // fire there rather than guessing.
   const validPhone = isValidPhone(phone);
-  const sameAsCurrent = validPhone && samePhone(phone, currentNumber);
 
   function handleClose() {
     setStep("number");
@@ -46,7 +39,7 @@ export function ChangeWhatsappModal({
 
   async function sendCode(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!validPhone || sameAsCurrent || submitting) return;
+    if (!validPhone || submitting) return;
     setSubmitting(true);
     setError(null);
     try {
@@ -69,22 +62,17 @@ export function ChangeWhatsappModal({
   const displayPhone = formatPhone(phone);
 
   return (
-    <Modal open={open} onClose={handleClose} title="Change WhatsApp number" size="sm">
+    <Modal open={open} onClose={handleClose} title="Add your WhatsApp number" size="sm">
       {step === "number" ? (
         // A real <form> — safe now that Modal portals to document.body, so
         // this is no longer nested inside Studio Identity's own <form>.
         <form onSubmit={sendCode} className="space-y-4">
           <p className="text-sm text-[var(--color-brand-muted)]">
-            We&apos;ll send a 6-digit code to the new number. Your current number stays active until the new
-            one is verified.
+            We&apos;ll send a 6-digit code to this number. You will sign in with it, so once it is verified it
+            cannot be changed.
           </p>
 
-          <PhoneField label="New WhatsApp number" value={phone} onChange={setPhone} required />
-          {sameAsCurrent && (
-            <span className="block text-xs text-[var(--color-brand-danger)]">
-              That&apos;s already your current number.
-            </span>
-          )}
+          <PhoneField label="WhatsApp number" value={phone} onChange={setPhone} required />
 
           {error && (
             <p
@@ -98,7 +86,7 @@ export function ChangeWhatsappModal({
 
           <Button size="touch"
             type="submit"
-            disabled={!validPhone || sameAsCurrent || submitting}
+            disabled={!validPhone || submitting}
             className="w-full"
           >
             {submitting ? "Sending code…" : "Send code"}

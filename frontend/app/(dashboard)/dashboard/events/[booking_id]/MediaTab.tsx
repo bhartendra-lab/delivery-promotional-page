@@ -1,6 +1,6 @@
 "use client";
 
-import { DesktopUploadHint } from "@/components/dashboard/DesktopUploadHint";
+import { StudioAppUploadPanel } from "@/components/dashboard/StudioAppUpload";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, getDashboardAttention, createCustomFolder, deleteCustomFolder, reorderCustomFolders, updateCustomFolder } from "@/lib/api";
 import {
@@ -41,7 +41,7 @@ import { OriginFilterBar, OriginFilterButton } from "./OriginFilter";
 import { WatermarkReminderDialog } from "./WatermarkReminderDialog";
 import { useReminders } from "@/components/dashboard/RemindersProvider";
 import { DELIVERY_PREFERENCE_DEFAULTS } from "@/lib/delivery-preferences";
-import { MOBILE_UPLOAD_ENABLED } from "@/lib/upload-flags";
+import { usePhoneUploadBlocked } from "@/lib/useStudioPhone";
 import { IconCheck, IconX, IconUpload, IconEdit, IconWarning } from "./icons";
 import { IconLink, IconWhatsApp } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/Modal";
@@ -118,6 +118,10 @@ export function MediaTab({ loading }: { loading: boolean }) {
   // checked, which persists the dismiss server-side.
   const [pendingUploadIntent, setPendingUploadIntent] = useState<UploadIntent | null>(null);
   const { status: reminderStatus } = useReminders();
+  // Phones add photos with the Studio app: every way into the dialog leads to
+  // that message instead (openUpload), unless the database switch lets them.
+  const phoneBlocked = usePhoneUploadBlocked();
+  const [appPromptOpen, setAppPromptOpen] = useState(false);
   // Directory (folder) uploads need <input webkitdirectory>, which mobile
   // browsers don't support — steer those to the plain multi-file picker.
   const [dirSupported] = useState(
@@ -436,13 +440,15 @@ export function MediaTab({ loading }: { loading: boolean }) {
   // preset exists or the studio checks "Don't show this again".
   const openUpload = useCallback(
     (intent: UploadIntent) => {
-      if (reminderStatus?.watermark.should_show) {
+      if (phoneBlocked) {
+        setAppPromptOpen(true);
+      } else if (reminderStatus?.watermark.should_show) {
         setPendingUploadIntent(intent);
       } else {
         setUploadIntent(intent);
       }
     },
-    [reminderStatus],
+    [reminderStatus, phoneBlocked],
   );
 
   const handleUploadMore = useCallback(() => {
@@ -470,10 +476,12 @@ export function MediaTab({ loading }: { loading: boolean }) {
   useEffect(() => {
     if (uploadRequest <= seenUploadRequest.current || state === "loading") return;
     seenUploadRequest.current = uploadRequest;
+    // An empty event on a phone already shows the app message on the page.
+    if (phoneBlocked && state === "empty") return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- opens the dialog once per request made from outside this tab
     if (state === "empty" || folders.length === 0) handleBulkUpload();
     else handleUploadMore();
-  }, [uploadRequest, state, folders.length, handleBulkUpload, handleUploadMore]);
+  }, [uploadRequest, state, folders.length, phoneBlocked, handleBulkUpload, handleUploadMore]);
 
   // "Queue another upload" on the progress card.
   const handleQueueAnother = useCallback(() => {
@@ -560,8 +568,15 @@ export function MediaTab({ loading }: { loading: boolean }) {
       </div>
 
       <div ref={mediaScrollRef} className="flex min-w-0 flex-1 flex-col overflow-y-auto">
-        {/* Phones only: a full event uploads more smoothly from a computer. */}
-        <DesktopUploadHint />
+        {/* Phones, on an event that has photos: where to add more of them. */}
+        {phoneBlocked && state === "populated" && (
+          <div className="flex shrink-0 items-center gap-3 border-b border-[var(--color-brand-border)] bg-[var(--color-brand-terracotta-soft)] px-4 py-2.5">
+            <p className="min-w-0 flex-1 text-[13px] font-semibold leading-snug text-[var(--color-brand-ink)]">Add more photos with the Studio app or on a computer.</p>
+            <Button variant="secondary" size="sm" onClick={() => setAppPromptOpen(true)} className="shrink-0">
+              Show me how
+            </Button>
+          </div>
+        )}
         {foldersLocked && !queueStalled && (
           <div className="flex shrink-0 items-start gap-2 border-b border-[var(--color-brand-warning)]/30 bg-[var(--color-brand-warning-soft)] px-4 py-2 text-[12.5px] font-medium leading-snug text-[var(--color-brand-warning)] sm:items-center sm:px-10">
             <IconWarning size={14} className="mt-px shrink-0 sm:mt-0" />
@@ -669,6 +684,7 @@ export function MediaTab({ loading }: { loading: boolean }) {
               handleBulkUpload();
             }}
             dirSupported={dirSupported}
+            phoneBlocked={phoneBlocked}
           />
         )}
         {state === "uploading" && (
@@ -678,7 +694,7 @@ export function MediaTab({ loading }: { loading: boolean }) {
             onStop={requestStop}
             onTogglePause={() => (paused ? engine.resume() : pauseUpload())}
             onAddCapacity={() => setCapDialog("paused")}
-            onAddMore={MOBILE_UPLOAD_ENABLED || dirSupported ? handleQueueAnother : undefined}
+            onAddMore={phoneBlocked ? undefined : handleQueueAnother}
             onRemoveQueued={(id) => engine.removeQueued(id)}
           />
         )}
@@ -802,6 +818,10 @@ export function MediaTab({ loading }: { loading: boolean }) {
         }}
       />
 
+      <Modal open={appPromptOpen} onClose={() => setAppPromptOpen(false)} title="Add photos" size="sm">
+        <StudioAppUploadPanel bookingId={ctxBookingId} compact />
+      </Modal>
+
       <WatermarkReminderDialog open={!!pendingUploadIntent} onSkip={handleWatermarkReminderSkip} />
 
       <Modal
@@ -891,10 +911,13 @@ function EmptyEvent({
   onChooseFiles,
   onDropFiles,
   dirSupported,
+  phoneBlocked,
 }: {
   onChooseFiles: () => void;
   onDropFiles: (files: File[]) => void;
   dirSupported: boolean;
+  /** A phone, where photos are added with the Studio app: that message takes the drop zone's place. */
+  phoneBlocked: boolean;
 }) {
   const { bookingId, meta, galleryLive, goToTab } = useEvent();
   const share = useGalleryShare({ name: meta.name, unique_identifier: meta.uniqueIdentifier, background_image: meta.backgroundImage });
@@ -944,6 +967,11 @@ function EmptyEvent({
         </div>
       )}
 
+      {phoneBlocked ? (
+        <div className="rounded-card border border-[var(--color-brand-border)] bg-white px-5 py-8">
+          <StudioAppUploadPanel bookingId={bookingId} />
+        </div>
+      ) : (
       <div
         onDragOver={(e) => {
           e.preventDefault();
@@ -962,14 +990,12 @@ function EmptyEvent({
         <p className="type-body max-w-[420px]">
           {dirSupported ? "Folders inside it become folders in the gallery." : "Folder uploads that keep your subfolders are available on desktop."}
         </p>
-        <span className={MOBILE_UPLOAD_ENABLED ? "contents" : "hidden md:contents"}>
-          <Button size="touch" onClick={onChooseFiles} className="mt-1 px-5">
-            Choose files
-          </Button>
-        </span>
-        {!MOBILE_UPLOAD_ENABLED && <span className="type-meta md:hidden">Upload works best on desktop. Open this page on your laptop to add photos.</span>}
+        <Button size="touch" onClick={onChooseFiles} className="mt-1 px-5">
+          Choose files
+        </Button>
         <p className="type-meta">JPG · PNG · HEIC · WebP · no size limit</p>
       </div>
+      )}
 
       {galleryLive && share.url && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-[var(--color-brand-border)] bg-white px-5 py-4">
