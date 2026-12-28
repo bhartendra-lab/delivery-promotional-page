@@ -227,12 +227,20 @@ function useLoginOffers(): LoginOffers {
           /* The brand slide stays. */
         });
     }
-    if (next === "offers") {
+    // A referred visitor sees the bulk offer after its invitation.
+    if (next !== "brand") {
       getPublicCoupons()
         .then((res) => {
           // An older API also lists coupons that are not showcased, with no
           // headline: those are never shown.
-          if (!cancelled) setCoupons(loginVisibleCoupons((res.coupons ?? []).filter((c) => c.headline), offerCodes));
+          if (!cancelled) {
+            const shown = loginVisibleCoupons(
+              (res.coupons ?? []).filter((c) => c.headline),
+              offerCodes,
+              { noOffersFlag: hasNoOffers(), referred: next === "referral" },
+            );
+            setCoupons(next === "referral" ? shown.filter(isTierOffer) : shown);
+          }
         })
         .catch(() => {
           /* The brand slide stays. */
@@ -340,8 +348,8 @@ function OfferPanel({ offers }: { offers: LoginOffers }) {
   const reducedMotion = usePrefersReducedMotion();
 
   // The API already puts the exclusive offer first; kept first here too.
-  const ordered = offers.mode === "offers" ? [...offers.coupons.filter((c) => c.exclusive), ...offers.coupons.filter((c) => !c.exclusive)] : [];
-  // A visitor who came by a referral link sees that one slide instead of any offer.
+  const ordered = [...offers.coupons.filter((c) => c.exclusive), ...offers.coupons.filter((c) => !c.exclusive)];
+  // A visitor who came by a referral link sees its invitation first, then the bulk offer.
   const referralSlide: OfferSlide | null =
     offers.mode === "referral" && offers.invite
       ? {
@@ -353,10 +361,7 @@ function OfferPanel({ offers }: { offers: LoginOffers }) {
         exclusive: null,
       }
       : null;
-  const slides: OfferSlide[] = referralSlide
-    ? [referralSlide]
-    : ordered.length
-    ? ordered.map((coupon) => ({
+  const offerSlides: OfferSlide[] = ordered.map((coupon) => ({
       id: coupon.code,
       headline: coupon.headline ?? "",
       subline: coupon.subline,
@@ -367,8 +372,8 @@ function OfferPanel({ offers }: { offers: LoginOffers }) {
         : null,
       tiers: !coupon.exclusive && isTierOffer(coupon) ? offerTiers(coupon, 3) : null,
       more: !coupon.exclusive && isTierOffer(coupon) ? moreTiersLine(coupon, 3) : null,
-    }))
-    : [BRAND_SLIDE];
+    }));
+  const slides = referralSlide ? [referralSlide, ...offerSlides] : offerSlides.length ? offerSlides : [BRAND_SLIDE];
   const activeSlide = slides[Math.min(index, slides.length - 1)];
   // The gold light is on for the exclusive offer and the tiered one alike.
   const exclusiveActive = Boolean(activeSlide?.exclusive || activeSlide?.tiers?.length);

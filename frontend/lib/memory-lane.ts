@@ -106,10 +106,11 @@ const SCORE: Record<LaneMood, LaneScoreId> = {
  */
 export function laneSpecOf(eventType: string | null | undefined): LaneSpec {
   const type = typeof eventType === "string" ? eventType.trim() : "";
-  const mood = MOOD_OF_TYPE[type] ?? "gathering";
+  // hasOwn: the type can be anything a Studio typed, "constructor" included.
+  const mood = Object.hasOwn(MOOD_OF_TYPE, type) ? MOOD_OF_TYPE[type] : "gathering";
   return {
     mood,
-    headline: HEADLINE_OF_TYPE[type] ?? DEFAULT_HEADLINE,
+    headline: Object.hasOwn(HEADLINE_OF_TYPE, type) ? HEADLINE_OF_TYPE[type] : DEFAULT_HEADLINE,
     particles: PARTICLES[mood],
     score: SCORE[mood],
     palette: PALETTES[mood],

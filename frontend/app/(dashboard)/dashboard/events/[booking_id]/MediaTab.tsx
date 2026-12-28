@@ -1,10 +1,9 @@
 "use client";
 
-import { DesktopUploadHint } from "@/components/dashboard/DesktopUploadHint";
+import { StudioAppUploadPanel } from "@/components/dashboard/StudioAppUpload";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, getDashboardAttention, createCustomFolder, deleteCustomFolder, reorderCustomFolders, updateCustomFolder } from "@/lib/api";
 import {
-  EVENT_TYPES,
   isCountBasedPlan,
   type CustomFolder,
   type EventExpiryChoice,
@@ -21,6 +20,7 @@ import {
   UNFINISHED_DATE_MESSAGE,
   eventDateError,
 } from "@/lib/event-clients";
+import { EVENT_TYPE_CHOICES, EVENT_TYPE_MAX, OTHER_EVENT_TYPE, eventTypeError, eventTypeFormValue, normalizeEventType } from "@/lib/event-type";
 import { EventExpiryField } from "@/components/dashboard/EventExpiryField";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FoldersSidebar, InlineFolderInput, type FolderRow } from "@/components/dashboard/FoldersSidebar";
@@ -41,7 +41,7 @@ import { OriginFilterBar, OriginFilterButton } from "./OriginFilter";
 import { WatermarkReminderDialog } from "./WatermarkReminderDialog";
 import { useReminders } from "@/components/dashboard/RemindersProvider";
 import { DELIVERY_PREFERENCE_DEFAULTS } from "@/lib/delivery-preferences";
-import { MOBILE_UPLOAD_ENABLED } from "@/lib/upload-flags";
+import { usePhoneUploadBlocked } from "@/lib/useStudioPhone";
 import { IconCheck, IconX, IconUpload, IconEdit, IconWarning } from "./icons";
 import { IconLink, IconWhatsApp } from "@/components/ui/icons";
 import { Modal } from "@/components/ui/Modal";
@@ -118,6 +118,10 @@ export function MediaTab({ loading }: { loading: boolean }) {
   // checked, which persists the dismiss server-side.
   const [pendingUploadIntent, setPendingUploadIntent] = useState<UploadIntent | null>(null);
   const { status: reminderStatus } = useReminders();
+  // Phones add photos with the Studio app: every way into the dialog leads to
+  // that message instead (openUpload), unless the database switch lets them.
+  const phoneBlocked = usePhoneUploadBlocked();
+  const [appPromptOpen, setAppPromptOpen] = useState(false);
   // Directory (folder) uploads need <input webkitdirectory>, which mobile
   // browsers don't support — steer those to the plain multi-file picker.
   const [dirSupported] = useState(
@@ -436,13 +440,15 @@ export function MediaTab({ loading }: { loading: boolean }) {
   // preset exists or the studio checks "Don't show this again".
   const openUpload = useCallback(
     (intent: UploadIntent) => {
-      if (reminderStatus?.watermark.should_show) {
+      if (phoneBlocked) {
+        setAppPromptOpen(true);
+      } else if (reminderStatus?.watermark.should_show) {
         setPendingUploadIntent(intent);
       } else {
         setUploadIntent(intent);
       }
     },
-    [reminderStatus],
+    [reminderStatus, phoneBlocked],
   );
 
   const handleUploadMore = useCallback(() => {
@@ -470,10 +476,12 @@ export function MediaTab({ loading }: { loading: boolean }) {
   useEffect(() => {
     if (uploadRequest <= seenUploadRequest.current || state === "loading") return;
     seenUploadRequest.current = uploadRequest;
+    // An empty event on a phone already shows the app message on the page.
+    if (phoneBlocked && state === "empty") return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- opens the dialog once per request made from outside this tab
     if (state === "empty" || folders.length === 0) handleBulkUpload();
     else handleUploadMore();
-  }, [uploadRequest, state, folders.length, handleBulkUpload, handleUploadMore]);
+  }, [uploadRequest, state, folders.length, phoneBlocked, handleBulkUpload, handleUploadMore]);
 
   // "Queue another upload" on the progress card.
   const handleQueueAnother = useCallback(() => {
@@ -560,8 +568,15 @@ export function MediaTab({ loading }: { loading: boolean }) {
       </div>
 
       <div ref={mediaScrollRef} className="flex min-w-0 flex-1 flex-col overflow-y-auto">
-        {/* Phones only: a full event uploads more smoothly from a computer. */}
-        <DesktopUploadHint />
+        {/* Phones, on an event that has photos: where to add more of them. */}
+        {phoneBlocked && state === "populated" && (
+          <div className="flex shrink-0 items-center gap-3 border-b border-[var(--color-brand-border)] bg-[var(--color-brand-terracotta-soft)] px-4 py-2.5">
+            <p className="min-w-0 flex-1 text-[13px] font-semibold leading-snug text-[var(--color-brand-ink)]">Add more photos with the Studio app or on a computer.</p>
+            <Button variant="secondary" size="sm" onClick={() => setAppPromptOpen(true)} className="shrink-0">
+              Show me how
+            </Button>
+          </div>
+        )}
         {foldersLocked && !queueStalled && (
           <div className="flex shrink-0 items-start gap-2 border-b border-[var(--color-brand-warning)]/30 bg-[var(--color-brand-warning-soft)] px-4 py-2 text-[12.5px] font-medium leading-snug text-[var(--color-brand-warning)] sm:items-center sm:px-10">
             <IconWarning size={14} className="mt-px shrink-0 sm:mt-0" />
@@ -669,6 +684,7 @@ export function MediaTab({ loading }: { loading: boolean }) {
               handleBulkUpload();
             }}
             dirSupported={dirSupported}
+            phoneBlocked={phoneBlocked}
           />
         )}
         {state === "uploading" && (
@@ -678,7 +694,7 @@ export function MediaTab({ loading }: { loading: boolean }) {
             onStop={requestStop}
             onTogglePause={() => (paused ? engine.resume() : pauseUpload())}
             onAddCapacity={() => setCapDialog("paused")}
-            onAddMore={MOBILE_UPLOAD_ENABLED || dirSupported ? handleQueueAnother : undefined}
+            onAddMore={phoneBlocked ? undefined : handleQueueAnother}
             onRemoveQueued={(id) => engine.removeQueued(id)}
           />
         )}
@@ -802,6 +818,10 @@ export function MediaTab({ loading }: { loading: boolean }) {
         }}
       />
 
+      <Modal open={appPromptOpen} onClose={() => setAppPromptOpen(false)} title="Add photos" size="sm">
+        <StudioAppUploadPanel bookingId={ctxBookingId} compact />
+      </Modal>
+
       <WatermarkReminderDialog open={!!pendingUploadIntent} onSkip={handleWatermarkReminderSkip} />
 
       <Modal
@@ -891,10 +911,13 @@ function EmptyEvent({
   onChooseFiles,
   onDropFiles,
   dirSupported,
+  phoneBlocked,
 }: {
   onChooseFiles: () => void;
   onDropFiles: (files: File[]) => void;
   dirSupported: boolean;
+  /** A phone, where photos are added with the Studio app: that message takes the drop zone's place. */
+  phoneBlocked: boolean;
 }) {
   const { bookingId, meta, galleryLive, goToTab } = useEvent();
   const share = useGalleryShare({ name: meta.name, unique_identifier: meta.uniqueIdentifier, background_image: meta.backgroundImage });
@@ -944,6 +967,11 @@ function EmptyEvent({
         </div>
       )}
 
+      {phoneBlocked ? (
+        <div className="rounded-card border border-[var(--color-brand-border)] bg-white px-5 py-8">
+          <StudioAppUploadPanel bookingId={bookingId} />
+        </div>
+      ) : (
       <div
         onDragOver={(e) => {
           e.preventDefault();
@@ -962,14 +990,12 @@ function EmptyEvent({
         <p className="type-body max-w-[420px]">
           {dirSupported ? "Folders inside it become folders in the gallery." : "Folder uploads that keep your subfolders are available on desktop."}
         </p>
-        <span className={MOBILE_UPLOAD_ENABLED ? "contents" : "hidden md:contents"}>
-          <Button size="touch" onClick={onChooseFiles} className="mt-1 px-5">
-            Choose files
-          </Button>
-        </span>
-        {!MOBILE_UPLOAD_ENABLED && <span className="type-meta md:hidden">Upload works best on desktop. Open this page on your laptop to add photos.</span>}
+        <Button size="touch" onClick={onChooseFiles} className="mt-1 px-5">
+          Choose files
+        </Button>
         <p className="type-meta">JPG · PNG · HEIC · WebP · no size limit</p>
       </div>
+      )}
 
       {galleryLive && share.url && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-[var(--color-brand-border)] bg-white px-5 py-4">
@@ -1266,7 +1292,9 @@ export function EditMetaSheet({
   onClose: () => void;
 }) {
   const [name, setName] = useState(initialName);
-  const [type, setType] = useState(initialType);
+  const [typeChoice, setTypeChoice] = useState(() => eventTypeFormValue(initialType).choice);
+  const [customType, setCustomType] = useState(() => eventTypeFormValue(initialType).custom);
+  const [typeError, setTypeError] = useState<string | null>(null);
   const [date, setDate] = useState(initialDate != null ? toDateInput(initialDate) : "");
   const [dateBounds] = useState(() => eventDateBounds());
   // The expiry starts on what is stored (absent reads as Never) and is sent
@@ -1322,6 +1350,12 @@ export function EditMetaSheet({
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!canSave) return;
+    const customTypeError = typeChoice === OTHER_EVENT_TYPE ? eventTypeError(customType) : null;
+    if (customTypeError) {
+      setTypeError(customTypeError);
+      document.getElementById("edit-event-custom-type")?.focus();
+      return;
+    }
     // A custom date is checked here with the server's own rule, so a wrong
     // one is marked on its field instead of coming back as a failed save.
     let eventExpiry: EventExpiryInput | undefined;
@@ -1354,7 +1388,8 @@ export function EditMetaSheet({
       const epoch = date ? new Date(`${date}T00:00:00`).getTime() : NaN;
       await onSave({
         name: name.trim(),
-        type,
+        // No chip chosen: the event's type is still unknown, and stays as it was.
+        type: typeChoice === OTHER_EVENT_TYPE ? normalizeEventType(customType) : (typeChoice ?? initialType),
         eventDate: Number.isFinite(epoch) ? epoch : null,
         ...(eventExpiry ? { eventExpiry } : {}),
       });
@@ -1440,18 +1475,18 @@ export function EditMetaSheet({
         <div className="mb-4" />
 
         <span className="mb-2 block text-[12.5px] font-semibold text-[var(--color-brand-ink)]">Event type</span>
-        {/* Seven chips. Two columns on a phone, three from 640px: this sheet is
+        {/* Eight chips. Two columns on a phone, three from 640px: this sheet is
             460px wide at most, and a fourth column leaves a selected
             "Pre-wedding" or "Anniversary" (tick included) no room. */}
-        <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Event type">
-          {EVENT_TYPES.map((t) => {
-            const active = t === type;
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Event type">
+          {EVENT_TYPE_CHOICES.map((t) => {
+            const active = t === typeChoice;
             return (
               <button
                 key={t}
                 type="button"
                 aria-pressed={active}
-                onClick={() => setType(t)}
+                onClick={() => setTypeChoice(t)}
                 disabled={saving}
                 className={`brand-focus inline-flex items-center justify-center gap-1.5 rounded-field px-3 py-2.5 text-[13px] transition-colors ${
                   active
@@ -1465,6 +1500,37 @@ export function EditMetaSheet({
             );
           })}
         </div>
+        {typeChoice === OTHER_EVENT_TYPE && (
+          <div className="mt-3">
+            <label className="mb-1.5 block text-[12.5px] font-semibold text-[var(--color-brand-ink)]" htmlFor="edit-event-custom-type">
+              What type of event is it?
+            </label>
+            <input
+              id="edit-event-custom-type"
+              value={customType}
+              onChange={(e) => {
+                setCustomType(e.target.value);
+                setTypeError(null);
+              }}
+              maxLength={EVENT_TYPE_MAX}
+              placeholder="e.g. Baby shower"
+              autoComplete="off"
+              disabled={saving}
+              aria-invalid={typeError ? true : undefined}
+              aria-describedby="edit-event-custom-type-note"
+              className={`brand-focus block w-full rounded-field border bg-white px-3.5 py-2.5 text-[14px] text-[var(--color-brand-ink)] outline-none ${
+                typeError ? "border-[var(--color-brand-danger)]" : "border-[var(--color-brand-control)]"
+              }`}
+            />
+            <p
+              id="edit-event-custom-type-note"
+              className={`mt-1.5 text-[13px] ${typeError ? "text-[var(--color-brand-danger)]" : "text-[var(--color-brand-body-strong)]"}`}
+            >
+              {typeError ?? "Guests see this on the gallery."}
+            </p>
+          </div>
+        )}
+        <div className="mb-4" />
 
         <label className="mb-1.5 block text-[12.5px] font-semibold text-[var(--color-brand-ink)]" htmlFor="edit-event-date">
           Event date <span className="font-medium text-[var(--color-brand-muted)]">(optional)</span>

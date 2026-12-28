@@ -6,6 +6,7 @@ import { eventDisplayStatus, isAwaitingPhotos } from "@/lib/event-status";
 import { eventMetaParts } from "@/lib/event-card";
 import { isStorageBasedPlan } from "@/lib/types";
 import { formatEventDate, getExpiryWarning } from "./shared";
+import { usePhoneUploadBlocked } from "@/lib/useStudioPhone";
 import { StatusPill } from "./StatusPill";
 import { EventQuickActions } from "./EventQuickActions";
 import { useFirstPhoto } from "./useFirstPhoto";
@@ -61,6 +62,7 @@ export function EventCard({ row, onOpen, onUpload, locked = false, onArchive, on
   // no photos at all) an invitation to upload some.
   const firstPhoto = useFirstPhoto(row._id, { hasCover: !!row.background_image, mediaCount });
   const coverUrl = row.background_image || firstPhoto;
+  const phoneBlocked = usePhoneUploadBlocked();
   const noPhotos = mediaCount === 0 && !row.background_image;
 
   // Run a modal-gated action (archive / clear-data). Keeps the modal open on
@@ -128,7 +130,7 @@ export function EventCard({ row, onOpen, onUpload, locked = false, onArchive, on
             className="brand-focus absolute inset-x-3 bottom-3 top-12 z-10 flex flex-col items-center justify-center gap-1.5 rounded-field border-[1.5px] border-dashed border-[var(--color-brand-control)] bg-[var(--color-brand-surface-raised)]/70 text-[var(--color-brand-body-strong)] transition-colors hover:border-[var(--color-brand-terracotta)] hover:text-[var(--color-brand-terracotta-deep)]"
           >
             <IconUpload size={20} />
-            <span className="text-[13px] font-bold">Upload photos</span>
+            <span className="text-[13px] font-bold">{phoneBlocked ? "Add photos" : "Upload photos"}</span>
           </button>
         )}
       </div>

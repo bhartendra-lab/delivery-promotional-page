@@ -19,27 +19,35 @@
  * paginated after, because it had no modal to resolve in; the modal moves that
  * work earlier, which is strictly safer for the activation and lets the plan
  * show an exact size.
+ *
+ * When a method stops working the flow moves to `recovery`: the guest is told
+ * what was saved and offered other ways to save the rest, each on a tap of its
+ * own. Nothing here opens a picker by itself after a failure.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   batchPartName,
-  countSkippable,
-  DirectoryRefusedError,
   fetchShareSet,
   holdWakeLock,
   openDirectoryTarget,
   openZipTarget,
-  runDirectoryDownload,
   runNativeDownloads,
   runZipDownload,
-  scanExisting,
   type ArchiveUrlResolver,
   type DownloadProgress,
   type EngineResult,
   type FsDirHandle,
+  type SettledNames,
 } from "./engines.ts";
-import { recallDownloadFolder, rememberDownloadFolder, reuseDownloadFolder } from "./handles.ts";
+import { isPermissionRefusal, StepError } from "./failure-step.ts";
+import { runFolderAttempt } from "./folder-run.ts";
+import {
+  forgetDownloadFolder,
+  recallDownloadFolder,
+  rememberDownloadFolder,
+  reuseDownloadFolder,
+} from "./handles.ts";
 import {
   concurrencyForTier,
   planDownload,
@@ -52,18 +60,18 @@ import {
 } from "./plan.ts";
 import {
   downloadEnvironment,
-  rememberPickersRefused,
+  forgetFolderRefusal,
+  pickersHere,
+  rememberFolderRefusal,
   type DownloadEnvironment,
 } from "./capability.ts";
+import { offerRecovery, recoveryCopy, recoveryKind, type Recovery, type RecoveryKind } from "./recovery.ts";
+import { createRunTotals, type RunPart, type RunTotals } from "./run-totals.ts";
+import { bulkOutcome } from "./session-outcome.ts";
+import type { SessionTracker } from "./session-tracker.ts";
 import { describeError, type DownloadFailure } from "./failure.ts";
 import { shareFiles } from "./share.ts";
 import { canDownloadNatively, triggerNativeDownload } from "../media-actions.ts";
-
-/** Whether this page can still offer the "Save File" picker after the folder
- *  picker failed — the streamed ZIP needs no memory ceiling. */
-function hasSaveFilePicker(): boolean {
-  return typeof window !== "undefined" && typeof (window as { showSaveFilePicker?: unknown }).showSaveFilePicker === "function";
-}
 
 export type DownloadRequest = {
   /** Booking this download belongs to — keys the remembered target folder. */
@@ -88,7 +96,8 @@ export type PartState = "pending" | "active" | "ready" | "done" | "failed";
 
 export type DownloadFlowState = {
   open: boolean;
-  phase: "resolving" | "plan" | "running" | "finished";
+  /** `recovery`: a method stopped working and the guest is choosing another. */
+  phase: "resolving" | "plan" | "running" | "recovery" | "finished";
   /** The tier the guest picked. */
   tier: DownloadTier;
   /** True when SOMETHING in this selection has an unwatermarked copy and this
@@ -111,11 +120,13 @@ export type DownloadFlowState = {
    *  picked weeks ago without saying so is not a nice surprise. */
   rememberedFolder: string | null;
   /**
-   * Photos this run did not save that the browser's own download manager can
-   * still fetch, one by one — set after a run that threw or lost photos, on a
-   * browser that hands downloads to a real download manager. Null otherwise.
+   * Photos the browser's own download manager can still fetch, one by one: after
+   * a run that threw or lost photos, or for a selection too large for any ZIP,
+   * on a browser that hands downloads to a real download manager. Null otherwise.
    */
   rescue: { count: number } | null;
+  /** What to say and offer in the `recovery` phase. */
+  recovery: (Recovery & ReturnType<typeof recoveryCopy>) | null;
 };
 
 const IDLE_ENV: DownloadEnvironment = { capability: "memoryZip", memoryCap: 0, ios: false };
@@ -138,8 +149,14 @@ function hasAnyArchive(sources: PlanSource[]): boolean {
   );
 }
 
+/** How the next method reads in a failure report. */
+const movedToLabel = (plan: DownloadPlan) => (plan.method === "directory" ? "another folder" : plan.method);
+
+const mediaIds = (items: PlanItem[]) => items.map((item) => item.mediaId);
+
 export function useDownloadFlow({
   onFailure,
+  sessions,
 }: {
   /**
    * Told about every way a run can go wrong: the selection failing to resolve,
@@ -147,6 +164,9 @@ export function useDownloadFlow({
    * told about a cancel — stopping a download is an outcome, not a failure.
    */
   onFailure?: (failure: DownloadFailure) => void;
+  /** Records each method that runs. The guest gallery passes one; the studio
+   *  dashboard keeps no record. */
+  sessions?: SessionTracker;
 } = {}) {
   const [request, setRequest] = useState<DownloadRequest | null>(null);
   const [sources, setSources] = useState<PlanSource[] | null>(null);
@@ -158,6 +178,10 @@ export function useDownloadFlow({
   const [result, setResult] = useState<DownloadFlowState["result"]>(null);
   const [error, setError] = useState<string | null>(null);
   const [rememberedFolder, setRememberedFolder] = useState<string | null>(null);
+  // The plan being carried out, once the guest has moved to a method other than
+  // the first one planned. It covers only the photos still to save.
+  const [forced, setForced] = useState<DownloadPlan | null>(null);
+  const [recovery, setRecovery] = useState<DownloadFlowState["recovery"]>(null);
   // Media ids the last run did not save — see `rescue`.
   const [rescueIds, setRescueIds] = useState<string[]>([]);
   // Probed once per flow rather than per render: the answer cannot change while
@@ -166,23 +190,39 @@ export function useDownloadFlow({
 
   const abort = useRef<AbortController | null>(null);
   const releaseWakeLock = useRef<(() => void) | null>(null);
-  // Running totals across batched parts, which are separate engine runs.
-  const totals = useRef({ saved: 0, skipped: 0, failed: 0 });
+  // Everything saved and still owed since the guest opened this download, over
+  // every method. What the modal counts from, and what the next method is given.
+  const overall = useRef<RunTotals | null>(null);
+  // The same for the method running now: one session record is one method.
+  const attempt = useRef(createRunTotals());
+  // Identifies the attempt whose session is open, so an engine that settles late
+  // cannot finish the session of the download after it.
+  const attemptOf = useRef<AbortController | null>(null);
+  const activeEngines = useRef(0);
+  const settledNames = useRef<SettledNames | undefined>(undefined);
+  const permissionRefused = useRef(false);
+  const diskZipFailed = useRef(false);
+  // A method's failure, held until the guest's next move says whether they went
+  // on to another one.
+  const heldReport = useRef<DownloadFailure | null>(null);
   // Read through a ref so a caller passing an inline function doesn't rebuild
   // every callback below on each render.
   // `share` only: each fetched set, held until the Guest taps to save it.
   const readySets = useRef(new Map<number, File[]>());
+  const shareOutcomes = useRef(new Map<number, EngineResult>());
   const onFailureRef = useRef(onFailure);
+  const sessionsRef = useRef(sessions);
   useEffect(() => {
     onFailureRef.current = onFailure;
-  }, [onFailure]);
+    sessionsRef.current = sessions;
+  }, [onFailure, sessions]);
 
   const offersArchive = useMemo(
     () => Boolean(request?.archiveAccess && sources && hasAnyArchive(sources)),
     [request?.archiveAccess, sources],
   );
 
-  const plan = useMemo(() => {
+  const planned = useMemo(() => {
     if (!sources) return null;
     return planDownload({
       items: sources,
@@ -191,19 +231,61 @@ export function useDownloadFlow({
       memoryCap: env.memoryCap,
     });
   }, [sources, tier, env]);
+  const plan = forced ?? planned;
 
   const stopWakeLock = useCallback(() => {
     releaseWakeLock.current?.();
     releaseWakeLock.current = null;
   }, []);
 
-  const close = useCallback(() => {
+  const sendHeldReport = useCallback((movedTo: string | null, leaving = false) => {
+    const failure = heldReport.current;
+    heldReport.current = null;
+    if (failure) onFailureRef.current?.({ ...failure, movedTo, leaving });
+  }, []);
+
+  /** Close the running attempt's session: for good, or (`hold`) until the guest
+   *  picks another way or leaves. */
+  const settleSession = useCallback(
+    (
+      ctrl: AbortController,
+      how: "end" | "hold",
+      { aborted, handedOff, error: reason = null }: { aborted?: boolean; handedOff?: number; error?: string | null } = {},
+    ) => {
+      if (attemptOf.current !== ctrl) return;
+      attemptOf.current = null;
+      sessionsRef.current?.[how](bulkOutcome({ ...attempt.current.summary(), aborted, handedOff }, reason));
+    },
+    [],
+  );
+
+  /** The guest is gone, or done with this download. */
+  const leave = useCallback(
+    (leaving = false) => {
+      // An engine still winding down closes its own session in a moment, knowing
+      // which photos it saved. Only a closing page cannot wait for it.
+      const stopped = attemptOf.current?.signal.aborted ? attemptOf.current : null;
+      if (stopped && (leaving || activeEngines.current === 0)) settleSession(stopped, "end", { aborted: true });
+      sessionsRef.current?.leave();
+      sendHeldReport(null, leaving);
+    },
+    [settleSession, sendHeldReport],
+  );
+
+  /** Back to nothing saved and nothing known. */
+  const reset = useCallback(() => {
     abort.current?.abort();
+    leave();
     abort.current = null;
+    overall.current = null;
+    settledNames.current = undefined;
+    permissionRefused.current = false;
+    diskZipFailed.current = false;
     readySets.current.clear();
-    stopWakeLock();
-    setRequest(null);
+    shareOutcomes.current.clear();
     setSources(null);
+    setForced(null);
+    setRecovery(null);
     setRememberedFolder(null);
     setRescueIds([]);
     setExtraAlerts([]);
@@ -213,28 +295,22 @@ export function useDownloadFlow({
     setError(null);
     setTier("2560");
     setPhase("resolving");
-  }, [stopWakeLock]);
+  }, [leave]);
+
+  const close = useCallback(() => {
+    reset();
+    stopWakeLock();
+    setRequest(null);
+  }, [reset, stopWakeLock]);
 
   /** Open the pre-flight for a selection. Mandatory in front of every bulk
    *  download — the single-photo lightbox path does not come through here. */
   const start = useCallback(
     async (next: DownloadRequest) => {
-      abort.current?.abort();
+      reset();
       const ctrl = new AbortController();
       abort.current = ctrl;
-      totals.current = { saved: 0, skipped: 0, failed: 0 };
-      readySets.current.clear();
       setRequest(next);
-      setSources(null);
-      setTier("2560");
-      setPhase("resolving");
-      setExtraAlerts([]);
-      setProgress(null);
-      setPartStates([]);
-      setResult(null);
-      setError(null);
-      setRememberedFolder(null);
-      setRescueIds([]);
       setEnv(downloadEnvironment());
       try {
         // Read-only: this does NOT request permission. Asking for it outside a
@@ -256,56 +332,86 @@ export function useDownloadFlow({
         setPhase("plan");
       }
     },
-    [],
+    [reset],
   );
 
-  /** Run one engine invocation and fold its counters into the running totals.
-   *  `items` is what this invocation was asked to save — a batched part is
-   *  only its own photos — so the rescue list can be kept exact. */
+  /** A quality may give the same photo another name, so names start over. Only
+   *  offered before anything has been saved. */
+  const chooseTier = useCallback((next: DownloadTier) => {
+    settledNames.current = undefined;
+    setTier(next);
+  }, []);
+
+  /** A method is starting on `items`. */
+  const beginAttempt = useCallback(
+    (target: DownloadPlan, items: PlanItem[], { switched = false, movedTo = "" } = {}) => {
+      const ctrl = new AbortController();
+      const ids = mediaIds(items);
+      abort.current = ctrl;
+      attemptOf.current = ctrl;
+      overall.current ??= createRunTotals(ids);
+      attempt.current = createRunTotals(ids);
+      sendHeldReport(movedTo || null);
+      sessionsRef.current?.begin(ids, switched);
+      setForced(target);
+      setRecovery(null);
+      setRescueIds([]);
+      setError(null);
+      setProgress(null);
+      setPhase("running");
+      releaseWakeLock.current?.();
+      releaseWakeLock.current = holdWakeLock();
+      return ctrl;
+    },
+    [sendHeldReport],
+  );
+
+  const count = useCallback((ids: string[], part: RunPart | null) => {
+    overall.current?.add(ids, part);
+    attempt.current.add(ids, part);
+  }, []);
+
+  /** Run one engine invocation and count it, by photo. `items` is what this
+   *  invocation was asked to save — a batched part is only its own photos. */
   const runEngine = useCallback(
-    async (run: () => Promise<EngineResult>, items: PlanItem[]): Promise<EngineResult> => {
-      const ids = new Set(items.map((item) => item.mediaId));
+    async (
+      target: DownloadPlan,
+      items: PlanItem[],
+      ctrl: AbortController,
+      run: () => Promise<EngineResult>,
+    ): Promise<EngineResult> => {
+      const ids = mediaIds(items);
+      const about = { kind: "bulk", method: target.method, tier: target.tier } as const;
       let outcome: EngineResult;
+      activeEngines.current += 1;
       try {
         outcome = await run();
       } catch (err) {
-        // A cancel that surfaces as a throw is still a cancel.
-        if (err instanceof DOMException && err.name === "AbortError") throw err;
-        // Nothing from this invocation reached the Guest (a ZIP that died
-        // mid-build saves nothing), so every one of its photos is still owed.
-        // A folder refusal is excluded: the flow re-plans that as a ZIP.
-        if (!(err instanceof DirectoryRefusedError)) {
-          setRescueIds((prev) => [...prev.filter((id) => !ids.has(id)), ...ids]);
+        if (!ctrl.signal.aborted) {
+          // Nothing from this invocation reached the Guest (a ZIP that died
+          // mid-build saves nothing), so every one of its photos is still owed.
+          if (attemptOf.current === ctrl) count(ids, null);
+          onFailureRef.current?.({ ...about, stage: "run", error: describeError(err), total: target.items.length });
+          throw err;
         }
-        onFailureRef.current?.({
-          kind: "bulk",
-          stage: "run",
-          error: describeError(err),
-          method: plan?.method,
-          tier: plan?.tier,
-          total: plan?.items.length,
-          // Re-planned as a ZIP by the caller: the guest is not left stuck.
-          recovered: err instanceof DirectoryRefusedError,
-        });
-        throw err;
+        // A cancel that surfaces as a throw is still a cancel.
+        outcome = { saved: 0, skipped: 0, failed: 0, aborted: true, unsavedIds: ids };
+      } finally {
+        activeEngines.current -= 1;
       }
-      totals.current = {
-        saved: totals.current.saved + outcome.saved,
-        skipped: totals.current.skipped + outcome.skipped,
-        failed: totals.current.failed + outcome.failed,
-      };
-      if (!outcome.aborted) {
-        const missing = outcome.failedIds ?? [];
-        setRescueIds((prev) => [...prev.filter((id) => !ids.has(id)), ...missing]);
+      if (attemptOf.current === ctrl) {
+        count(ids, outcome);
+        // Not when the guest has moved on to a different download.
+        if (abort.current === ctrl) settledNames.current = outcome.names ?? settledNames.current;
       }
-      if (outcome.failed > 0 && !outcome.aborted) {
+      // A failure of the destination is reported by `recover` instead.
+      if (outcome.failed > 0 && !outcome.aborted && !outcome.stopped && !outcome.fileFailedIds?.length) {
         onFailureRef.current?.({
-          kind: "bulk",
+          ...about,
           stage: "partial",
+          step: outcome.failedStep,
           reasons: outcome.failureReasons,
           url: outcome.failedUrl,
-          method: plan?.method,
-          tier: plan?.tier,
           total: outcome.saved + outcome.skipped + outcome.failed,
           saved: outcome.saved,
           skipped: outcome.skipped,
@@ -314,16 +420,113 @@ export function useDownloadFlow({
       }
       return outcome;
     },
-    [plan],
+    [count],
   );
 
+  const nativeDownloads = !env.ios && canDownloadNatively();
+
+  /** The run is over: show what was saved. */
   const finish = useCallback(
-    (outcome: EngineResult, partial = false) => {
+    (ctrl: AbortController, { aborted = false, handedOff }: { aborted?: boolean; handedOff?: number } = {}) => {
+      const summary = (overall.current ?? attempt.current).summary();
+      // Lost photos may still be rescued by the browser's own downloads.
+      const rescuable = !aborted && summary.unsavedIds.length > 0;
+      settleSession(ctrl, rescuable && nativeDownloads ? "hold" : "end", { aborted, handedOff });
+      if (abort.current !== ctrl) return; // closed, or another download has begun
       stopWakeLock();
-      setResult({ ...outcome, ...totals.current, partial });
+      setRescueIds(rescuable ? summary.unsavedIds : []);
+      setResult({ ...summary, handedOff, aborted, partial: aborted });
       setPhase("finished");
     },
-    [stopWakeLock],
+    [settleSession, stopWakeLock, nativeDownloads],
+  );
+
+  /** The run threw: back to the plan, to try it again. */
+  const failRun = useCallback(
+    (target: DownloadPlan, ctrl: AbortController, err: unknown) => {
+      console.warn("[download] run failed", err);
+      settleSession(ctrl, nativeDownloads ? "hold" : "end", { error: describeError(err) });
+      if (abort.current !== ctrl) return;
+      stopWakeLock();
+      setRescueIds((overall.current ?? attempt.current).summary().unsavedIds);
+      // Still the first plan, with nothing saved: the quality can be changed.
+      if (target === planned) setForced(null);
+      setError("Download failed — please try again.");
+      setPhase("plan");
+    },
+    [settleSession, stopWakeLock, nativeDownloads, planned],
+  );
+
+  /**
+   * The destination stopped working. Offer the photos that are left another way,
+   * and hold the report and the session record until the guest chooses.
+   */
+  const recover = useCallback(
+    (target: DownloadPlan, ctrl: AbortController | null, failure: EngineResult | StepError) => {
+      if (!sources || (target.method !== "directory" && target.method !== "streamZip")) return;
+      const method = target.method;
+      const outcome = failure instanceof StepError ? null : failure;
+      const stopped = outcome?.stopped;
+      const kind: RecoveryKind =
+        failure instanceof StepError
+          ? method === "directory"
+            ? "folder"
+            : "zip"
+          : recoveryKind(method, stopped);
+      if (failure instanceof StepError ? failure.step === "open" && isPermissionRefusal(failure.cause) : stopped?.permissionRefused) {
+        permissionRefused.current = true;
+      }
+      if (kind === "zip") diskZipFailed.current = true;
+
+      sendHeldReport(target.method); // an earlier method's: this is where they went
+      heldReport.current = {
+        kind: "bulk",
+        stage: outcome && !stopped ? "partial" : "run",
+        step: stopped?.step ?? outcome?.failedStep ?? "open",
+        error: stopped?.error ?? (failure instanceof StepError ? `Picker or file unavailable: ${failure.message}` : undefined),
+        reasons: outcome?.failureReasons,
+        url: outcome?.failedUrl,
+        method,
+        tier: target.tier,
+        total: target.items.length,
+        saved: outcome?.saved,
+        skipped: outcome?.skipped,
+        failed: outcome?.unsavedIds?.length,
+      };
+      if (ctrl) settleSession(ctrl, "hold");
+      if (ctrl && abort.current !== ctrl) return; // closed meanwhile
+      stopWakeLock();
+
+      const summary = overall.current?.summary();
+      const left = summary ? summary.unsavedIds : mediaIds(target.items);
+      const pickers = pickersHere();
+      const offer = offerRecovery({
+        kind,
+        method,
+        sources,
+        only: new Set(left),
+        tier: target.tier,
+        memoryCap: env.memoryCap,
+        folderPicker: pickers.folder,
+        savePicker: pickers.saveFile,
+        permissionRefused: permissionRefused.current,
+        diskZipFailed: diskZipFailed.current,
+        nativeDownloads,
+      });
+      setRecovery({
+        ...offer,
+        ...recoveryCopy(offer, {
+          saved: summary?.saved ?? 0,
+          skipped: summary?.skipped ?? 0,
+          folderName: summary?.folderName,
+        }),
+      });
+      setRescueIds(left);
+      setProgress(null);
+      setExtraAlerts([]);
+      setPhase("recovery");
+    },
+    [sources, env.memoryCap, nativeDownloads, sendHeldReport, settleSession, stopWakeLock],
   );
 
   /**
@@ -344,7 +547,7 @@ export function useDownloadFlow({
           signal,
         });
         if (outcome.aborted || signal.aborted) return;
-        totals.current.failed += outcome.failed;
+        shareOutcomes.current.set(index, outcome);
         if (outcome.failed > 0) {
           onFailureRef.current?.({
             kind: "bulk",
@@ -359,6 +562,7 @@ export function useDownloadFlow({
           });
         }
         if (outcome.files.length === 0) {
+          count(mediaIds(plan.batches[index]), outcome);
           setPartStates((prev) => prev.map((s, i) => (i === index ? "failed" : s)));
           setError("Couldn't fetch these photos — try again.");
           return;
@@ -380,7 +584,7 @@ export function useDownloadFlow({
         setError("Couldn't fetch these photos — try again.");
       }
     },
-    [plan, request],
+    [plan, request, count],
   );
 
   /**
@@ -412,197 +616,168 @@ export function useDownloadFlow({
         return;
       }
       readySets.current.delete(index);
-      totals.current.saved += files.length;
+      count(mediaIds(plan.batches[index]), shareOutcomes.current.get(index) ?? { saved: files.length, skipped: 0 });
       const nextStates = partStates.map((s, i): PartState => (i === index ? "done" : s));
       setPartStates(nextStates);
       if (nextStates.every((s) => s === "done")) {
-        finish({ saved: 0, skipped: 0, failed: 0 });
+        if (abort.current) finish(abort.current);
         return;
       }
       // Fetch the next set while the Guest is still looking at this one.
       const upcoming = nextStates.findIndex((s) => s === "pending");
       if (upcoming !== -1 && !nextStates.includes("active")) void prepareShareSet(upcoming, signal);
     },
-    [plan, partStates, finish, prepareShareSet],
+    [plan, partStates, count, finish, prepareShareSet],
   );
 
   /**
-   * The confirm click. Everything that needs the user activation happens before
-   * the first `await` that could outlive it — see the module comment.
+   * Carry out a plan. Must be called from a tap: everything that needs the user
+   * activation happens before the first `await` that could outlive it — see the
+   * module comment.
    */
+  const execute = useCallback(
+    async (
+      target: DownloadPlan,
+      { switched = false, movedTo = "", pickFolder = false }: { switched?: boolean; movedTo?: string; pickFolder?: boolean } = {},
+    ) => {
+      if (!request || !target.canProceed) return;
+      const begin = () => beginAttempt(target, target.items, { switched, movedTo });
+      const concurrency = concurrencyForTier(target.tier);
+      const resolveArchiveUrls = target.tier === "2560" ? undefined : request.resolveArchiveUrls;
+      const base = sanitiseFilename(request.baseName, "gallery");
+      const bookingId = request.bookingId;
+
+      if (target.method === "directory") {
+        // A remembered folder still needs a permission prompt, and both that and
+        // the picker must ride this gesture. `rememberedFolder` being null means
+        // either there is none or the guest asked to choose a different one.
+        let dir: FsDirHandle | null = null;
+        if (rememberedFolder && !pickFolder) {
+          dir = await reuseDownloadFolder(bookingId);
+          // Permission refused, or the folder is gone. Do NOT open the picker
+          // now: the permission prompt has used up this tap, and a picker opened
+          // without one throws a SecurityError. One more tap opens it.
+          if (!dir) {
+            setRememberedFolder(null);
+            setError("Tap Download again to choose a folder.");
+            return;
+          }
+        }
+        if (!dir) {
+          const picked = await openDirectoryTarget();
+          if (picked.cancelled) return; // dismissed the dialog: not a failure
+          // The probe said "directory" but the picker threw (a folder the
+          // browser won't hand out, a lost gesture, a cross-origin frame).
+          if (!picked.dir) {
+            recover(target, null, new StepError("open", picked.error ?? new Error("no folder picker")));
+            return;
+          }
+          dir = picked.dir;
+        }
+        const folder = dir;
+        const ctrl = begin();
+        try {
+          const outcome = await runEngine(target, target.items, ctrl, () =>
+            runFolderAttempt({
+              dir: folder,
+              items: target.items,
+              fixedNames: settledNames.current,
+              resolveArchiveUrls,
+              onProgress: setProgress,
+              signal: ctrl.signal,
+              onInFolder: (id) => {
+                if (attemptOf.current === ctrl) attempt.current.arrived(id);
+              },
+              // The one alert the pure planner cannot compute: it needs the
+              // chosen folder. Hence the modal's second render pass.
+              onSkippable: (n) => setExtraAlerts([{ id: "SKIPPING_EXISTING", severity: "info", count: n }]),
+              memory: {
+                rememberFolder: () => void rememberDownloadFolder(bookingId, folder),
+                forgetFolder: () => {
+                  setRememberedFolder(null);
+                  void forgetDownloadFolder(bookingId);
+                },
+                rememberRefusal: rememberFolderRefusal,
+                forgetRefusal: forgetFolderRefusal,
+              },
+            }),
+          );
+          if (!outcome.aborted && (outcome.stopped || outcome.fileFailedIds?.length)) recover(target, ctrl, outcome);
+          else finish(ctrl, { aborted: outcome.aborted });
+        } catch (err) {
+          failRun(target, ctrl, err);
+        }
+        return;
+      }
+
+      if (target.method === "streamZip" || target.method === "memoryZip") {
+        const zipName = `${base}.zip`;
+        const opened = target.method === "streamZip" ? await openZipTarget(zipName) : { target: null };
+        if ("cancelled" in opened) return;
+        // Never carry on without the file: built in memory instead, this ZIP
+        // would ignore the memory cap. `recover` plans one that respects it.
+        if ("error" in opened) {
+          recover(target, null, opened.error);
+          return;
+        }
+        const ctrl = begin();
+        try {
+          const outcome = await runEngine(target, target.items, ctrl, () =>
+            runZipDownload({
+              target: opened.target,
+              zipName,
+              items: target.items,
+              concurrency,
+              resolveArchiveUrls,
+              onProgress: setProgress,
+              signal: ctrl.signal,
+            }),
+          );
+          if (outcome.stopped) recover(target, ctrl, outcome);
+          else finish(ctrl, { aborted: outcome.aborted });
+        } catch (err) {
+          failRun(target, ctrl, err);
+        }
+        return;
+      }
+
+      if (target.method === "share") {
+        // The first set starts fetching on this click; every set after it is
+        // fetched as the one before is saved, and each is saved by its own tap.
+        const ctrl = begin();
+        setPartStates(target.batches.map(() => "pending"));
+        void prepareShareSet(0, ctrl.signal);
+        return;
+      }
+
+      if (target.method === "batchedZip") {
+        // Parts are never chained automatically: browsers block repeated
+        // automatic downloads, and a guest who did not click loses track of what
+        // actually saved. The modal becomes the part list; each part is a click.
+        begin();
+        setPartStates(target.batches.map(() => "pending"));
+      }
+    },
+    [request, rememberedFolder, beginAttempt, runEngine, finish, failRun, recover, prepareShareSet],
+  );
+
+  /** The confirm click on the plan. */
   const confirm = useCallback(async () => {
-    if (!plan || !request || !plan.canProceed) return;
-    const ctrl = new AbortController();
-    abort.current = ctrl;
-    const concurrency = concurrencyForTier(plan.tier);
-    const resolveArchiveUrls =
-      plan.tier === "2560" ? undefined : request.resolveArchiveUrls;
-    const base = sanitiseFilename(request.baseName, "gallery");
+    if (plan) await execute(plan);
+  }, [plan, execute]);
 
-    if (plan.method === "directory") {
-      // A remembered folder still needs a permission prompt, and both that and
-      // the picker must ride this gesture. `rememberedFolder` being null means
-      // either there is none or the guest asked to choose a different one.
-      let dir: FsDirHandle | null = null;
-      if (rememberedFolder) {
-        dir = await reuseDownloadFolder(request.bookingId);
-        // Permission refused, or the folder is gone. Do NOT open the picker
-        // now: the permission prompt has used up this tap, and a picker opened
-        // without one throws a SecurityError — which used to land the Guest on
-        // an in-memory ZIP with no word as to why. One more tap opens it.
-        if (!dir) {
-          setRememberedFolder(null);
-          setError("Tap Download again to choose a folder.");
-          return;
-        }
-      }
-      if (!dir) {
-        const picked = await openDirectoryTarget();
-        if (picked.cancelled) return; // dismissed the dialog: not a failure
-        dir = picked.dir;
-        // The probe said "directory" but the picker threw (a folder the
-        // browser won't hand out, a lost gesture, a cross-origin frame). Fall
-        // to the next best method — a ZIP streamed to disk where the "Save
-        // File" picker exists, so a desktop is never capped by memory — and
-        // say so. Reported, because otherwise this is invisible: the reports
-        // only ever showed Chrome on Windows building in-memory ZIPs.
-        if (!dir) {
-          onFailureRef.current?.({
-            kind: "bulk",
-            stage: "run",
-            error: `Folder picker unavailable: ${describeError(picked.error)}`,
-            method: "directory",
-            tier: plan.tier,
-            total: plan.items.length,
-            recovered: true,
-          });
-          setEnv((prev) => ({ ...prev, capability: hasSaveFilePicker() ? "streamZip" : "memoryZip" }));
-          setExtraAlerts([{ id: "FOLDER_UNSUPPORTED", severity: "warning" }]);
-          return;
-        }
-        void rememberDownloadFolder(request.bookingId, dir);
-      }
-      setPhase("running");
-      releaseWakeLock.current = holdWakeLock();
-      try {
-        // The one alert the pure planner cannot compute: it needs the chosen
-        // directory. Appended after the picker resolves and before the first
-        // byte is fetched — hence the modal's second render pass.
-        const existing = await scanExisting(dir, plan.items);
-        const skippable = countSkippable(plan.items, existing);
-        if (skippable > 0) {
-          setExtraAlerts([{ id: "SKIPPING_EXISTING", severity: "info", count: skippable }]);
-        }
-        const target = dir;
-        const outcome = await runEngine(
-          () =>
-            runDirectoryDownload({
-              dir: target,
-              items: plan.items,
-              existing,
-              resolveArchiveUrls,
-              onProgress: setProgress,
-              signal: ctrl.signal,
-            }),
-          plan.items,
-        );
-        finish(outcome, Boolean(outcome.aborted));
-      } catch (err) {
-        stopWakeLock();
-        if (err instanceof DirectoryRefusedError) {
-          // The browser offered the folder picker and then refused to save into
-          // the folder (Samsung Internet). Retrying would fail identically, so
-          // re-plan as a ZIP — remembered, so the next download starts there —
-          // and say why the method changed. The guest taps Download once more.
-          rememberPickersRefused();
-          setEnv(downloadEnvironment());
-          setExtraAlerts([{ id: "FOLDER_UNSUPPORTED", severity: "warning" }]);
-          setProgress(null);
-          setPhase("plan");
-          return;
-        }
-        console.warn("[download] directory run failed", err);
-        setError("Download failed — please try again.");
-        setPhase("plan");
-      }
-      return;
-    }
-
-    if (plan.method === "streamZip") {
-      const { target, cancelled } = await openZipTarget(`${base}.zip`);
-      if (cancelled) return;
-      setPhase("running");
-      releaseWakeLock.current = holdWakeLock();
-      try {
-        const outcome = await runEngine(
-          () =>
-            runZipDownload({
-              target,
-              zipName: `${base}.zip`,
-              items: plan.items,
-              concurrency,
-              resolveArchiveUrls,
-              onProgress: setProgress,
-              signal: ctrl.signal,
-            }),
-          plan.items,
-        );
-        finish(outcome, Boolean(outcome.aborted));
-      } catch (err) {
-        stopWakeLock();
-        console.warn("[download] zip run failed", err);
-        setError("Download failed — please try again.");
-        setPhase("plan");
-      }
-      return;
-    }
-
-    if (plan.method === "memoryZip") {
-      setPhase("running");
-      releaseWakeLock.current = holdWakeLock();
-      try {
-        const outcome = await runEngine(
-          () =>
-            runZipDownload({
-              target: null,
-              zipName: `${base}.zip`,
-              items: plan.items,
-              concurrency,
-              resolveArchiveUrls,
-              onProgress: setProgress,
-              signal: ctrl.signal,
-            }),
-          plan.items,
-        );
-        finish(outcome, Boolean(outcome.aborted));
-      } catch (err) {
-        stopWakeLock();
-        console.warn("[download] zip run failed", err);
-        setError("Download failed — please try again.");
-        setPhase("plan");
-      }
-      return;
-    }
-
-    if (plan.method === "share") {
-      // The first set starts fetching on this click; every set after it is
-      // fetched as the one before is saved, and each is saved by its own tap.
-      setPartStates(plan.batches.map(() => "pending"));
-      setPhase("running");
-      releaseWakeLock.current = holdWakeLock();
-      void prepareShareSet(0, ctrl.signal);
-      return;
-    }
-
-    if (plan.method === "batchedZip") {
-      // Parts are never chained automatically: browsers block repeated
-      // automatic downloads, and a guest who did not click loses track of what
-      // actually saved. The modal becomes the part list; each part is a click.
-      setPartStates(plan.batches.map(() => "pending"));
-      setPhase("running");
-      releaseWakeLock.current = holdWakeLock();
-    }
-  }, [plan, request, rememberedFolder, runEngine, finish, stopWakeLock, prepareShareSet]);
+  /** The taps on the recovery screen. After a full disk both simply try the
+   *  same method again, so neither counts as a switch. */
+  const recoverWith = useCallback(
+    async (next: DownloadPlan | null | undefined, pickFolder: boolean) => {
+      if (!next || !recovery) return;
+      const again = recovery.kind === "diskFull";
+      await execute(next, { pickFolder, switched: !again, movedTo: again ? "another try" : movedToLabel(next) });
+    },
+    [recovery, execute],
+  );
+  const chooseAnotherFolder = useCallback(() => recoverWith(recovery?.folder, true), [recoverWith, recovery]);
+  const saveRestAsZip = useCallback(() => recoverWith(recovery?.zip, false), [recoverWith, recovery]);
 
   /** "Choose a different folder" — drops the remembered target for this run
    *  only. The handle stays in IndexedDB until a new one replaces it. */
@@ -626,23 +801,24 @@ export function useDownloadFlow({
       const base = sanitiseFilename(request.baseName, "gallery");
       setPartStates((prev) => prev.map((s, i) => (i === index ? "active" : s)));
       try {
-        const outcome = await runEngine(
-          () =>
-            runZipDownload({
-              target: null,
-              zipName: batchPartName(base, index, plan.batches.length),
-              items: plan.batches[index],
-              concurrency: concurrencyForTier(plan.tier),
-              resolveArchiveUrls: plan.tier === "2560" ? undefined : request.resolveArchiveUrls,
-              onProgress: setProgress,
-              signal: ctrl.signal,
-            }),
-          plan.batches[index],
+        const outcome = await runEngine(plan, plan.batches[index], ctrl, () =>
+          runZipDownload({
+            target: null,
+            zipName: batchPartName(base, index, plan.batches.length),
+            items: plan.batches[index],
+            concurrency: concurrencyForTier(plan.tier),
+            resolveArchiveUrls: plan.tier === "2560" ? undefined : request.resolveArchiveUrls,
+            onProgress: setProgress,
+            signal: ctrl.signal,
+          }),
         );
-        const state: PartState = outcome.aborted ? "pending" : "done";
-        const nextStates = partStates.map((s, i) => (i === index ? state : s));
+        if (outcome.aborted) {
+          finish(ctrl, { aborted: true });
+          return;
+        }
+        const nextStates = partStates.map((s, i): PartState => (i === index ? "done" : s));
         setPartStates(nextStates);
-        if (nextStates.every((s) => s === "done")) finish(outcome);
+        if (nextStates.every((s) => s === "done")) finish(ctrl);
       } catch (err) {
         console.warn("[download] part failed", err);
         setPartStates((prev) => prev.map((s, i) => (i === index ? "failed" : s)));
@@ -652,61 +828,70 @@ export function useDownloadFlow({
     [plan, request, partStates, runEngine, finish, saveShareSet, prepareShareSet],
   );
 
+  // A selection no ZIP on this device can hold was never tried, so it is the
+  // whole plan that the browser's own downloads are offered for.
+  const tooLarge = phase === "plan" && plan?.method === "blocked";
+  const rescueList = useMemo(() => {
+    if (!nativeDownloads || phase === "running") return [];
+    if (recovery && !recovery.native) return [];
+    return tooLarge && plan ? mediaIds(plan.items) : rescueIds;
+  }, [nativeDownloads, phase, recovery, tooLarge, plan, rescueIds]);
+
   /**
-   * The rescue: hand every photo the run did not save to the browser's own
-   * download manager, one by one. Offered after a run that threw (a ZIP that
-   * died saves nothing, so that is the whole selection) or that lost photos.
-   * Must be called from the tap on the offer — the first hand-off rides it.
+   * The rescue: hand photos to the browser's own download manager, one by one.
+   * Offered after a run that threw (a ZIP that died saves nothing, so that is
+   * the whole selection) or that lost photos, and when no ZIP is possible. Must
+   * be called from the tap on the offer — the first hand-off rides it.
+   *
+   * The page cannot see these downloads finish, so they are only ever described
+   * as handed over, never as saved.
    */
   const saveOneByOne = useCallback(async () => {
-    if (!plan || !request || rescueIds.length === 0) return;
-    const wanted = new Set(rescueIds);
-    const items = plan.items.filter((item) => wanted.has(item.mediaId));
+    if (!plan || !planned || !request || rescueList.length === 0) return;
+    const wanted = new Set(rescueList);
+    const items = planned.items.filter((item) => wanted.has(item.mediaId));
     if (items.length === 0) return;
-    const ctrl = new AbortController();
-    abort.current = ctrl;
-    setError(null);
-    setProgress(null);
-    setPhase("running");
-    releaseWakeLock.current = holdWakeLock();
+    // The first plan's notes are about a folder or a ZIP; neither is involved now.
+    const target = { ...plan, alerts: plan.alerts.filter((alert) => alert.id === "LARGE_DOWNLOAD") };
+    const ctrl = beginAttempt(target, items, { switched: !tooLarge, movedTo: "browser download manager" });
+    let handedOff = 0;
+    activeEngines.current += 1;
     try {
       const outcome = await runNativeDownloads({
         items,
         resolveArchiveUrls: plan.tier === "2560" ? undefined : request.resolveArchiveUrls,
         onProgress: setProgress,
         signal: ctrl.signal,
-        trigger: triggerNativeDownload,
+        trigger: (url) => {
+          triggerNativeDownload(url);
+          handedOff += 1;
+        },
       });
-      setRescueIds([]);
-      stopWakeLock();
-      const handedOff = outcome.handedOff ?? 0;
-      setResult({
-        ...outcome,
-        saved: totals.current.saved,
-        skipped: totals.current.skipped,
-        // The photos just handed off are no longer "couldn't be fetched".
-        failed: Math.max(0, totals.current.failed - handedOff),
-        handedOff,
-        partial: Boolean(outcome.aborted),
-      });
-      setPhase("finished");
+      if (attemptOf.current === ctrl) count([...wanted], outcome);
+      finish(ctrl, { aborted: outcome.aborted, handedOff });
     } catch (err) {
-      stopWakeLock();
       console.warn("[download] one-by-one hand-off failed", err);
+      if (attemptOf.current === ctrl) count([...wanted], null);
+      finish(ctrl, { handedOff });
       setError("Couldn't hand the photos to your browser — please try again.");
-      setPhase("finished");
+    } finally {
+      activeEngines.current -= 1;
     }
-  }, [plan, request, rescueIds, stopWakeLock]);
+  }, [plan, planned, request, rescueList, tooLarge, beginAttempt, count, finish]);
 
   const cancel = useCallback(() => {
-    abort.current?.abort();
+    const ctrl = abort.current;
+    ctrl?.abort();
     readySets.current.clear();
     stopWakeLock();
-    if (phase === "running") {
-      setResult({ ...totals.current, aborted: true, partial: true });
+    if (phase === "running" && ctrl) {
+      // An engine still winding down closes the session itself, with the photos
+      // it managed to save; until then this is the best count there is.
+      if (activeEngines.current === 0) settleSession(ctrl, "end", { aborted: true });
+      setResult({ ...(overall.current ?? attempt.current).summary(), aborted: true, partial: true });
       setPhase("finished");
     }
-  }, [phase, stopWakeLock]);
+  }, [phase, stopWakeLock, settleSession]);
 
   // A refresh or a closed tab discards everything fetched so far — the archive
   // only exists in this page. The browser owns the wording; all we control is
@@ -718,23 +903,36 @@ export function useDownloadFlow({
       e.returnValue = "";
       return "";
     };
-    const onPageHide = () => abort.current?.abort();
     window.addEventListener("beforeunload", onBeforeUnload);
-    window.addEventListener("pagehide", onPageHide);
-    return () => {
-      window.removeEventListener("beforeunload", onBeforeUnload);
-      window.removeEventListener("pagehide", onPageHide);
-    };
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [phase]);
 
-  // Never leave a wake lock held by an unmounted flow.
-  useEffect(() => () => releaseWakeLock.current?.(), []);
+  // The page is closing: stop a running download, and record how it stands.
+  // From the recovery screen, leaving is the guest's answer.
+  useEffect(() => {
+    const onPageHide = () => {
+      if (phase === "running") abort.current?.abort();
+      leave(true);
+    };
+    window.addEventListener("pagehide", onPageHide);
+    return () => window.removeEventListener("pagehide", onPageHide);
+  }, [phase, leave]);
+
+  // Never leave a wake lock, a report or a session held by an unmounted flow.
+  useEffect(
+    () => () => {
+      releaseWakeLock.current?.();
+      leave();
+    },
+    [leave],
+  );
 
   const state: DownloadFlowState = {
     open: request !== null,
     phase,
     tier,
-    offersArchive,
+    // Not once a method has run: the photos already saved are at this quality.
+    offersArchive: offersArchive && !forced,
     plan,
     env,
     alerts: [...(plan?.alerts ?? []), ...extraAlerts],
@@ -745,10 +943,8 @@ export function useDownloadFlow({
     rememberedFolder: plan?.method === "directory" ? rememberedFolder : null,
     // Not on iOS: a download there files into Files or navigates the gallery
     // away (see share.ts) — the share sheet is the save path, not this.
-    rescue:
-      rescueIds.length > 0 && phase !== "running" && !env.ios && canDownloadNatively()
-        ? { count: rescueIds.length }
-        : null,
+    rescue: rescueList.length > 0 ? { count: rescueList.length } : null,
+    recovery,
   };
 
   return {
@@ -757,8 +953,10 @@ export function useDownloadFlow({
     close,
     confirm,
     cancel,
-    setTier,
+    setTier: chooseTier,
     downloadPart,
+    chooseAnotherFolder,
+    saveRestAsZip,
     forgetRememberedFolder,
     saveOneByOne,
   };

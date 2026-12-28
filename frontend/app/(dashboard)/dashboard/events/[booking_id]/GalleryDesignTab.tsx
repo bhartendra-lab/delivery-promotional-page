@@ -1,5 +1,6 @@
 "use client";
 
+import { isListedEventType } from "@/lib/event-type";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { STYLE_VARIANTS, type StyleVariant, type CustomFolder } from "@/lib/types";
 import { occasionFor, collectionsFor, messageLabelFor, type Occasion } from "@/lib/event-occasion";
@@ -428,8 +429,9 @@ function ClientPagePreview({
         <div className="relative text-center text-white">
           <div style={{ fontSize: compact ? 9 : 11, fontWeight: 600, letterSpacing: "0.22em", textTransform: "uppercase", opacity: 0.92, marginBottom: 10 }}>
             {/* "The Wedding of" reads; "The Corporate of" and "The Sports of" do
-                not, so those two get the plain wording. */}
-            {eventType === "Corporate" || eventType === "Sports" ? "Event Gallery" : `The ${eventType} of`}
+                not, and a type the Studio typed may not, so those get the plain
+                wording. */}
+            {!isListedEventType(eventType) || eventType === "Corporate" || eventType === "Sports" ? "Event Gallery" : `The ${eventType} of`}
           </div>
           <div style={{ fontSize: compact ? 22 : 34, fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.1 }}>{eventName}</div>
           {eventDateLabel && (

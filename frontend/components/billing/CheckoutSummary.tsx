@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { formatInr } from "@/lib/plans";
-import { couponBonusRowLabel, nextTierNudge } from "@/lib/checkout-summary";
+import { couponBonusRowLabel, nextTierNudge, referralBonusRowLabel } from "@/lib/checkout-summary";
 import type { NextBonusTier } from "@/lib/billing-types";
 import { IconCaretDown } from "@/components/ui/icons";
 
@@ -20,6 +20,7 @@ export function CheckoutSummary({
   lines,
   discountAmount,
   bonusEvents,
+  referralBonusEvents,
   couponCode,
   couponLabel,
   nextBonusTier,
@@ -43,6 +44,8 @@ export function CheckoutSummary({
   discountAmount?: number | null;
   /** Free events the coupon adds to this purchase (the preview's `bonus_events`). */
   bonusEvents?: number | null;
+  /** Free events for being referred, with the first purchase (the preview's `referral_bonus_events`). Not a coupon. */
+  referralBonusEvents?: number | null;
   /** The coupon behind them (the preview's `coupon.code`), named in the row. */
   couponCode?: string | null;
   /** What to call the offer instead of its code ("Referral offer from <Referrer>"); the referral offer is never shown as a code. */
@@ -112,6 +115,9 @@ export function CheckoutSummary({
         )}
         {typeof bonusEvents === "number" && bonusEvents > 0 && (
           <Row label={couponBonusRowLabel(couponCode, bonusEvents, couponLabel)} value={formatInr(0)} good />
+        )}
+        {typeof referralBonusEvents === "number" && referralBonusEvents > 0 && (
+          <Row label={referralBonusRowLabel(referralBonusEvents)} value={formatInr(0)} good />
         )}
         {nudge && (
           <p className="-mt-1 text-xs font-medium text-[var(--color-brand-terracotta-deep)]" aria-live="polite">
