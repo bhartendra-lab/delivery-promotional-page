@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { listResumableRecords } from "@/lib/r2-upload/engine";
+import type { UploadOutcome } from "@/lib/r2-upload/engine";
 import { getUploadEngine } from "@/lib/r2-upload/registry";
 import type { EngineProgress, UploadRecord } from "@/lib/r2-upload/types";
 import type { UploadVariant } from "@/lib/r2-upload/compressor";
@@ -97,6 +97,8 @@ export type UploadEngineHook = {
   resumeAfterPhotoCap: () => Promise<void>;
   /** Re-compress + re-upload one previously-failed file (user picks again). */
   retryFailed: (recordId: string, file: File) => Promise<void>;
+  /** How the uploads just run went: the engine's own account, not browser storage's. */
+  getOutcome: () => UploadOutcome;
   /** Wipe persisted state for this booking. */
   resetPersisted: () => Promise<void>;
   /** Subscribe to "image uploaded" events (live grid prepend). */
@@ -168,7 +170,7 @@ export function useUploadEngine(bookingId: string): UploadEngineHook {
     (async () => {
       if (autoResumeStartedRef.current) return;
       try {
-        const list = await listResumableRecords(bookingId);
+        const list = await engine.listResumable();
         if (!alive) return;
         const uploaded = list.filter((r) => r.status === "uploaded");
         setResumableRecords(uploaded);
@@ -189,26 +191,19 @@ export function useUploadEngine(bookingId: string): UploadEngineHook {
     return () => {
       alive = false;
     };
-  }, [bookingId, engine]);
+  }, [engine]);
 
   // Refresh persisted lists when a run finishes — not on every progress tick.
   const wasEngineActiveRef = useRef(false);
   useEffect(() => {
     let alive = true;
     const refresh = () => {
-      listResumableRecords(bookingId)
-        .then((list) => {
-          if (!alive) return;
-          setResumableRecords(list.filter((r) => r.status === "uploaded"));
-          setFailed(list.filter((r) => r.status === "failed"));
-          setSessionWatermark(sessionWatermarkOf(list));
-        })
-        .catch(() => {
-          if (!alive) return;
-          setResumableRecords([]);
-          setFailed([]);
-          setSessionWatermark(null);
-        });
+      void engine.listResumable().then((list) => {
+        if (!alive) return;
+        setResumableRecords(list.filter((r) => r.status === "uploaded"));
+        setFailed(list.filter((r) => r.status === "failed"));
+        setSessionWatermark(sessionWatermarkOf(list));
+      });
     };
 
     const isActive = progress.isUploading || progress.isSavingMetadata;
@@ -218,7 +213,7 @@ export function useUploadEngine(bookingId: string): UploadEngineHook {
     return () => {
       alive = false;
     };
-  }, [bookingId, progress.isUploading, progress.isSavingMetadata]);
+  }, [engine, progress.isUploading, progress.isSavingMetadata]);
 
   // beforeunload guard while uploading — and while batches are queued, which
   // a reload loses outright (a browser gives back no picked file after one).
@@ -380,6 +375,8 @@ export function useUploadEngine(bookingId: string): UploadEngineHook {
     [engine],
   );
 
+  const getOutcome = useCallback(() => engine.getOutcome(), [engine]);
+
   const resetPersisted = useCallback(async () => {
     await engine.resetPersisted();
   }, [engine]);
@@ -413,10 +410,11 @@ export function useUploadEngine(bookingId: string): UploadEngineHook {
       retryMetadataSave,
       resumeAfterPhotoCap,
       retryFailed,
+      getOutcome,
       resetPersisted,
       onMediaUploaded,
       onMetadataSaved,
     }),
-    [progress, failed, resumableRecords, sessionWatermark, queue, startUpload, cancelUpload, cancelAndStartNext, removeQueued, retryQueue, onFoldersEnsured, pause, resume, uploadCover, setOutOfSync, resumePendingMetadata, retryMetadataSave, resumeAfterPhotoCap, retryFailed, resetPersisted, onMediaUploaded, onMetadataSaved],
+    [progress, failed, resumableRecords, sessionWatermark, queue, startUpload, cancelUpload, cancelAndStartNext, removeQueued, retryQueue, onFoldersEnsured, pause, resume, uploadCover, setOutOfSync, resumePendingMetadata, retryMetadataSave, resumeAfterPhotoCap, retryFailed, getOutcome, resetPersisted, onMediaUploaded, onMetadataSaved],
   );
 }

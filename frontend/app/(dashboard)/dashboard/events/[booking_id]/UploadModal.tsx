@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { UploadPreviewStrip } from "./UploadPreviewStrip";
 import { trackEvent } from "@/lib/analytics";
+import { onTouchUploadDevice } from "@/lib/upload-device";
 import { photoCountBucket, uploadTierWord } from "@/lib/analytics-params";
 import { useChrome } from "@/components/dashboard/ChromeContext";
 import { InlineFolderInput } from "@/components/dashboard/FoldersSidebar";
@@ -193,6 +194,8 @@ type Props = {
    * left once the uploads ahead of it have landed. Null when nothing is running.
    */
   queueAhead?: UploadQueueAhead | null;
+  /** For analytics only: whether the event had photos when the dialog opened. */
+  eventState: "empty" | "has_photos";
 };
 
 type Analysis = {
@@ -228,6 +231,7 @@ export function UploadModal({
   eventType = null,
   initialFiles,
   queueAhead = null,
+  eventState,
 }: Props) {
   // One dialog, several views. The destination picker used to be a separate
   // modal that unmounted to make way for this one — that double backdrop
@@ -299,12 +303,16 @@ export function UploadModal({
   }, [open]);
   const folderInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  // <input webkitdirectory> (the one-shot folder flow) isn't supported on mobile
-  // browsers — detect it so we can fall back to the plain multi-file picker.
-  const onPhone = useIsStudioPhone();
+  // Whether the browser has <input webkitdirectory> (the one-shot folder flow) at all.
+  // Phone browsers have it too, so this alone can't tell a phone from a laptop: see onPhone.
   const [dirSupported] = useState(
     () => typeof document === "undefined" || "webkitdirectory" in document.createElement("input"),
   );
+
+  // Phones and tablets: photos first, in a phone's words (see lib/upload-device).
+  const [onPhone] = useState(onTouchUploadDevice);
+  // A phone only: the Studio app is not offered from its own screen (see StudioAppPromo).
+  const isStudioPhone = useIsStudioPhone();
 
   const single = !!target;
 
@@ -673,6 +681,11 @@ export function UploadModal({
   // so the terms dialog opened over this one closes itself first; Tab stays
   // inside; focus returns to the Upload button on close.
   const panelRef = useRef<HTMLDivElement>(null);
+  /** Closed without uploading (Cancel, X, Escape, the backdrop). A started upload closes through onClose itself. */
+  function dismiss() {
+    trackEvent("upload_dialog_closed", { step, scope: files.length > 0 ? "photos_chosen" : "no_photos", event_state: eventState });
+    onClose();
+  }
   useDialogLayer({
     open,
     panelRef,
@@ -693,7 +706,7 @@ export function UploadModal({
         setDirectName(null);
         return;
       }
-      onClose();
+      dismiss();
     },
   });
 
@@ -706,7 +719,7 @@ export function UploadModal({
     }
     if (!initialFiles || initialFiles.length === 0 || takenInitial.current === initialFiles) return;
     takenInitial.current = initialFiles;
-    addFiles(initialFiles);
+    addFiles(initialFiles, "drop");
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per opening; addFiles reads the state of that moment
   }, [open, initialFiles]);
 
@@ -748,10 +761,19 @@ export function UploadModal({
     setStep("select");
   }
 
-  function addFiles(picked: File[]) {
+  function addFiles(picked: File[], method: "photos" | "folder" | "drop") {
     const { kept: filtered, skipped: dropped } = filterImages(picked);
-    if (dropped > 0) setSkipped((n) => n + dropped);
+    if (dropped > 0) {
+      setSkipped((n) => n + dropped);
+      trackEvent("upload_files_skipped", {
+        method,
+        scope: filtered.length === 0 ? "all" : "some",
+        photo_count_bucket: photoCountBucket(dropped),
+        event_state: eventState,
+      });
+    }
     if (filtered.length === 0) return;
+    trackEvent("upload_photos_chosen", { method, photo_count_bucket: photoCountBucket(filtered.length), event_state: eventState });
     const merged = [...files, ...filtered];
     setFiles(merged);
     // A `mixed` resolution answered "where do THESE loose photos go?" — once the
@@ -770,13 +792,19 @@ export function UploadModal({
     }
   }
 
+  /** Opens the device's own chooser. */
+  function openChooser(method: "photos" | "folder") {
+    trackEvent("upload_chooser_opened", { method, event_state: eventState });
+    (method === "photos" ? fileInputRef : folderInputRef).current?.click();
+  }
+
   function handleFolderPick(e: React.ChangeEvent<HTMLInputElement>) {
-    addFiles(Array.from(e.target.files ?? []));
+    addFiles(Array.from(e.target.files ?? []), "folder");
     e.target.value = "";
   }
 
   function handleFilePick(e: React.ChangeEvent<HTMLInputElement>) {
-    addFiles(Array.from(e.target.files ?? []));
+    addFiles(Array.from(e.target.files ?? []), "photos");
     e.target.value = "";
   }
 
@@ -790,11 +818,11 @@ export function UploadModal({
       (items[0] as DataTransferItem & { webkitGetAsEntry?: () => unknown }).webkitGetAsEntry
     ) {
       walkDirectoryItems(items)
-        .then((all) => addFiles(all))
+        .then((all) => addFiles(all, "drop"))
         .catch((err) => console.warn("[upload-modal] drop walk failed", err));
       return;
     }
-    addFiles(Array.from(e.dataTransfer.files));
+    addFiles(Array.from(e.dataTransfer.files), "drop");
   }
 
   const hasSelection = files.length > 0;
@@ -819,6 +847,12 @@ export function UploadModal({
           ]
         : analysis.subGroups;
 
+  /** Step 2, once the photos and their folders are settled. */
+  function showOptions() {
+    trackEvent("upload_options_reached", { photo_count_bucket: photoCountBucket(files.length), event_state: eventState });
+    setStep("preferences");
+  }
+
   /**
    * Step 1's "Next". Every question about WHERE the photos go is settled here,
    * before advancing — the Upload button on step 2 must be a plain commit, not
@@ -837,7 +871,7 @@ export function UploadModal({
       setMixedOpen(true);
       return;
     }
-    setStep("preferences");
+    showOptions();
   }
 
   /**
@@ -870,7 +904,7 @@ export function UploadModal({
     const facts = { capUnits: capCheck ? capIncoming : null, estimateGB: storageGated ? estimateGB : null };
 
     // Tier and a count bucket only: never a file or folder name.
-    trackEvent("upload_started", { tier: uploadTierWord(variant), photo_count_bucket: photoCountBucket(uploadCount) });
+    trackEvent("upload_started", { tier: uploadTierWord(variant), photo_count_bucket: photoCountBucket(uploadCount), event_state: eventState });
 
     // Previously deleted files the studio chose to skip leave the run here, so
     // they are neither uploaded nor counted. Groups left empty are dropped.
@@ -927,7 +961,7 @@ export function UploadModal({
       else groups.push({ name: decision.target, files: [...analysis.looseFiles] });
     }
     setResolvedGroups(groups);
-    setStep("preferences");
+    showOptions();
   }
 
   return (
@@ -951,7 +985,7 @@ export function UploadModal({
       <button
         type="button"
         aria-label="Close modal"
-        onClick={onClose}
+        onClick={dismiss}
         className="drawer-fade absolute inset-0 bg-[var(--color-brand-ink)]/40 backdrop-blur-[1px]"
       />
       <div
@@ -989,18 +1023,20 @@ export function UploadModal({
             <p className="mt-1 text-[13px] leading-relaxed text-[var(--color-brand-muted)]">
               {step === "picker"
                 ? "Pick a folder, start a new one, or bring across a folder that already has subfolders."
-                : step === "preferences"
-                  ? ""
-                  : single
-                    ? "Pick photos to add to this folder."
-                    : !dirSupported
-                      ? "Pick photos — you'll name the folder they go into."
-                      : "Drop the folder from your computer — we'll rebuild its subfolders here."}
+                  : step === "preferences"
+                    ? ""
+                    : single
+                      ? "Pick photos to add to this folder."
+                      : onPhone && folderOnly
+                        ? "Choose a folder on this device. Its subfolders become folders here."
+                        : onPhone || !dirSupported
+                        ? "Pick photos from this device. You'll name the folder they go into next."
+                        : "Drop the folder from your computer — we'll rebuild its subfolders here."}
             </p>
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={dismiss}
             className="brand-focus flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--color-brand-muted)] hover:bg-[var(--color-brand-hover)] hover:text-[var(--color-brand-ink)]"
             aria-label="Close"
           >
@@ -1015,6 +1051,7 @@ export function UploadModal({
             onCreateFolder={onCreateFolder}
             onImportWithSubfolders={pickImportWithSubfolders}
             dirSupported={dirSupported}
+            onPhone={onPhone}
             eventType={eventType}
           />
         ) : (
@@ -1187,11 +1224,12 @@ export function UploadModal({
                   dragOver={dragOver}
                   setDragOver={setDragOver}
                   onDrop={handleDrop}
-                  onBrowseFolder={() => folderInputRef.current?.click()}
-                  onBrowseFiles={() => fileInputRef.current?.click()}
+                  onBrowseFolder={() => openChooser("folder")}
+                  onBrowseFiles={() => openChooser("photos")}
                   single={single}
                   folderOnly={folderOnly}
                   dirSupported={dirSupported}
+                  onPhone={onPhone}
                   skipped={skipped}
                 />
               ) : (
@@ -1200,7 +1238,7 @@ export function UploadModal({
                   totalImages={files.length}
                   groups={previewGroups}
                   skipped={skipped}
-                  onAddMore={() => (single || !dirSupported ? fileInputRef.current?.click() : folderInputRef.current?.click())}
+                  onAddMore={() => openChooser(single || !dirSupported || (onPhone && !folderOnly) ? "photos" : "folder")}
                 />
               )}
 
@@ -1404,7 +1442,7 @@ export function UploadModal({
             )}
             <Button variant="secondary"
               type="button"
-              onClick={onClose}
+              onClick={dismiss}
               disabled={savingPrefs}
             >
               Cancel
@@ -1438,7 +1476,7 @@ export function UploadModal({
 
         {/* The Studio app, every time, while photos are being chosen. Not on a
             phone (only there when the database switch lets phones upload). */}
-        {step !== "preferences" && !onPhone && <StudioAppPromo />}
+        {step !== "preferences" && !isStudioPhone && <StudioAppPromo />}
 
         {/* §5d — name this folder (direct image selection) */}
         {naming && (
@@ -1515,6 +1553,7 @@ function DropZone({
   single,
   folderOnly,
   dirSupported,
+  onPhone,
   skipped,
 }: {
   dragOver: boolean;
@@ -1524,8 +1563,10 @@ function DropZone({
   onBrowseFiles: () => void;
   single: boolean;
   folderOnly: boolean;
-  /** False on phones: no directory picker, so photos are the only route in. */
+  /** False when the browser has no directory picker, so photos are the only route in. */
   dirSupported: boolean;
+  /** Phones and tablets: nothing to drop, and the photo gallery comes first. */
+  onPhone: boolean;
   /** Files dropped from the last pick because we can't publish them. */
   skipped: number;
 }) {
@@ -1535,8 +1576,26 @@ function DropZone({
   // In the import flow, individual photos are the secondary route — unless the
   // caller asked for folders only.
   const showFileButton = !canBrowseFolder || !folderOnly;
-  const fileButtonPrimary = !canBrowseFolder;
-  const fileButtonLabel = canBrowseFolder ? "Or pick photos" : "Browse photos";
+  const fileButtonPrimary = !canBrowseFolder || (onPhone && !folderOnly);
+  const fileButtonLabel = onPhone ? "Choose photos" : canBrowseFolder ? "Or pick photos" : "Browse photos";
+  const heading =
+    onPhone || !dirSupported
+      ? folderOnly && canBrowseFolder
+        ? "Choose your folder"
+        : "Choose your photos"
+      : single
+        ? "Drop your photos here"
+        : "Drop your folder here";
+  const folderButton = canBrowseFolder && (
+    <Button
+      type="button"
+      variant={fileButtonPrimary ? "secondary" : "primary"}
+      onClick={onBrowseFolder}
+      className="px-5"
+    >
+      {fileButtonPrimary ? "Or pick a folder" : "Browse folders"}
+    </Button>
+  );
 
   return (
     <>
@@ -1564,21 +1623,13 @@ function DropZone({
           <IconUpload size={26} />
         </div>
         <div className="text-center text-[15px] font-semibold text-[var(--color-brand-ink)]">
-          {!dirSupported ? "Choose your photos" : single ? "Drop your photos here" : "Drop your folder here"}
+          {heading}
         </div>
         <div className="max-w-[280px] text-center text-[13px] leading-relaxed text-[var(--color-brand-muted)]">
           JPG · PNG · HEIC · WebP · no size limit
         </div>
         <div className="mt-1.5 flex flex-wrap items-center justify-center gap-2">
-          {canBrowseFolder && (
-            <Button
-              type="button"
-              onClick={onBrowseFolder}
-              className="px-5"
-            >
-              Browse folders
-            </Button>
-          )}
+          {!fileButtonPrimary && folderButton}
           {showFileButton && (
             <Button
               variant={fileButtonPrimary ? "primary" : "secondary"}
@@ -1588,12 +1639,14 @@ function DropZone({
               {fileButtonLabel}
             </Button>
           )}
+          {fileButtonPrimary && folderButton}
         </div>
         {/* A pick can end up empty — say why rather than looking broken. */}
         {skipped > 0 && (
           <p className="max-w-[300px] text-center text-[13px] leading-relaxed text-[var(--color-brand-body-strong)]">
-            {skipped.toLocaleString("en-IN")} file{skipped === 1 ? " was" : "s were"} skipped — RAW
-            originals and system files can&apos;t be shown in a gallery.
+            {skipped.toLocaleString("en-IN")} file{skipped === 1 ? " was" : "s were"} skipped. A gallery
+            shows JPG, PNG, HEIC and WebP photos. For RAW files, export them as JPG first, then choose
+            the JPGs.
           </p>
         )}
       </div>
@@ -1617,6 +1670,7 @@ function DestinationPicker({
   onCreateFolder,
   onImportWithSubfolders,
   dirSupported,
+  onPhone,
   eventType,
 }: {
   folders: UploadFolderOption[];
@@ -1624,6 +1678,8 @@ function DestinationPicker({
   onCreateFolder: (name: string) => Promise<UploadFolderOption | null>;
   onImportWithSubfolders: () => void;
   dirSupported: boolean;
+  /** Phones and tablets: a folder is chosen, not dropped. */
+  onPhone: boolean;
   eventType: string | null;
 }) {
   const [creating, setCreating] = useState(false);
@@ -1715,7 +1771,9 @@ function DestinationPicker({
           </span>
           <span className="mt-0.5 block text-[13px] leading-relaxed text-[var(--color-brand-body-strong)]">
             {dirSupported
-              ? `Drop one folder — each subfolder inside it (${exampleFoldersFor(eventType).join(", ")}…) becomes its own folder here.`
+              ? onPhone
+                ? `Choose one folder. Each subfolder inside it (${exampleFoldersFor(eventType).join(", ")}…) becomes its own folder here.`
+                : `Drop one folder. Each subfolder inside it (${exampleFoldersFor(eventType).join(", ")}…) becomes its own folder here.`
               : "Available on desktop."}
           </span>
         </span>

@@ -14,6 +14,8 @@ import { trackEvent } from "@/lib/analytics";
 import { NOTIFY_FIRST_LINE, NOTIFY_LATER_LINE, reachableLine, uploadSuccessHeadline } from "@/lib/upload-success-copy";
 import { IconCheck, IconCopy, IconWhatsApp } from "./icons";
 import { Button } from "@/components/ui/Button";
+import type { UploadFailure } from "@/lib/upload-failure";
+import { UploadFailureButton, UploadFailureNotice } from "./UploadFailedModal";
 import { useEvent } from "./EventContext";
 import { useGalleryGettingReady } from "./useGalleryGettingReady";
 import { clientNotifyLine, gettingReadyLine, readyInLabel } from "@/lib/gallery-processing";
@@ -39,6 +41,9 @@ export function UploadSuccessModal({
   onClose,
   bookingId,
   count,
+  failure,
+  onChooseAgain,
+  onRetrySave,
   eventName,
   uniqueIdentifier,
   faceSearchOn,
@@ -49,6 +54,10 @@ export function UploadSuccessModal({
   onClose: () => void;
   bookingId: string;
   count: number;
+  /** Photos of the same upload that didn't make it, with the way to finish them. */
+  failure: UploadFailure | null;
+  onChooseAgain: () => void;
+  onRetrySave: () => void;
   eventName: string;
   uniqueIdentifier?: string;
   faceSearchOn: boolean;
@@ -110,18 +119,21 @@ export function UploadSuccessModal({
       subtitle={uploadSuccessHeadline(count)}
       size="md"
       footer={
-        <div className="flex justify-end">
+        <div className="flex justify-end gap-2">
           <Button
             type="button"
+            variant={failure ? "secondary" : "primary"}
             onClick={onClose}
             className="px-5"
           >
             Done
           </Button>
+          {failure && <UploadFailureButton failure={failure} onChooseAgain={onChooseAgain} onRetrySave={onRetrySave} />}
         </div>
       }
     >
       <div className="flex flex-col gap-5">
+        {failure && <UploadFailureNotice failure={failure} />}
         {gettingReady && status ? (
           <p className="type-body">{gettingReadyLine(status)}</p>
         ) : (

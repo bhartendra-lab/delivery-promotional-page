@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { photoCountBucket, planKindOf, uploadTierWord } from "./analytics-params.ts";
+import { eventStateWord, photoCountBucket, planKindOf, uploadTierWord } from "./analytics-params.ts";
 
 test("photo counts become buckets, never the exact number", () => {
   assert.equal(photoCountBucket(0), "1-50");
@@ -13,6 +13,10 @@ test("photo counts become buckets, never the exact number", () => {
   assert.equal(photoCountBucket(2000), "1001-2000");
   assert.equal(photoCountBucket(2001), "2000+");
   assert.equal(photoCountBucket(Number.NaN), "1-50");
+});
+
+test("an event is empty until it holds a photo", () => {
+  assert.deepEqual([0, 1, 900].map(eventStateWord), ["empty", "has_photos", "has_photos"]);
 });
 
 test("plans and tiers are fixed words", () => {
