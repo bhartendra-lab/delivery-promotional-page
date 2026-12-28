@@ -13,6 +13,7 @@
  */
 
 import { detectInAppBrowser } from "../in-app-browser.ts";
+import type { DownloadStep } from "./failure-step.ts";
 
 export type DownloadFailure = {
   /** One photo, or a multi-photo run through the pre-flight modal. */
@@ -35,6 +36,13 @@ export type DownloadFailure = {
   /** The Guest was given another way to save it (the press-and-hold view). */
   recovered?: boolean;
   method?: string;
+  /** The step that failed, where the engine knows it. */
+  step?: DownloadStep;
+  /** The method the guest went on to after this one failed. Null when they were
+   *  offered another and left; absent when there was nothing to offer. */
+  movedTo?: string | null;
+  /** The page is closing: send now, without the usual pause and checks. */
+  leaving?: boolean;
   tier?: string;
   total?: number;
   saved?: number;
@@ -60,6 +68,42 @@ export function describeError(err: unknown): string {
   } catch {
     return String(err);
   }
+}
+
+/**
+ * Pure. Whether probing the photo can explain this failure. Not when the FILE
+ * failed: the photo was fine, and a report saying "host reachable, so the photo
+ * was refused" sends whoever reads it after the wrong thing.
+ */
+export function photoWasAtFault(failure: DownloadFailure): boolean {
+  return !failure.step || failure.step === "fetch" || failure.step === "read";
+}
+
+const STEP_WORDS: Record<DownloadStep, string> = {
+  open: "opening the file",
+  fetch: "fetching the photo",
+  read: "receiving the photo",
+  write: "writing the file",
+  close: "finishing the file",
+};
+
+/** Pure. The report's own words, all in fields the backend already shows. */
+export function reportWords(failure: DownloadFailure): {
+  outcome: "recovered" | "failed";
+  stage: string;
+  method: string | undefined;
+} {
+  const { method, movedTo } = failure;
+  return {
+    outcome: failure.recovered || movedTo ? "recovered" : "failed",
+    stage: failure.step ? `${failure.stage}, while ${STEP_WORDS[failure.step]}` : failure.stage,
+    method:
+      movedTo === undefined
+        ? method
+        : movedTo === null
+          ? `${method}, guest did not move to another method`
+          : `${method}, then guest moved to ${movedTo}`,
+  };
 }
 
 const version = (ua: string, pattern: RegExp): string => {

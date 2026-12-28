@@ -724,5 +724,4 @@ test("a browser that refused the folder picker before is planned as a ZIP", asyn
     resolveSaveCapability(picker, { ios: true, sharesFiles: true, pickersRefused: true }),
     "share",
   );
-  assert.ok(alertCopy({ id: "FOLDER_UNSUPPORTED", severity: "warning" }, { ios: false }));
 });

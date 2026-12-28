@@ -20,8 +20,14 @@ const COPY: Record<EventType, TypeCopy> = {
 
 const FALLBACK: TypeCopy = { namePlaceholder: "e.g. Aanya & Rohan's Wedding", folders: ["Ceremony", "Reception", "Portraits"] };
 
+/** "Other", and any type a Studio typed itself. */
+const CUSTOM: TypeCopy = { namePlaceholder: "e.g. Meera's Baby Shower", folders: ["Highlights", "Family", "Portraits"] };
+
 function copyFor(eventType?: string | null): TypeCopy {
-  return (eventType && COPY[eventType as EventType]) || FALLBACK;
+  // "Event" is the placeholder for a type that is not known.
+  if (!eventType || eventType === "Event") return FALLBACK;
+  // hasOwn: the type can be anything a Studio typed, "constructor" included.
+  return Object.hasOwn(COPY, eventType) ? COPY[eventType as EventType] : CUSTOM;
 }
 
 /** Placeholder for the Event name field of a non-couple event. */

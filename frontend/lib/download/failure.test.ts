@@ -1,6 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { describeBrowser, describeDevice, describeError, noteFailureReason } from "./failure.ts";
+import {
+  describeBrowser,
+  describeDevice,
+  describeError,
+  noteFailureReason,
+  photoWasAtFault,
+  reportWords,
+} from "./failure.ts";
 
 const IPHONE_SAFARI =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1";
@@ -76,4 +83,29 @@ test("noteFailureReason keeps a short list of distinct reasons", () => {
   const reasons: string[] = [];
   for (const r of ["a", "a", "b", "c", "d", "e", "f"]) noteFailureReason(reasons, r);
   assert.deepEqual(reasons, ["a", "b", "c", "d", "e"]);
+});
+
+test("a file failure is never blamed on the photo", () => {
+  const folder = { kind: "bulk", stage: "run", method: "directory" } as const;
+  for (const step of ["open", "write", "close"] as const) assert.equal(photoWasAtFault({ ...folder, step }), false);
+  for (const step of ["fetch", "read"] as const) assert.equal(photoWasAtFault({ ...folder, step }), true);
+  assert.equal(photoWasAtFault({ kind: "single", stage: "save" }), true);
+});
+
+test("a report names the step, the method, and whether the guest moved on", () => {
+  const failed = { kind: "bulk", stage: "run", method: "directory", step: "open" } as const;
+  assert.deepEqual(reportWords({ ...failed, movedTo: "batchedZip" }), {
+    outcome: "recovered",
+    stage: "run, while opening the file",
+    method: "directory, then guest moved to batchedZip",
+  });
+  assert.deepEqual(reportWords({ ...failed, movedTo: null }), {
+    outcome: "failed",
+    stage: "run, while opening the file",
+    method: "directory, guest did not move to another method",
+  });
+  // Everything else reads exactly as it did.
+  assert.deepEqual(reportWords({ kind: "single", stage: "save", method: "x", recovered: true }), {
+    outcome: "recovered", stage: "save", method: "x",
+  });
 });
