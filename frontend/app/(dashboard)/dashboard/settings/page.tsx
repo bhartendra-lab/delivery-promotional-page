@@ -239,7 +239,7 @@ export default function StudioIdentityPage() {
           />
           {whatsappUpdatedFlash && (
             <p className="mt-1.5 text-xs font-semibold text-[var(--color-brand-success)]" aria-live="polite">
-              WhatsApp number updated.
+              WhatsApp number added.
             </p>
           )}
         </div>
@@ -304,7 +304,6 @@ export default function StudioIdentityPage() {
       <ChangeWhatsappModal
         open={changeWhatsappOpen}
         onClose={() => setChangeWhatsappOpen(false)}
-        currentNumber={company.whatsapp_number}
         onSuccess={handleWhatsappChanged}
       />
 

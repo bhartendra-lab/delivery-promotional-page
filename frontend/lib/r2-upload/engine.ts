@@ -50,6 +50,7 @@ import {
 import type { MediaMetadataItem, StorageMeter } from "@/lib/api";
 import type { WatermarkPreset } from "@/lib/types";
 
+import { currentStudioDevice } from "../studio-device.ts";
 import { CompressorPool } from "./compressor";
 import type { UploadVariant } from "./compressor";
 import { WatermarkRenderer } from "./watermark";
@@ -2347,7 +2348,7 @@ export class UploadEngineCore {
     if (this.uploadSessionId) return Promise.resolve(this.uploadSessionId);
     if (!this.uploadSessionPromise) {
       this.uploadSessionPromise = withRetry(
-        () => createUploadSession(this.bookingId, { source: "web", client: "web" }),
+        () => createUploadSession(this.bookingId, { source: "web", client: "web", device_type: currentStudioDevice() }),
         { maxAttempts: METADATA_SAVE_ATTEMPTS, classify: classifyError },
       ).then(
         (res) => {

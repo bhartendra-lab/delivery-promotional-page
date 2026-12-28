@@ -1,5 +1,6 @@
 "use client";
 
+import { referralBonusLine } from "@/lib/checkout-summary";
 import { eventNamePlaceholderFor } from "@/lib/event-type-copy";
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -324,7 +325,8 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
     // Canonical metadata is fetched from getBookingById on the event page; no
     // need to cache it here.
     onClose();
-    router.push(`/dashboard/events/${res.booking_id}`);
+    // A studio's very first event opens on its upload dialog: photos are the next thing to do.
+    router.push(`/dashboard/events/${res.booking_id}${res.is_first_event ? "?upload=1" : ""}`);
   }
 
   async function submit(e: React.FormEvent) {
@@ -932,6 +934,9 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
                   Don&apos;t use it
                 </button>
               </p>
+            )}
+            {referralBonusLine(purchase.referralBonusEvents) && (
+              <p className="mt-1 text-[var(--color-brand-success)]">{referralBonusLine(purchase.referralBonusEvents)}</p>
             )}
           </div>
         )}

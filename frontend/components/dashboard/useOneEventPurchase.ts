@@ -20,6 +20,8 @@ export type OneEventPurchase = {
   listPrice: number | null;
   /** Free events the coupon adds. */
   bonusEvents: number;
+  /** Free events for being referred, with the first purchase. */
+  referralBonusEvents: number;
   /** The studio has never saved billing details (needed on the GST invoice). */
   needsBilling: boolean;
   /** Why this studio cannot buy here, shown instead of paying. */
@@ -46,6 +48,7 @@ export function useOneEventPurchase(enabled: boolean, refereeCoupon: string | nu
   const [total, setTotal] = useState<number | null>(null);
   const [listPrice, setListPrice] = useState<number | null>(null);
   const [bonusEvents, setBonusEvents] = useState(0);
+  const [referralBonusEvents, setReferralBonusEvents] = useState(0);
   const [needsBilling, setNeedsBilling] = useState(false);
   const [blockedReason, setBlockedReason] = useState<string | null>(null);
   // Bumped to price again (coupon dropped, billing saved).
@@ -64,6 +67,7 @@ export function useOneEventPurchase(enabled: boolean, refereeCoupon: string | nu
           setTotal(preview.total);
           setListPrice(summaryRowsOf(preview).lineAmount);
           setBonusEvents(preview.bonus_events ?? 0);
+          setReferralBonusEvents(preview.referral_bonus_events ?? 0);
           setCouponCode(preview.coupon?.code ?? null);
         }
         setNeedsBilling(false);
@@ -132,5 +136,5 @@ export function useOneEventPurchase(enabled: boolean, refereeCoupon: string | nu
     setRound((n) => n + 1);
   }, []);
 
-  return { settled, serviceId, couponCode, total, listPrice, bonusEvents, needsBilling, blockedReason, dropCoupon, markBillingSaved };
+  return { settled, serviceId, couponCode, total, listPrice, bonusEvents, referralBonusEvents, needsBilling, blockedReason, dropCoupon, markBillingSaved };
 }

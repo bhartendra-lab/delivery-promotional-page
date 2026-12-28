@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { needsPlan } from "@/lib/auth";
-import { allowsFreeFirstEvent, isTierOffer, offerAudienceOf, offerCodesOf, onlyOfferCodes, type OfferAudience } from "@/lib/offer-audience";
+import { allowsFreeFirstEvent, isAwaitingFirstPayment, isTierOffer, offerAudienceOf, offerCodesOf, onlyOfferCodes, type OfferAudience } from "@/lib/offer-audience";
 import { useCompany } from "@/lib/useCompany";
 import { getPublicCoupons } from "@/lib/billing";
 import type { PublicCoupon } from "@/lib/billing";
@@ -20,11 +20,8 @@ import { useChrome } from "@/components/dashboard/ChromeContext";
 export function useAwaitingFirstPayment(): boolean {
   const company = useCompany();
   const { dlpUsage } = useChrome();
-  if (!company || !needsPlan(company)) return false;
-  // A studio that has paid before (a plan that lapsed) is not on its first purchase.
-  if (offerAudienceOf(company) === "customer") return false;
-  if (dlpUsage && !(dlpUsage.service_type === "Free" && dlpUsage.limit === 0)) return false;
-  return true;
+  if (!company) return false;
+  return isAwaitingFirstPayment({ planRequired: needsPlan(company), audience: offerAudienceOf(company), usage: dlpUsage });
 }
 
 /**

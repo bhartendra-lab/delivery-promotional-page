@@ -3,6 +3,7 @@ import { CHANGE_REQUEST_CONFIRM_VERSION, CLIENT_EXTENSION_TERMS_VERSION, STUDIO_
 import type { ChangeRequest, ChangeRequestType } from "./change-request.ts";
 import type { AttentionResponse, MonthStatsResponse } from "./dashboard-home.ts";
 import { getToken, setToken, clearToken, getCompany, tokenIssuedAt, isSignedInFlagMissing, SESSION_REFRESH_AFTER_MS } from "./auth";
+import { DEVICE_HEADER, studioDeviceId, type StudioDevice } from "./studio-device.ts";
 import type { DeliveryPreferences } from "./delivery-preferences";
 import type { ValidityCheckoutResponse, ValidityConfirmResponse, ValidityLinkView } from "./event-validity";
 import type { GuestAccessLevel } from "./guest-access";
@@ -114,6 +115,12 @@ async function request<T>(
   if (auth) {
     const token = getToken();
     if (token) finalHeaders.set("Authorization", `Bearer ${token}`);
+  }
+  // Which device this studio is on (the free first event is once per device).
+  // Studio calls only: guests are never given an id.
+  if (auth || path.startsWith("/auth/studio/")) {
+    const device = studioDeviceId();
+    if (device) finalHeaders.set(DEVICE_HEADER, device);
   }
 
   const res = await fetch(`${API_BASE}${path}`, {
@@ -1901,7 +1908,7 @@ export type UploadOrigins = {
 /** POST /deliverables/upload-sessions/:booking_id — start an upload session. */
 export function createUploadSession(
   bookingId: string,
-  body: { source: UploadSessionSummary["source"]; client: UploadSessionSummary["client"]; label?: string },
+  body: { source: UploadSessionSummary["source"]; client: UploadSessionSummary["client"]; label?: string; device_type?: StudioDevice },
 ) {
   return request<{ upload_session_id: string }>(
     `/deliverables/upload-sessions/${encodeURIComponent(bookingId)}`,
