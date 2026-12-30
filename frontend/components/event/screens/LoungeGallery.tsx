@@ -12,6 +12,7 @@ import { resolveWelcomeBand } from "@/lib/welcome-band";
 import { resolveSocialVisitGate, type SocialPlatformKey } from "@/lib/social-platforms";
 import { resolveGoogleReviewUrl } from "@/lib/google-review";
 import { SIGNAL } from "@/lib/client-theme";
+import { foundLabel, newPhotoCount, parsePhotoScan, SCAN_CHECK_MS, shouldSearchAgain, withPhotoScan, type PhotoScan } from "@/lib/photo-scan";
 import { type DownloadSessionOutcome, type DownloadSessionType, catchGuestBehavior, GuestAuthError, getArchiveDownloadUrls, getGuestMedia, getGuestSession, likePhoto, finishDownloadSession, recordDownloadSession, recordSocialVisit, removeGuestFaceData, saveIntake, searchSelfie, unlikePhoto } from "@/lib/guest-api";
 import { clearCachedMediaIds, getCachedMediaIds, setCachedMediaIds } from "@/lib/guest-auth";
 import { guestPhotoUrl, PROFILE_FACE_RECHECK_MS, profileFaceServed } from "@/lib/profile-face";
@@ -125,6 +126,10 @@ const VISIT_RECORD_TIMEOUT_MS = 6000;
  *  throttled rather than run on every event. Thirty seconds is well inside the
  *  time it takes a Studio to click the button and tell someone to look. */
 const ACCESS_RECHECK_MIN_INTERVAL_MS = 30_000;
+
+/** The scan notice is repeated at the end of a list longer than this. A shorter
+ *  one shows it at the top on the same screen. */
+const END_NOTICE_MIN_PHOTOS = 12;
 
 /** What the grid is currently showing, in the shape `getGuestMedia` and the
  *  ZIP paginator both take. Never carries `skip`/`limit` — it describes the
@@ -702,6 +707,37 @@ export function LoungeGallery({
   const showMatchBanner =
     mediaIdsResolvingThisVisit && mediaIds !== null && mediaIds.length > 0 && !matchBannerDismissed;
 
+  /* ── photos still being scanned ─────────────────────────────────────────
+     A photo is in the gallery when it is uploaded but only findable once it is
+     scanned, so an early search finds some of a Guest's photos and not others.
+     The session re-check below carries where the scanning stands
+     (lib/photo-scan.ts), and searches again when there may be more to find.
+
+     A later search never swaps the grid under the Guest: a new set reloads it
+     from the first page, which would lose their place, their selection or the
+     photo they have open. It waits in `foundIds` behind a "Show" button. */
+  const [photoScan, setPhotoScan] = useState<PhotoScan | null>(null);
+  const [foundIds, setFoundIds] = useState<string[] | null>(null);
+  /** Bumped to run the face search again in the background. */
+  const [searchKey, setSearchKey] = useState(0);
+  const backgroundSearchRef = useRef(false);
+  const lastSearchAtRef = useRef(0);
+  /** Checks answered so far; drives the next one (see the effect below). */
+  const [scanChecks, setScanChecks] = useState(0);
+  const scanWanted = faceSearchOn && hasSelfie && searchSettled;
+  const stillFinding = photoScan?.state === "processing";
+  /** My Photos itself is on screen, not Liked or another tab. */
+  const onMyPhotos = faceSearchOn && hasSelfie && effTab === "mine" && !likedView;
+  const foundCount = foundIds ? newPhotoCount(mediaIds ?? [], foundIds) : 0;
+  const mediaIdsRef = useRef(mediaIds);
+  const onMyPhotosRef = useRef(onMyPhotos);
+  const scanWantedRef = useRef(scanWanted);
+  useEffect(() => {
+    mediaIdsRef.current = mediaIds;
+    onMyPhotosRef.current = onMyPhotos;
+    scanWantedRef.current = scanWanted;
+  });
+
   // EventFlow rebuilds `onReauth` on every render of its own, so it's read
   // through a ref rather than being a dependency below — otherwise an unrelated
   // session patch (a passcode unlock, say) would fire a second face search.
@@ -779,6 +815,9 @@ export function LoungeGallery({
         setSearchSettled(true);
         return;
       }
+      const background = backgroundSearchRef.current;
+      backgroundSearchRef.current = false;
+      lastSearchAtRef.current = Date.now();
       try {
         const res = await searchSelfie(uniqueIdentifier, {
           selfie_id: session.selfie_id,
@@ -787,6 +826,16 @@ export function LoungeGallery({
         if (cancelled) return;
         const ids = res.data ?? [];
         setCachedMediaIds(uniqueIdentifier, ids);
+        const shown = mediaIdsRef.current ?? [];
+        if (background) {
+          setPhotoScan((prev) => prev && { ...prev, search_stale: false });
+          // Offered, not swapped in, unless there is nothing on screen to lose.
+          if (shown.length > 0 || !onMyPhotosRef.current) {
+            setFoundIds(newPhotoCount(shown, ids) > 0 ? ids : null);
+            return;
+          }
+        }
+        setFoundIds(null);
         // Hold on to the previous array when the match set is unchanged: its
         // identity is a dependency of the media loader below, so swapping in an
         // equal-but-new array would refetch the first page for nothing.
@@ -809,7 +858,7 @@ export function LoungeGallery({
     return () => {
       cancelled = true;
     };
-  }, [uniqueIdentifier, bookingId, session.selfie_id, faceSearchOn]);
+  }, [uniqueIdentifier, bookingId, session.selfie_id, faceSearchOn, searchKey]);
 
   // Seed the liked set from the server's per-photo liked_by_me flag so hearts
   // persist across reloads (additive — optimistic toggles still win in-session).
@@ -1352,27 +1401,42 @@ export function LoungeGallery({
    * Only a promotion is announced. Losing access is not news the Guest asked
    * for and not something a toast can soften, so the grid simply narrows.
    */
+  const checkSessionRef = useRef<(opts: { returned: boolean; chips: boolean }) => Promise<void>>(async () => {});
   useEffect(() => {
     let cancelled = false;
     let lastCheckedAt = Date.now();
     let inFlight = false;
 
-    const check = async () => {
+    /** `returned`: the Guest just came back to the page, which is throttled.
+     *  Otherwise it is the page's own timer (the scan status, below). */
+    const check = async ({ returned, chips }: { returned: boolean; chips: boolean }) => {
       if (cancelled || inFlight) return;
-      if (Date.now() - lastCheckedAt < ACCESS_RECHECK_MIN_INTERVAL_MS) return;
+      if (returned && Date.now() - lastCheckedAt < ACCESS_RECHECK_MIN_INTERVAL_MS) return;
       lastCheckedAt = Date.now();
       inFlight = true;
+      const wantsScan = scanWantedRef.current;
       try {
         // The face filter's chips ride along for the tab in view, with
         // `if_key`, so an unchanged bar costs a few bytes. With nothing to
         // refresh this is exactly the request it always was.
-        const faceRefresh = faceRefreshRef.current();
-        const { guest, friend_finder, face_filter, collections: collectionsBlock } = await getGuestSession(
+        const faceRefresh = chips ? faceRefreshRef.current() : null;
+        const query = wantsScan ? withPhotoScan(faceRefresh?.query) : faceRefresh?.query;
+        const { guest, friend_finder, face_filter, photo_scan, collections: collectionsBlock } = await getGuestSession(
           uniqueIdentifier,
-          faceRefresh ? { query: faceRefresh.query } : undefined,
+          query ? { query } : undefined,
         );
         if (cancelled) return;
         faceRefresh?.apply(face_filter);
+        // Before the guest_type guard below, like everything else that rides
+        // along: that one returns early on the common no-change path.
+        if (wantsScan) {
+          const scan = parsePhotoScan(photo_scan);
+          setPhotoScan(scan);
+          if (shouldSearchAgain(scan, { returned, sinceLastSearchMs: Date.now() - lastSearchAtRef.current })) {
+            backgroundSearchRef.current = true;
+            setSearchKey((k) => k + 1);
+          }
+        }
         // Same free ride for the profile face: one found (or replaced after a
         // rescan) since this tab last looked shows up here.
         if (profileFaceServed(guest) && guest.profile_face_url !== sessionRef.current.profile_face_url) {
@@ -1416,13 +1480,15 @@ export function LoungeGallery({
         // refresh the Guest never asked for, and the next focus retries it.
       } finally {
         inFlight = false;
+        if (wantsScan && !cancelled) setScanChecks((n) => n + 1);
       }
     };
+    checkSessionRef.current = check;
 
     const onVisibility = () => {
-      if (document.visibilityState === "visible") void check();
+      if (document.visibilityState === "visible") void check({ returned: true, chips: true });
     };
-    const onFocus = () => void check();
+    const onFocus = () => void check({ returned: true, chips: true });
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("focus", onFocus);
     return () => {
@@ -1431,6 +1497,27 @@ export function LoungeGallery({
       window.removeEventListener("focus", onFocus);
     };
   }, [uniqueIdentifier, exitSelect]);
+
+  /**
+   * Where the scanning stands: asked once this visit's search has answered,
+   * then every SCAN_CHECK_MS while photos are still being scanned, and never
+   * again once they are all in. A hidden tab does not ask; the Guest coming
+   * back to it does (above).
+   */
+  useEffect(() => {
+    if (!scanWanted) return;
+    const first = scanChecks === 0;
+    if (!first && !stillFinding) return;
+    const id = window.setTimeout(
+      () => {
+        if (!first && document.visibilityState !== "visible") return;
+        // The chips are being fetched right now on the first one.
+        void checkSessionRef.current({ returned: false, chips: !first });
+      },
+      first ? 0 : SCAN_CHECK_MS,
+    );
+    return () => window.clearTimeout(id);
+  }, [scanWanted, stillFinding, scanChecks]);
 
   /**
    * Mints archive (unwatermarked) download URLs, chunked at the endpoint's
@@ -2025,6 +2112,20 @@ export function LoungeGallery({
     gridSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  /** The photos a later search found, put on screen. */
+  const showFoundPhotos = () => {
+    if (!foundIds) return;
+    setMediaIds(foundIds);
+    setFoundIds(null);
+    // A face selection was answered from the old set.
+    if (faceActive) onFaceClear();
+    gotoGallery("mine");
+  };
+  const scanNotice =
+    onMyPhotos && (foundCount > 0 || stillFinding) ? (
+      <ScanNotice t={t} count={foundCount} shownCount={mediaIds?.length ?? 0} onShow={showFoundPhotos} />
+    ) : null;
+
   const navActive = view === "home" ? "home" : likedView || selectionShown ? "liked" : "gallery";
 
   const goHome = () => {
@@ -2114,7 +2215,8 @@ export function LoungeGallery({
   const welcomeBand = resolveWelcomeBand({
     faceSearchOn,
     hasSelfie,
-    matchCount: mediaIds?.length ?? null,
+    // None found while photos are still being scanned is not "none" yet.
+    matchCount: stillFinding && !mediaIds?.length ? null : (mediaIds?.length ?? null),
     unlocked,
     hasPublicPhotos,
     accessibleCount: allCount ?? (unlocked ? event.photo_count ?? null : null),
@@ -2305,6 +2407,7 @@ export function LoungeGallery({
             {showMatchBanner && (
               <MatchBanner t={t} count={mediaIds?.length ?? 0} onDismiss={() => setMatchBannerDismissed(true)} className="mb-5" />
             )}
+            {scanNotice && !showLoading && (items.length > 0 || foundCount > 0) && <div className="mb-5">{scanNotice}</div>}
             {showLoading ? (
               <GallerySkeleton t={t} />
             ) : (loadError && items.length === 0) || groupFailed || faceFailed ? (
@@ -2319,7 +2422,7 @@ export function LoungeGallery({
                 faceSearchOn && !hasSelfie ? (
                   <ScanPromptState t={t} onRescan={onRescan} onBrowseAll={() => gotoGallery("all")} />
                 ) : (
-                  <NoMatchState t={t} onRescan={onRescan} onBrowseAll={() => gotoGallery("all")} contactUrl={contactUrl} onContactClick={onContactClick} />
+                  <NoMatchState t={t} stillFinding={stillFinding} onRescan={onRescan} onBrowseAll={() => gotoGallery("all")} contactUrl={contactUrl} onContactClick={onContactClick} />
                 )
               ) : (
                 <EmptyState
@@ -2391,7 +2494,8 @@ export function LoungeGallery({
               </GridRefresh>
             )}
 
-            {galleryDone && (
+            {galleryDone && scanNotice && items.length > END_NOTICE_MIN_PHOTOS && <div className="mt-10">{scanNotice}</div>}
+            {galleryDone && !scanNotice && (
               <OutroBand
                 t={t}
                 event={event}
@@ -2557,6 +2661,9 @@ export function LoungeGallery({
             showMatchBanner={showMatchBanner}
             matchCount={mediaIds?.length ?? 0}
             onDismissMatchBanner={() => setMatchBannerDismissed(true)}
+            scanNotice={scanNotice}
+            stillFinding={stillFinding}
+            foundCount={foundCount}
             showGroup={showPeopleTab}
             itemBuckets={itemBuckets}
             groupLabels={groupFeed?.labels ?? []}
@@ -3072,13 +3179,17 @@ function MobileGalleryView(props: {
   showMatchBanner: boolean;
   matchCount: number;
   onDismissMatchBanner: () => void;
+  /** Photos are still being scanned, or more were found: what to say, or null. */
+  scanNotice: React.ReactNode;
+  stillFinding: boolean;
+  foundCount: number;
   /** Count shown on the "All" pill. */
   totalForViewAll?: number;
   /** The grid's scroll container: infinite scroll hangs off it, and the
    *  masonry windows against it. */
   scrollRef?: React.RefObject<HTMLDivElement | null>;
 }) {
-  const { t, unlocked, tab, setTab, onOpenPrivate, folders, folderCounts, folder, setFolder, items, loading, loadingMore, hasMore, onLoadMore, likedView, onSelectLiked, selectMode, collapsed, onScrollPosition, isSelected, selectionHint, scopeTotal, selectAll, onSelectAll, onClearSelectAll, liked, canSelect, canDownloadAll, zipping, galleryDone, event, reviewUrl, onReviewClick, contactUrl, onContactClick, onRescan, onBrowseAll, faceSearchOn, hasSelfie, showMatchBanner, matchCount, onDismissMatchBanner, totalForViewAll, scrollRef, showGroup, itemBuckets, groupLabels, groupFailed, faceBar, filtering, refreshing, onClearFaces } = props;
+  const { t, unlocked, tab, setTab, onOpenPrivate, folders, folderCounts, folder, setFolder, items, loading, loadingMore, hasMore, onLoadMore, likedView, onSelectLiked, selectMode, collapsed, onScrollPosition, isSelected, selectionHint, scopeTotal, selectAll, onSelectAll, onClearSelectAll, liked, canSelect, canDownloadAll, zipping, galleryDone, event, reviewUrl, onReviewClick, contactUrl, onContactClick, onRescan, onBrowseAll, faceSearchOn, hasSelfie, showMatchBanner, matchCount, onDismissMatchBanner, scanNotice, stillFinding, foundCount, totalForViewAll, scrollRef, showGroup, itemBuckets, groupLabels, groupFailed, faceBar, filtering, refreshing, onClearFaces } = props;
 
   // Mirrors the parent's `effTab`: with face search off there is no My Photos,
   // whatever `tab` still holds.
@@ -3195,6 +3306,7 @@ function MobileGalleryView(props: {
       >
         <div className="mx-auto w-full max-w-[760px] px-4">
           {showMatchBanner && <MatchBanner t={t} count={matchCount} onDismiss={onDismissMatchBanner} className="mb-5" />}
+          {scanNotice && !loading && (items.length > 0 || foundCount > 0) && <div className="mb-5">{scanNotice}</div>}
           {loading ? (
             <GallerySkeleton t={t} />
           ) : (props.loadError && items.length === 0) || groupFailed ? (
@@ -3206,7 +3318,7 @@ function MobileGalleryView(props: {
               faceSearchOn && !hasSelfie ? (
                 <ScanPromptState t={t} onRescan={onRescan} onBrowseAll={onBrowseAll} />
               ) : (
-                <NoMatchState t={t} onRescan={onRescan} onBrowseAll={onBrowseAll} contactUrl={contactUrl} onContactClick={onContactClick} />
+                <NoMatchState t={t} stillFinding={stillFinding} onRescan={onRescan} onBrowseAll={onBrowseAll} contactUrl={contactUrl} onContactClick={onContactClick} />
               )
             ) : (
               <EmptyState
@@ -3274,7 +3386,8 @@ function MobileGalleryView(props: {
             </GridRefresh>
           )}
 
-          {galleryDone && (
+          {galleryDone && scanNotice && items.length > END_NOTICE_MIN_PHOTOS && <div className="mt-10">{scanNotice}</div>}
+          {galleryDone && !scanNotice && (
             <OutroBand
               t={t}
               event={event}
@@ -3492,6 +3605,45 @@ function MatchBanner({ t, count, onDismiss, className = "" }: { t: Theme; count:
 }
 
 /**
+ * My Photos may not be everything yet. Either photos are still being scanned,
+ * or a later search has found more, which the Guest puts on screen themselves.
+ */
+function ScanNotice({ t, count, shownCount, onShow }: { t: Theme; count: number; shownCount: number; onShow: () => void }) {
+  return (
+    <div
+      role="status"
+      className="fx-rise flex items-center justify-between gap-3 rounded-2xl px-4 py-3"
+      style={{ background: t.accentWash, border: `1px solid ${t.brand}` }}
+    >
+      {count > 0 ? (
+        <>
+          <span className="text-[13px] font-bold" style={{ color: t.text }}>
+            We found {foundLabel(count, shownCount)}
+          </span>
+          <button
+            type="button"
+            onClick={onShow}
+            className="shrink-0 cursor-pointer rounded-full px-4 py-2 text-[12.5px] font-extrabold"
+            style={{ background: t.brand, color: t.onBrand }}
+          >
+            Show
+          </button>
+        </>
+      ) : (
+        <div className="flex flex-col gap-0.5">
+          <span className="text-[13px] font-bold" style={{ color: t.text }}>
+            We&rsquo;re still finding your photos
+          </span>
+          <span className="text-[12px] font-semibold leading-[1.45]" style={{ color: t.muted }}>
+            Some photos are still being scanned. We&rsquo;ll tell you here when we find more of you.
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
  * My Photos, for a Guest who has not scanned — because they skipped it, or
  * because they have not been asked yet.
  *
@@ -3542,24 +3694,52 @@ function ScanPromptState({
   );
 }
 
-/** The "mine" tab came back empty. Covers both "the studio hasn't finished
- *  adding photos yet" and "genuinely not in any photo" — the frontend can't
- *  tell these apart (and mostly doesn't need to: `validateSelfie` already
- *  rejects a bad selfie with specific retake guidance before search ever
- *  runs) — so it offers all the honest recovery paths rather than guessing. */
+/** The "mine" tab came back empty. While photos are still being scanned
+ *  (`stillFinding`) it says so, and offers no rescan: the selfie is not the
+ *  problem. After that it covers both "the studio hasn't finished adding photos
+ *  yet" and "genuinely not in any photo", which the frontend can't tell apart
+ *  (`validateSelfie` already rejects a bad selfie with specific retake guidance
+ *  before search ever runs), so it offers all the honest recovery paths rather
+ *  than guessing. */
 function NoMatchState({
   t,
+  stillFinding,
   onRescan,
   onBrowseAll,
   contactUrl,
   onContactClick,
 }: {
   t: Theme;
+  stillFinding: boolean;
   onRescan: () => void;
   onBrowseAll: () => void;
   contactUrl: string | null;
   onContactClick: () => void;
 }) {
+  if (stillFinding) {
+    return (
+      <div role="status" className="flex flex-col items-center justify-center gap-4 px-8 py-16 text-center">
+        <span className="flex h-14 w-14 items-center justify-center rounded-2xl" style={{ background: t.accentWash, color: t.brand }}>
+          <IconScanFace size={24} />
+        </span>
+        <div className="flex flex-col gap-1.5">
+          <h2 className="text-[16px] font-extrabold" style={{ color: t.text }}>We&rsquo;re still finding your photos</h2>
+          <p className="max-w-[300px] text-[13px] font-semibold leading-[1.5]" style={{ color: t.muted }}>
+            Some photos are still being scanned. Keep this page open or come back later, and any photos of you
+            will show up here.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onBrowseAll}
+          className="mt-1 w-full max-w-[280px] cursor-pointer rounded-full py-3 text-[13px] font-bold"
+          style={{ background: t.sunken, color: t.text, border: `1px solid ${t.border}` }}
+        >
+          Browse all photos
+        </button>
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col items-center justify-center gap-4 px-8 py-16 text-center">
       <span className="flex h-14 w-14 items-center justify-center rounded-2xl" style={{ background: t.sunken, color: t.faint }}>

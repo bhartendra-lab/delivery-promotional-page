@@ -13,6 +13,7 @@ import { ensureGuestToken, refreshGuest } from "./guest-auth";
 import type { ArchiveDownloadUrl, GuestMediaResponse, GuestSession } from "./types";
 import type { FriendFinderBlock } from "./friend-finder/types";
 import type { FaceFilterBlock, FaceFilterMedia } from "./face-filter/types";
+import type { PhotoScan } from "./photo-scan";
 import type { IntakeAnswer } from "./guest-intake";
 import type { CollectionsBlock } from "./collections/types";
 
@@ -90,6 +91,8 @@ export function getGuestSession(uid: string, opts: { query?: string; signal?: Ab
     friend_finder?: FriendFinderBlock;
     face_filter?: FaceFilterBlock;
     face_filter_media?: FaceFilterMedia;
+    /** Only when asked for (`include=photo_scan`). Read it with parsePhotoScan. */
+    photo_scan?: PhotoScan;
     /** Present only while COLLECTIONS_ENABLED is on (lib/collections). */
     collections?: CollectionsBlock;
   }>(uid, `/deliverables/get-guest-session${opts.query ?? ""}`, opts.signal ? { signal: opts.signal } : {});
