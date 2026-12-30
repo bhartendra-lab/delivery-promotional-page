@@ -31,7 +31,7 @@ import type {
   MediaItem,
 } from "@/lib/types";
 import { savableEventType } from "@/lib/event-type";
-import { RESTORED_WITH_EXPIRY_RESET, createdEventNoticeKey } from "@/lib/event-clients";
+import { RESTORED_WITH_EXPIRY_RESET } from "@/lib/event-clients";
 import { OPEN_COLLECTION_EVENT, smartDeepLink, withoutDeepLink, type OpenCollectionDetail } from "@/lib/notifications";
 import {
   DELIVERY_PREFERENCE_DEFAULTS,
@@ -245,23 +245,6 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
     const t = setTimeout(() => setToastMsg(null), 3200);
     return () => clearTimeout(t);
   }, [toastMsg]);
-
-  // An event that was created a moment ago says ONCE what happened to its
-  // WhatsApp invitations. The create modal leaves the sentence in
-  // sessionStorage; it is read and removed here, so a refresh (or coming back
-  // to the event later) cannot replay it.
-  useEffect(() => {
-    let notice: string | null = null;
-    try {
-      const key = createdEventNoticeKey(bookingId);
-      notice = sessionStorage.getItem(key);
-      if (notice) sessionStorage.removeItem(key);
-    } catch {
-      /* storage unavailable: nothing to show */
-    }
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of a sessionStorage hand-off from the create modal, on mount
-    if (notice) toast(notice);
-  }, [bookingId, toast]);
 
   /* ── data load ──────────────────────────────────────────────── */
 

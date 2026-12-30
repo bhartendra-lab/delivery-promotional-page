@@ -609,7 +609,6 @@ export type AddCoupleContactsResponse = {
 export type CreateBookingResponse = {
   message: string;
   booking_id: string;
-  client_invites?: ClientInvites;
   /** This is the only event the studio has (absent from an older API). */
   is_first_event?: boolean;
 };

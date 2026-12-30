@@ -100,12 +100,6 @@ export const eventField = {
   expiryDate: "event-expiry-date",
 } as const;
 
-/** True once at least one person has a complete number: only then is there
- *  anybody to message, and only then is the WhatsApp checkbox worth showing. */
-export function hasCompleteNumber(people: PersonDraft[]): boolean {
-  return people.some((person) => isCompletePhone(person.phone));
-}
-
 /** A row nobody has typed in. Dropped silently, never an error. */
 const isEmptyRow = (person: PersonDraft): boolean => !collapseWhitespace(person.name) && !person.phone;
 
@@ -383,31 +377,6 @@ export function eventExpiryPreview({
   } catch {
     return null;
   }
-}
-
-/* ── after create ───────────────────────────────────────────────────────── */
-
-/**
- * The toast the new event's page shows once, from what `create-booking` said
- * about the WhatsApp invitations. Null when there is nothing worth saying:
- * nobody was given a number, or the template is not live yet. WhatsApp is only
- * ever mentioned when something was sent or deliberately not sent.
- */
-export function createdEventNotice(invites: ClientInvites | null | undefined): string | null {
-  if (!invites) return null;
-  if (invites.status === "sending" && invites.count > 0) {
-    const who = invites.count === 1 ? "1 person" : `${invites.count} people`;
-    return `Event created. Sending the gallery link to ${who} on WhatsApp.`;
-  }
-  if (invites.status === "skipped") return "Event created. Your Clients were not messaged.";
-  return null;
-}
-
-/** sessionStorage key carrying that toast across the navigation to the new
- *  event. Written by the create modal, read once and removed by the event
- *  page: no URL change, and a refresh cannot replay it. */
-export function createdEventNoticeKey(bookingId: string): string {
-  return `event_created_notice_${bookingId}`;
 }
 
 /* ── after restore ──────────────────────────────────────────────────────── */

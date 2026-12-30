@@ -15,13 +15,11 @@ import {
   coupleField,
   coupleSlotsMissingNumber,
   validateCoupleContacts,
-  createdEventNotice,
   eventExpiryPreview,
   eventField,
   expiryOutcomeLine,
   firstNameOf,
   formatExpiryDay,
-  hasCompleteNumber,
   isCoupleEventType,
   istDateInputOf,
   resolveEventExpiry,
@@ -211,12 +209,6 @@ test("validateEventDraft: the expiry is checked only when the plan asks for one"
   assert.deepEqual(validateEventDraft({ ...base, expiry: { required: true, choice: "custom", date: "2026-10-10" } }).errors, {});
 });
 
-test("hasCompleteNumber: only a full ten digit number counts as somebody to message", () => {
-  assert.equal(hasCompleteNumber([person("b", "bride", "Aanya", "987654321")]), false);
-  assert.equal(hasCompleteNumber([person("b", "bride", "Aanya"), person("g", "groom", "Rohan", "9876543210")]), true);
-  assert.equal(hasCompleteNumber([]), false);
-});
-
 /* ── event expiry ───────────────────────────────────────────────────────── */
 
 test("the five expiry answers, in the order the chips show them", () => {
@@ -304,36 +296,9 @@ test("no user-facing string here carries an em dash or an en dash", () => {
   const lines = [
     expiryOutcomeLine(null),
     expiryOutcomeLine(endOfIstDay("2027-01-07")),
-    createdEventNotice({ status: "sending", count: 2 }),
-    createdEventNotice({ status: "skipped", count: 2 }),
     ...EVENT_EXPIRY_OPTIONS.map((o) => o.label),
   ];
   for (const line of lines) assert.doesNotMatch(String(line), /[–—]/);
-});
-
-/* ── after create ───────────────────────────────────────────────────────── */
-
-test("createdEventNotice: names the count when messages are on their way, singular for one", () => {
-  assert.equal(
-    createdEventNotice({ status: "sending", count: 2 }),
-    "Event created. Sending the gallery link to 2 people on WhatsApp.",
-  );
-  assert.equal(
-    createdEventNotice({ status: "sending", count: 1 }),
-    "Event created. Sending the gallery link to 1 person on WhatsApp.",
-  );
-});
-
-test("createdEventNotice: says so when the Studio chose not to message anyone", () => {
-  assert.equal(createdEventNotice({ status: "skipped", count: 3 }), "Event created. Your Clients were not messaged.");
-});
-
-test("createdEventNotice: never mentions WhatsApp when nothing was sent or deliberately held back", () => {
-  assert.equal(createdEventNotice({ status: "none", count: 0 }), null);
-  assert.equal(createdEventNotice({ status: "unavailable", count: 2 }), null);
-  assert.equal(createdEventNotice({ status: "sending", count: 0 }), null);
-  assert.equal(createdEventNotice(undefined), null);
-  assert.equal(createdEventNotice(null), null);
 });
 
 /* ── adding the couple's numbers later ─────────────────────────────────── */

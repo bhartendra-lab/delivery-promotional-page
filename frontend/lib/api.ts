@@ -1221,8 +1221,8 @@ export function createBooking(body: {
   clients?: EventClient[];
   /** Storage plans only; the backend ignores it on every other plan. */
   event_expiry?: EventExpiryInput;
-  /** Whether the people with a number are sent the gallery link on WhatsApp. */
-  notify_clients?: boolean;
+  /** Always false: nobody is messaged when an event is created. */
+  notify_clients: false;
   // The plan is NOT sent: the backend stamps the booking with whatever plan
   // the company is actually on, and has ignored a client-supplied one since
   // the cap could be dodged by naming a different plan.

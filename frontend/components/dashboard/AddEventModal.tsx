@@ -22,11 +22,8 @@ import {
   EVENT_CLIENT_NAME_MAX,
   coupleEventNamePreview,
   coupleEventNameField,
-  createdEventNotice,
-  createdEventNoticeKey,
   eventExpiryPreview,
   eventField,
-  hasCompleteNumber,
   isCoupleEventType,
   validateEventDraft,
   type PersonDraft,
@@ -105,9 +102,9 @@ const newPerson = (role: PersonDraft["role"]): PersonDraft => ({ id: `p${++perso
  *  - "Other" also asks what the type is, and that text becomes the event's type.
  *
  * Anyone given a WhatsApp number becomes a Client the moment the event exists
- * and can sign in with that number; the checkbox by the Create button decides
- * only whether they are sent the link. On a storage plan the form also asks,
- * compulsorily, when the event expires.
+ * and can sign in with that number. Nobody is messaged at creation, when the
+ * gallery is still empty: they are sent it on WhatsApp once it is ready. On a
+ * storage plan the form also asks, compulsorily, when the event expires.
  *
  * PAY MODE. A pay per event (or Free) studio with no events left still fills
  * the form in; its button reads "Continue to pay ₹X" and buys ONE event:
@@ -173,16 +170,11 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
   const [dateBounds] = useState(() => eventDateBounds());
   const [expiryChoice, setExpiryChoice] = useState<EventExpiryChoice | null>(null);
   const [expiryDate, setExpiryDate] = useState("");
-  // Checked by default on every open. Kept while the checkbox is hidden, so
-  // typing a number, deleting it and typing it again does not silently
-  // uncheck it.
-  const [notify, setNotify] = useState(true);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const typeLabelId = useId();
-  const notifyId = useId();
   /** A row just added; its name field takes focus once it is on screen. */
   const focusAfterAdd = useRef<string | null>(null);
 
@@ -192,7 +184,6 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
   const atCap = people.length >= EVENT_CLIENTS_MAX;
   const showExpiry = isStorageBasedPlan(dlpUsage?.service_type);
   const payPerEvent = isCountBasedPlan(dlpUsage?.service_type);
-  const canNotify = hasCompleteNumber(people);
   const namePreview = coupleEventNamePreview(bride.name, groom.name);
   const coupleEventNameState = coupleEventNameField({ preview: namePreview, edited: coupleEventNameEdited, typed: coupleEventNameText });
 
@@ -312,16 +303,6 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
     // refresh. Owned by the dashboard layout, so it lands after this modal
     // closes.
     void Promise.all([refreshDlpUsage(), refreshSubscription()]);
-    // Carried in sessionStorage rather than the URL: nothing to strip
-    // afterwards, and a refresh cannot replay it.
-    const notice = createdEventNotice(res.client_invites);
-    if (notice) {
-      try {
-        sessionStorage.setItem(createdEventNoticeKey(res.booking_id), notice);
-      } catch {
-        /* storage unavailable: the event is created, only the toast is lost */
-      }
-    }
     // Canonical metadata is fetched from getBookingById on the event page; no
     // need to cache it here.
     onClose();
@@ -382,7 +363,9 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
       ...(showExpiry && expiryChoice
         ? { event_expiry: expiryChoice === "custom" ? { choice: expiryChoice, date: expiryDate } : { choice: expiryChoice } }
         : {}),
-      notify_clients: notify,
+      // Nobody is messaged at creation. Said out loud because a backend that
+      // still can takes a missing value as "message them".
+      notify_clients: false,
     };
 
     if (payMode) {
@@ -521,26 +504,6 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
     />
   );
 
-  const notifyCheckbox = canNotify ? (
-    /* Shown only once somebody has a complete number: with none there is
-       nobody to inform, and the control would be noise. A real checkbox with
-       a real label, so the whole 44px row is the tap target. */
-    <label
-      htmlFor={notifyId}
-      className="flex min-h-11 cursor-pointer items-center gap-2.5 text-[13px] font-medium text-[var(--color-brand-ink)]"
-    >
-      <input
-        id={notifyId}
-        type="checkbox"
-        checked={notify}
-        onChange={(e) => setNotify(e.target.checked)}
-        disabled={busy}
-        className="brand-focus h-[18px] w-[18px] shrink-0 cursor-pointer rounded accent-[var(--color-brand-terracotta)]"
-      />
-      Send them the gallery link on WhatsApp
-    </label>
-  ) : null;
-
   const worth = freeEventWorth({ celebrate: payMode && celebrate, total: purchase.total, listPrice: purchase.listPrice });
   const actionLabel = paying ? (
     <>
@@ -598,19 +561,10 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
     </div>
   );
 
-  // Pay mode puts the referral invitation beside the buttons, so the WhatsApp
-  // checkbox moves to its own row above them.
-  const footer = billingStage || stage !== "form" ? undefined : payMode ? (
-    <div className="flex flex-col gap-2">
-      {notifyCheckbox}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        {eventOffer && !celebrate ? <ReferralPayNudge offer={eventOffer} onNavigate={onClose} /> : <span aria-hidden className="hidden sm:block" />}
-        {buttons}
-      </div>
-    </div>
-  ) : (
+  // Pay mode puts the referral invitation beside the buttons.
+  const footer = billingStage || stage !== "form" ? undefined : (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      {notifyCheckbox ?? <span aria-hidden className="hidden sm:block" />}
+      {payMode && eventOffer && !celebrate ? <ReferralPayNudge offer={eventOffer} onNavigate={onClose} /> : <span aria-hidden className="hidden sm:block" />}
       {buttons}
     </div>
   );
@@ -634,9 +588,8 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
             : "Create a page for this booking. You can upload photos and share the link in the next step."
       }
       // "lg", not "md": eight type chips in four columns need about 120px a
-      // chip once one is selected (its tick adds width), and the footer has to
-      // hold the WhatsApp checkbox and both buttons on one row. At "md" (456px
-      // of content) the longest chips overflowed and the footer wrapped.
+      // chip once one is selected (its tick adds width). At "md" (456px of
+      // content) the longest chips overflowed.
       size="lg"
       footer={footer}
     >
@@ -821,7 +774,7 @@ function AddEventForm({ onClose, celebrate }: { onClose: () => void; celebrate: 
 
             {/* 4 · One line under whichever people group is showing. */}
             <p className={`-mt-2 ${HINT_CLASS}`}>
-              Adding clients&apos; whatsapp contact will notify them about event activities.
+              Clients with a WhatsApp number get the gallery on WhatsApp when it&apos;s ready.
             </p>
 
             {/* 5 · Event date. */}
