@@ -1,61 +1,19 @@
 import type { Metadata } from "next";
-import {
-  Plus_Jakarta_Sans,
-  Geist_Mono,
-  Cormorant_Garamond,
-  Playfair_Display,
-  Lora,
-  DM_Sans,
-  Nunito,
-} from "next/font/google";
+import { preload } from "react-dom";
+import "./fonts.css";
 import "./globals.css";
 
-const plusJakarta = Plus_Jakarta_Sans({
-  variable: "--font-plus-jakarta",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
-  // Event title option only: fetched when a gallery uses it, not preloaded on every route.
-  preload: false,
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const lora = Lora({
-  variable: "--font-lora",
-  // Event title option only: fetched when a gallery uses it, not preloaded on every route.
-  preload: false,
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
-  // Event title option only: fetched when a gallery uses it, not preloaded on every route.
-  preload: false,
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const nunito = Nunito({
-  variable: "--font-nunito",
-  subsets: ["latin"],
-  weight: ["400", "600", "700", "800"],
-});
+/**
+ * Fonts nearly every page shows in its first paint. The rest (the event title
+ * options, and every other subset) are fetched when a page uses them.
+ * File names must match app/fonts.css.
+ */
+const FONT_PRELOADS = [
+  "/fonts/plusjakartasans-v12-latin.woff2",
+  "/fonts/geistmono-v6-latin.woff2",
+  "/fonts/playfairdisplay-v40-latin.woff2",
+  "/fonts/nunito-v32-latin.woff2",
+];
 
 export const metadata: Metadata = {
   title: "Delivery — Photography",
@@ -81,11 +39,11 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  for (const href of FONT_PRELOADS) {
+    preload(href, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
+  }
   return (
-    <html
-      lang="en"
-      className={`${plusJakarta.variable} ${geistMono.variable} ${cormorant.variable} ${playfair.variable} ${lora.variable} ${dmSans.variable} ${nunito.variable} h-full`}
-    >
+    <html lang="en" className="h-full">
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

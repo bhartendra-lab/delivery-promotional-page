@@ -9,9 +9,9 @@ import "./globals.css";
  *
  * Next 16: this file *replaces* the root layout when active, so it owns <html>
  * and <body> and must import global styles itself. `metadata` is not supported
- * in a Client Component — use React's <title>. The root layout's seven
- * `next/font/google` families are not loaded here, so this markup must not
- * depend on `--font-plus-jakarta` and friends.
+ * in a Client Component — use React's <title>. The root layout's fonts
+ * (app/fonts.css) are not loaded here, so this markup must not depend on
+ * `--font-plus-jakarta` and friends.
  */
 export default function GlobalError({
   error,
