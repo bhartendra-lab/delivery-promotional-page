@@ -42,9 +42,14 @@ cancel, which is decided by our own abort signal and never by `AbortError`.
    are on (`NEXT_PUBLIC_NATIVE_PHOTO_DOWNLOAD`), and otherwise say how to go on.
 7. **Handed over is not saved.** The page cannot see the browser's own downloads
    finish, so it never says those photos are saved.
-8. **What is remembered.** A folder, once a photo is in it; forgotten when it
-   proves unusable. The browser, only when it refused permission and nothing was
-   saved, for 30 days, cleared by the next folder save that works.
+8. **One picker at a time** (`picker-turn.ts`). A repeat tap while a picker is
+   opening is ignored. After 5 seconds a tap counts again, so a picker that never
+   appears cannot lock the guest out. "File picker already active" is never
+   treated as a permission refusal.
+9. **Nothing is loaded at download time.** The ZIP library ships with the page.
+10. **What is remembered.** A folder, once a photo is in it; forgotten when it
+    proves unusable. The browser, only when it refused permission and nothing was
+    saved, for 30 days, cleared by the next folder save that works.
 
 ## Records and reports
 

@@ -16,6 +16,9 @@
  *                 rescue when the page cannot read photos at all)
  */
 
+// Imported with the page, never on demand: fetched at the moment of the download,
+// one dropped request on a weak network failed the whole ZIP (ChunkLoadError).
+import { makeZip } from "client-zip";
 import {
   coldFallback,
   fetchImageBlob,
@@ -906,7 +909,6 @@ export async function runZipDownload({
   }
 
   const paths = zipPaths(resolved);
-  const { makeZip } = await import("client-zip");
   const progress = progressTracker(resolved, onProgress);
 
   let saved = 0;

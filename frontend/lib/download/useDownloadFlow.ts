@@ -42,6 +42,7 @@ import {
 } from "./engines.ts";
 import { isPermissionRefusal, StepError } from "./failure-step.ts";
 import { runFolderAttempt } from "./folder-run.ts";
+import { createPickerTurns } from "./picker-turn.ts";
 import {
   forgetDownloadFolder,
   recallDownloadFolder,
@@ -202,6 +203,8 @@ export function useDownloadFlow({
   const settledNames = useRef<SettledNames | undefined>(undefined);
   const permissionRefused = useRef(false);
   const diskZipFailed = useRef(false);
+  // Keeps a double tap from asking for two pickers at once.
+  const [pickerTurns] = useState(createPickerTurns);
   // A method's failure, held until the guest's next move says whether they went
   // on to another one.
   const heldReport = useRef<DownloadFailure | null>(null);
@@ -281,6 +284,7 @@ export function useDownloadFlow({
     settledNames.current = undefined;
     permissionRefused.current = false;
     diskZipFailed.current = false;
+    pickerTurns.clear();
     readySets.current.clear();
     shareOutcomes.current.clear();
     setSources(null);
@@ -295,7 +299,7 @@ export function useDownloadFlow({
     setError(null);
     setTier("2560");
     setPhase("resolving");
-  }, [leave]);
+  }, [leave, pickerTurns]);
 
   const close = useCallback(() => {
     reset();
@@ -651,13 +655,17 @@ export function useDownloadFlow({
         // A remembered folder still needs a permission prompt, and both that and
         // the picker must ride this gesture. `rememberedFolder` being null means
         // either there is none or the guest asked to choose a different one.
+        const turn = pickerTurns.take();
+        if (!turn) return;
         let dir: FsDirHandle | null = null;
         if (rememberedFolder && !pickFolder) {
           dir = await reuseDownloadFolder(bookingId);
+          if (!turn.live()) return;
           // Permission refused, or the folder is gone. Do NOT open the picker
           // now: the permission prompt has used up this tap, and a picker opened
           // without one throws a SecurityError. One more tap opens it.
           if (!dir) {
+            turn.done();
             setRememberedFolder(null);
             setError("Tap Download again to choose a folder.");
             return;
@@ -665,6 +673,8 @@ export function useDownloadFlow({
         }
         if (!dir) {
           const picked = await openDirectoryTarget();
+          if (!turn.live()) return;
+          turn.done();
           if (picked.cancelled) return; // dismissed the dialog: not a failure
           // The probe said "directory" but the picker threw (a folder the
           // browser won't hand out, a lost gesture, a cross-origin frame).
@@ -674,6 +684,7 @@ export function useDownloadFlow({
           }
           dir = picked.dir;
         }
+        turn.done();
         const folder = dir;
         const ctrl = begin();
         try {
@@ -712,7 +723,14 @@ export function useDownloadFlow({
 
       if (target.method === "streamZip" || target.method === "memoryZip") {
         const zipName = `${base}.zip`;
-        const opened = target.method === "streamZip" ? await openZipTarget(zipName) : { target: null };
+        const turn = target.method === "streamZip" ? pickerTurns.take() : null;
+        if (target.method === "streamZip" && !turn) return;
+        const opened = turn ? await openZipTarget(zipName) : { target: null };
+        if (turn && !turn.live()) {
+          if ("target" in opened) await opened.target?.abort().catch(() => {});
+          return;
+        }
+        turn?.done();
         if ("cancelled" in opened) return;
         // Never carry on without the file: built in memory instead, this ZIP
         // would ignore the memory cap. `recover` plans one that respects it.
@@ -758,7 +776,7 @@ export function useDownloadFlow({
         setPartStates(target.batches.map(() => "pending"));
       }
     },
-    [request, rememberedFolder, beginAttempt, runEngine, finish, failRun, recover, prepareShareSet],
+    [request, rememberedFolder, pickerTurns, beginAttempt, runEngine, finish, failRun, recover, prepareShareSet],
   );
 
   /** The confirm click on the plan. */

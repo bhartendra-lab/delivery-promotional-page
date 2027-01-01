@@ -10,6 +10,8 @@
  * for the single-photo and grid paths.
  */
 
+// With the page, not on demand: see the note in download/engines.ts.
+import { makeZip } from "client-zip";
 import { gridSrcChain as sharedGridSrcChain } from "./media-src.ts";
 import { describeError } from "./download/failure.ts";
 import { detectInAppBrowser } from "./in-app-browser.ts";
@@ -506,8 +508,6 @@ export async function streamZipToDisk(
     if (target) await target.close().catch(() => {});
     return { zipped: 0, failed: 0 };
   }
-
-  const { makeZip } = await import("client-zip");
 
   let done = 0;
   let zipped = 0;

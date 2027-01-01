@@ -51,8 +51,13 @@ export const isFileStep = (step: DownloadStep): boolean =>
  *  QuotaExceededError as a class of its own. */
 const nameOf = (err: unknown): string => String((err as { name?: unknown } | null)?.name ?? "");
 
+/** Chrome's answer to a picker asked for while one is open. It arrives as a
+ *  NotAllowedError, but nobody refused anything. */
+const isPickerBusy = (err: unknown): boolean =>
+  /picker already active/i.test(String((err as { message?: unknown } | null)?.message ?? ""));
+
 export const isPermissionRefusal = (err: unknown): boolean =>
-  nameOf(err) === "NotAllowedError" || nameOf(err) === "SecurityError";
+  (nameOf(err) === "NotAllowedError" || nameOf(err) === "SecurityError") && !isPickerBusy(err);
 
 export const isDiskFull = (err: unknown): boolean => nameOf(err) === "QuotaExceededError";
 
