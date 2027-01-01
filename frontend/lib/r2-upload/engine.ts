@@ -94,10 +94,8 @@ import {
   makeFingerprint,
   makeRecordId,
   putRecords,
-  safeListByBooking,
-  updateRecord,
-  updateRecords,
-} from "./state";
+} from "./state.ts";
+import { UploadJournal, type JournalReport } from "./journal.ts";
 import type {
   EngineProgress,
   FolderProgress,
@@ -166,6 +164,19 @@ type FoldersEnsuredListener = (folders: Array<{ id: string; name: string }>) => 
  *  before the queue stops and asks the studio. A blip on the connection must
  *  not strand a batch the studio walked away from. */
 const BATCH_START_BACKOFF_MS = [0, 2_000, 6_000];
+
+export type UploadOutcome = {
+  /** Every record of the uploads just run; empty once all of them are saved. */
+  records: UploadRecord[];
+  /** Photos that reached the gallery, or were matched to one already in it. */
+  saved: number;
+  /** Photos chosen again that an earlier, unfinished upload had already saved. */
+  savedBefore: number;
+  /** When they started: failures older than this were reported before. */
+  startedAt: number;
+  /** Set when browser storage failed along the way. */
+  journal: JournalReport | null;
+};
 
 export class UploadEngineCore {
   private readonly bookingId: string;
@@ -349,10 +360,8 @@ export class UploadEngineCore {
   private presignFinished = false;
   private runningPresigns = 0;
 
-  /** Batched IDB persistence — in-memory mirror is always immediate. */
-  private idbPending = new Map<string, Partial<UploadRecord>>();
-  private idbFlushTimer: ReturnType<typeof setTimeout> | null = null;
-  private idbFlushChain: Promise<void> = Promise.resolve();
+  /** `records`, copied to IndexedDB for resume. Never fails the pipeline: see journal.ts. */
+  private readonly journal: UploadJournal;
 
   /** Debounced progress notifications to React subscribers. */
   private emitTimer: ReturnType<typeof setTimeout> | null = null;
@@ -388,16 +397,54 @@ export class UploadEngineCore {
   private batchPeakDone = 0;
   private batchDoneAtStart = 0;
   private batchSeq = 0;
+  /** Photos of this chain of batches the gallery really has: saved by it, or
+   *  matched to a photo already there. By id, so a folder queued twice counts
+   *  once. The only count that may be reported as "uploaded". */
+  private chainSaved = new Set<string>();
+  /** Photos chosen again that an earlier, unfinished upload had saved. */
+  private chainSavedBefore = new Set<string>();
+  private chainStartedAt = 0;
 
   constructor(bookingId: string) {
     this.bookingId = bookingId;
     this.compressorPool = new CompressorPool();
+    this.journal = new UploadJournal(
+      bookingId,
+      (id) => this.records.get(id),
+      { list: listByBooking, put: putRecords, clear: clearBooking },
+      IDB_FLUSH_MS,
+    );
   }
 
   /* ── public API ─────────────────────────────────────────────── */
 
   getState(): EngineProgress {
     return this.state;
+  }
+
+  /** How the uploads just run went, from memory: storage may be the thing that failed. */
+  getOutcome(): UploadOutcome {
+    return {
+      records: Array.from(this.records.values()),
+      saved: this.chainSaved.size,
+      savedBefore: this.chainSavedBefore.size,
+      startedAt: this.chainStartedAt,
+      journal: this.journal.report(),
+    };
+  }
+
+  private resetOutcome(): void {
+    this.chainSaved.clear();
+    this.chainSavedBefore.clear();
+    this.chainStartedAt = Date.now();
+    this.journal.resetReport();
+  }
+
+  /** Records that still need work: this page's, or those an earlier one left behind. */
+  async listResumable(): Promise<UploadRecord[]> {
+    // While a run owns the records, they are complete as they stand.
+    if (!this.runActive) await this.hydrateRecords();
+    return Array.from(this.records.values()).filter((r) => r.status !== "saved");
   }
 
   subscribe(fn: ChangeListener): () => void {
@@ -543,13 +590,9 @@ export class UploadEngineCore {
     this.archiveChecksums.clear();
     this.activeMultiparts.clear();
 
-    // Fresh run: drop the in-memory mirror from any previous successful run
-    // so progress counters start at zero. (We deliberately do NOT clear after
-    // a successful save — that would zero `photosDone` at the same instant
-    // `isUploading` flips false, defeating downstream reload triggers.)
-    this.records.clear();
-
-    // Seed in-memory mirror from any existing IDB records (resume support).
+    // Add whatever an earlier page left in IDB (resume support). What is in
+    // memory stays: a completed run has emptied it, and after an unfinished one
+    // it is at least as fresh as the stored copy.
     await this.hydrateRecords();
     // What this batch adds to a chain's "N photos uploaded" is what it finishes
     // beyond what an earlier, unfinished run left already done.
@@ -610,9 +653,19 @@ export class UploadEngineCore {
     } finally {
       // Always persist uploaded bytes to the DB — including partial final batches
       // (smaller than a full batch) and work completed before an interrupt/cancel.
-      await this.flushIdb();
-      await this.drainAllMetadata();
-      await this.flushIdb();
+      await this.journal.flush();
+      try {
+        await this.drainAllMetadata();
+      } catch (err) {
+        console.error("[upload:metadata] final save threw", err);
+      }
+      // Photos in storage that the gallery does not have are never a success,
+      // whatever got in the way. At a photo cap or a full plan they are waiting
+      // on the studio, and the pause says so already.
+      if (!this.cancelling && !this.capMetadataBlocked && this.hasUnsavedUploads() && !this.state.metadataSaveError) {
+        this.scheduleEmit({ isSavingMetadata: false, metadataSaveError: USER_FACING_UPLOAD_ERROR }, true);
+      }
+      await this.journal.flush();
       // SES-01: the run is over (finished, stopped or cancelled), so is its
       // session. Best effort: the server tolerates sessions never ended.
       if (this.uploadSessionId) {
@@ -855,6 +908,11 @@ export class UploadEngineCore {
    * skipped.
    */
   async resumePendingMetadata(): Promise<void> {
+    if (!this.runActive) this.resetOutcome();
+    await this.savePendingMetadata();
+  }
+
+  private async savePendingMetadata(): Promise<void> {
     await this.hydrateRecords();
     this.seedMetadataQueue();
     await this.drainAllMetadata();
@@ -863,7 +921,7 @@ export class UploadEngineCore {
 
   /** Retry the metadata save (if it errored), without re-uploading. */
   async retryMetadataSave(): Promise<void> {
-    await this.resumePendingMetadata();
+    await this.savePendingMetadata();
   }
 
   /** Retry a single failed file (re-compress + re-upload from scratch). */
@@ -880,18 +938,10 @@ export class UploadEngineCore {
       attempts: 0,
       lastError: undefined,
     });
-    await this.flushIdb();
-    this.records.set(recordId, {
-      ...rec,
-      status: "pending",
-      attempts: 0,
-      lastError: undefined,
-      updatedAt: Date.now(),
-    });
     // Single-file re-run — ensure the watermark is ready (run() isn't involved).
     await this.prepareWatermark();
     await this.processOneInput({ file, customFolderId: rec.customFolderId, folderName: rec.folderName });
-    await this.flushIdb();
+    await this.journal.flush();
     this.seedMetadataQueue();
     await this.drainAllMetadata();
   }
@@ -929,8 +979,8 @@ export class UploadEngineCore {
    * emit the state transition they want afterwards.
    */
   private async wipeAll(): Promise<void> {
-    await clearBooking(this.bookingId);
     this.records.clear();
+    await this.journal.clear();
     this.compressedBlobs.clear();
     this.thumbBlobs.clear();
     this.compressedSizes.clear();
@@ -1362,7 +1412,6 @@ export class UploadEngineCore {
 
     // Backend returns uploads in the same order it received them — one entry
     // per file, both URLs on the same entry, so this index pairing holds.
-    const idbPatches: Array<{ id: string; patch: Partial<UploadRecord> }> = [];
     for (let i = 0; i < recs.length; i++) {
       const rec = recs[i];
       const up = res.uploads[i];
@@ -1380,8 +1429,7 @@ export class UploadEngineCore {
         publicUrl: up.public_url,
         ...(thumbnailUrl ? { thumbnailUrl } : {}),
       };
-      idbPatches.push({ id: rec.id, patch });
-      this.records.set(rec.id, { ...rec, ...patch });
+      this.queueIdbUpdate(rec.id, patch);
       this.presignedQueue.push({
         signedAt: Date.now(),
         recordId: rec.id,
@@ -1405,9 +1453,6 @@ export class UploadEngineCore {
         // handle it per file, from the delivery key.
         deliveryKey: up.key,
       });
-    }
-    if (idbPatches.length > 0) {
-      await updateRecords(idbPatches);
     }
   }
 
@@ -1508,7 +1553,6 @@ export class UploadEngineCore {
         thumbnailUrl,
       };
       this.queueIdbUpdate(item.recordId, patch);
-      this.records.set(item.recordId, { ...rec, ...patch });
       console.log("[upload:presign] re-signed a stale URL before upload", {
         file: rec.filename,
         staleForSec,
@@ -1925,7 +1969,7 @@ export class UploadEngineCore {
       // Flush immediately: between here and the first part landing, a crash
       // would otherwise leave an upload id only B2 knows about — unresumable
       // AND un-abortable, i.e. billed forever.
-      await this.flushIdb();
+      await this.journal.flush();
     }
     this.activeMultiparts.set(recordId, { key, uploadId });
 
@@ -2370,14 +2414,12 @@ export class UploadEngineCore {
   private async stampUploadSession(recs: UploadRecord[]): Promise<void> {
     if (recs.every((r) => r.uploadSessionId)) return;
     const uploadSessionId = await this.ensureUploadSession();
-    const patches: Array<{ id: string; patch: Partial<UploadRecord> }> = [];
     for (let i = 0; i < recs.length; i++) {
       if (recs[i].uploadSessionId) continue;
       recs[i] = { ...recs[i], uploadSessionId };
-      this.records.set(recs[i].id, { ...(this.records.get(recs[i].id) ?? recs[i]), uploadSessionId });
-      patches.push({ id: recs[i].id, patch: { uploadSessionId } });
+      this.queueIdbUpdate(recs[i].id, { uploadSessionId });
     }
-    await updateRecords(patches);
+    await this.journal.flush();
   }
 
   private async flushOneMetadataChunk(): Promise<void> {
@@ -2452,10 +2494,11 @@ export class UploadEngineCore {
         },
       );
 
-      const savedPatches = recs.map((r) => ({ id: r.id, patch: { status: "saved" as const } }));
-      await updateRecords(savedPatches);
+      // The backend has these rows, so they are saved. Nothing after this point
+      // may turn that into a failed save.
       for (const r of recs) {
-        this.records.set(r.id, { ...r, status: "saved" });
+        this.chainSaved.add(r.id);
+        this.queueIdbUpdate(r.id, { status: "saved" });
         // The row is in the gallery; nothing will read this file again. Handles
         // are cheap, but a run is not a reason to hold every one of 7,000 of
         // them for its whole duration.
@@ -2517,15 +2560,11 @@ export class UploadEngineCore {
         const requeued = gone.map((r) => requeuedForUpload(r, now));
         for (const r of requeued) {
           this.records.set(r.id, r);
+          this.journal.mark(r.id);
           this.compressedSizes.delete(r.id);
           this.thumbSizes.delete(r.id);
           this.archiveSizes.delete(r.id);
           this.archiveChecksums.delete(r.id);
-        }
-        try {
-          await putRecords(requeued);
-        } catch (idbErr) {
-          console.warn("[upload:metadata] could not persist re-queued records", idbErr);
         }
         for (const id of [...ids].reverse()) {
           if (this.records.get(id)?.status === "uploaded") this.metadataPendingIds.unshift(id);
@@ -2577,7 +2616,7 @@ export class UploadEngineCore {
 
     // Metadata still owes the backend for some uploaded rows (chunk failed or
     // pending) — keep all state and let a later run / mount auto-resume finish it.
-    if (all.some((r) => r.status === "uploaded")) return;
+    if (this.hasUnsavedUploads()) return;
 
     // Only wipe the slate when the *entire* batch made it to the gallery. If
     // anything is still pending/failed (cancelled, paused, or a transient error),
@@ -2586,8 +2625,8 @@ export class UploadEngineCore {
     // fingerprint in the compression loop) and never re-uploads what's already in.
     const fullyComplete = all.length > 0 && all.every((r) => r.status === "saved");
     if (fullyComplete) {
-      await clearBooking(this.bookingId);
       this.records.clear();
+      await this.journal.clear();
     }
     this.scheduleEmit({ isSavingMetadata: false, metadataSaveError: null }, true);
   }
@@ -2627,6 +2666,7 @@ export class UploadEngineCore {
     // A fresh chain: the counters and folder memory belong to the last one.
     if (!this.runActive && !this.state.isUploading) {
       this.chainFolders.clear();
+      this.resetOutcome();
       this.setQueue({ donePhotosBefore: 0, finishedBatches: 0 });
     }
     while (this.batchQueue.length > 0 && !this.queueHold) {
@@ -2747,8 +2787,18 @@ export class UploadEngineCore {
   }
 
   private async hydrateRecords(): Promise<void> {
-    const persisted = await safeListByBooking(this.bookingId);
-    for (const r of persisted) this.records.set(r.id, r);
+    for (const r of await this.journal.load()) {
+      const inMemory = this.records.get(r.id);
+      // The stored copy can be behind (writes were lost), never the reverse for
+      // this tab's own work: an older copy must not undo what memory knows.
+      if (!inMemory || r.updatedAt > inMemory.updatedAt) this.records.set(r.id, r);
+    }
+  }
+
+  /** Bytes in storage that no gallery row names yet. */
+  private hasUnsavedUploads(): boolean {
+    for (const r of this.records.values()) if (r.status === "uploaded") return true;
+    return false;
   }
 
   /**
@@ -2780,7 +2830,6 @@ export class UploadEngineCore {
       inputs.map((inp) => inp.file),
       alreadyUploaded,
     );
-    const toWrite: UploadRecord[] = [];
     const fuzzySkipped: string[] = [];
     const ambiguous: string[] = [];
     for (let i = 0; i < inputs.length; i++) {
@@ -2804,12 +2853,13 @@ export class UploadEngineCore {
       // that no folder shows and that every later run skipped as "already there".
       if (existing?.status === "uploaded" && existing.customFolderId !== inp.customFolderId) {
         const retargeted: UploadRecord = { ...existing, customFolderId: inp.customFolderId, folderName: inp.folderName, updatedAt: Date.now() };
-        toWrite.push(retargeted);
         this.records.set(id, retargeted);
+        this.journal.mark(id);
         continue;
       }
       // Already done locally (resume): leave the record — and any `dedupeMatch`
       // an earlier selection wrote — exactly as it stands.
+      if (existing?.status === "saved" && !this.chainSaved.has(id)) this.chainSavedBefore.add(id);
       if (existing && (existing.status === "uploaded" || existing.status === "saved")) continue;
       if (decisions[i].ambiguous) ambiguous.push(inp.file.name);
       const record: UploadRecord = existing ?? {
@@ -2846,10 +2896,12 @@ export class UploadEngineCore {
         updatedAt: Date.now(),
       };
       if (match === "fuzzy") fuzzySkipped.push(inp.file.name);
-      toWrite.push(next);
+      if (match) this.chainSaved.add(id);
       this.records.set(id, next);
+      this.journal.mark(id);
     }
-    await putRecords(toWrite);
+    // Not awaited: resume support must not hold up (or stop) the upload.
+    void this.journal.flush();
 
     // Distinct from the exact-match path, which stays silent by design. These
     // two lines are the audit trail for a skip decision nobody confirmed.
@@ -2891,32 +2943,12 @@ export class UploadEngineCore {
 
   /* ── batched IDB + debounced progress ───────────────────────── */
 
+  /** Change a record: in memory now, in the journal with its next flush. */
   private queueIdbUpdate(id: string, patch: Partial<UploadRecord>): void {
-    const existing = this.idbPending.get(id) ?? {};
-    this.idbPending.set(id, { ...existing, ...patch });
-    this.scheduleIdbFlush();
-  }
-
-  private scheduleIdbFlush(): void {
-    if (this.idbFlushTimer) return;
-    this.idbFlushTimer = setTimeout(() => {
-      this.idbFlushTimer = null;
-      void this.flushIdb();
-    }, IDB_FLUSH_MS);
-  }
-
-  private async flushIdb(): Promise<void> {
-    this.idbFlushChain = this.idbFlushChain.then(async () => {
-      if (this.idbFlushTimer) {
-        clearTimeout(this.idbFlushTimer);
-        this.idbFlushTimer = null;
-      }
-      if (this.idbPending.size === 0) return;
-      const batch = Array.from(this.idbPending.entries()).map(([id, patch]) => ({ id, patch }));
-      this.idbPending.clear();
-      await updateRecords(batch);
-    });
-    await this.idbFlushChain;
+    const rec = this.records.get(id);
+    if (!rec) return;
+    this.records.set(id, { ...rec, ...patch, updatedAt: Date.now() });
+    this.journal.mark(id);
   }
 
   private scheduleEmit(patch: Partial<EngineProgress> = {}, immediate = false): void {
@@ -3125,10 +3157,4 @@ export async function ensureFolders(
     }),
   );
   return applyCreatedFolders(folderNames, existingMap, out, created);
-}
-
-/** Resumable: list IDB records that still need work for a given booking. */
-export async function listResumableRecords(bookingId: string): Promise<UploadRecord[]> {
-  const all = await listByBooking(bookingId);
-  return all.filter((r) => r.status === "pending" || r.status === "compressed" || r.status === "uploaded" || r.status === "failed");
 }

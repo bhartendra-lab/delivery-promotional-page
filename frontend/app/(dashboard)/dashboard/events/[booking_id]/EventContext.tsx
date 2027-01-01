@@ -76,6 +76,10 @@ export type { EventMeta };
 /** SES-01: what the Media view is narrowed to. `label` is what the bar says. */
 export type OriginFilter = { kind: "session" | "device"; id: string; label: string };
 
+/** What asked for the upload dialog from outside the Media tab. */
+export type UploadRequestSurface = "header" | "link" | "after_failure";
+export type UploadRequest = { surface: UploadRequestSurface };
+
 export type EventContextValue = {
   bookingId: string;
   meta: EventMeta;
@@ -253,10 +257,12 @@ export type EventContextValue = {
   toggleCover: () => void;
   /** Opens the edit event details sheet (name, type, date, expiry). */
   openEdit: () => void;
-  /** Counts up each time something outside the Media tab asks for the upload dialog (the page header's Upload, a link). */
-  uploadRequest: number;
-  /** Asks for the upload dialog: the Media tab opens it, switching to that tab first when needed. */
-  requestUpload: () => void;
+  /** Set when something outside the Media tab asks for the upload dialog (the page header's Upload, a link), until that tab has taken it. */
+  uploadRequest: UploadRequest | null;
+  /** The Media tab took the request, so coming back to the tab later does not open the dialog again. */
+  uploadRequestTaken: () => void;
+  /** Asks for the upload dialog: the Media tab opens it, switching to that tab first when needed. `surface` says what asked, for analytics. */
+  requestUpload: (surface: UploadRequestSurface) => void;
   /** The gallery link is switched on for guests (the event is published and not deactivated). */
   galleryLive: boolean;
   /** Opens one of the page's tabs. */

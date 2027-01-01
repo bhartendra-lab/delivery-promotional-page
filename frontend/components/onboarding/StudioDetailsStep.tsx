@@ -22,7 +22,8 @@ import {
 } from "@/lib/studio-about";
 import { Button } from "@/components/ui/Button";
 import { PhoneInput } from "@/components/ui/PhoneInput";
-import { isValidPhone, phoneFieldValue } from "@/lib/phone";
+import { phoneFieldValue } from "@/lib/phone";
+import { missingStudioDetails, STUDIO_DETAILS_MESSAGES, type StudioDetailsField } from "@/lib/studio-details-check";
 
 /**
  * The optional Referral code, attached when the step is submitted (lib/referral.ts
@@ -77,6 +78,13 @@ export function StudioDetailsStep({
   const [source, setSource] = useState<AcquisitionSource | "">((initial?.details.acquisitionSource as AcquisitionSource | "") ?? "");
   const [sourceOther, setSourceOther] = useState(initial?.details.acquisitionSourceOther ?? "");
   const [aboutErrors, setAboutErrors] = useState<{ city?: string; source?: string; other?: string }>({});
+  // The required fields still empty when the button was last tapped, each cleared as it changes.
+  const [missing, setMissing] = useState<StudioDetailsField[]>([]);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
+  const cityRef = useRef<HTMLInputElement>(null);
+  const stateRef = useRef<HTMLSelectElement>(null);
+  const otherRef = useRef<HTMLInputElement>(null);
   const cityListId = useId();
   const referralInputRef = useRef<HTMLInputElement>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -107,11 +115,15 @@ export function StudioDetailsStep({
     };
   }, []);
 
-  const validPhone = !needsNumber || isValidPhone(phone);
   // A typed city we cannot place asks for its state, on this same step.
   const cityState = stateForCity(city);
   const needsState = stateAsked || (city.trim().length > 2 && !cityState);
-  const canSubmit = studioName.trim().length > 0 && city.trim().length > 0 && validPhone && (!needsState || !!stateCode || !!cityState) && !submitting;
+  const missingMessage = (field: StudioDetailsField) => (missing.includes(field) ? STUDIO_DETAILS_MESSAGES[field] : undefined);
+  const nameError = missingMessage("studioName");
+  const phoneError = missingMessage("phone");
+  const cityError = missingMessage("city") ?? aboutErrors.city;
+  const stateError = missingMessage("state");
+  const clearMissing = (...fields: StudioDetailsField[]) => setMissing((m) => m.filter((f) => !fields.includes(f)));
   const showReferral = referralOpen || referral.source === "link" || sourceBringsReferralCode(source) || !!referral.code;
 
   /** The "Referred by a studio" answer brings the optional Referral code into focus, after it has had a moment to appear. */
@@ -149,10 +161,20 @@ export function StudioDetailsStep({
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!canSubmit) return;
+    if (submitting) return;
+    const stillMissing = missingStudioDetails({ studioName, needsNumber, phone, city, stateRequired: needsState && !cityState, stateCode });
     const problems = validateStudioAbout({ city, acquisitionSource: source, acquisitionSourceOther: sourceOther });
+    setMissing(stillMissing);
     setAboutErrors(problems);
-    if (problems.city || problems.source || problems.other) return;
+    if (stillMissing.length > 0) {
+      const fields = { studioName: nameRef, phone: phoneRef, city: cityRef, state: stateRef };
+      fields[stillMissing[0]].current?.focus();
+      return;
+    }
+    if (problems.city || problems.source || problems.other) {
+      (problems.city ? cityRef : otherRef).current?.focus();
+      return;
+    }
     setSubmitting(true);
     setError(null);
     const details: StudioDetailsInput = {
@@ -181,31 +203,39 @@ export function StudioDetailsStep({
   return (
     <>
       <div className="space-y-1.5">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[var(--color-brand-muted)]">
-          Set up your studio
-        </p>
-        <h2 className="text-2xl font-bold text-[var(--color-brand-ink)]">Tell us about your studio</h2>
+        <h2 className="text-2xl font-bold text-[var(--color-brand-ink)]">Set up your photography studio</h2>
         <p className="text-sm text-[var(--color-brand-muted)]">
           {needsNumber
-            ? "Your studio name, city and WhatsApp number. Delivery notifications and client replies go to this number."
-            : "Just your studio name and city. That's all we need to get you started."}
+            ? "Your studio name, city and WhatsApp number."
+            : "Two details and you are in."}
         </p>
       </div>
 
-      <form onSubmit={submit} className="mt-7 space-y-4">
+      <form onSubmit={submit} noValidate className="mt-7 space-y-4">
         <label className="block">
           <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.1em] text-[var(--color-brand-muted)]">
             Studio name
             <span aria-hidden="true" className="ml-0.5 text-[var(--color-brand-danger)]">*</span>
           </span>
           <input
+            ref={nameRef}
             type="text"
             value={studioName}
-            onChange={(e) => setStudioName(e.target.value)}
+            onChange={(e) => {
+              setStudioName(e.target.value);
+              clearMissing("studioName");
+            }}
             required
             placeholder="e.g. Radiant Studios"
-            className="brand-focus h-11 w-full rounded-field border border-[var(--color-brand-control)] bg-[var(--color-brand-bg)] px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/70"
+            aria-invalid={nameError ? true : undefined}
+            aria-describedby={nameError ? "studio-name-error" : undefined}
+            className="brand-focus h-11 w-full rounded-field border border-[var(--color-brand-control)] bg-[var(--color-brand-bg)] px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/70 aria-[invalid=true]:border-[var(--color-brand-danger)]"
           />
+          {nameError && (
+            <p id="studio-name-error" className="mt-1.5 text-xs text-[var(--color-brand-danger)]">
+              {nameError}
+            </p>
+          )}
         </label>
 
         {needsNumber && (
@@ -214,7 +244,27 @@ export function StudioDetailsStep({
             WhatsApp number
             <span aria-hidden="true" className="ml-0.5 text-[var(--color-brand-danger)]">*</span>
           </label>
-          <PhoneInput id={phoneFieldId} value={phone} onChange={setPhone} required className="[&>div:first-child]:h-11" />
+          <PhoneInput
+            id={phoneFieldId}
+            inputRef={phoneRef}
+            value={phone}
+            onChange={(next) => {
+              setPhone(next);
+              clearMissing("phone");
+            }}
+            required
+            invalid={Boolean(phoneError)}
+            aria-describedby={phoneError ? "studio-phone-error studio-phone-help" : "studio-phone-help"}
+            className="[&>div:first-child]:h-11"
+          />
+          {phoneError && (
+            <p id="studio-phone-error" className="mt-1.5 text-xs text-[var(--color-brand-danger)]">
+              {phoneError}
+            </p>
+          )}
+          <p id="studio-phone-help" className="type-meta mt-1.5">
+            Delivery notifications and client replies go to this number.
+          </p>
         </div>
         )}
 
@@ -224,18 +274,21 @@ export function StudioDetailsStep({
             <span aria-hidden="true" className="ml-0.5 text-[var(--color-brand-danger)]">*</span>
           </span>
           <input
+            ref={cityRef}
             type="text"
             value={city}
             onChange={(e) => {
               setCity(e.target.value.slice(0, CITY_MAX));
               setAboutErrors((x) => ({ ...x, city: undefined }));
+              // The state question depends on the city, so its message goes too.
+              clearMissing("city", "state");
             }}
             list={cityListId}
             autoComplete="address-level2"
             placeholder="e.g. Bhopal"
-            aria-invalid={aboutErrors.city ? true : undefined}
-            aria-describedby={aboutErrors.city ? "studio-city-error" : undefined}
-            className="brand-focus h-11 w-full rounded-field border border-[var(--color-brand-control)] bg-[var(--color-brand-bg)] px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/70"
+            aria-invalid={cityError ? true : undefined}
+            aria-describedby={cityError ? "studio-city-error" : undefined}
+            className="brand-focus h-11 w-full rounded-field border border-[var(--color-brand-control)] bg-[var(--color-brand-bg)] px-3 text-sm text-[var(--color-brand-ink)] outline-none placeholder:text-[var(--color-brand-muted)]/70 aria-[invalid=true]:border-[var(--color-brand-danger)]"
           />
           {/* Suggestions only: any text is accepted, for a town not on the list. */}
           <datalist id={cityListId}>
@@ -243,9 +296,9 @@ export function StudioDetailsStep({
               <option key={c} value={c} />
             ))}
           </datalist>
-          {aboutErrors.city && (
+          {cityError && (
             <p id="studio-city-error" className="mt-1.5 text-xs text-[var(--color-brand-danger)]">
-              {aboutErrors.city}
+              {cityError}
             </p>
           )}
         </label>
@@ -257,10 +310,16 @@ export function StudioDetailsStep({
               <span aria-hidden="true" className="ml-0.5 text-[var(--color-brand-danger)]">*</span>
             </span>
             <select
+              ref={stateRef}
               value={stateCode}
-              onChange={(e) => setStateCode(e.target.value)}
+              onChange={(e) => {
+                setStateCode(e.target.value);
+                clearMissing("state");
+              }}
               required
-              className="brand-focus h-11 w-full cursor-pointer rounded-field border border-[var(--color-brand-control)] bg-[var(--color-brand-bg)] px-3 text-sm text-[var(--color-brand-ink)] outline-none"
+              aria-invalid={stateError ? true : undefined}
+              aria-describedby={stateError ? "studio-state-error" : undefined}
+              className="brand-focus h-11 w-full cursor-pointer rounded-field border border-[var(--color-brand-control)] bg-[var(--color-brand-bg)] px-3 text-sm text-[var(--color-brand-ink)] outline-none aria-[invalid=true]:border-[var(--color-brand-danger)]"
             >
               <option value="">Choose your state</option>
               {gstStateOptions(stateCode).map((st) => (
@@ -269,6 +328,11 @@ export function StudioDetailsStep({
                 </option>
               ))}
             </select>
+            {stateError && (
+              <p id="studio-state-error" className="mt-1.5 text-xs text-[var(--color-brand-danger)]">
+                {stateError}
+              </p>
+            )}
             <p className="mt-1.5 text-xs text-[var(--color-brand-muted)]">So your invoices carry the right GST.</p>
           </label>
         )}
@@ -304,6 +368,7 @@ export function StudioDetailsStep({
               Tell us in a few words
             </span>
             <input
+              ref={otherRef}
               type="text"
               value={sourceOther}
               onChange={(e) => {
@@ -391,7 +456,7 @@ export function StudioDetailsStep({
 
         <Button size="lg"
           type="submit"
-          disabled={!canSubmit}
+          disabled={submitting}
           className="w-full"
         >
           {needsNumber ? (
@@ -406,6 +471,11 @@ export function StudioDetailsStep({
           )}
         </Button>
       </form>
+
+      {/* Wedding guests reach this step too: the same quiet line as the login page. */}
+      <p className="mt-4 text-balance text-center text-[13px] leading-relaxed text-[var(--color-brand-muted)]">
+        Wedding guest? Open your photographer&apos;s link.
+      </p>
     </>
   );
 }

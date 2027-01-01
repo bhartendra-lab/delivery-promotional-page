@@ -28,6 +28,7 @@ import { UploadModal, walkDirectoryItems, type UploadFolderOption, type UploadMo
 import { StopUploadDialog } from "@/components/dashboard/StopUploadDialog";
 import { batchTierLabel, queueReservation, type UploadBatchSummary } from "@/lib/r2-upload/upload-queue";
 import { photoCapWeight4k, uploadUnitsForSelection } from "@/lib/photo-cap";
+import { onTouchUploadDevice } from "@/lib/upload-device";
 import { useGalleryShare } from "@/components/dashboard/useGalleryShare";
 import { missingNumberWho } from "@/lib/dashboard-home";
 import { UploadProgress } from "./UploadProgress";
@@ -35,9 +36,11 @@ import { MediaGrid } from "./MediaGrid";
 import { CoverBanner } from "./CoverBanner";
 import { decisionLine, requestChip } from "@/lib/change-request";
 import { CoverPositionModal } from "./CoverPositionModal";
-import { useEvent, ALL_MEDIA_ID } from "./EventContext";
+import { useEvent, ALL_MEDIA_ID, type UploadRequest } from "./EventContext";
 import { SortDropdown } from "./SortDropdown";
 import { OriginFilterBar, OriginFilterButton } from "./OriginFilter";
+import { trackEvent } from "@/lib/analytics";
+import { eventStateWord } from "@/lib/analytics-params";
 import { WatermarkReminderDialog } from "./WatermarkReminderDialog";
 import { useReminders } from "@/components/dashboard/RemindersProvider";
 import { DELIVERY_PREFERENCE_DEFAULTS } from "@/lib/delivery-preferences";
@@ -103,6 +106,7 @@ export function MediaTab({ loading }: { loading: boolean }) {
     openChangeRequest,
     coverOpen,
     uploadRequest,
+    uploadRequestTaken,
     toast,
   } = useEvent();
 
@@ -122,11 +126,13 @@ export function MediaTab({ loading }: { loading: boolean }) {
   // that message instead (openUpload), unless the database switch lets them.
   const phoneBlocked = usePhoneUploadBlocked();
   const [appPromptOpen, setAppPromptOpen] = useState(false);
-  // Directory (folder) uploads need <input webkitdirectory>, which mobile
-  // browsers don't support — steer those to the plain multi-file picker.
+  // Directory (folder) uploads need <input webkitdirectory>. Phone browsers have it
+  // too, so the phone wording goes by onPhone below, not by this.
   const [dirSupported] = useState(
     () => typeof document === "undefined" || "webkitdirectory" in document.createElement("input"),
   );
+  // Phones and tablets are asked for photos, not for a folder to drop (see lib/upload-device).
+  const [onPhone] = useState(onTouchUploadDevice);
   /* The gear-icon Preferences dialog now lives on the Access & Sharing tab:
      this tab is about FILES, and what a Guest may do with them belongs beside
      the link that lets them in. The upload dialog still carries its own copy of
@@ -191,6 +197,16 @@ export function MediaTab({ loading }: { loading: boolean }) {
     : totalCount > 0
     ? "populated"
     : "empty";
+
+  // First uploads are what the upload events are read for, so each says whether the event had photos yet.
+  const eventState = eventStateWord(totalCount);
+  // Once per opening of this tab: an upload that fails comes back to the empty event without counting again.
+  const emptySeen = useRef(false);
+  useEffect(() => {
+    if (state !== "empty" || emptySeen.current) return;
+    emptySeen.current = true;
+    trackEvent("empty_event_viewed");
+  }, [state]);
 
   const folderRows: FolderRow[] = useMemo(() => {
     if (folders.length === 0) return [];
@@ -432,6 +448,14 @@ export function MediaTab({ loading }: { loading: boolean }) {
     [pendingCover, setCoverFromFile, setCoverFromUrl],
   );
 
+  const showUploadDialog = useCallback(
+    (intent: UploadIntent) => {
+      trackEvent("upload_dialog_opened", { step: intent.step, event_state: eventState });
+      setUploadIntent(intent);
+    },
+    [eventState],
+  );
+
   // Both entry points route through this: while `reminderStatus.watermark.
   // should_show` is true, the intent is stashed instead of opened directly
   // and the reminder dialog takes over — Skip commits it straight into the
@@ -443,12 +467,13 @@ export function MediaTab({ loading }: { loading: boolean }) {
       if (phoneBlocked) {
         setAppPromptOpen(true);
       } else if (reminderStatus?.watermark.should_show) {
+        trackEvent("watermark_reminder_shown", { event_state: eventState });
         setPendingUploadIntent(intent);
       } else {
-        setUploadIntent(intent);
+        showUploadDialog(intent);
       }
     },
-    [reminderStatus, phoneBlocked],
+    [reminderStatus, phoneBlocked, eventState, showUploadDialog],
   );
 
   const handleUploadMore = useCallback(() => {
@@ -472,27 +497,31 @@ export function MediaTab({ loading }: { loading: boolean }) {
   // folders yet, so it goes straight to picking; otherwise Upload asks where the photos go
   // (or uploads straight into the open folder), as the Upload button always did.
   // During an upload it opens all the same: the new batch joins the queue.
-  const seenUploadRequest = useRef(0);
+  const seenUploadRequest = useRef<UploadRequest | null>(null);
   useEffect(() => {
-    if (uploadRequest <= seenUploadRequest.current || state === "loading") return;
+    if (!uploadRequest || uploadRequest === seenUploadRequest.current || state === "loading") return;
     seenUploadRequest.current = uploadRequest;
+    uploadRequestTaken();
     // An empty event on a phone already shows the app message on the page.
     if (phoneBlocked && state === "empty") return;
+    // Counted here rather than where it was asked: only now is it known whether the event has photos.
+    trackEvent("upload_pressed", { surface: uploadRequest.surface, event_state: eventState });
     // eslint-disable-next-line react-hooks/set-state-in-effect -- opens the dialog once per request made from outside this tab
     if (state === "empty" || folders.length === 0) handleBulkUpload();
     else handleUploadMore();
-  }, [uploadRequest, state, folders.length, phoneBlocked, handleBulkUpload, handleUploadMore]);
+  }, [uploadRequest, uploadRequestTaken, state, eventState, folders.length, phoneBlocked, handleBulkUpload, handleUploadMore]);
 
   // "Queue another upload" on the progress card.
   const handleQueueAnother = useCallback(() => {
+    trackEvent("upload_pressed", { surface: "progress_card", event_state: eventState });
     if (folders.length === 0) handleBulkUpload();
     else handleUploadMore();
-  }, [folders.length, handleBulkUpload, handleUploadMore]);
+  }, [folders.length, eventState, handleBulkUpload, handleUploadMore]);
 
   const handleWatermarkReminderSkip = useCallback(() => {
-    if (pendingUploadIntent) setUploadIntent(pendingUploadIntent);
+    if (pendingUploadIntent) showUploadDialog(pendingUploadIntent);
     setPendingUploadIntent(null);
-  }, [pendingUploadIntent]);
+  }, [pendingUploadIntent, showUploadDialog]);
 
   const closeUploadModal = useCallback(() => {
     setUploadIntent(null);
@@ -505,10 +534,12 @@ export function MediaTab({ loading }: { loading: boolean }) {
   //
   // Stops everything: the running batch and any queued behind it.
   const handleCancelUpload = useCallback(async () => {
+    // The event's own state, not the engine's saved count: that one also counts photos from earlier uploads.
+    trackEvent("upload_cancelled", { event_state: eventState });
     const clearedQueued = engine.queue.pending.length;
     const { savedCount } = await engine.cancelUpload();
     setCancelSummary({ saved: savedCount, clearedQueued });
-  }, [engine]);
+  }, [engine, eventState]);
 
   /** Stop pressed. With uploads queued behind this one, ask whether the next should start. */
   const requestStop = useCallback(() => {
@@ -520,13 +551,14 @@ export function MediaTab({ loading }: { loading: boolean }) {
   const handleStopAndStartNext = useCallback(async () => {
     setStopDialogOpen(false);
     const next = engine.queue.pending[0];
+    trackEvent("upload_cancelled", { event_state: eventState });
     const { savedCount } = await engine.cancelAndStartNext();
     toast(
       `${savedCount > 0 ? `Stopped — ${savedCount.toLocaleString("en-IN")} photo${savedCount === 1 ? "" : "s"} kept. ` : "Stopped. "}` +
         (next ? `Starting “${next.label}”.` : "Starting the next upload."),
       "success",
     );
-  }, [engine, toast]);
+  }, [engine, eventState, toast]);
 
   // Folders and media scroll independently. When the cursor is over the
   // folders column and it has no (more) room to scroll in the wheel's
@@ -678,13 +710,18 @@ export function MediaTab({ loading }: { loading: boolean }) {
         {state === "loading" && <LoadingBody />}
         {state === "empty" && (
           <EmptyEvent
-            onChooseFiles={handleBulkUpload}
+            onChooseFiles={() => {
+              trackEvent("upload_pressed", { surface: "empty_event", event_state: eventState });
+              handleBulkUpload();
+            }}
             onDropFiles={(files) => {
+              trackEvent("upload_pressed", { surface: "empty_event_drop", event_state: eventState });
               setDroppedFiles(files);
               handleBulkUpload();
             }}
             dirSupported={dirSupported}
             phoneBlocked={phoneBlocked}
+            onPhone={onPhone}
           />
         )}
         {state === "uploading" && (
@@ -785,6 +822,7 @@ export function MediaTab({ loading }: { loading: boolean }) {
         sessionWatermark={engine.sessionWatermark}
         eventType={meta.type}
         initialFiles={droppedFiles}
+        eventState={eventState}
         queueAhead={queueAhead}
         onStart={(plan) => {
           // Starts now when nothing is uploading; otherwise joins the queue.
@@ -912,12 +950,15 @@ function EmptyEvent({
   onDropFiles,
   dirSupported,
   phoneBlocked,
+  onPhone,
 }: {
   onChooseFiles: () => void;
   onDropFiles: (files: File[]) => void;
   dirSupported: boolean;
   /** A phone, where photos are added with the Studio app: that message takes the drop zone's place. */
   phoneBlocked: boolean;
+  /** Phones and tablets: asks for photos, since there is nothing to drop. */
+  onPhone: boolean;
 }) {
   const { bookingId, meta, galleryLive, goToTab } = useEvent();
   const share = useGalleryShare({ name: meta.name, unique_identifier: meta.uniqueIdentifier, background_image: meta.backgroundImage });
@@ -986,12 +1027,16 @@ function EmptyEvent({
         <span className="inline-flex h-14 w-14 items-center justify-center rounded-card bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta-deep)]">
           <IconUpload size={26} />
         </span>
-        <h3 className="text-[20px] font-bold tracking-tight text-[var(--color-brand-ink)]">Drop the shoot folder here</h3>
+        <h3 className="text-[20px] font-bold tracking-tight text-[var(--color-brand-ink)]">
+          {onPhone ? "Add your first photos" : "Drop the shoot folder here"}
+        </h3>
         <p className="type-body max-w-[420px]">
-          {dirSupported ? "Folders inside it become folders in the gallery." : "Folder uploads that keep your subfolders are available on desktop."}
+          {onPhone
+            ? "Choose them from this device. You can add more later, from here or from a computer."
+            : dirSupported ? "Folders inside it become folders in the gallery." : "Folder uploads that keep your subfolders are available on desktop."}
         </p>
         <Button size="touch" onClick={onChooseFiles} className="mt-1 px-5">
-          Choose files
+          {onPhone ? "Choose photos" : "Choose files"}
         </Button>
         <p className="type-meta">JPG · PNG · HEIC · WebP · no size limit</p>
       </div>

@@ -55,6 +55,8 @@ import {
   type EventMeta,
   type LikedFilters,
   type OriginFilter,
+  type UploadRequest,
+  type UploadRequestSurface,
 } from "./EventContext";
 import { EventTabStrip, type TabId } from "./EventTabStrip";
 import { LivePill, type LivePillValidity } from "./LivePill";
@@ -72,6 +74,9 @@ import {
 import { TypeConfirmModal } from "./TypeConfirmModal";
 import { IconArchive, IconLock } from "./icons";
 import { UploadSuccessModal } from "./UploadSuccessModal";
+import { UploadFailedModal } from "./UploadFailedModal";
+import { describeBrowser } from "@/lib/download/failure";
+import { uploadFailureEvents, uploadFailureOf, uploadLogEvent, type UploadFailure } from "@/lib/upload-failure";
 import { GalleryStatusChip } from "./GalleryStatusChip";
 import { galleryGettingReady } from "@/lib/gallery-processing";
 import { trackEvent } from "@/lib/analytics";
@@ -144,7 +149,7 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
   // and the edit sheet, so their state lives up here with the header.
   const [coverOpen, setCoverOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
-  const [uploadRequest, setUploadRequest] = useState(0);
+  const [uploadRequest, setUploadRequest] = useState<UploadRequest | null>(null);
   const [pub, setPub] = useState<PublishInfo>(DEFAULT_PUB);
   // Pay per event validity, and whether the extend dialog is open. The ref
   // holds the freshest answer for the dialog's confirmation poll, which reads
@@ -155,7 +160,9 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
   const [pendingValidity, setPendingValidity] = useState<PendingValidityInfo | null>(null);
   const [extendOpen, setExtendOpen] = useState(false);
   /** Set when an upload run completes: opens the "Your gallery is live" dialog. */
-  const [banner, setBanner] = useState<{ count: number } | null>(null);
+  const [banner, setBanner] = useState<{ count: number; failure: UploadFailure | null } | null>(null);
+  // The last upload ended and none of its photos reached the gallery.
+  const [uploadFailure, setUploadFailure] = useState<UploadFailure | null>(null);
   const [coverBusy, setCoverBusy] = useState(false);
   // Requests to change a locked event name or cover, and the dialog to make one.
   const [changeRequests, setChangeRequests] = useState<ChangeRequest[]>([]);
@@ -391,10 +398,11 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
     setCoverOpen((v) => !v);
   }, [onTabChange]);
   const openEdit = useCallback(() => setEditOpen(true), []);
-  const requestUpload = useCallback(() => {
+  const requestUpload = useCallback((surface: UploadRequestSurface) => {
     onTabChange("media");
-    setUploadRequest((n) => n + 1);
+    setUploadRequest({ surface });
   }, [onTabChange]);
+  const uploadRequestTaken = useCallback(() => setUploadRequest(null), []);
 
   // Load the first page whenever the view changes (initial paint, folder switch,
   // switching to/from the Smart Selects tab, or a `mediaSort` change — the latter
@@ -639,45 +647,66 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
   // banner. Purely informational — the pipeline is already embedding + syncing
   // the new photos (the pill shows "Syncing" until the backend reports done).
   const wasActiveRef = useRef(false);
-  // How many photos this run finished, kept while it is active: the engine
-  // resets its counters when it stops, and the dialog should say "N photos
-  // uploaded" about THIS run, not the whole gallery. A chain of queued batches
-  // is one run here (the engine holds `isUploading` across the hand-overs),
-  // so the earlier batches' photos are added on.
-  const runDoneRef = useRef(0);
-  const queueDoneBefore = engine.queue.donePhotosBefore;
+  const saveFailed = engine.progress.metadataSaveError !== null;
+  const { getOutcome, retryMetadataSave } = engine;
+  const finishRun = useCallback(
+    async (saveRefused: boolean) => {
+      // The engine's own account, read before anything else can start. Never
+      // browser storage: Safari can lose it mid-upload, and an empty answer
+      // from it once read as "nothing failed".
+      const outcome = getOutcome();
+      const failure = uploadFailureOf(outcome.records, outcome.startedAt, saveRefused);
+      // Only photos the gallery has count. Those an earlier upload put there
+      // are left out after a failure, where they would hide that this one
+      // added nothing.
+      const added = failure ? outcome.saved : outcome.saved + outcome.savedBefore;
+      // All three run together: the media/booking refresh drives the visible
+      // hand-off, while the usage re-read settles alongside it. This used to
+      // be a full R2 re-walk (settleStorage) on every single completed
+      // upload — redundant now that create-media meters incrementally.
+      await Promise.all([
+        reload(),
+        reloadBooking(),
+        refreshDlpUsage(),
+        // A finished run can have introduced a tier the event did not hold.
+        refreshArchiveTiers(),
+        // The photos just uploaded are now being read: what the dialog and
+        // the status chip say comes from this one read.
+        readGalleryStatus(),
+      ]);
+      const browser = describeBrowser(navigator.userAgent);
+      if (failure) for (const params of uploadFailureEvents(failure, added, browser)) trackEvent("upload_failed", params);
+      if (outcome.journal) trackEvent("upload_log_lost", uploadLogEvent(outcome.journal, browser));
+      if (failure && added === 0) setUploadFailure(failure);
+      if (added > 0) {
+        trackEvent("upload_completed", { photo_count_bucket: photoCountBucket(added) });
+        setBanner({ count: added, failure });
+      }
+    },
+    [getOutcome, reload, reloadBooking, refreshDlpUsage, refreshArchiveTiers, readGalleryStatus],
+  );
+  // "Try again" on a refused save reports its own result: a quick save can
+  // start and finish between two progress updates, so the effect below would
+  // miss it, and one it did see would be reported twice.
+  const retryingSaveRef = useRef(false);
+  const retrySave = useCallback(
+    async () => {
+      if (retryingSaveRef.current) return;
+      retryingSaveRef.current = true;
+      try {
+        await retryMetadataSave();
+        await finishRun(true);
+      } finally {
+        retryingSaveRef.current = false;
+      }
+    },
+    [retryMetadataSave, finishRun],
+  );
   useEffect(() => {
     const isActive = engine.progress.isUploading || engine.progress.isSavingMetadata;
-    if (isActive) runDoneRef.current = Math.max(runDoneRef.current, queueDoneBefore + engine.progress.photosDone);
-    if (wasActiveRef.current && !isActive) {
-      const ranDone = runDoneRef.current;
-      runDoneRef.current = 0;
-      void (async () => {
-        // All three run together: the media/booking refresh drives the visible
-        // hand-off, while the usage re-read settles alongside it. This used to
-        // be a full R2 re-walk (settleStorage) on every single completed
-        // upload — redundant now that create-media meters incrementally.
-        const [list, fresh] = await Promise.all([
-          reload(),
-          reloadBooking(),
-          refreshDlpUsage(),
-          // A finished run can have introduced a tier the event did not hold.
-          refreshArchiveTiers(),
-          // The photos just uploaded are now being read: what the dialog and
-          // the status chip say comes from this one read.
-          readGalleryStatus(),
-        ]);
-        // Prefer the backend's unsynced counter (photos still processing);
-        // fall back to the booking-wide total from the refresh.
-        const added = ranDone || (fresh?.unsyncedCount || 0) || totalCountRef.current || list.length;
-        if (added > 0) {
-          trackEvent("upload_completed", { photo_count_bucket: photoCountBucket(added) });
-          setBanner({ count: added });
-        }
-      })();
-    }
+    if (wasActiveRef.current && !isActive && !retryingSaveRef.current) void finishRun(saveFailed);
     wasActiveRef.current = isActive;
-  }, [engine.progress.isUploading, engine.progress.isSavingMetadata, engine.progress.photosDone, queueDoneBefore, reload, reloadBooking, refreshDlpUsage, refreshArchiveTiers, readGalleryStatus]);
+  }, [engine.progress.isUploading, engine.progress.isSavingMetadata, saveFailed, finishRun]);
 
   /* ── derived ────────────────────────────────────────────────── */
 
@@ -1030,7 +1059,7 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
       if (link.tab) onTabChange(link.tab);
       // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time open from a link, read once on mount
       if (link.section === "guests") setGuestsFocus({ seq: 1 });
-      if (link.upload) requestUpload();
+      if (link.upload) requestUpload("link");
     } catch {
       /* a malformed address: nothing to open */
     }
@@ -1229,12 +1258,13 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
       toggleCover,
       openEdit,
       uploadRequest,
+      uploadRequestTaken,
       requestUpload,
       goToTab: onTabChange,
       galleryLive: pub.status === "published" && pub.isActive,
       toast,
     }),
-    [bookingId, meta, media, folders, reload, activeFolderId, setActiveFolder, mediaSort, originFilter, uploadOrigins, renameCamera, folderCounts, likedCount, archiveTiers, uploadQualityTier, photoCap, refreshArchiveTiers, likedFilters, setLikedFilters, smartFeed, downloadedGuestIds, downloadedCount, totalCount, totalForView, hasMore, loadingMore, loadMore, engine, activeLocked, pauseUpload, pub.hasBeenPublished, pub.serviceType, pendingValidity, saveMeta, saveDeliveryPreferences, saveGuestTypes, doRegeneratePasscode, doAddCoupleContacts, doAddEventClients, galleryStatus, setCoverFromUrl, setCoverFromFile, setCoverPosition, coverBusy, deleteMediaIds, selectAllIds, changeRequests, setLinkedQr, coverOpen, toggleCover, openEdit, uploadRequest, requestUpload, onTabChange, pub.status, pub.isActive, toast],
+    [bookingId, meta, media, folders, reload, activeFolderId, setActiveFolder, mediaSort, originFilter, uploadOrigins, renameCamera, folderCounts, likedCount, archiveTiers, uploadQualityTier, photoCap, refreshArchiveTiers, likedFilters, setLikedFilters, smartFeed, downloadedGuestIds, downloadedCount, totalCount, totalForView, hasMore, loadingMore, loadMore, engine, activeLocked, pauseUpload, pub.hasBeenPublished, pub.serviceType, pendingValidity, saveMeta, saveDeliveryPreferences, saveGuestTypes, doRegeneratePasscode, doAddCoupleContacts, doAddEventClients, galleryStatus, setCoverFromUrl, setCoverFromFile, setCoverPosition, coverBusy, deleteMediaIds, selectAllIds, changeRequests, setLinkedQr, coverOpen, toggleCover, openEdit, uploadRequest, uploadRequestTaken, requestUpload, onTabChange, pub.status, pub.isActive, toast],
   );
 
   const eventDateLabel = meta?.eventDate != null ? formatDate(meta.eventDate) : null;
@@ -1397,11 +1427,35 @@ export function EventWorkspace({ bookingId }: { bookingId: string }) {
           onClose={() => setBanner(null)}
           bookingId={bookingId}
           count={banner.count}
+          failure={banner.failure}
+          onChooseAgain={() => {
+            setBanner(null);
+            requestUpload("after_failure");
+          }}
+          onRetrySave={() => {
+            setBanner(null);
+            void retrySave();
+          }}
           eventName={meta?.name || "your event"}
           uniqueIdentifier={meta?.uniqueIdentifier}
           faceSearchOn={faceSearchEnabled}
           coverUrl={meta?.backgroundImage}
           coverPosition={meta?.backgroundPosition}
+        />
+      )}
+
+      {uploadFailure && (
+        <UploadFailedModal
+          failure={uploadFailure}
+          onClose={() => setUploadFailure(null)}
+          onChooseAgain={() => {
+            setUploadFailure(null);
+            requestUpload("after_failure");
+          }}
+          onRetrySave={() => {
+            setUploadFailure(null);
+            void retrySave();
+          }}
         />
       )}
 

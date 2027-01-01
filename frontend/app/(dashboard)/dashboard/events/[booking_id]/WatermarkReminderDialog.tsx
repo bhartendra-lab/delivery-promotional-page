@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { trackEvent } from "@/lib/analytics";
 import { useReminders } from "@/components/dashboard/RemindersProvider";
 import { Modal } from "@/components/ui/Modal";
 import { IconPalette } from "@/components/ui/icons";
@@ -13,7 +14,10 @@ import { Button } from "@/components/ui/Button";
  * uploading means every photo delivered from here on automatically carries
  * the studio's mark.
  *
- * "Skip for now" only closes this one instance — the reminder returns on the
+ * It stands between a new studio and its first photo, so uploading is the main
+ * button and the setup, which leaves the event page, is the second.
+ *
+ * "Continue to upload" only closes this one instance — the reminder returns on the
  * next upload attempt — unless "Don't show this again" is checked, in which
  * case the skip is persisted (`dismissed_at`) and it won't return until a
  * preset exists regardless. Mirrors `BrandingReminderDialog`.
@@ -35,7 +39,8 @@ export function WatermarkReminderDialog({
   // per tab visit — so the checkbox is reset here rather than relying on
   // unmount, or a check left over from a prior attempt would silently carry
   // forward into the next one.
-  async function handleSkip() {
+  async function handleSkip(action: "continue" | "close") {
+    trackEvent("watermark_reminder_answered", { action });
     if (dontShowAgain) {
       await dismiss("watermark");
     }
@@ -44,21 +49,24 @@ export function WatermarkReminderDialog({
   }
 
   function handleSetup() {
-    // Nothing to record — preset_count > 0 will close this reminder out
+    trackEvent("watermark_reminder_answered", { action: "setup" });
+    // Nothing to save — preset_count > 0 will close this reminder out
     // honestly once the studio finishes the setup it's headed to.
     router.push("/dashboard/settings/watermarks?new=1");
   }
 
   return (
-    <Modal open={open} onClose={handleSkip} title="Set up your watermark first?" size="sm" dismissOnBackdrop={false}>
+    <Modal open={open} onClose={() => void handleSkip("close")} title="Upload without a watermark?" size="sm" dismissOnBackdrop={false}>
       <div className="flex flex-col items-center gap-4 text-center">
         <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-brand-terracotta-soft)] text-[var(--color-brand-terracotta)]">
           <IconPalette size={26} />
         </span>
         <p className="text-sm text-[var(--color-brand-muted)]">
           <strong className="font-semibold text-[var(--color-brand-ink)]">
-            Photos you upload now won&apos;t carry your studio&apos;s mark — watermarking happens at upload time.
+            You don&apos;t have a watermark yet, and that&apos;s fine.
           </strong>{" "}
+          You can add photos now. A watermark goes on while photos upload, so one you set up later
+          will only be on photos added after that.
         </p>
         <label className="flex items-center gap-1.5 text-xs text-[var(--color-brand-muted)]">
           <input
@@ -72,17 +80,17 @@ export function WatermarkReminderDialog({
         <div className="mt-2 flex w-full flex-col gap-3 sm:flex-row-reverse">
           <Button size="touch"
             type="button"
-            onClick={handleSetup}
+            onClick={() => void handleSkip("continue")}
             className="sm:flex-1"
           >
-            Set up watermark
+            Continue to upload
           </Button>
           <button
             type="button"
-            onClick={handleSkip}
+            onClick={handleSetup}
             className="brand-focus inline-flex h-11 items-center justify-center rounded-field border border-[var(--color-brand-border)] px-4 text-[14px] font-semibold text-[var(--color-brand-ink)] transition-colors hover:bg-[var(--color-brand-hover)] sm:flex-1"
           >
-            Skip for now
+            Set up watermark
           </button>
         </div>
       </div>

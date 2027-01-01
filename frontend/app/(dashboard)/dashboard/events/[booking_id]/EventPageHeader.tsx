@@ -134,7 +134,7 @@ export function EventPageHeader({
             {!phoneBlocked && (
               <Button
                 className="gap-1.5"
-                onClick={requestUpload}
+                onClick={() => requestUpload("header")}
                 title={uploading ? "Pick more photos now — they upload when the current upload finishes" : undefined}
               >
                 <IconUpload size={15} />
